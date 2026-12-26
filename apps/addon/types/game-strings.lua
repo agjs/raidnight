@@ -1,0 +1,18 @@
+---@meta
+-- The client's own message formats (its localised strings). Not in the API export, so declared here by hand.
+-- Api/chat reads them with a fallback to English, so these are text, never nil in practice.
+
+---@type string
+RANDOM_ROLL_RESULT = nil
+---@type string
+LOOT_ITEM_MULTIPLE = nil
+---@type string
+LOOT_ITEM = nil
+---@type string
+LOOT_ITEM_SELF_MULTIPLE = nil
+---@type string
+LOOT_ITEM_SELF = nil
+---@type string
+LOOT_ITEM_PUSHED_SELF_MULTIPLE = nil
+---@type string
+LOOT_ITEM_PUSHED_SELF = nil

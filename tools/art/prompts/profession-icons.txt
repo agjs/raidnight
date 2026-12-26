@@ -1,0 +1,13 @@
+A sheet of sixteen small painted icons for the professions of fantasy adventurers, for a dark app interface.
+
+Layout: one square image, an exact 4 by 4 grid of equal square cells, no lines between cells. Each icon is one object or small still-life centred in its cell, filling about 70% of the cell, with clear empty margin around it. Background of the whole image: flat solid colour #191918, nothing else: no frames, no circles, no tiles, no borders behind the icons.
+
+Style: match the brushwork, palette and light of the attached image (strictly a STYLE reference): small oil-painted still-lifes, warm lamp light from the upper left, rich brass, amber, teal and green, a soft warm glow on each object, crisp readable silhouettes that still read at 48 pixels. Every icon in the same style, scale and lighting.
+
+The sixteen icons, row by row, left to right:
+Row 1: (1) a round-bottomed glass flask of glowing green potion with a cork, beside a small pestle and mortar. (2) a blacksmith's anvil with a hammer resting on it and a glowing orange ingot. (3) a glowing violet-blue crystal rod with small sparkles of light around it. (4) a brass cogwheel with a wrench and a small round bomb with a lit fuse.
+Row 2: (5) a cut emerald-green gem in a gold ring. (6) a rolled piece of tooled brown leather with an awl and thread. (7) a spool of gold thread with a needle and a folded bolt of deep red cloth. (8) a bundle of green herbs with small golden flowers tied with twine.
+Row 3: (9) a miner's pickaxe leaning on a lump of ore with glints of copper and gold. (10) a curved skinning knife on a folded tan hide. (11) a small iron cooking pot of stew over embers with a wooden spoon. (12) a rolled linen bandage with a small bundle of herbs.
+Row 4: (13) a fishing rod with a float and a silver fish. (14) a closed brass-bound book. (15) a lit brass lantern. (16) a small coin pouch with a few gold coins.
+
+Avoid: any text, letters, numbers or runes; any logo or watermark; any icon or symbol copied from an existing game; frames, borders, circles or squares behind the icons; grid lines; photographic rendering.

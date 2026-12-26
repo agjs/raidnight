@@ -1,0 +1,39 @@
+import { cva } from "class-variance-authority";
+
+/** The old `.seg`: the frame of a switch between a few options. */
+export const segVariants = cva(
+  "inline-flex max-w-full flex-wrap gap-[3px] rounded-[10px] border border-rule-strong p-[3px]"
+);
+
+/** One option of a switch (the old `.seg button`); `on` is the chosen one, `small` the old `.seg.small`. */
+export const segButtonVariants = cva(
+  "inline-flex min-h-9 cursor-pointer items-center gap-[7px] rounded-[7px] border-0 font-semibold",
+  {
+    variants: {
+      on: {
+        true: "bg-ivory text-ink",
+        false: "bg-transparent text-fg-soft hover:bg-card-raised hover:text-fg"
+      },
+      size: {
+        md: "px-3.5 text-[14px]",
+        small: "px-3 text-[13px]"
+      }
+    },
+    defaultVariants: { on: false, size: "md" }
+  }
+);
+
+/** One choice of a few short ones, as a pill on its own. The chosen one is brass and stays brass under the pointer. */
+export const chipVariants = cva(
+  "min-h-9 cursor-pointer rounded-full border px-3.5 py-0 [font-family:inherit] text-[13.5px] [line-height:inherit] font-bold disabled:cursor-default disabled:opacity-40",
+  {
+    variants: {
+      on: {
+        true: "border-brass bg-brass text-ink",
+        false:
+          "border-hairline bg-card text-muted hover:border-rule-strong hover:text-fg"
+      }
+    },
+    defaultVariants: { on: false }
+  }
+);

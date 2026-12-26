@@ -1,0 +1,20 @@
+export const COPY = {
+  changePrefix: "Change ",
+  close: "Close",
+  swapPlaces: "Swap places",
+  swapWithOther: "Swap with the other player",
+  swapWithLabel: "Swap places with…",
+  thenPick: "Then pick the other player",
+  sittingOut: "Sitting out ",
+  on: " on ",
+  checking: "Checking the moves",
+  failed: "Could not load the moves.",
+  cannotSwap: "These two cannot swap places here.",
+  noMoves: "No other moves for this player.",
+  notOn: "Not on ",
+  openPrefix: "Open ",
+  profileSuffix: "'s profile"
+} as const;
+
+/** The areas a click may land in without closing the menu: the slot it opens from, the bar and the toasts. */
+export const MENU_AREA = ".lu-slot, .lu-bar, .toast";

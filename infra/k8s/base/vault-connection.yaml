@@ -1,0 +1,9 @@
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultConnection
+metadata:
+  name: vault-connection
+  namespace: raid-planner
+spec:
+  # Your Vault's address. Keep TLS verification on; if Vault uses a private CA, put it in a Secret and set caCertSecretRef.
+  address: REPLACE-VAULT-ADDRESS
+  skipTLSVerify: false

@@ -1,0 +1,54 @@
+-- Report: turns a session into the compact table that is sent to the site. Pure.
+--
+-- People are listed once and referred to by number everywhere else, so a long raid stays a short text.
+--
+--   { v = 1, kind = "report", raid = <raid id or nil>, addon = "0.1.0", start, ["end"],
+--     people = { { n = name as the game showed it, c = class, id = <the site's character id when the plan had them>,
+--                  first, last }, ... },
+--     pulls = { { e = encounter id, n = name, p = <the plan's boss position>, t, d, kill, ["in"] = { numbers },
+--                 dead = { numbers }, dmg = { { number, amount }, ... }, heal = {...}, taken = {...} }, ... },
+--     checks = { { t, rows = { { number, flask 0/1, food 0/1 }, ... } }, ... },
+--     loot = { { i = item id, n = name, t, to = number, how, e = encounter id, p = boss position,
+--                rolls = { { number, roll }, ... } }, ... } }
+
+---@class RaidNightReport
+---@field v number
+---@field kind "report"
+---@field raid string?
+---@field addon string
+---@field start number
+---@field end number
+---@field people RaidNightReportPerson[]
+---@field pulls RaidNightReportPull[]
+---@field checks { t: number, rows: number[][] }[]
+---@field loot RaidNightReportLoot[]
+
+---@class RaidNightReportPerson
+---@field n string
+---@field c string?
+---@field id string?
+---@field first number
+---@field last number
+
+---@class RaidNightReportPull
+---@field e number
+---@field n string
+---@field p number?
+---@field t number
+---@field d number
+---@field kill boolean
+---@field in number[]
+---@field dead number[]
+---@field dmg number[][]?
+---@field heal number[][]?
+---@field taken number[][]?
+
+---@class RaidNightReportLoot
+---@field i number
+---@field n string
+---@field t number
+---@field to number
+---@field how RaidNightHow
+---@field e number?
+---@field p number?
+---@field rolls number[][]?

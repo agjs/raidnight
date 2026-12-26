@@ -1,0 +1,9 @@
+# Optional override for people who want to look at the database with their own tools.
+# Use it with: docker compose -f compose.yaml -f compose.dev.yaml up -d
+# The database then listens on this computer only (127.0.0.1), on port 15432 by default.
+# Connect with: postgres://raidplanner:<POSTGRES_PASSWORD>@127.0.0.1:15432/raidplanner
+# Do not use this file on a server that other people can reach.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${RAIDNIGHT_DB_PORT:-15432}:5432"

@@ -1,0 +1,292 @@
+# Checks on every push to main and every pull request. Each part of the repository has its own job; `merge-gate` is
+# the single required check that every other job feeds (see docs/maintainers/repository-settings.md).
+# Pull requests from forks run without secrets. Every job has the least permissions it needs and a time limit.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The server: typecheck (tsc and the native compiler), Oxlint, ESLint, lint-meta, Prettier, knip, the locked ESLint
+  # baseline, and the test suite on a PostgreSQL 17 service. The image is pinned by digest.
+  server:
+    name: server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    services:
+      postgres:
+        # Throwaway database for CI only. Same major version as the local and deployed databases.
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_USER: raidplanner
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: raidplanner_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U raidplanner" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://raidplanner:ci-only@localhost:5432/raidplanner_test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Typecheck, lint, lint-meta, format, dead code
+        run: bun run --cwd apps/api check
+      - name: Locked ESLint baseline (the config may not be weaker than policy/eslint.locked.mjs)
+        working-directory: apps/api
+        run: |
+          bunx eslint-locked verify --locked policy/eslint.locked.mjs "src/**/*.ts" "tests/**/*.ts" "scripts/**/*.ts"
+          bunx eslint --no-config-lookup -c policy/eslint.locked.mjs "src/**/*.ts" "tests/**/*.ts" "scripts/**/*.ts"
+      - name: Tests on PostgreSQL 17
+        run: bun run --cwd apps/api test
+
+  # The web app: the same gate as the server, then the build.
+  web:
+    name: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Typecheck, lint, lint-meta, format, dead code
+        run: bun run --cwd apps/ui check
+      - name: Locked ESLint baseline
+        working-directory: apps/ui
+        run: |
+          bunx eslint-locked verify --locked policy/eslint.locked.mjs "src/**/*.{ts,tsx}" "scripts/**/*.ts"
+          bunx eslint --no-config-lookup -c policy/eslint.locked.mjs "src/**/*.{ts,tsx}" "scripts/**/*.ts"
+      - name: Tests and build
+        run: bun run --cwd apps/ui test && bun run --cwd apps/ui build
+
+  # The Raid Night addon (Lua 5.1, the game's dialect): the same checks as apps/addon/check.sh.
+  addon:
+    name: addon
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/addon
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Lua tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq luajit lua-check
+          curl -sSL -o /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64.zip
+          echo "${STYLUA_SHA256}  /tmp/stylua.zip" | sha256sum -c -
+          sudo unzip -q -o /tmp/stylua.zip -d /usr/local/bin
+          curl -sSL -o /tmp/lua-language-server.tar.gz https://github.com/LuaLS/lua-language-server/releases/download/3.19.4/lua-language-server-3.19.4-linux-x64.tar.gz
+          echo "${LUALS_SHA256}  /tmp/lua-language-server.tar.gz" | sha256sum -c -
+          sudo mkdir -p /opt/lua-language-server
+          sudo tar -xzf /tmp/lua-language-server.tar.gz -C /opt/lua-language-server
+          sudo ln -sf /opt/lua-language-server/bin/lua-language-server /usr/local/bin/lua-language-server
+        env:
+          # the checksums of the pinned releases (StyLua's and LuaLS's own digests): a changed download fails the job
+          STYLUA_SHA256: 0614b17b21f02f8ac6f39723c5a2f1920c3421ecefa4e5a79e0e7a871d821849
+          LUALS_SHA256: a43117ea088ff99c5b312e57c2d491d5fe4d31c9014550778d95aee1e356a558
+      - name: Format, lint, types, repo rules, tests, package
+        run: ./check.sh
+
+  # Repository rules that no single file shows (lint-meta, with the root configuration in meta.repo.config.mjs).
+  repo-rules:
+    name: repo-rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: lint-meta over the repository
+        run: node_modules/.bin/lint-meta --config meta.repo.config.mjs
+
+  # Scans every commit of the repository for secrets, with the rules in .gitleaks.toml.
+  secrets:
+    name: secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # The release of gitleaks and the SHA-256 of its archive. A changed download fails the job.
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSL -o "/tmp/${tarball}" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  /tmp/${tarball}" | sha256sum -c -
+          tar -xzf "/tmp/${tarball}" -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/
+          gitleaks version
+      - name: Scan the repository and its history
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --verbose .
+
+  # Semgrep: the registry-free rules in .semgrep/app.yml over the server and web sources. Container pinned by digest.
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    container:
+      image: semgrep/semgrep:1.142.0@sha256:03402a5040a88a570dec58375ef1a19fa777dd61575afdc7d5527ddf308dd765
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Scan
+        run: semgrep scan --config .semgrep/app.yml --error --metrics=off apps/api/src apps/api/scripts apps/ui/src
+
+  # Known vulnerabilities in the lockfile, with the reasoned allowlist in osv-scanner.toml.
+  osv-scanner:
+    name: osv-scanner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            --config=osv-scanner.toml
+            --lockfile=bun.lock
+
+  # CodeQL for JavaScript and TypeScript (no build step: the analysis reads the sources).
+  codeql:
+    name: codeql
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:javascript-typescript"
+
+  # Dependency changes in a pull request: no new package with a known high-severity advisory.
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  # The PR title becomes the squash commit on main, so it must be a Conventional Commits subject.
+  pr-title:
+    name: pr-title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check the title
+        env:
+          # Passed through the environment, never interpolated into the script.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: sh scripts/ci/check-commit-title.sh "$TITLE"
+
+  # The one check that merges wait for. It fails when any job above failed or was cancelled. A job skipped by its
+  # condition (the pull-request-only checks on a push) is accepted.
+  merge-gate:
+    name: merge-gate
+    if: always()
+    needs: [server, web, addon, repo-rules, secrets, semgrep, osv-scanner, codeql, dependency-review, pr-title]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every required job passed
+        env:
+          SERVER: ${{ needs.server.result }}
+          WEB: ${{ needs.web.result }}
+          ADDON: ${{ needs.addon.result }}
+          REPO_RULES: ${{ needs['repo-rules'].result }}
+          SECRETS: ${{ needs.secrets.result }}
+          SEMGREP: ${{ needs.semgrep.result }}
+          OSV: ${{ needs['osv-scanner'].result }}
+          CODEQL: ${{ needs.codeql.result }}
+          DEPENDENCY_REVIEW: ${{ needs['dependency-review'].result }}
+          PR_TITLE: ${{ needs['pr-title'].result }}
+        run: |
+          failed=0
+          for pair in "server=$SERVER" "web=$WEB" "addon=$ADDON" "repo-rules=$REPO_RULES" "secrets=$SECRETS" \
+                      "semgrep=$SEMGREP" "osv-scanner=$OSV" "codeql=$CODEQL" \
+                      "dependency-review=$DEPENDENCY_REVIEW" "pr-title=$PR_TITLE"; do
+            name=${pair%%=*}
+            result=${pair#*=}
+            case "$result" in
+              success) echo "ok: $name" ;;
+              skipped) echo "skipped: $name" ;;
+              *) echo "FAILED: $name ($result)"; failed=1 ;;
+            esac
+          done
+          exit "$failed"

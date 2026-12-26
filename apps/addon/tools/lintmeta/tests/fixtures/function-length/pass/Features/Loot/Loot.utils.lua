@@ -1,0 +1,155 @@
+local function one() return 1 end
+local function long()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+	count()
+end
+local text = [[
+function fake()
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+]]
+local function tiny() return 2 end
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()
+count()

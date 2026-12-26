@@ -1,0 +1,13 @@
+# Daily base backup. WAL archiving (on the Cluster) gives point-in-time recovery; this is the full
+# backup those segments replay on top of. CNPG cron has SIX fields: the first one is seconds.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: raid-planner-db-scheduled
+  namespace: raid-planner
+spec:
+  schedule: "0 30 3 * * *"
+  backupOwnerReference: self
+  method: barmanObjectStore
+  cluster:
+    name: raid-planner-db

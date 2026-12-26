@@ -1,0 +1,47 @@
+import type { CSSProperties } from "react";
+
+import type { ClassName } from "@/lib/game/Game.types";
+
+export interface IAccountProps {
+  community: string;
+}
+
+export interface IAccountPlayView {
+  label: string;
+  disabled: boolean;
+  onPlay: () => void;
+}
+
+export interface IAccountCharacterView {
+  key: string;
+  cls: ClassName;
+  nameStyle: CSSProperties;
+  firstName: string;
+  surname: string;
+  isVerified: boolean;
+  detail: string;
+  play: IAccountPlayView | null;
+}
+
+export interface IAccountMessagesView {
+  title: string;
+  text: string;
+  label: string;
+  disabled: boolean;
+  onToggle: () => void;
+}
+
+export interface IAccountView {
+  community: string;
+  characters: IAccountCharacterView[];
+  allVerified: boolean;
+  anyVerified: boolean;
+  battlenetTitle: string;
+  battlenetText: string;
+  usualTimesText: string;
+  messages: IAccountMessagesView | null;
+  onSignOut: () => void;
+  onLeave: () => void;
+  isLeaving: boolean;
+  onCloseLeave: () => void;
+}

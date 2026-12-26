@@ -1,0 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { unwrap } from "@/lib/api/client";
+import { apiClient } from "@/lib/http/apiClient";
+
+import { AUTH_KEYS } from "@/features/auth/Auth.constants";
+import { fetchAuthMethods } from "@/features/auth/Auth.methods.queries";
+import type { IInviteCheck } from "@/features/auth/Auth.types";
+
+/** Public: whether an invite code still works. */
+export const useJoin = (code: string) =>
+  useQuery({
+    queryKey: AUTH_KEYS.join(code),
+    queryFn: (): Promise<IInviteCheck> =>
+      unwrap(apiClient.GET("/api/join/{code}", { params: { path: { code } } })),
+    retry: false
+  });
+
+/** Public: the sign-in methods. A failed check leaves them unknown, which counts as no Discord. */
+export const useAuthMethods = () =>
+  useQuery({
+    queryKey: AUTH_KEYS.methods(),
+    queryFn: fetchAuthMethods,
+    retry: false
+  });

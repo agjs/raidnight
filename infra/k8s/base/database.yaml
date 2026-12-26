@@ -1,0 +1,57 @@
+# The app's Postgres: one CloudNativePG instance (needs the CloudNativePG operator in the cluster).
+# REPLACE-* values are placeholders: set them in your overlay (see overlays/example). instances: 1 means the continuous backup (scheduled-backup.yaml) is the only second copy of the data.
+# Size and resources are a starting point; the database holds game data, rosters and sign-ups.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: raid-planner-db
+  namespace: raid-planner
+spec:
+  instances: 1
+  # PostgreSQL 17, pinned by digest. CloudNativePG 1.26 supports PostgreSQL 13 to 17, so 17 is the version to run.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.5@sha256:b1deeed2aa998b2f381e39c5cadb9ec06127708c8bd62965743af19abf21628f
+  storage:
+    size: 5Gi
+    storageClass: REPLACE-STORAGE-CLASS
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  postgresql:
+    parameters:
+      shared_buffers: "128MB"
+      max_connections: "50"
+  bootstrap:
+    initdb:
+      database: raidplanner
+      owner: raidplanner
+      secret:
+        name: raid-planner-db-credentials
+  managed:
+    roles:
+      - name: raidplanner
+        ensure: present
+        login: true
+        superuser: false
+        createdb: false
+        createrole: false
+        passwordSecret:
+          name: raid-planner-db-credentials
+  # WAL archiving and base backups to an S3-compatible bucket (Cloudflare R2 in the example), one prefix per
+  # database. Remove this block and scheduled-backup.yaml to run without backups.
+  # If archiving cannot reach the bucket, Postgres keeps WAL on the PVC instead of recycling it: a slow
+  # disk fill, not a loud failure. Check the ContinuousArchiving condition after rollout.
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://REPLACE-BACKUP-BUCKET/raid-planner
+      endpointURL: https://REPLACE-R2-ACCOUNT-ID.r2.cloudflarestorage.com
+      s3Credentials:
+        accessKeyId:
+          name: raid-planner-r2-backup
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: raid-planner-r2-backup
+          key: ACCESS_SECRET_KEY
+    retentionPolicy: "30d"

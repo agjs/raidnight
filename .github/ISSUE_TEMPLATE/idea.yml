@@ -1,0 +1,54 @@
+name: Idea
+description: Share an idea or a problem, in plain words. No technical knowledge needed.
+labels: ["idea", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing an idea. You do not need to know how the code works.
+        Describe what you were trying to do, in your own words. An AI assistant can fill this in for you from
+        a description: see docs/contributing/README.md.
+        Do not paste passwords, tokens or other secrets here. Security problems: see SECURITY.md instead.
+
+  - type: textarea
+    id: trying
+    attributes:
+      label: What were you trying to do?
+      description: For example, "I wanted to see who is missing from tonight's raid."
+    validations:
+      required: true
+
+  - type: textarea
+    id: blocked
+    attributes:
+      label: What got in the way?
+      description: What was confusing, slow, or did not work? Which page or button was it?
+    validations:
+      required: true
+
+  - type: textarea
+    id: wish
+    attributes:
+      label: What do you wish happened?
+      description: Describe it as if you were telling a friend. A rough description is fine.
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag a picture into this box. Remove anything private first, such as names you do not want shared.
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did this happen?
+      options:
+        - The website
+        - The in-game addon
+        - The Discord messages
+        - Setting it up on my computer
+        - Something else
+    validations:
+      required: true

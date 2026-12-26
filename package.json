@@ -1,0 +1,34 @@
+{
+  "name": "raid-planner",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/ui"
+  ],
+  "scripts": {
+    "db:init": "sh scripts/db.sh init",
+    "db:start": "sh scripts/db.sh start",
+    "db:stop": "sh scripts/db.sh stop",
+    "db:migrate": "bun run --cwd apps/api db:migrate",
+    "db:seed": "bun run --cwd apps/api db:seed",
+    "db:dev-seed": "bun run --cwd apps/api db:dev-seed",
+    "dev": "bun run --cwd apps/api dev",
+    "test": "bun run --cwd apps/api test",
+    "start": "bun run --cwd apps/api start",
+    "dev:web": "bun run --cwd apps/ui dev",
+    "build": "bun run --cwd apps/ui build",
+    "smoke": "bun run --cwd apps/ui smoke",
+    "blizzard:check": "bun run --cwd apps/api blizzard:check",
+    "wcl:check": "bun run --cwd apps/api wcl:check",
+    "prepare": "test ! -f scripts/ci/install-git-hooks.sh || sh scripts/ci/install-git-hooks.sh",
+    "gate": "sh scripts/gate.sh"
+  },
+  "devDependencies": {
+    "lint-staged": "17.7.1"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "6.0.3"
+    }
+  }
+}

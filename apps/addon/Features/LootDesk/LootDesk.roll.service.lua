@@ -1,0 +1,120 @@
+-- LootDesk: running one roll at a time, from the announcement to the result.
+local _, ns = ...
+---@class FeaturesLootDesk
+local Desk = ns.module("Features.LootDesk")
+---@class FeaturesLootDeskRoll
+local Rolls = ns.module("Features.LootDesk.roll")
+---@type FeaturesLootDeskDrops
+local Drops = ns.module("Features.LootDesk.drops")
+---@type FeaturesLootDeskRules
+local Rules = ns.module("Features.LootDesk.rules")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
+---@type CoreEvents
+local Events = ns.module("Core.Events")
+---@type CoreScheduler
+local Scheduler = ns.module("Core.Scheduler")
+---@type CoreStore
+local Store = ns.module("Core.Store")
+---@type FeaturesLoot
+local Loot = ns.module("Features.Loot")
+
+---@type RaidNightLootPatterns
+local patterns
+---@type integer
+local rollToken = 0
+
+---@param text string
+local function announce(text)
+  if Store.setting("announce") then
+    Api.sayToGroup(text)
+  end
+end
+
+---@type fun()
+local finish
+
+---@param roll RaidNightRoll
+---@param link string
+---@param rerolls integer
+local function begin(roll, link, rerolls)
+  Desk.roll = roll
+  roll.link = link
+  roll.rerolls = rerolls
+  rollToken = rollToken + 1
+  local token = rollToken
+  Scheduler.after(Loot.ROLL_SECONDS, function()
+    if rollToken == token then
+      finish()
+    end
+  end)
+  Events.emit("loot")
+end
+
+function finish()
+  local roll = Desk.roll
+  if not roll then
+    return
+  end
+  local result = Loot.finishRoll(roll)
+  announce(Loot.announceResult(roll.link, result))
+  if Rules.rollsAgain(result, roll.rerolls, Desk.MAX_REROLLS) then
+    begin(Loot.rerollTie(roll, Api.now()), roll.link, roll.rerolls + 1)
+    return
+  end
+  Desk.results[roll.i] =
+    { winners = result.winners, high = result.high, rolls = roll.rolls, how = Loot.how(roll), t = Api.now() }
+  Desk.roll = nil
+  Events.emit("loot")
+end
+
+-- Starts a roll for a dropped item. Returns true, or false and a sentence to show.
+---@param itemId integer
+---@return boolean, string?
+function Desk.start(itemId)
+  if not Api.canLead() then
+    return false, "Only the raid leader or an assistant starts a roll."
+  end
+  if Desk.roll then
+    return false, "A roll for " .. Desk.roll.name .. " is still going."
+  end
+  local drop = Drops.find(Desk.drops, itemId)
+  if not drop then
+    return false, "That item is not in the last loot."
+  end
+  local info = Desk.info(itemId)
+  local why = Rules.refusal(drop, info)
+  if why then
+    return false, why
+  end
+  announce(Loot.announceStart(drop.link, info.reserved))
+  begin(Loot.newRoll(itemId, drop.name, info.reserved, Api.now()), drop.link, 0)
+  return true
+end
+
+-- Ends the roll now instead of waiting for the timer.
+function Desk.finishNow()
+  if Desk.roll then
+    rollToken = rollToken + 1
+    finish()
+  end
+end
+
+---@param _ string
+---@param text string?
+local function onSystemMessage(_, text)
+  local roll = Desk.roll
+  if not roll then
+    return
+  end
+  local parsed = Loot.parseRoll(patterns, text)
+  if parsed and Loot.addRoll(roll, parsed.name, parsed.roll, parsed.low, parsed.high) then
+    Events.emit("loot")
+  end
+end
+
+-- Starts listening for the raid's rolls.
+function Rolls.init()
+  patterns = Loot.patterns(Api.chatFormats())
+  Events.on("CHAT_MSG_SYSTEM", onSystemMessage)
+end

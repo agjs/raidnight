@@ -1,0 +1,1 @@
+Brings the raid plan from raidnight.party into the game: line-ups, groups and loot reserves, one-click group sorting, and an after-raid report.

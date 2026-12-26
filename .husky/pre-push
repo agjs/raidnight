@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# The fast gate: secrets in the commits being pushed, then the checks of each app that changed since origin/main.
+sh scripts/ci/pre-push.sh

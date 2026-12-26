@@ -1,0 +1,44 @@
+import type { IPlayerProfile } from "@/lib/character/Character.types";
+
+import { COPY } from "@/components/core/ProfilePage/ProfilePage.constants";
+import type {
+  IProfilePageProps,
+  IProfilePageView,
+  IProfileTalentView
+} from "@/components/core/ProfilePage/ProfilePage.types";
+import {
+  communityHeading,
+  formatScore,
+  hasText,
+  talentTreesText
+} from "@/components/core/ProfilePage/ProfilePage.utils";
+
+/** The talents shown on a page: the one being played, and the second spec when there is one. */
+function pageTalents(game: IPlayerProfile["game"]): IProfileTalentView[] {
+  return (game?.talents ?? []).map((talent) => ({
+    key: `${String(talent.active)}:${talentTreesText(talent)}`,
+    label: talent.active ? COPY.talents : COPY.secondSpec,
+    text: talentTreesText(talent)
+  }));
+}
+
+export function useProfilePageView({
+  profile,
+  community,
+  own
+}: IProfilePageProps): IProfilePageView {
+  const game = profile.game;
+  const gear = game?.gear ?? [];
+  const score = game?.score;
+
+  return {
+    hasGear: gear.length > 0,
+    gear,
+    readAt: hasText(game?.readAt) ? game.readAt : null,
+    communityTitle: communityHeading(community),
+    scoreText:
+      score === null || score === undefined ? null : formatScore(score),
+    talents: pageTalents(game),
+    showVerifyLink: own === true && profile.verified !== true
+  };
+}

@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Conventional Commits subject on every new commit. The same check runs on pull request titles (the `pr-title` job in ci.yml).
+sh scripts/ci/check-commit-title.sh --file "$1"

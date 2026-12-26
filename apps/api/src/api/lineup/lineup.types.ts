@@ -1,0 +1,89 @@
+import {
+  type IEditPlayer,
+  type IPin,
+  type IState,
+  type Lineup,
+} from "../../lib/lineup-edit/lineup-edit.types";
+import { type Needs, type Role } from "../../lib/roles/roles.types";
+
+export interface IActor {
+  id: string;
+  name: string;
+}
+
+export type Ask =
+  | { kind: "move"; role: Role }
+  | { kind: "bring"; role: Role }
+  | { kind: "sit" }
+  | { kind: "group"; party: number; swapWith?: string }
+  | { kind: "swap"; with: string }
+  | { kind: "clear" };
+
+export interface IBossInfo {
+  id: number;
+  position: number;
+  name: string;
+  needs: Needs;
+}
+
+// The raid's line-up editor state, loaded once per request. Every map is keyed by the id named in its comment.
+export interface IEditor {
+  bosses: IBossInfo[];
+  players: Map<string, IEditPlayer>;
+  userOf: Map<string, string>;
+  names: Map<string, string>;
+  auto: Map<number, Lineup>; // by boss id: the planner's line-up
+  pins: Map<number, Map<string, IPin>>; // by boss id: the leaders' pins
+}
+
+/*
+ * One change planned over one boss: what the line-up was, what it becomes, who really moved, and the pins
+ * to write. Every other player keeps the in-game group they are in, and the pins of every player in the
+ * line-up are written, so the planner cannot shuffle them later either.
+ */
+export interface IPlannedBoss {
+  boss: IBossInfo;
+  before: IState;
+  after: IState;
+  changed: string[];
+  written: string[];
+  pinsBefore: Map<string, IPin>;
+  newPins: Map<string, IPin>;
+}
+
+/*
+ * A change over the boss at `first` and, with `later`, every boss after it. `skipped` names the later bosses
+ * where the change cannot be made.
+ */
+export interface IPlan {
+  perBoss: IPlannedBoss[];
+  skipped: string[];
+}
+
+export interface IChangeResult {
+  changed: { characterId: string; name: string }[];
+  breaks: string[];
+  skipped: string[];
+  undo: IUndoEntry[];
+}
+
+// A pin as it was before a change, so the change can be undone: null means the planner's choice.
+export interface IUndoEntry {
+  bossPosition: number;
+  characterId: string;
+  pin: IPin | null;
+}
+
+// One line of the record and one notice for an affected player.
+export interface IChangeNotice {
+  characterId: string;
+  title: string;
+  rules: string[];
+}
+
+// A pin to write on one boss for one player; a null pin removes the pin.
+export interface IPinWrite {
+  bossId: number;
+  characterId: string;
+  pin: IPin | null;
+}

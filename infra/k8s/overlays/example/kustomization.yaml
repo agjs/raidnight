@@ -1,0 +1,54 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Example overlay: copy this folder, then change every value marked below and in ingress.yaml / certificate.yaml.
+# It renders as is, so you can see what the base needs. See docs/self-hosting/deploy.md for each value.
+resources:
+  - ../../base
+  - ingress.yaml
+  - certificate.yaml
+
+images:
+  # Your image: the registry path you push to, and the release tag you pushed (see docs/self-hosting/deploy.md).
+  - name: ghcr.io/REPLACE-OWNER/raid-planner
+    newName: ghcr.io/your-github-user/raid-planner
+    newTag: "1.0.0"
+
+patches:
+  # The database: the storage class your cluster provides, and the backup bucket (delete the two backup lines,
+  # and the backup block in base/database.yaml, to run without backups).
+  - target:
+      group: postgresql.cnpg.io
+      version: v1
+      kind: Cluster
+      name: raid-planner-db
+    patch: |-
+      - op: replace
+        path: /spec/storage/storageClass
+        value: local-path
+      - op: replace
+        path: /spec/backup/barmanObjectStore/destinationPath
+        value: s3://example-backup-bucket/raid-planner
+      - op: replace
+        path: /spec/backup/barmanObjectStore/endpointURL
+        value: https://ACCOUNT_ID.r2.cloudflarestorage.com
+  # Your Vault server.
+  - target:
+      group: secrets.hashicorp.com
+      version: v1beta1
+      kind: VaultConnection
+      name: vault-connection
+    patch: |-
+      - op: replace
+        path: /spec/address
+        value: https://vault.example.com:8200
+  # Where the backup bucket keys live in Vault (KV v2 under the secret mount).
+  - target:
+      group: secrets.hashicorp.com
+      version: v1beta1
+      kind: VaultStaticSecret
+      name: raid-planner-r2-backup
+    patch: |-
+      - op: replace
+        path: /spec/path
+        value: backup/r2

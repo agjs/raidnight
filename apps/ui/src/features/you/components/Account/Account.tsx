@@ -1,0 +1,152 @@
+/**
+ * One list: what each thing is and how it stands on the left, the one thing you can do about it on the right.
+ */
+import { ClassIcon } from "@/components/core/ClassIcon/index";
+import { Verified } from "@/components/core/Verified/index";
+import { Button, LinkButton } from "@/components/ui/Button/index";
+import { Cap } from "@/components/ui/Cap/index";
+import { Icon } from "@/components/ui/Icon/index";
+
+import { COPY } from "@/features/you/components/Account/Account.constants";
+import { useAccount } from "@/features/you/components/Account/Account.hooks";
+import type {
+  IAccountProps,
+  IAccountView
+} from "@/features/you/components/Account/Account.types";
+import { BattlenetLink } from "@/features/you/components/BattlenetLink/index";
+import { LeaveCommunity } from "@/features/you/components/LeaveCommunity/index";
+
+const ROW =
+  "flex items-center gap-3.5 py-3.5 px-0 border-b border-hairline max-[640px]:flex-wrap [&>button]:flex-none [&>a]:flex-none";
+const ROW_GROW = "min-w-0 flex-1";
+const ROW_B = "block text-[15.5px] font-bold text-fg";
+const ROW_SMALL = "block mt-0.5 text-[13.5px] leading-[1.45] text-muted";
+
+export function AccountView({ view }: { view: IAccountView }) {
+  const charactersItems = view.characters.map((ch) => (
+    <div className={ROW} key={ch.key}>
+      <ClassIcon cls={ch.cls} size={30} />
+      <span className={ROW_GROW}>
+        <b className={ROW_B} style={ch.nameStyle}>
+          {ch.firstName} {ch.surname}
+          {ch.isVerified && <Verified />}
+        </b>
+        <small className={ROW_SMALL}>{ch.detail}</small>
+      </span>
+      {ch.play !== null && (
+        <Button
+          variant='steel'
+          size='small'
+          disabled={ch.play.disabled}
+          onClick={ch.play.onPlay}
+        >
+          {ch.play.label}
+        </Button>
+      )}
+    </div>
+  ));
+
+  return (
+    <>
+      <div className='max-w-[760px]'>
+        <Cap as='h3' gap='xs' lead='none'>
+          {COPY.characters}
+        </Cap>
+        {charactersItems}
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{COPY.anotherCharacter}</b>
+            <small className={ROW_SMALL}>{COPY.anotherHint}</small>
+          </span>
+          <LinkButton variant='steel' size='small' to='/me/new-character'>
+            <Icon name='plus' />
+            {COPY.addCharacter}
+          </LinkButton>
+        </div>
+
+        <Cap as='h3' gap='xs' lead='always'>
+          {COPY.battlenetHeading}
+        </Cap>
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{view.battlenetTitle}</b>
+            <small className={ROW_SMALL}>{view.battlenetText}</small>
+          </span>
+          <BattlenetLink
+            allVerified={view.allVerified}
+            any={view.anyVerified}
+          />
+        </div>
+
+        <Cap as='h3' gap='xs' lead='always'>
+          {COPY.raidingHeading}
+        </Cap>
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{COPY.usualTimes}</b>
+            <small className={ROW_SMALL}>{view.usualTimesText}</small>
+          </span>
+          <LinkButton variant='steel' size='small' to='/raid'>
+            <Icon name='times' />
+            {COPY.changeOnWeek}
+          </LinkButton>
+        </div>
+        {view.messages !== null && (
+          <div className={ROW}>
+            <span className={ROW_GROW}>
+              <b className={ROW_B}>{view.messages.title}</b>
+              <small className={ROW_SMALL}>{view.messages.text}</small>
+            </span>
+            <Button
+              variant='steel'
+              size='small'
+              disabled={view.messages.disabled}
+              onClick={view.messages.onToggle}
+            >
+              <Icon name='bell' />
+              {view.messages.label}
+            </Button>
+          </div>
+        )}
+
+        <Cap as='h3' gap='xs' lead='always'>
+          {COPY.accountHeading}
+        </Cap>
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{view.community}</b>
+            <small className={ROW_SMALL}>{COPY.leavingHint}</small>
+          </span>
+          <Button variant='danger' size='small' onClick={view.onLeave}>
+            <Icon name='out' />
+            {COPY.leavePrefix} {view.community}
+          </Button>
+        </div>
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{COPY.signedIn}</b>
+            <small className={ROW_SMALL}>{COPY.noPassword}</small>
+          </span>
+          <Button variant='steel' size='small' onClick={view.onSignOut}>
+            <Icon name='signout' />
+            {COPY.signOut}
+          </Button>
+        </div>
+      </div>
+      {view.isLeaving && (
+        <LeaveCommunity
+          community={view.community}
+          onClose={view.onCloseLeave}
+        />
+      )}
+    </>
+  );
+}
+
+export function Account(props: IAccountProps) {
+  const view = useAccount(props);
+
+  return <AccountView view={view} />;
+}
+
+export default Account;

@@ -1,0 +1,16 @@
+local ns = loadAddon(require("toc-files")({ "Core/Namespace/", "Core/Text/", "Features/Plan/" }))
+local Plan, Groups = ns.module("Features.Plan"), ns.module("Features.Plan.Groups")
+
+describe("Plan groups", function()
+  it("reads groups and says which one each player sits in", function()
+    local groups = Groups.read({ { 1, 2 }, { 3 } }, 3)
+    expect(Plan.groups({ bosses = { { g = groups } } }, 1)).toEqual({ 1, 1, 2 })
+    expect(Plan.groups({ bosses = { {} } }, 1)).toBeNil()
+  end)
+
+  it("drops groups that seat someone twice or hold too many", function()
+    expect(Groups.read({ { 1 }, { 1 } }, 3)).toBeNil()
+    expect(Groups.read({ { 1, 2, 3, 4, 5, 6 } }, 6)).toBeNil()
+    expect(Groups.read({}, 3)).toBeNil()
+  end)
+end)

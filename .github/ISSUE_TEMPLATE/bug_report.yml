@@ -1,0 +1,68 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please include enough detail to reproduce it.
+        For a security problem, do not use this form: see SECURITY.md.
+
+  - type: input
+    id: summary
+    attributes:
+      label: One-line summary
+      placeholder: "Roster does not update after a player swaps roles on Hyjal"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web app
+        - Discord bot
+        - API
+        - In-game addon
+        - Deploy
+        - Docs
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as ...
+        2. Open ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release tag, or the commit hash you ran.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and phone or desktop, or game client version for the addon. Do not include personal details.

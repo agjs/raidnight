@@ -1,0 +1,36 @@
+/*
+ * Delivery: claims unsent outbox rows, builds each message, sends it, and marks it sent, failed or
+ * deferred. Claims take a lease (next_attempt_at moves forward), so two workers never send one row.
+ */
+export const MAX_ATTEMPTS = 5;
+
+// How long a claimed row is held by one worker before another may claim it again.
+export const LEASE_MS = 2 * 60_000;
+
+// Card messages that arrive as a new message (the rest change the card where it is).
+export const NEWS_KINDS = [
+  "raid-proposed",
+  "raid-confirmed",
+  "spot-offer",
+  "raid-standby",
+  "raid-cancelled",
+  "raid-restored",
+];
+
+// The messages that are a player's card for a raid: where they stand, in one place.
+export const CARD_KINDS = new Set([
+  "raid-proposed",
+  "raid-confirmed",
+  "spot-offer",
+  "raid-standby",
+  "raid-card",
+  "raid-cancelled",
+  "raid-restored",
+]);
+
+// Why a row was sent nothing, as stored on the row (leaders read these).
+export const OUTBOX_NOTE = {
+  messagesOff: "skipped: messages off",
+  newerNews: "skipped: newer news is queued",
+  noCard: "skipped: no card to bring up to date",
+} as const;

@@ -1,0 +1,246 @@
+import { plainTime, plainUntil } from "../core/time";
+import { type IOutMessage } from "../../clients/discord/discord-transport.types";
+import { ASK } from "./raids.constants";
+import { type IAnnounce, type ICardBase } from "./raids.types";
+import {
+  answerButtons,
+  LABEL,
+  link,
+  loot,
+  msg,
+  raidUrl,
+  standingButton,
+  when,
+} from "./shared";
+
+// Raids that have their own emblem for the card (cut from art/ui/bot-icons.png). Others get the general one.
+const PAINTED_RAID_KEYS = new Set([
+  "barrow-deeps",
+  "hyjal-summit",
+  "onyxias-lair",
+]);
+
+export const thumbOf = (raidKey: string | undefined) =>
+  raidKey !== undefined && PAINTED_RAID_KEYS.has(raidKey)
+    ? `bot-raid-${raidKey}.jpg`
+    : "bot-call.jpg";
+
+// The date on a card: plain words in the reader's zone when it is known, Discord's own timestamp otherwise.
+export function whenPlain(view: {
+  startsAt: number;
+  timeZone?: string;
+  now?: number;
+}): string {
+  if (view.timeZone === undefined) {
+    return when(view.startsAt);
+  }
+
+  const until =
+    view.now === undefined ? "" : plainUntil(view.startsAt, view.now);
+
+  return `${plainTime(view.startsAt, view.timeZone)}${until === "" ? "" : ` · ${until}`}`;
+}
+
+// " in <community>" after a raid's name, when the raid belongs to a community.
+function inCommunity(community: string | undefined): string {
+  return community === undefined || community === "" ? "" : ` in ${community}`;
+}
+
+// " · <community>" on a card's note line, when the raid belongs to a community.
+function communityNote(community: string | undefined): string {
+  return community === undefined || community === "" ? "" : ` · ${community}`;
+}
+
+// The reserves sentence in a message, when soft reserves are open for the player.
+function reservesSentence(reserves: number | undefined): string {
+  const count = reserves ?? 0;
+
+  return count > 0
+    ? `\nSoft reserves are open: pick up to ${count} items before the raid starts.`
+    : "";
+}
+
+// The soft reserves line on a card, when they are open for the player.
+function reservesCardLines(reserves: number | undefined) {
+  const count = reserves ?? 0;
+
+  return count > 0
+    ? [
+        {
+          label: "Soft reserves",
+          value: `Open: pick up to ${count} items before the raid starts`,
+        },
+      ]
+    : [];
+}
+
+// "Held: <item> for <name>" lines in a message, one per line.
+export function heldText(held: string[] | undefined): string {
+  return (held?.length ?? 0) > 0 ? `\n${(held ?? []).join("\n")}` : "";
+}
+
+// Held lines on a card: the "Held:" prefix moves into the label.
+export function heldCardLines(held: string[] | undefined) {
+  return (held ?? []).map((line) => ({
+    label: "Held",
+    value: line.replace(/^Held:\s*/, ""),
+  }));
+}
+
+// A raid was proposed or confirmed: says whose raid it is and asks for an answer, with the matching buttons.
+export function raidAnnounced(announce: IAnnounce): IOutMessage {
+  const state = announce.status === "confirmed" ? "confirmed" : "proposed";
+  const head = `**${announce.name}** is ${state}${inCommunity(announce.community)}: ${when(announce.startsAt)}.`;
+  const body = ASK[announce.standing].line;
+  // one message, not two: a confirmed raid says in the same card that reserves are open
+  const reserves = reservesSentence(announce.reserves);
+  const reservesButtons =
+    (announce.reserves ?? 0) > 0
+      ? [link(loot(announce.site, announce.raidId), LABEL.pickReserves)]
+      : [];
+
+  return {
+    ...msg(`${head}\n${body}${reserves}${heldText(announce.held)}`, [
+      ...answerButtons(announce.raidId, announce.standing),
+      ...reservesButtons,
+      link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
+    ]),
+    card: {
+      title: announce.name,
+      note: `${announce.status === "confirmed" ? "Raid confirmed" : "Raid proposed, not confirmed yet"}${communityNote(announce.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(announce) },
+        { label: "You", value: ASK[announce.standing].short },
+        ...reservesCardLines(announce.reserves),
+        ...heldCardLines(announce.held),
+      ],
+      thumb: thumbOf(announce.raidKey),
+    },
+  };
+}
+
+// Reply after a standing button press; the button flips to the other answer.
+export function standingSaved(input: {
+  raidId: string;
+  name: string;
+  standing: "in" | "out";
+  lateCancel: boolean;
+  site: string;
+  reserves?: number;
+}): IOutMessage {
+  const reserveCount = input.reserves ?? 0;
+  const pick =
+    input.standing === "in" && reserveCount > 0
+      ? ` Soft reserves are open: pick up to ${reserveCount} items.`
+      : "";
+  const text =
+    input.standing === "in"
+      ? `Noted: you are signed up for **${input.name}**.${pick}`
+      : `Noted: you are out of **${input.name}**.`;
+  const late =
+    input.standing === "out" && input.lateCancel
+      ? " It starts soon, so this is recorded as a late cancel."
+      : "";
+
+  return msg(text + late, [
+    standingButton(input.raidId, input.standing),
+    ...(pick === ""
+      ? []
+      : [link(loot(input.site, input.raidId), LABEL.pickReserves)]),
+    link(raidUrl(input.site, input.raidId), LABEL.openRaid),
+  ]);
+}
+
+// The player said yes and the line-up has not settled: they are signed up, and told when they hear their place.
+export function raidSigned(
+  view: ICardBase & { settlesAt: number | null; reserves?: number }
+): IOutMessage {
+  const settles =
+    view.settlesAt === null
+      ? "Places are told once the line-up settles."
+      : `Places are told ${view.timeZone === undefined ? when(view.settlesAt) : plainTime(view.settlesAt, view.timeZone)}.`;
+  const reserves = reservesSentence(view.reserves);
+  const reservesButtons =
+    (view.reserves ?? 0) > 0
+      ? [link(loot(view.site, view.raidId), LABEL.pickReserves)]
+      : [];
+
+  return {
+    ...msg(
+      `You are signed up for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
+      [
+        standingButton(view.raidId, "in"),
+        ...reservesButtons,
+        link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+      ]
+    ),
+    card: {
+      title: view.name,
+      note: `You are signed up${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        { label: "Your place", value: settles },
+        ...reservesCardLines(view.reserves),
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}
+
+// The line-up settled without a place for the player: they wait, and are asked at once if one opens.
+export function raidStandby(view: ICardBase & { role: string }): IOutMessage {
+  const body = `No place is open for a ${view.role} right now. If one opens you are asked at once.`;
+
+  return {
+    ...msg(
+      `You are on standby for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${body}`,
+      [
+        standingButton(view.raidId, "in"),
+        link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+      ]
+    ),
+    card: {
+      title: view.name,
+      note: `You are on standby${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        { label: "Your place", value: body },
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}
+
+// The player said they can't make it. A late cancel counts against them; a slip can be undone for a while.
+export function raidDeclined(
+  view: ICardBase & { lateCancel?: boolean; undoMinutes?: number }
+): IOutMessage {
+  const undoMinutes = view.undoMinutes ?? 0;
+  const undo =
+    undoMinutes > 0
+      ? ` A slip? Your place is kept for ${undoMinutes} minutes.`
+      : "";
+  const late =
+    (view.lateCancel === true
+      ? " It starts soon and you had a place, so this counts as a late cancel."
+      : "") + undo;
+
+  return {
+    ...msg(
+      `You said you can't make **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.${late}`,
+      [
+        standingButton(view.raidId, "out"),
+        link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+      ]
+    ),
+    card: {
+      title: view.name,
+      note: `You said you can't make it${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        ...(late === "" ? [] : [{ label: "Note", value: late.trim() }]),
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}

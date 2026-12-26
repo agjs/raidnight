@@ -1,0 +1,73 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+
+import { unwrap } from "@/lib/api/client";
+import { apiClient } from "@/lib/http/apiClient";
+
+import { RAID_KEYS } from "@/features/raid/Raid.constants";
+import { toRaidLoot } from "@/features/raid/Raid.loot.utils";
+import type { ILineUpOption } from "@/features/raid/Raid.types";
+import { toAwards } from "@/features/raid/Raid.utils";
+
+/** Leader: the moves for one player on one boss. Fetched when a menu opens; off until then. */
+export const useLineUpOptions = (
+  raidId: string,
+  bossIndex: number,
+  characterId: string,
+  opts: { later: boolean; withCharacterId?: string },
+  enabled: boolean
+) =>
+  useQuery({
+    queryKey: RAID_KEYS.lineupOptions(
+      raidId,
+      bossIndex,
+      characterId,
+      opts.later,
+      opts.withCharacterId ?? null
+    ),
+    queryFn: async (): Promise<ILineUpOption[]> => {
+      const { options } = await unwrap(
+        apiClient.POST("/api/lead/raids/{id}/lineup/options", {
+          params: { path: { id: raidId } },
+          body: {
+            bossPosition: bossIndex + 1,
+            characterId,
+            later: opts.later,
+            withCharacterId: opts.withCharacterId
+          }
+        })
+      );
+
+      return options;
+    },
+    enabled,
+    staleTime: 0
+  });
+
+export const useRaidLoot = (raidId: string) =>
+  useQuery({
+    placeholderData: keepPreviousData,
+    queryKey: RAID_KEYS.loot(raidId),
+    queryFn: async () =>
+      toRaidLoot(
+        raidId,
+        await unwrap(
+          apiClient.GET("/api/raids/{id}/loot", {
+            params: { path: { id: raidId } }
+          })
+        )
+      )
+  });
+
+export const useAwards = (raidId: string, enabled = true) =>
+  useQuery({
+    queryKey: RAID_KEYS.awards(raidId),
+    queryFn: async () =>
+      toAwards(
+        await unwrap(
+          apiClient.GET("/api/raids/{id}/awards", {
+            params: { path: { id: raidId } }
+          })
+        )
+      ),
+    enabled
+  });

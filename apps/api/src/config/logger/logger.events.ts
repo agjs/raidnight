@@ -1,0 +1,30 @@
+/**
+ * Every event name the server logs. Adding one here is the only way to emit it:
+ * `logger.*` takes its `event` field from this list. Keep it sorted so rebases stay clean.
+ */
+export const LOG_EVENTS = [
+  "bot.disabled",
+  "bot.token_missing",
+  "db.game_data.seeded",
+  "db.migrations.applied",
+  "dev_seed.done",
+  "dev_seed.progress",
+  "discord.gateway.notice",
+  "discord.laid_out_refused",
+  "integration_sweeps.failed",
+  "jobs.disabled",
+  "seed.game_data.done",
+  "seed.game_data.progress",
+  "server.started",
+  "weekly_checks.failed",
+  "lead.roster_refresh_failed",
+  "bot.inbound.failed",
+  "bot.error_reply.failed",
+  "bot.outbox.failed",
+  "bot.reading.failed",
+  "bot.reader.configured",
+  "job_runner.failed",
+  "audit_log_write_failed",
+] as const;
+
+export type ILogEvent = (typeof LOG_EVENTS)[number];

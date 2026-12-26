@@ -1,0 +1,69 @@
+local ns = loadAddon({
+  "Core/Namespace/Namespace.service.lua",
+  "Core/Text/Text.colors.constants.lua",
+  "Core/Text/Text.colors.constants.lua",
+  "Core/Text/Text.utils.lua",
+  "Core/Text/Text.names.utils.lua",
+  "Core/Text/Text.chat.utils.lua",
+  "Core/Text/Text.format.utils.lua",
+  "Core/Text/Text.service.lua",
+  "Core/Text/Text.names.utils.lua",
+  "Core/Text/Text.chat.utils.lua",
+  "Core/Text/Text.format.utils.lua",
+  "Features/Loot/Loot.constants.lua",
+  "Features/Loot/Loot.rolls.utils.lua",
+})
+local Loot = ns.module("Features.Loot")
+
+describe("Loot rolls", function()
+  it("counts only the players who reserved the item", function()
+    local roll = Loot.newRoll(17064, "Shard of the Scale", { "Quill Greymantle", "Vexa Nightbloom" }, 100)
+    expect(Loot.addRoll(roll, "Quill", 40, 1, 100)).toBe(true)
+    expect(select(2, Loot.addRoll(roll, "Brakk", 99, 1, 100))).toBe("not-allowed")
+    expect(Loot.addRoll(roll, "Vexa Nightbloom", 71, 1, 100)).toBe(true)
+    local result = Loot.finishRoll(roll)
+    expect(result.winners).toEqual({ "Vexa Nightbloom" })
+    expect(result.high).toBe(71)
+    expect(Loot.how(roll)).toBe("reserve")
+  end)
+
+  it("counts a player's first roll only, and only 1 to 100", function()
+    local roll = Loot.newRoll(1, "Thing", nil, 100)
+    expect(Loot.addRoll(roll, "Brakk", 12, 1, 100)).toBe(true)
+    expect(select(2, Loot.addRoll(roll, "Brakk", 100, 1, 100))).toBe("again")
+    expect(select(2, Loot.addRoll(roll, "Quill", 100, 100, 100))).toBe("range")
+    expect(select(2, Loot.addRoll(roll, "Quill", 1000, 1, 1000))).toBe("range")
+    expect(Loot.finishRoll(roll).winners).toEqual({ "Brakk" })
+    expect(Loot.how(roll)).toBe("roll")
+  end)
+
+  it("stops counting once the roll is closed", function()
+    local roll = Loot.newRoll(1, "Thing", nil, 100)
+    Loot.finishRoll(roll)
+    expect(select(2, Loot.addRoll(roll, "Brakk", 12, 1, 100))).toBe("closed")
+  end)
+
+  it("reports a tie and rerolls it among the tied players only", function()
+    local roll = Loot.newRoll(1, "Thing", { "Quill", "Vexa", "Brakk" }, 100)
+    Loot.addRoll(roll, "Quill", 90, 1, 100)
+    Loot.addRoll(roll, "Vexa", 90, 1, 100)
+    Loot.addRoll(roll, "Brakk", 3, 1, 100)
+    local result = Loot.finishRoll(roll)
+    expect(#result.winners).toBe(2)
+    local again = Loot.rerollTie(roll, 130)
+    expect(select(2, Loot.addRoll(again, "Brakk", 100, 1, 100))).toBe("not-allowed")
+    expect(Loot.addRoll(again, "Vexa", 2, 1, 100)).toBe(true)
+    expect(Loot.how(again)).toBe("reserve")
+  end)
+
+  it("has no winner when nobody rolls", function()
+    local result = Loot.finishRoll(Loot.newRoll(1, "Thing", nil, 100))
+    expect(#result.winners).toBe(0)
+  end)
+
+  it("does not guess between two reservers with the same first name", function()
+    local roll = Loot.newRoll(1, "Thing", { "Brakk Stonehollow", "Brakk Ironfoot" }, 100)
+    expect(select(2, Loot.addRoll(roll, "Brakk", 50, 1, 100))).toBe("not-allowed")
+    expect(Loot.addRoll(roll, "Brakk Ironfoot", 50, 1, 100)).toBe(true)
+  end)
+end)

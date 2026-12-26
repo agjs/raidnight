@@ -1,0 +1,3 @@
+local _, ns = ...
+local Slash = ns.module("Commands.Slash")
+Slash.run()

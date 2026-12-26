@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/**/index.ts",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "scripts/**/*.ts",
+    "meta.config.mjs",
+    "policy/**/*.mjs"
+  ],
+  "project": ["src/**/*.{ts,tsx}!", "src/**/*.css", "scripts/**/*.ts"],
+  "ignoreExportsUsedInFile": true,
+  "include": ["files", "dependencies", "unlisted", "exports", "types"]
+}

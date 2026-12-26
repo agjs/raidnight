@@ -1,0 +1,13 @@
+A sheet of sixteen painted heraldic crests for fantasy raiding communities, for a dark app interface.
+
+Layout: one square image, an exact 4 by 4 grid of equal square cells, no lines between cells. Each crest is one round medallion centred in its cell, filling about 80% of the cell, with clear empty margin around it. Every medallion is the same size: a worn brass ring around a dark painted field with one bold emblem in the middle. Background of the whole image: flat solid colour #191918, nothing else.
+
+Style: match the brushwork, palette and light of the attached image (strictly a STYLE reference): small oil-painted emblems, warm lamp light from the upper left, rich brass, amber, teal, deep green, wine red and night blue, crisp silhouettes that still read at 40 pixels. Every crest in the same style, scale and lighting, each with a different field colour.
+
+The sixteen emblems, row by row, left to right:
+Row 1: (1) a rising sun with long rays over a horizon. (2) a crescent moon with three stars. (3) a great oak tree. (4) a wolf's head howling, in profile.
+Row 2: (5) two crossed swords. (6) a tower on a hill. (7) a stag's head with wide antlers. (8) a burning torch.
+Row 3: (9) a sailing ship on waves. (10) a mountain peak with snow. (11) an owl with spread wings. (12) a hammer and anvil.
+Row 4: (13) a single flame in a brazier. (14) a bear standing on its hind legs. (15) a lantern. (16) a round shield with a plain boss.
+
+Avoid: any text, letters, numbers or runes; any logo or watermark; any emblem, faction symbol or creature design copied from an existing game; square frames or tiles behind the medallions; grid lines; photographic rendering.

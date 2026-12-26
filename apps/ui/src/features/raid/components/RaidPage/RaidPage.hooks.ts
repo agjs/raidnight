@@ -1,0 +1,162 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { permissionsOf } from "@/lib/community/permissions";
+import { useReserves } from "@/lib/raid/Raid.planning.queries";
+import {
+  useBossRequests,
+  useRaidList,
+  useRaidPlan
+} from "@/lib/raid/Raid.queries";
+import type { IRaidRef } from "@/lib/raid/Raid.types";
+import { useCharacter, useSession } from "@/lib/session/Session.queries";
+
+import { useToast } from "@/components/ui/Toast/index";
+
+import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
+import { useRaidLoot } from "@/features/raid/Raid.queries";
+import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
+import type { IRaidPageView } from "@/features/raid/components/RaidPage/RaidPage.types";
+import {
+  editRoleOf,
+  neighbourOf,
+  pathOf,
+  standingOf,
+  steppableRaids,
+  tabOf
+} from "@/features/raid/components/RaidPage/RaidPage.utils";
+import type { RaidTab } from "@/features/raid/components/RaidTabs/index";
+
+/** The open tab and raid, and the ways to move between them. */
+export function useRaidNavigation(
+  raidId: string,
+  tab: RaidTab,
+  raids: IRaidRef[]
+) {
+  const navigate = useNavigate();
+  const order = steppableRaids(raids, raidId);
+
+  const step = (offset: number) => {
+    const next = neighbourOf(order, raidId, offset);
+
+    if (next !== undefined) {
+      void navigate(pathOf(next, tab));
+    }
+  };
+
+  const onSelectTab = (next: RaidTab) => {
+    void navigate(pathOf(raidId, next), { replace: true });
+  };
+
+  return {
+    hasStepper: order.length > 1,
+    onPrevious: () => {
+      step(-1);
+    },
+    onNext: () => {
+      step(1);
+    },
+    onSelectTab,
+    onPickFromLoot: () => {
+      onSelectTab("loot");
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLInputElement>(".loot-main input")?.focus();
+      });
+    }
+  };
+}
+
+/** The player's yes or no to this raid. */
+export function useRaidAnswer(raidId: string) {
+  const toast = useToast();
+  const setStanding = useSetAttendanceMutation();
+
+  const answer = (choice: "in" | "out") => {
+    setStanding.mutate([raidId, choice], {
+      onSuccess: () => {
+        toast(choice === "in" ? COPY.signedUp : COPY.cantMakeIt);
+      },
+      onError: (err) => {
+        toast(err.message);
+      }
+    });
+  };
+
+  return {
+    isAnswerPending: setStanding.isPending,
+    onAnswerIn: () => {
+      answer("in");
+    },
+    onAnswerOut: () => {
+      answer("out");
+    }
+  };
+}
+
+export function useRaidDialogs() {
+  const [isCantOpen, setCantOpen] = useState(false);
+  const [isAddonOpen, setAddonOpen] = useState(false);
+
+  return {
+    isCantOpen,
+    onOpenCant: () => {
+      setCantOpen(true);
+    },
+    onCloseCant: () => {
+      setCantOpen(false);
+    },
+    isAddonOpen,
+    onOpenAddon: () => {
+      setAddonOpen(true);
+    },
+    onCloseAddon: () => {
+      setAddonOpen(false);
+    }
+  };
+}
+
+export function useRaidPage(): IRaidPageView | null {
+  const { raidId = "", tab: tabParam } = useParams();
+  const { data: session } = useSession();
+  const { data: character } = useCharacter();
+  const { data: raids } = useRaidList();
+  const { data: plan } = useRaidPlan(raidId);
+  const { data: reserves } = useReserves(raidId);
+  const { data: loot } = useRaidLoot(raidId);
+  const { data: requests } = useBossRequests(raidId);
+  // leaders run the raid from here too: who plays first, and after the raid, who came
+  const can = permissionsOf(session);
+  const listed = raids?.find((raid) => raid.raidId === raidId);
+  const played = listed?.finished === true;
+  const tab = tabOf(tabParam, can.attendance && played);
+  const navigation = useRaidNavigation(raidId, tab, raids ?? []);
+  const answer = useRaidAnswer(raidId);
+  const dialogs = useRaidDialogs();
+
+  if (!session || !character || !plan || !reserves || !raids) {
+    return null;
+  }
+
+  const editRole = editRoleOf(session.role);
+
+  return {
+    ...navigation,
+    ...answer,
+    ...dialogs,
+    raidId,
+    tab,
+    can,
+    plan,
+    loot,
+    character,
+    reserves,
+    requests: requests ?? [],
+    attendanceRaid: tab === "attendance" ? listed : undefined,
+    played,
+    isLeader: session.isLeader,
+    // holds are a leader's choice until the raid starts; after that they are frozen, like reserves
+    canHold: editRole === "leader" && !reserves.started,
+    editRole,
+    standing: standingOf(plan.yourStanding)
+  };
+}

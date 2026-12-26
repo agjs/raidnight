@@ -1,0 +1,17 @@
+import type { CSSProperties } from "react";
+
+import type { cardLines } from "@/lib/loot/loot";
+
+import type { ILootItemProps } from "@/features/raid/components/LootRowList/LootItems.types";
+
+export type ILootCardProps = ILootItemProps;
+
+export interface ILootCardView {
+  className: string;
+  tag: string | null;
+  nameStyle: CSSProperties;
+  lines: ReturnType<typeof cardLines>;
+  /** Other players who reserved the item. */
+  others: string[];
+  holdReason: string | null;
+}

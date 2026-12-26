@@ -1,0 +1,147 @@
+import { and, eq } from "drizzle-orm";
+import { holdsOf } from "../holds";
+import { catchUpRoster, canReopen, shortageFor } from "../lead";
+import { characterRows, fillOf } from "./raids-availability.service";
+import { planRows, raidDetail, signupsFor } from "./raids-detail.service";
+import { picksOf } from "./raids-picks.service";
+import {
+  type ICharacterRow,
+  type PlanRow,
+  type RaidRow,
+} from "./raids-detail.types";
+import { bossViews, hasText } from "./raids-detail.utils";
+import { db } from "../../clients/postgres/connection";
+import * as schema from "../../clients/postgres/schema";
+import { reservesLocked } from "../../lib/reserves/reserves";
+import { standingOf } from "../../lib/standing/standing";
+import { nowMs } from "../../lib/time/now";
+import { type Member } from "../../middleware/viewer.types";
+
+async function shortageView(raid: RaidRow) {
+  const shortage = await shortageFor(raid);
+
+  if (shortage.level === "none") {
+    return null;
+  }
+
+  return {
+    level: shortage.level,
+    summary: shortage.summary,
+    decideBy: hasText(raid.shortChoice)
+      ? null
+      : (raid.shortDeadline?.toISOString() ?? null),
+    proceeding: raid.shortChoice === "proceed",
+  };
+}
+
+async function openRequestsOf(raidId: string) {
+  return db()
+    .select()
+    .from(schema.bossRequests)
+    .where(
+      and(
+        eq(schema.bossRequests.raidId, raidId),
+        eq(schema.bossRequests.status, "open")
+      )
+    );
+}
+
+// The viewer's own place in the raid: their standing, their reserves and their seat per boss.
+async function myStandingOf(
+  raid: RaidRow,
+  mine: ICharacterRow,
+  plan: PlanRow[],
+  bossPos: Map<number, number>
+) {
+  const [signup] = await signupsFor(raid, [mine]);
+
+  return {
+    characterId: mine.id,
+    standing: standingOf(signup?.answer ?? null, signup?.free ?? false),
+    picks: await picksOf(raid.id, mine.id),
+    plan: Object.fromEntries(
+      plan.flatMap((pick) => {
+        const position = bossPos.get(pick.bossId);
+
+        if (pick.characterId !== mine.id || position === undefined) {
+          return [];
+        }
+
+        return [
+          [
+            position,
+            {
+              role: pick.role,
+              party: pick.partyNumber,
+              protected: pick.protected,
+            },
+          ] as const,
+        ];
+      })
+    ),
+  };
+}
+
+/** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
+export async function raidPageFor(member: Member, raid: RaidRow) {
+  const { def, bosses, leaderName } = await raidDetail(raid);
+  const chars = await characterRows(member.communityId);
+  const names = new Map(
+    chars.map((character) => [
+      character.id,
+      { name: character.firstName, cls: character.cls },
+    ])
+  );
+
+  await catchUpRoster(raid);
+  const plan = await planRows(raid.id);
+  const views = bossViews(bosses, plan, names);
+  const requests = await openRequestsOf(raid.id);
+  const bossPos = new Map(
+    bosses.map((bisEntry) => [bisEntry.id, bisEntry.position])
+  );
+  const mine = chars.find((character) => character.userId === member.id);
+
+  return {
+    raid: {
+      id: raid.id,
+      key: raid.raidKey,
+      name: def.name,
+      size: def.size,
+      startsAt: raid.startsAt.toISOString(),
+      lengthHours: raid.lengthHours,
+      lengthKnown: raid.lengthKnown,
+      status: raid.status,
+      leader: leaderName,
+      reserveLimit: raid.reserveLimit,
+      // the line-up is provisional until it settles: by itself a day before the start, or earlier by a leader
+      settledAt: raid.settledAt ? raid.settledAt.toISOString() : null,
+      canReopen: canReopen(raid),
+      // open places, once the line-up is settled: shown to everyone, and put to the leaders when critical
+      shortage:
+        raid.settledAt && raid.status === "confirmed"
+          ? await shortageView(raid)
+          : null,
+      reservesLocked: reservesLocked({
+        override: raid.reservesLock,
+        startsAt: raid.startsAt.getTime(),
+        now: nowMs(),
+      }),
+      reservesLockOverride: raid.reservesLock,
+      fill: await fillOf(raid, chars, def.size),
+    },
+    bosses: views,
+    holds: await holdsOf(raid.id),
+    requests: requests.map((request) => ({
+      id: request.id,
+      bossPosition: bossPos.get(request.bossId),
+      from: names.get(request.characterId)?.name ?? "",
+      replaces:
+        request.replacesCharacterId !== null
+          ? (names.get(request.replacesCharacterId)?.name ?? null)
+          : null,
+      status: request.status,
+    })),
+    me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
+  };
+}

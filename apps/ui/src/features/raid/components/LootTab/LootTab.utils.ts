@@ -1,0 +1,46 @@
+import {
+  type KindId,
+  type LootFilter,
+  type LootRow,
+  kindOf,
+  matchesSearch,
+  sortForKind
+} from "@/lib/loot/loot";
+
+import type { ILootSection } from "@/features/raid/components/LootResults/index";
+
+export function shownRows(
+  rows: LootRow[],
+  kind: KindId,
+  query: string
+): LootRow[] {
+  return rows.filter(
+    (row) =>
+      (kind === "all" || kindOf(row.item) === kind) &&
+      matchesSearch(row.item, query)
+  );
+}
+
+/** Split by boss while no kind is picked; otherwise, and for best in slot, one list sorted for the kind. */
+export function sectionsOf(
+  rows: LootRow[],
+  bosses: { name: string }[],
+  kind: KindId,
+  filter: LootFilter
+): ILootSection[] {
+  if (rows.length === 0) {
+    return [];
+  }
+
+  if (kind !== "all" || filter === "bis") {
+    return [{ key: "sorted", heading: null, rows: sortForKind(rows) }];
+  }
+
+  return bosses
+    .map((boss, bossIndex) => ({
+      key: String(bossIndex),
+      heading: `${String(bossIndex + 1)} · ${boss.name}`,
+      rows: rows.filter((row) => row.bossIndex === bossIndex)
+    }))
+    .filter((section) => section.rows.length > 0);
+}

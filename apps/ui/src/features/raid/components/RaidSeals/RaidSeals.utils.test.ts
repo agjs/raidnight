@@ -1,0 +1,178 @@
+import { describe, expect, test } from "bun:test";
+
+import type {
+  BossSlot,
+  IBoss,
+  IRaidInfo,
+  IRaidPlan
+} from "@/lib/raid/Raid.types";
+
+import type { IRaidSealsProps } from "@/features/raid/components/RaidSeals/RaidSeals.types";
+import {
+  nightOf,
+  sealsOf
+} from "@/features/raid/components/RaidSeals/RaidSeals.utils";
+
+const raid: IRaidInfo = {
+  id: "r",
+  key: "k",
+  name: "Raid",
+  size: 2,
+  date: "2026-12-27",
+  start: "20:00",
+  end: null,
+  status: "confirmed",
+  settled: false,
+  settles: null,
+  canReopen: false,
+  shortage: null,
+  leaderName: "Lee",
+  guideUrl: null,
+  requires: []
+};
+
+function boss(name: string): IBoss {
+  return {
+    name,
+    guideUrl: null,
+    need: { tanks: 1, healers: 1, damage: 1 },
+    parties: [],
+    changes: []
+  };
+}
+
+function plan(slots: BossSlot[], extra: Partial<IRaidPlan> = {}): IRaidPlan {
+  return {
+    raid,
+    fillSummary: "",
+    bosses: [boss("Ada"), boss("Bru"), boss("Cid"), boss("Dax")],
+    players: [
+      {
+        id: "me",
+        name: "Me",
+        cls: "Mage",
+        role: "ranged",
+        isYou: true,
+        protectedBoss: null,
+        slots
+      }
+    ],
+    bench: [],
+    holds: [],
+    yourStanding: "free",
+    ...extra
+  };
+}
+
+function props(extra: Partial<IRaidSealsProps> = {}): IRaidSealsProps {
+  return {
+    plan: plan([]),
+    characterName: "Me",
+    played: false,
+    standing: "in",
+    ...extra
+  };
+}
+
+describe("nightOf", () => {
+  test("is null unless signed up and placed", () => {
+    expect(nightOf(props({ standing: "ask" }))).toBeNull();
+    expect(nightOf(props({ plan: plan([], { players: [] }) }))).toBeNull();
+  });
+
+  test("tells a benched player they are on standby", () => {
+    const benched = plan([], {
+      bench: [{ id: "me", name: "Me", cls: "Mage" }]
+    });
+
+    expect(nightOf(props({ plan: benched }))).toBe("You are on standby");
+  });
+
+  test("describes the bosses played and sat out", () => {
+    expect(nightOf(props())).toBe("You play every boss as ranged");
+    expect(nightOf(props({ plan: plan(["out"]) }))).toBe(
+      "You sit out Ada, back on Bru"
+    );
+    expect(
+      nightOf(props({ plan: plan(["ranged", "ranged", "out", "out"]) }))
+    ).toBe("You sit out Cid and Dax");
+    expect(nightOf(props({ plan: plan(["out", "out", "out"]) }))).toBe(
+      "You sit out 3 of 4 bosses"
+    );
+  });
+});
+
+describe("sealsOf", () => {
+  test("shows time, spots, places and your night", () => {
+    const seals = sealsOf(props());
+
+    expect(seals.map((s) => s.key)).toEqual([
+      "time",
+      "spots",
+      "places",
+      "night"
+    ]);
+    expect(seals.map((s) => s.text)).toEqual([
+      "Time confirmed",
+      "1 of 2 spots filled",
+      "Places are not final yet",
+      "You play every boss as ranged"
+    ]);
+  });
+
+  test("words the places and shortage, and counts an overfull raid", () => {
+    const full = plan([], {
+      raid: {
+        ...raid,
+        size: 1,
+        settles: { date: "2026-12-27", time: "18:00" },
+        shortage: {
+          level: "critical",
+          summary: "short one tank",
+          decideBy: null,
+          proceeding: false
+        }
+      },
+      bench: [{ id: "b", name: "Bo", cls: "Rogue" }]
+    });
+    const seals = sealsOf(props({ plan: full, standing: "out" }));
+    const byKey = new Map(seals.map((s) => [s.key, s]));
+
+    expect(byKey.get("spots")?.text).toBe("2 signed up for 1 spots");
+    expect(byKey.get("places")?.text).toBe("Places are told Sun 27 Dec, 18:00");
+    expect(byKey.get("shortage")).toEqual({
+      key: "shortage",
+      className: "r",
+      text: "Short one tank"
+    });
+    expect(byKey.get("out")?.text).toBe("You said you can't make it");
+  });
+
+  test("says places are final once settled", () => {
+    const settled = plan([], { raid: { ...raid, settled: true } });
+    const places = sealsOf(props({ plan: settled })).find(
+      (s) => s.key === "places"
+    );
+
+    expect(places?.text).toBe("Places are final");
+  });
+
+  test("asks an unanswered player, but not after the raid", () => {
+    const proposed = plan([], { raid: { ...raid, status: "proposed" } });
+    const asked = sealsOf(props({ plan: proposed, standing: "ask" }));
+
+    expect(asked.map((s) => s.key)).toEqual(["time", "spots", "ask"]);
+    expect(asked[2]?.text).toBe("Your usual hours fit. Can you come?");
+    expect(
+      sealsOf(props({ standing: "ask", played: true })).map((s) => s.key)
+    ).toEqual(["time", "spots"]);
+  });
+
+  test("says signed up when there is no night to describe", () => {
+    const seals = sealsOf(
+      props({ plan: plan([], { players: [] }), played: true })
+    );
+
+    expect(seals.at(-1)?.text).toBe("You are signed up");
+  });
+});

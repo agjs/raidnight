@@ -1,0 +1,16 @@
+# TLS for the public host. cert-manager renews it and writes the raid-planner-tls secret the Ingress uses.
+# The issuer must exist before the first sync and its DNS credentials must see the zone of the host above.
+# letsencrypt-example is a placeholder: create a ClusterIssuer with that name (see docs/self-hosting/deploy.md).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: raid-planner-tls
+  namespace: raid-planner
+spec:
+  secretName: raid-planner-tls
+  issuerRef:
+    name: letsencrypt-example
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - raid-planner.example.com

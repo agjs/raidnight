@@ -1,0 +1,18 @@
+/**
+ * Canonical action names, `<area>.<past-tense-verb>`. Analytics and the admin view rely on this vocabulary;
+ * add a constant here before recording a new event.
+ */
+export const AUDIT_ACTIONS = {
+  BATTLENET_ACCOUNT_LINKED: "battlenet.account_linked",
+  COMMUNITY_UPDATED: "community.updated",
+  COMMUNITY_CLOSED: "community.closed",
+  COMMUNITY_CREATED: "community.created",
+  MEMBERSHIP_LEFT: "membership.left",
+  MEMBERSHIP_DEFAULT_PRESET_SET: "membership.default_preset_set",
+  LEAD_RAID_CANCELLED: "lead.raid_cancelled",
+  RAID_CANCELLED: "raid.cancelled",
+  RAID_LOG_LINKED: "raid.log_linked",
+  LOOT_REPLACEMENT_OFFERED: "loot.replacement_offered",
+  SALE_MARKED_SOLD: "sale.marked_sold",
+  AVAILABILITY_OVERRIDE_DELETED: "availability.override_deleted",
+} as const;

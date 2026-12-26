@@ -1,0 +1,3 @@
+local _, ns = ...
+-- ns.version = "0.0.1"
+ns.version = "1.2.3"

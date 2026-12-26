@@ -1,0 +1,48 @@
+local fixtures = require("fixtures")
+local mock = require("wow-mock")
+
+local shard = fixtures.link(17064, "Shard of the Scale")
+
+-- The whole addon with the sample plan, as the raid leader, with the shard in the loot window.
+---@param initial table?
+---@return FeaturesLootDesk
+local function start(initial)
+  local members = fixtures.members()
+  members[1].rank = 2
+  local setup = { members = members, loot = { shard } }
+  for key, value in pairs(initial or {}) do
+    setup[key] = value
+  end
+  mock.install(setup)
+  local ns = mock.loadToc("", "RaidNight")
+  ns.module("Features.PlanInUse").importText(ns.module("Core.Codec").pack(fixtures.rawPlan()))
+  mock.fire("LOOT_OPENED", false, false)
+  return ns.module("Features.LootDesk")
+end
+
+---@param initial table?
+---@return FeaturesLootDesk
+local function won(initial)
+  local Desk = start(initial)
+  Desk.start(17064)
+  mock.fire("CHAT_MSG_SYSTEM", "Vexa Nightbloom rolls 71 (1-100)")
+  Desk.finishNow()
+  return Desk
+end
+
+describe("handing out loot", function()
+  it("gives the item to the winner", function()
+    expect(won({ masterLooter = true }).give(17064)).toBe(true)
+    expect(mock.registry.given).toEqual({ { link = shard, to = "Vexa Nightbloom" } })
+  end)
+
+  it("says what to do when it cannot", function()
+    expect(select(2, start().give(17064))).toBe("Nobody has won that item yet.")
+    expect(select(2, won().give(17064))).toBe(
+      "Open the loot as master looter to hand it out, or trade it to Vexa Nightbloom."
+    )
+    local Desk = won({ masterLooter = true })
+    mock.state.loot = { fixtures.link(5, "Rag") }
+    expect(select(2, Desk.give(17064))).toBe("That item is no longer in the loot window.")
+  end)
+end)

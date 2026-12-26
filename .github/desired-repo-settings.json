@@ -1,0 +1,51 @@
+{
+  "description": "Desired GitHub settings for this repository (raid-planner). Applied by hand in the GitHub settings pages; the checklist is docs/maintainers/repository-settings.md. Nothing here is applied automatically.",
+  "security_and_analysis": {
+    "secret_scanning": "enabled",
+    "secret_scanning_push_protection": "enabled",
+    "dependabot_alerts": "enabled",
+    "dependabot_security_updates": "enabled",
+    "private_vulnerability_reporting": "enabled"
+  },
+  "merge": {
+    "delete_branch_on_merge": true,
+    "allow_squash_merge": true,
+    "allow_merge_commit": false,
+    "allow_rebase_merge": false,
+    "squash_merge_commit_title": "PR_TITLE"
+  },
+  "branch_protection_main": {
+    "required_status_check_contexts": [
+      "merge-gate"
+    ],
+    "required_approving_review_count": 1,
+    "require_code_owner_review": true,
+    "dismiss_stale_reviews": true,
+    "require_conversation_resolution": true,
+    "require_branches_up_to_date": true,
+    "required_linear_history": true,
+    "required_signatures": false,
+    "allow_force_pushes": false,
+    "allow_deletions": false
+  },
+  "tag_rulesets": {
+    "patterns": ["v*.*.*", "addon-v*.*.*"],
+    "allow_creations_by": "maintainer",
+    "allow_updates": false,
+    "allow_deletions": false,
+    "allow_force_pushes": false
+  },
+  "environments": {
+    "publish": {
+      "deployment_tag_patterns": ["v*.*.*", "addon-v*.*.*"],
+      "required_reviewers": ["maintainer"],
+      "prevent_self_review": false
+    }
+  },
+  "actions": {
+    "allowed_actions": "selected",
+    "sha_pinning_required": true,
+    "fork_pull_request_approval": "all_outside_collaborators",
+    "default_workflow_permissions": "read"
+  }
+}

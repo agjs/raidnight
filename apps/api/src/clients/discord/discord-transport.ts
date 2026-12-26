@@ -1,0 +1,25 @@
+// A failed call. status is the HTTP status; code is Discord's error code when it sends one.
+export class TransportError extends Error {
+  readonly status: number;
+  readonly code: number | undefined;
+
+  constructor(status: number, code: number | undefined, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+// Refused for good: the player blocked the bot, or no shared way to DM. Retrying cannot help.
+const BLOCKED_BY_USER = 403;
+const CANNOT_MESSAGE_USER = 50007;
+const CANNOT_SEND_TO_USER = 50278;
+
+export function isPermanent(err: unknown): boolean {
+  return (
+    err instanceof TransportError &&
+    (err.status === BLOCKED_BY_USER ||
+      err.code === CANNOT_MESSAGE_USER ||
+      err.code === CANNOT_SEND_TO_USER)
+  );
+}

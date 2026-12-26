@@ -1,0 +1,12 @@
+A sheet of nine painted emblem icons for the message cards of a fantasy raid-planning Discord bot.
+
+Layout: one square image, an exact 3 by 3 grid of equal square cells, no lines between cells. Each icon is one bold object or tiny scene centred in its cell, filling about 78% of the cell, with clear empty margin around it. Background of the whole image: flat solid colour #101012, nothing else: no frames, no circles, no tiles, no borders behind the icons.
+
+Style: match the brushwork, palette and light of the attached image (strictly a STYLE reference): small oil-painted emblems, warm lamp light from the upper left, rich brass, amber, teal and deep green, a soft warm glow around each object fading into the dark background, crisp readable silhouettes that still read at 64 pixels. Every icon in the same style, scale and lighting.
+
+The nine icons, row by row, left to right:
+Row 1: (1) an ancient stone crypt archway with a burning brass brazier in front and pale violet crystals growing from the stone. (2) a vast ancient tree on a mountain summit under a starry sky, its crown glowing softly. (3) the head and neck of a black dragon with ember-orange eyes, rising from a glowing volcanic cave.
+Row 2: (4) an open wooden treasure chest bound in brass, gold light spilling out, a sword hilt and a gem visible inside. (5) a brass hourglass with glowing amber sand beside a lit candle. (6) a war banner on a pole planted in the ground, plain deep-red cloth with no emblem, with a round shield leaning on it.
+Row 3: (7) a row of three hanging brass lanterns on a rope, two lit and one dark. (8) a black raven perched on a rolled parchment scroll sealed with red wax. (9) a brass war horn on a leather strap.
+
+Avoid: any text, letters, numbers or runes; any logo or watermark; any icon, emblem or creature design copied from an existing game; frames, borders, circles or squares behind the icons; grid lines; photographic rendering.

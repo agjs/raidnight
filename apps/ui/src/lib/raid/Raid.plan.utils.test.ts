@@ -1,0 +1,95 @@
+import { describe, expect, test } from "bun:test";
+
+import { toRaidPlan } from "@/lib/raid/Raid.plan.utils";
+import { raidInfoOf } from "@/lib/raid/Raid.server.utils";
+import type { IRaidDetailBody } from "@/lib/raid/Raid.types";
+
+const raid: IRaidDetailBody["raid"] = {
+  id: "r1",
+  key: "molten-core",
+  name: "Molten Core",
+  size: 40,
+  startsAt: "2026-01-05T19:00:00Z",
+  lengthHours: 3,
+  lengthKnown: true,
+  status: "confirmed",
+  leader: "Ada",
+  reserveLimit: 2,
+  settledAt: null,
+  canReopen: false,
+  shortage: null,
+  reservesLocked: false,
+  reservesLockOverride: null,
+  fill: { signed: 2, playing: 1, benched: 1, summary: "1 of 40" }
+};
+
+const tank = {
+  id: "ch1",
+  name: "Quill",
+  cls: "warrior",
+  protected: false,
+  pinned: true
+};
+
+const benched = {
+  id: "ch2",
+  name: "Bo",
+  cls: "mage",
+  protected: false,
+  pinned: false
+};
+
+const empty = { tank: [], healer: [], melee: [], ranged: [], out: [] };
+
+const boss = {
+  name: "Lucifron",
+  guide: null,
+  needs: { tank: 2, healer: 8, damage: 30 },
+  groups: [],
+  changes: []
+};
+
+describe("toRaidPlan", () => {
+  test("gives each player a place per boss and benches the never-playing", () => {
+    const plan = toRaidPlan(
+      {
+        raid,
+        bosses: [
+          {
+            ...boss,
+            position: 1,
+            lineup: { ...empty, out: [{ ...tank, pinned: false }, benched] }
+          },
+          {
+            ...boss,
+            position: 2,
+            lineup: { ...empty, tank: [tank], out: [benched] },
+            changes: [
+              {
+                id: "ch1",
+                name: "Quill",
+                kind: "in",
+                from: undefined,
+                to: undefined
+              }
+            ]
+          }
+        ],
+        holds: [],
+        requests: [],
+        me: { characterId: "ch1", standing: "in", picks: [], plan: {} }
+      },
+      raidInfoOf(raid, { guideUrl: null, requires: [] })
+    );
+
+    expect(plan.players).toHaveLength(1);
+    expect(plan.players[0]?.slots).toEqual(["out", "tank"]);
+    expect(plan.players[0]?.role).toBe("tank");
+    expect(plan.players[0]?.pinned).toEqual([false, true]);
+    expect(plan.players[0]?.isYou).toBe(true);
+    expect(plan.bench).toEqual([{ id: "ch2", name: "Bo", cls: "Mage" }]);
+    expect(plan.bosses[1]?.changes[0]?.text).toBe("comes in");
+    expect(plan.yourStanding).toBe("in");
+    expect(plan.fillSummary).toBe("1 of 40");
+  });
+});

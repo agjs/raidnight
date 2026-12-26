@@ -1,0 +1,169 @@
+/* Tailwind entry: the only stylesheet. Tokens are the app's look: warm charcoal page, ivory controls, brass
+   details, Manrope. Everything else is utilities in the components. */
+@layer theme, base, components, utilities;
+
+/* Preflight is not imported yet: the components were converted against the browser's default element margins.
+   Turning it on is a follow-up, checked by eye. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-page: #191918;
+  --color-panel: #22231f;
+  --color-card: #292925;
+  --color-card-raised: #30302c;
+  --color-tint: #373125;
+  --color-fg: #f5f2e9;
+  --color-fg-soft: #dedbd2;
+  --color-muted: #c2c0b7;
+  --color-dim: #8f8d84;
+  --color-ivory: #e8dfc9;
+  --color-ivory-hover: #fff5dc;
+  --color-ink: #26231d;
+  --color-brass: #d5b777;
+  --color-rule: #43433c;
+  --color-rule-strong: #79776c;
+  --color-hairline: #2e2e2a;
+  --color-ok: #8bd4bd;
+  --color-bad: #f09b82;
+  --color-warn: #dfba77;
+
+  --radius-app: 9px;
+
+  --font-sans: "Manrope Variable", Manrope, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Room for the scrollbar is always kept, so a page that gets shorter does not jump sideways. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-fg-soft);
+    font: 500 15px/1.5 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    padding-block: 0;
+    font-family: inherit;
+  }
+
+  b,
+  strong {
+    font-weight: 700;
+    color: var(--color-fg);
+  }
+
+  a {
+    color: var(--color-brass);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--color-fg);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    color: var(--color-fg);
+  }
+
+  h3 {
+    margin: 0;
+  }
+
+  /* No line of copy ends on one stray word. */
+  p,
+  li,
+  dd,
+  h1,
+  h2,
+  h3 {
+    text-wrap: pretty;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+  }
+}
+
+/* Keyframes named by `animate-[...]` utilities. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes raid-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 18px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cal-edit-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

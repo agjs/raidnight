@@ -1,0 +1,14 @@
+# Needs the `raid-planner` kubernetes auth role in Vault, bound to SA raid-planner:raid-planner,
+# with a policy that reads secret/data/raid-planner/* and secret/data/REPLACE-R2-VAULT-PATH (see vault-secrets.yaml).
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: raid-planner-vault-auth
+  namespace: raid-planner
+spec:
+  vaultConnectionRef: vault-connection
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    role: raid-planner
+    serviceAccount: raid-planner

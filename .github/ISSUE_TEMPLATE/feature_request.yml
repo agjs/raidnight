@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a change to what Raid Night does
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Raid Night is deliberately small. Say which decision the player is spared, or which problem it solves.
+        Read docs/agents/principles.md first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or missing today, and for whom?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should happen. A sketch or a link to a screen in the live app is welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
