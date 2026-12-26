@@ -1,7 +1,3 @@
----
-title: Quality gates
----
-
 # Quality gates
 
 Every change passes the gate for the part it touches. To run them all, from the repository root:

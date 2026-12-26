@@ -1,7 +1,3 @@
----
-title: Commits and PR titles
----
-
 # Commits and PR titles
 
 Use Conventional Commits. Every commit subject and PR title is:
@@ -9,7 +5,7 @@ Use Conventional Commits. Every commit subject and PR title is:
     <type>(<optional scope>)!?: <summary>
 
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style`, `revert`, `deps`.
-- At most 100 characters. Example: `fix(app): keep the session after refresh`.
+- At most 100 characters. Example: `fix(api): keep the session after refresh`.
 - Pull requests are squash-merged, so the PR title becomes the commit on `main`. Write it to read well
   in `git log`.
 - Git's own `fixup!`, `squash!`, `amend!`, merge and revert subjects are accepted.

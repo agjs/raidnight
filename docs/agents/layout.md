@@ -1,8 +1,6 @@
----
-title: Layout
----
-
 # Layout
+
+Where code, data and docs live in the repository.
 
 - `apps/api`, `apps/ui`: the product. One Bun service (`apps/api`: Elysia API, job runner, Discord bot) that also
   serves the web app (`apps/ui`: Vite, React, Tailwind 4). Postgres only. Run it with [running the app](running-the-app.md).

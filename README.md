@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://raidnight.party"><img src="https://img.shields.io/badge/raidnight.party-D4B36B?style=for-the-badge&logo=safari&logoColor=D4B36B&labelColor=090909" alt="raidnight.party"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-D4B36B?style=for-the-badge&logo=readthedocs&logoColor=D4B36B&labelColor=090909" alt="Docs"></a>
-  <a href="docs/addon/"><img src="https://img.shields.io/badge/Addon-D4B36B?style=for-the-badge&logo=lua&logoColor=D4B36B&labelColor=090909" alt="Addon"></a>
-  <a href="docs/self-hosting/"><img src="https://img.shields.io/badge/Self--hosting-D4B36B?style=for-the-badge&logo=docker&logoColor=D4B36B&labelColor=090909" alt="Self-hosting"></a>
+  <a href="docs/addon/README.md"><img src="https://img.shields.io/badge/Addon-D4B36B?style=for-the-badge&logo=lua&logoColor=D4B36B&labelColor=090909" alt="Addon"></a>
+  <a href="docs/self-hosting/README.md"><img src="https://img.shields.io/badge/Self--hosting-D4B36B?style=for-the-badge&logo=docker&logoColor=D4B36B&labelColor=090909" alt="Self-hosting"></a>
 </p>
 
 <p align="center">
@@ -20,30 +20,52 @@
 
 <p align="center"><sub>Fan-made, not affiliated with Blizzard.</sub></p>
 
-Raid Night is a raid planner for WoW: Forever communities. Players sign in with Discord and answer the bot's
-direct messages; the web app shows the detail: fair rosters with per-boss swaps and role changes, soft reserves,
-and the night's record. The in-game addon brings the plan into the game and sends the record back.
+Raid Night is a raid planner for WoW: Forever communities that raid without fixed nights. Players sign in with
+Discord and answer the bot's direct messages, the web app shows the detail, and the in-game addon brings the plan
+into the game and sends the night's record back.
 
 Live at [raidnight.party](https://raidnight.party).
 
 ## What it does
 
-- **Sign-in and messages.** Players sign in with Discord. The Discord bot sends them their raids and asks for their
-  availability in direct messages.
-- **Rosters.** The system builds a fair roster from availability and the player's standing, and leaders can swap
-  players per boss and change roles.
-- **Soft reserves.** Players reserve items for their raid; the leader sees them when loot drops.
-- **Groups for the raid.** Line-up groups are planned per boss and can take buffs into account.
-- **In-game addon.** The addon reads the plan, shows who is missing and who swaps, sorts the groups, runs loot rolls
-  and records attendance, loot and the game's meter totals for the site.
+| Area | What you get |
+| --- | --- |
+| **Sign-in and messages** | Players sign in with Discord. The bot sends each player their raids in direct messages and asks for their availability. |
+| **Raid times** | Players set their usual days and hours. The planner ranks the best start times for a raid and a leader confirms one. |
+| **Rosters** | A fair line-up for every boss, built from availability and each player's standing. Leaders can swap players and change roles per boss. |
+| **Groups** | In-game groups are suggested per boss and take party-wide buffs into account. A leader can move anyone. |
+| **Replacements** | When a player drops out, the best-ranked eligible players are offered the spot by direct message. |
+| **Loot** | Players reserve items for their raid, and a leader sees who reserved what when loot drops. |
+| **Attendance** | Players confirm after the raid, and a leader can mark or correct anyone. |
+| **In-game addon** | Shows the plan in game, sorts the groups, runs reserve rolls, and records attendance, boss fights and loot for the site. |
+
+Every automated decision records its reason, so a player can ask why and get a concrete answer. The full design is
+in [docs/product/design.md](docs/product/design.md).
 
 ## Quick start
 
-Requirements: [Bun](https://bun.sh) 1.4 and PostgreSQL 17 on your `PATH`.
+### With Docker Compose
+
+Docker is the only requirement. This starts the app and a PostgreSQL 17 database with sample data.
 
 ```sh
-cd app
+git clone https://github.com/agjs/raidnight.git
+cd raidnight/infra/compose
+cp .env.example .env
+docker compose up -d
+```
+
+The first start builds the image, which takes several minutes. Then open <http://localhost:8080>, choose
+**Sign in** and pick a sample player. The full guide is
+[docs/self-hosting/docker-compose.md](docs/self-hosting/docker-compose.md).
+
+### For development
+
+Requirements: [Bun](https://bun.sh) 1.4, and PostgreSQL 17 on your `PATH`. Run everything from the repository root.
+
+```sh
 bun install
+cp .env.example .env
 bun run db:init        # a local Postgres cluster on port 54329
 bun run db:migrate
 bun run db:seed        # raids, bosses, items and drops, from data/
@@ -52,51 +74,57 @@ bun run dev            # API on port 3000, API docs at /swagger
 bun run dev:web        # in another terminal: web app on port 5173
 ```
 
-The full steps are in [docs/development/running-the-app.md](docs/development/running-the-app.md).
+Open <http://localhost:5173> and sign in as one of the sample players. The full steps are in
+[docs/development/running-the-app.md](docs/development/running-the-app.md).
 
 ## Repository map
 
 | Path | What it holds |
 | --- | --- |
-| [`apps/api/`](apps/README.md) | The server: one Bun service (API, job runner, Discord bot) that also serves the built web app. Postgres only. |
-| [`apps/ui/`](apps/README.md) | The web app (Vite, React and Tailwind 4). |
-| [`apps/addon/`](apps/addon/README.md) | The in-game addon (Lua 5.1). `./check.sh` runs its checks. |
-| [`infra/`](infra/k8s/README.md) | `infra/compose/`: Docker Compose for one machine. `infra/k8s/`: Kubernetes manifests for a cluster. |
-| [`scripts/`](scripts/gate.sh) | `gate.sh` runs every check; `ci/` holds the git hook scripts. |
-| [`data/`](docs/maintainers/data.md) | Game data: the hand-kept raid list and the files built for the app's database. |
-| [`tools/`](docs/maintainers/tools.md) | The hand-run tools that refresh `data/` and make the painted art. |
-| [`docs/`](docs/README.md) | Everything written down: product, development, addon, self-hosting, and agent guides. |
-| [`.github/`](.github/) | Issue and pull request templates, CODEOWNERS, and the CI and release workflows. |
-| [`.claude/`](.claude/) | Skills for Claude Code, such as the raid art skill. |
+| [`apps/api/`](apps/api/README.md) | The server: one Bun service (API, job runner, Discord bot) that also serves the built web app. |
+| [`apps/ui/`](apps/ui/README.md) | The web app: Vite, React and Tailwind 4. |
+| [`apps/addon/`](apps/addon/README.md) | The in-game addon, in Lua 5.1. |
+| [`data/`](data/README.md) | Game data: the hand-kept raid list and the files the database is seeded from. |
+| [`docs/`](docs/README.md) | Everything written down: product, development, addon, self-hosting and agent guides. |
+| [`infra/`](infra/README.md) | Docker Compose for one machine, and Kubernetes manifests for a cluster. |
+| [`tools/`](tools/README.md) | Hand-run tools that refresh `data/` and prepare the painted art. |
+| [`scripts/`](scripts/README.md) | The gate that runs every check, the local database script and the git hook scripts. |
+
+The repository root is the Bun workspace: `package.json`, `bun.lock`, `.env.example` and the `Dockerfile` live there.
 
 ## Quality gates
 
-Every change should pass the gates for the area it touches. The full list is in
+Every change passes the gate for the part it touches. The full list is in
 [docs/development/quality-gates.md](docs/development/quality-gates.md).
 
-- **Everything:** `sh scripts/gate.sh` from the repository root.
-- **App:** `bun run validate` in `apps/api` and in `apps/ui`.
-- **Addon:** `cd apps/addon && ./check.sh` runs formatting, lint, types, the repository rules, tests and the package build.
-
-Commit messages and PR titles follow Conventional Commits; see [docs/agents/commits.md](docs/agents/commits.md).
+| Part | Command |
+| --- | --- |
+| Everything | `sh scripts/gate.sh` |
+| Server | `bun run --cwd apps/api validate` |
+| Web app | `bun run --cwd apps/ui validate` |
+| Addon | `cd apps/addon && ./check.sh` |
 
 ## Self-hosting
 
-The app is one container image and needs one Postgres database. On one machine, use Docker Compose:
-[docs/self-hosting/docker-compose.md](docs/self-hosting/docker-compose.md). On a Kubernetes cluster:
-[docs/self-hosting/deploy.md](docs/self-hosting/deploy.md). Outside services are optional and listed in
-[docs/self-hosting/integrations.md](docs/self-hosting/integrations.md).
+Raid Night is one container image and one PostgreSQL database. Outside services are optional.
+
+| You have | Guide |
+| --- | --- |
+| One machine | [Docker Compose](docs/self-hosting/docker-compose.md) |
+| A Kubernetes cluster | [Kubernetes](docs/self-hosting/deploy.md) |
+| Keys for Battle.net, Warcraft Logs or a reading model | [Outside services](docs/self-hosting/integrations.md) |
 
 ## Documentation
 
-Start at [docs/README.md](docs/README.md). The product design is in [docs/product/design.md](docs/product/design.md).
-For agents and contributors, [AGENTS.md](AGENTS.md) indexes the guides.
+Start at [docs/README.md](docs/README.md), which lists every guide by task. Agents start at
+[AGENTS.md](AGENTS.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through [SECURITY.md](SECURITY.md).
+Contributions are welcome, with or without code: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
-## License
+## Licence
 
 [MIT](LICENSE).
 

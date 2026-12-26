@@ -1,8 +1,11 @@
 # Install and commands
 
+How to install the Raid Night addon, and every `/rn` command.
+
 ## Install
 
-1. Download `RaidNight.zip`.
+1. Download `RaidNight.zip` from the latest addon release on the
+   [releases page](https://github.com/agjs/raidnight/releases).
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`. You should get `...\AddOns\RaidNight\RaidNight.toc`.
 3. Restart the game. It finds new addons only when it starts.
 4. Type `/rn check` in chat. It lists what this game client lets the addon do.

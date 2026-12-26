@@ -1,8 +1,6 @@
----
-title: Principles
----
-
 # Principles
+
+The few rules behind every product decision.
 
 - **Own the data.** The app reads loot, raids and players from our own database. Outside sources are
   used only by the tools in `tools/`, run by hand, to refresh the files in `data/`.

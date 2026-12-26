@@ -1,5 +1,7 @@
 # Developing the addon
 
+The commands, the tools to install, and how the checks keep the addon honest.
+
 ```sh
 cd apps/addon
 ./check.sh                         # format, lint, types, repo rules, tests, release tools, package: what CI runs

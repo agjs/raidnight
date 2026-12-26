@@ -7,8 +7,8 @@ body:
       value: |
         Thank you for sharing an idea. You do not need to know how the code works.
         Describe what you were trying to do, in your own words. An AI assistant can fill this in for you from
-        a description: see docs/contributing/README.md.
-        Do not paste passwords, tokens or other secrets here. Security problems: see SECURITY.md instead.
+        a description: see [contributing with an AI assistant](https://github.com/agjs/raidnight/blob/main/docs/contributing/README.md).
+        Do not paste passwords, tokens or other secrets here. For a security problem, follow [SECURITY.md](https://github.com/agjs/raidnight/blob/main/SECURITY.md) instead.
 
   - type: textarea
     id: trying

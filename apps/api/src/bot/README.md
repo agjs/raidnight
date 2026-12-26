@@ -1,30 +1,51 @@
 # Discord bot
 
-A user-installed Discord app. It works in the bot's DM with each player: no server is needed.
+A user-installed Discord app that works in its direct messages with each player. No Discord server is needed.
+
+It starts with the server when `DISCORD_BOT_TOKEN` is set. Without the token the server runs without the bot.
 Nothing here has been run against Discord yet; the tests use the recording fake (`discord-fake-transport.ts`).
 
 ## Layout
 
-- `../clients/discord/`: `discord-transport.ts` is the interface for everything the bot does to Discord, and the
-  message shape. `discord-client.ts` is the real REST client (no dependencies). `discord-gateway.ts` is the WebSocket
-  for button presses, slash commands and typed DMs. `discord-fake-transport.ts` is the recording fake the tests use.
-- `core/`: `inbound.ts` turns gateway events into the bot's shape; `bot.ts` takes one inbound event and gives one
-  reply; `start.ts` is started from `src/index.ts` only when `DISCORD_BOT_TOKEN` is set.
-- `commands/`: the list of slash commands. `handlers/`: slash commands and button presses.
-- `messages/`: pure builders (text and buttons). `data/`: the only reads from the database here, one file per
-  kind of read.
-- `compose/`: one outbox row to one message, one composer per kind. `outbox/`: delivery (claims with a lease,
-  quiet hours, retries, permanent failures, offer expiry, raid cards).
-- `reading/`: the model step for typed text (prompt, schema, validation, OpenRouter adapter, limits). Without a
-  model key the bot offers buttons only.
-- `../../scripts/discord/discord-register.ts`: `bun run bot:register` (in `apps/api`) registers the slash commands
-  (user-install, DM contexts).
+| Path | What it holds |
+| --- | --- |
+| `core/` | `inbound.ts` turns gateway events into the bot's shape, `bot.ts` takes one inbound event and gives one reply, `start.ts` starts the bot from `src/index.ts`. |
+| `commands/` | The list of slash commands. |
+| `handlers/` | What each slash command and button press does. |
+| `messages/` | Pure builders for text and buttons. |
+| `data/` | The only database reads in the bot, one file per kind of read. |
+| `compose/` | Turns one outbox row into one message, with one composer per kind. |
+| `outbox/` | Delivery: claims with a lease, quiet hours, retries, permanent failures, offer expiry, raid cards. |
+| `reading/` | The model step for typed text: prompt, schema, validation, the OpenRouter adapter, limits. Without a model key the bot offers buttons only. |
+
+The Discord client itself is in `src/clients/discord/`:
+
+| File | What it is |
+| --- | --- |
+| `discord-transport.ts` | The interface for everything the bot does to Discord, and the message shape. |
+| `discord-client.ts` | The real REST client, with no dependencies. |
+| `discord-gateway.ts` | The WebSocket for button presses, slash commands and typed messages. |
+| `discord-fake-transport.ts` | The recording fake the tests use. |
+
+## Register the slash commands
+
+Run this once from `apps/api`, after the token is set. It registers the commands for user install and direct messages.
+
+```sh
+bun run bot:register
+```
 
 ## Rules that matter
 
-- The player is always the one who pressed: resolved from the Discord user id. A `custom_id` only
+- **The player is always the one who pressed.** They are resolved from the Discord user id. A `custom_id` only
   names the action and its arguments. Unknown users get a sign-in reply.
-- Buttons and commands call the same services as the HTTP routes (`api/standing`, `api/loot`,
-  `api/attendance`, `api/availability`).
-- Quiet hours (22:00 to 08:00 in the player's zone) defer messages, except a replacement offer for a
-  raid that starts the same local day.
+- **One set of services.** Buttons and commands call the same services as the HTTP routes (`api/standing`,
+  `api/loot`, `api/attendance`, `api/availability`).
+- **Quiet hours.** Messages wait between 22:00 and 08:00 in the player's time zone, except a replacement offer for
+  a raid that starts the same local day.
+
+## See also
+
+- [The server](../../README.md)
+- [Outside services](../../../../docs/self-hosting/integrations.md), for the reading model
+- [How the planner works](../../../../docs/product/design.md)

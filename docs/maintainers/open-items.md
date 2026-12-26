@@ -1,7 +1,3 @@
----
-title: Open items
----
-
 # Open items
 
 Bugs and gaps found during the server rework and the gate work. Each one is known, is not fixed in the rework, and

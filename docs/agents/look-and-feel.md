@@ -1,8 +1,6 @@
----
-title: Look and feel
----
-
 # Look and feel
+
+The rules every screen follows: colours, type, art and layout.
 
 - Warm charcoal page, ivory buttons, brass details, one sans-serif (Manrope).
 - One painted illustration as the heading of each main page (`PageHero`). It sits on the right, fades

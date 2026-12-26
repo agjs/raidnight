@@ -1,5 +1,7 @@
 # What the addon does
 
+What the addon does before, during and after a raid, and what it leaves alone.
+
 **Before the raid.** On the raid's page a leader or helper presses **Addon**, then **Copy the plan for the addon**.
 In game, `/rn plan`, paste, **Read the plan**. The leader's addon sends the plan to every raid member who has the
 addon, so nobody else pastes anything.

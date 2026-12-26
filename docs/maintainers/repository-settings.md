@@ -73,7 +73,7 @@ Settings, then **Advanced Security** (or **Code security**).
 
 ## Packages
 
-19. **GHCR package `raid-planner`**, once the first release is pushed: under the package settings, link it to this
+19. **GHCR package `raidnight`**, once the first release is pushed: under the package settings, link it to this
     repository and set its visibility. **Decide:** public (anyone can pull the image; the deploy overlay needs no pull secret) or private.
     Public is what a self-hosting reader needs.
 

@@ -1,8 +1,6 @@
----
-title: The addon
----
-
 # The addon
+
+The overview for work in `apps/addon/`, and the index of the addon guides.
 
 - `apps/addon/` is the in-game addon (Lua) that brings a raid's plan into WoW and the night's record back.
   For players and developers, see [docs/addon/](../addon/README.md).

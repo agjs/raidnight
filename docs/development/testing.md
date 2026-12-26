@@ -1,5 +1,7 @@
 # Testing the app
 
+The test commands for the server and the web app, and what the tests cover.
+
 From the repository root, after `bun install`:
 
 - `bun run test`: the server's domain engines and API tests, against the `raidplanner_test` database (port 54329).
