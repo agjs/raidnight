@@ -255,7 +255,7 @@ jobs:
         env:
           # Passed through the environment, never interpolated into the script.
           TITLE: ${{ github.event.pull_request.title }}
-        run: sh scripts/ci/check-commit-title.sh "$TITLE"
+        run: bash scripts/ci/check-commit-title.sh "$TITLE"
 
   # The one check that merges wait for. It fails when any job above failed or was cancelled. A job skipped by its
   # condition (the pull-request-only checks on a push) is accepted.
