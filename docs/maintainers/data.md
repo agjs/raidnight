@@ -1,8 +1,6 @@
----
-title: Data
----
-
 # Data
+
+What each file in `data/` is, and which ones are built and never edited.
 
 - `data/raids.json`: hand-kept list of supported raids, sizes and boss order. Edit by hand.
 - `data/raw/`: fetched source pages, kept locally and git-ignored. Never edit; re-fetch with the tools.

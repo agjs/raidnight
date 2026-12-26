@@ -1,5 +1,7 @@
 # Code rules
 
+The rules every Lua file in `apps/addon/` follows. The checks enforce most of them.
+
 ## One adapter for the game
 
 Only `Services/Api/*.lua` may use game globals. A few plumbing files may too, each for its own job, and

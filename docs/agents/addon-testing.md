@@ -1,5 +1,7 @@
 # Testing
 
+How the addon is tested without the game: the runner, the mock client and the scenarios.
+
 ## Runner
 
 `luajit tools/test.lua` runs every `*.test.lua` under `Core/`, `Services/`, `Features/`, `UI/`, `Commands/` and `Scenarios/`. A filter keeps only the paths that contain its text:

@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   analysis:
+    # Scorecard reads public repository data; it cannot run on a private one.
+    if: github.event.repository.visibility == 'public'
     name: scorecard analysis
     runs-on: ubuntu-24.04
     timeout-minutes: 15

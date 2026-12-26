@@ -4,7 +4,8 @@
 
 ## Area
 
-- [ ] `apps/api/` or `apps/ui/`
+- [ ] `apps/api/`
+- [ ] `apps/ui/`
 - [ ] `apps/addon/`
 - [ ] `infra/`
 - [ ] `data/` or `tools/`
@@ -12,8 +13,8 @@
 
 ## Checklist
 
-- [ ] The title follows Conventional Commits, for example `fix(app): keep the session after refresh`.
-- [ ] The gates for the area I changed pass locally (see `docs/development/quality-gates.md`).
+- [ ] The title follows Conventional Commits, for example `fix(api): keep the session after refresh`.
+- [ ] The gates for the area I changed pass locally (see [quality gates](https://github.com/agjs/raidnight/blob/main/docs/development/quality-gates.md)).
 - [ ] Tests cover the changed behaviour.
 - [ ] No secrets, personal data, or local paths are in the diff.
 - [ ] Docs and the lint configuration agree with the change.

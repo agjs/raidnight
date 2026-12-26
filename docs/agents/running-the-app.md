@@ -1,8 +1,6 @@
----
-title: Running the app
----
-
 # Running the app
+
+What an agent must know before running or changing `apps/api/` or `apps/ui/`.
 
 - Setup, commands and the local database are in [running the app](../development/running-the-app.md).
 - The local Postgres runs on port **54329**. Never use port 5432: it may belong to another service on

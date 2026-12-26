@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Raid Night is deliberately small. Say which decision the player is spared, or which problem it solves.
-        Read docs/agents/principles.md first.
+        Read the [principles](https://github.com/agjs/raidnight/blob/main/docs/agents/principles.md) first.
 
   - type: textarea
     id: problem

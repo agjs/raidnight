@@ -1,8 +1,6 @@
----
-title: Tools
----
-
 # Tools
+
+The hand-run tools in `tools/`: what each one builds and how to run it.
 
 - `python3 tools/loot.py all` fetches, builds and checks the loot data (standard library only).
   `check` exits 1 on a real problem and prints notes for known gaps.

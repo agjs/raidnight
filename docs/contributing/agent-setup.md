@@ -112,14 +112,14 @@ Use the GitHub CLI if it is signed in. It creates the person's fork and clones i
 
 ```sh
 gh repo fork agjs/raidnight --clone --remote
-cd raid-planner
+cd raidnight
 ```
 
 Otherwise clone the maintainer's repository (enough for trying the app):
 
 ```sh
 git clone https://github.com/agjs/raidnight.git
-cd raid-planner
+cd raidnight
 ```
 
 To send a change later, the person needs a fork. Ask them to open https://github.com/agjs/raidnight in their
@@ -193,7 +193,7 @@ Only do this when the person has described a change.
    instead.
 6. **Commit.** Stage only the files you changed by name, never `git add .` without checking. Check `git status` first and
    never stage `.env`. Write the message yourself in Conventional Commits form, `type(area): summary`, for example
-   `fix(app): keep the sign-in after a page refresh` or `docs(contributing): explain the first setup`. Types are listed in
+   `fix(ui): keep the sign-in after a page refresh` or `docs(contributing): explain the first setup`. Types are listed in
    `docs/agents/commits.md`. Keep it under 100 characters.
 7. **Push to the fork.** `git push -u origin <branch>`. This pushes to the person's fork only.
 8. **Open the pull request** from their fork into the maintainer's repository:

@@ -1,14 +1,16 @@
 # Images for the CurseForge page
 
+The logo, the gallery header and three design previews for the addon's CurseForge project, RaidNight.party.
+
 ## What is here
 
 | File | Size | Use |
 | --- | --- | --- |
-| `icon-400.png` | 400 x 400 | the project logo: the raven mark on charcoal |
-| `header-1280x720.png` | 1280 x 720 | the first image of the gallery, made from `docs/assets/social-preview.png` (scaled to 720 high, sides trimmed) |
-| `preview-1-plan.png` | 1280 x 720 | design preview: no plan yet, the paste box, the Raid tab |
-| `preview-2-loot.png` | 1280 x 720 | design preview: the Loot tab during and after a roll, and the raid chat lines |
-| `preview-3-report.png` | 1280 x 720 | design preview: the Report tab, the report to copy, `/rn help` |
+| `icon-400.png` | 400 x 400 | The project logo: the raven mark on charcoal. |
+| `header-1280x720.png` | 1280 x 720 | The first image of the gallery, made from `docs/assets/social-preview.png` (scaled to 720 high, sides trimmed). |
+| `preview-1-plan.png` | 1280 x 720 | Design preview: no plan yet, the paste box, the Raid tab. |
+| `preview-2-loot.png` | 1280 x 720 | Design preview: the Loot tab during and after a roll, and the raid chat lines. |
+| `preview-3-report.png` | 1280 x 720 | Design preview: the Report tab, the report to copy, `/rn help`. |
 
 All of it is our own brand art or drawn from the addon's own texts. Nothing comes from the game.
 

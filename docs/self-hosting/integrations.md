@@ -16,7 +16,7 @@ for example `bun --env-file=../../.env src/index.ts` from `apps/api`.
 - Runs when a character is saved, and weekly (`blizzard-sweep`, booked at start-up only when the keys exist). Equipped
   items go to `character_equipment` (every row) and matched ones to `character_items`. Gear score comes from those items
   through `apps/api/src/lib/gear/gear.ts`.
-- Check (read only): `cd app && bun run blizzard:check <us|eu|kr|tw> <first-name> <surname>`.
+- Check (read only): `bun run blizzard:check <us|eu|kr|tw> <first-name> <surname>`, from the repository root.
 - To prove with keys: the namespace and paths, the equipment JSON shape, that item ids match our `items.id` (the check
   prints the unmatched count), the rate limit, and whether the terms allow keeping character data.
 
@@ -34,7 +34,7 @@ for example `bun --env-file=../../.env src/index.ts` from `apps/api`.
   `log_results`. Attendance is inserted only where a player appears in the log and no attendance row exists, so a
   leader's or a player's own mark is never overwritten.
 - The "results in logs" factor is the average boss rank over the last six weeks, 0 to 1 (`logsFactor`).
-- Check (read only): `cd app && bun run wcl:check <report-code>`.
+- Check (read only): `bun run wcl:check <report-code>`, from the repository root.
 - To prove with keys: the host and token path, the GraphQL query shapes, the rankings JSON layout (a guess today),
   that players are matched by first name (matching also accepts "First Surname" and "First-Surname"), the server slug
   and region, whether rankings are served at all, the points budget, and the terms for storing rankings.
