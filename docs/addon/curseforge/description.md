@@ -54,6 +54,12 @@ Addons cannot reach the internet, so the plan travels as text that you copy and 
 
 `/raidnight` works in place of `/rn`.
 
+## Open source
+
+Raid Night is open source under the MIT licence: the addon, the website and the Discord bot are all in one public
+repository, [github.com/agjs/raidnight](https://github.com/agjs/raidnight). You can read every line, report a problem,
+suggest an idea or host the whole thing for your own community.
+
 ## What it never does
 
 - **It does not play for you.** It casts nothing, targets nothing and makes no decision in a fight. Inviting, sorting
@@ -110,7 +116,7 @@ Type `/rn check`. It lists what the game client lets the addon do. Include that 
 ## Links
 
 - The site: [raidnight.party](https://raidnight.party)
-- Source code and issues: `https://github.com/<owner>/<repo>`
+- Source code and issues: [github.com/agjs/raidnight](https://github.com/agjs/raidnight)
 
 Raid Night is fan-made. It is not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a
 trademark of Blizzard Entertainment, Inc.
