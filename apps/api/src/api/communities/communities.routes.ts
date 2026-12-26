@@ -1,0 +1,154 @@
+import { Elysia, t } from "elysia";
+import { communityAdminRoutes } from "./communities-admin.routes";
+import { joinWithInvite } from "./communities-invites.service";
+import { askToJoin } from "./communities-join-requests.service";
+import {
+  communityPage,
+  listedCommunities,
+  myCommunityCards,
+} from "./communities-cards.service";
+import {
+  communityById,
+  createCommunity,
+  raidWhere,
+} from "./communities.service";
+import {
+  AskToJoinBody,
+  CommunityCard,
+  CommunityRules,
+  CreatedCommunity,
+  CreatedRequest,
+  CreateCommunityBody,
+  ErrorBody,
+  JoinCodeParams,
+  JoinedCommunity,
+  MyCommunityCard,
+  RaidWhere,
+  SLUG,
+} from "./communities.schemas";
+import { ApiErrors } from "../../lib/errors";
+import { ROLE } from "../../lib/membership/membership-roles.constants";
+import { UUID } from "../../lib/ids/uuid";
+import {
+  requireRole,
+  requireUser,
+  viewerPlugin,
+} from "../../middleware/viewer";
+
+const TAG = "Communities";
+
+// Any signed-in person reaches these: the person is taken from the session before each handler runs.
+const signedInRoutes = new Elysia()
+  .use(viewerPlugin)
+  .resolve(({ viewer }) => ({ user: requireUser(viewer) }))
+  .get("/communities/mine", async ({ user }) => myCommunityCards(user.id), {
+    response: { 200: t.Array(MyCommunityCard), 401: ErrorBody },
+    detail: { tags: [TAG] },
+  })
+  .get("/communities", async ({ user }) => listedCommunities(user.id), {
+    response: { 200: t.Array(CommunityCard), 401: ErrorBody },
+    detail: { tags: [TAG] },
+  })
+  .post(
+    "/communities",
+    async ({ user, body }) => createCommunity(user.id, body.name),
+    {
+      body: CreateCommunityBody,
+      response: {
+        200: CreatedCommunity,
+        400: ErrorBody,
+        401: ErrorBody,
+        409: ErrorBody,
+      },
+      detail: { tags: [TAG] },
+    }
+  )
+  .get(
+    "/communities/:slug",
+    async ({ user, params }) => communityPage(params.slug, user.id),
+    {
+      params: SLUG,
+      response: { 200: CommunityCard, 401: ErrorBody, 404: ErrorBody },
+      detail: { tags: [TAG] },
+    }
+  )
+  .post(
+    "/communities/:slug/requests",
+    async ({ user, params, body }) =>
+      askToJoin(
+        params.slug,
+        { id: user.id, displayName: user.displayName },
+        body?.message
+      ),
+    {
+      params: SLUG,
+      body: AskToJoinBody,
+      response: {
+        200: CreatedRequest,
+        401: ErrorBody,
+        404: ErrorBody,
+        409: ErrorBody,
+      },
+      detail: { tags: [TAG] },
+    }
+  )
+  // A signed-in person opens an invite link: they join its community.
+  .post(
+    "/join/:code",
+    async ({ user, params }) => {
+      const joined = await joinWithInvite(user.id, params.code);
+
+      if (!joined) {
+        throw ApiErrors.notFound("this invite link does not work any more");
+      }
+
+      return joined;
+    },
+    {
+      params: JoinCodeParams,
+      response: { 200: JoinedCommunity, 401: ErrorBody, 404: ErrorBody },
+      detail: { tags: [TAG] },
+    }
+  )
+  // Where a raid lives, for links that only carry its id (the bot's messages). Members of its community only.
+  .get(
+    "/raids/:id/where",
+    async ({ user, params }) => raidWhere(user.id, params.id),
+    {
+      params: t.Object({ id: UUID }),
+      response: { 200: RaidWhere, 401: ErrorBody, 404: ErrorBody },
+      detail: { tags: [TAG] },
+    }
+  );
+
+// Routes any signed-in person, or a member of the community, can reach. Admin and platform routes sit in communities-admin.routes.ts.
+export const communityRoutes = new Elysia({
+  name: "communityRoutes",
+  prefix: "/api",
+})
+  .use(viewerPlugin)
+  .use(communityAdminRoutes)
+  // The community's rules: every member reads them, an admin writes them.
+  .get(
+    "/community/rules",
+    async ({ viewer }) => {
+      const member = requireRole(viewer, ROLE.member);
+      const community = await communityById(member.communityId);
+
+      return {
+        rules: community.rules ?? null,
+        updatedAt: community.rulesUpdatedAt?.toISOString() ?? null,
+      };
+    },
+    {
+      response: {
+        200: CommunityRules,
+        401: ErrorBody,
+        403: ErrorBody,
+        404: ErrorBody,
+      },
+      detail: { tags: [TAG] },
+    }
+  )
+  // Signed in only from here on: the person is taken from the session before each handler runs.
+  .use(signedInRoutes);

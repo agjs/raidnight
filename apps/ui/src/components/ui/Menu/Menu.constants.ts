@@ -1,0 +1,12 @@
+import { cva } from "class-variance-authority";
+
+/** A filled panel holding a list of actions (`Row variant='menu'`). `floating` is the one that opens over the page. */
+export const menuVariants = cva("rounded-[12px] bg-panel p-1.5 text-left", {
+  variants: {
+    floating: {
+      true: "border border-rule shadow-[0_12px_32px_rgba(0,0,0,.45)]",
+      false: ""
+    }
+  },
+  defaultVariants: { floating: false }
+});

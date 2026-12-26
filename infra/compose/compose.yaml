@@ -1,0 +1,71 @@
+# Raid Night on one machine with Docker Compose: the app and its Postgres database.
+# Setup: docs/self-hosting/docker-compose.md. Settings: infra/compose/.env.example (copy it to .env first).
+# No secrets live in this file; they come from .env, which is git-ignored.
+name: raidnight
+
+x-app: &app
+  build:
+    # The build needs the whole repository (the game data is copied in), so the context is the repo root.
+    context: ../..
+    dockerfile: Dockerfile
+  image: ${RAIDNIGHT_IMAGE:-raidnight-local:latest}
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    # Overrides .env: the app always reaches its database through the stack's own network.
+    DATABASE_URL: postgres://raidplanner:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/compose/.env (copy .env.example first)}@postgres:5432/raidplanner
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    # PostgreSQL version: change it only here. Pinned by digest; to move to a new version, look up the new tag's
+    # digest, change this line, and test the stack. A different major version needs a data upgrade first (see the guide).
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: raidplanner
+      POSTGRES_DB: raidplanner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/compose/.env (copy .env.example first)}
+    volumes:
+      # PostgreSQL 17 images keep data under this path. From 18 the path is /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql/data
+    # No "ports:" here: the database is reachable only from the app container. compose.dev.yaml exposes it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raidplanner -d raidplanner"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  app:
+    <<: *app
+    ports:
+      - "${RAIDNIGHT_HOST_PORT:-8080}:3000"
+    healthcheck:
+      # The image has no curl or wget; Bun is always there.
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      # The first start runs the database migrations and loads the game data.
+      start_period: 60s
+
+  # Runs once after the app is healthy. In Try it mode (NODE_ENV=development) it loads the sample community
+  # and its sample players, so the sample sign-in has people to sign in as. In production it does nothing.
+  sample-data:
+    <<: *app
+    restart: "no"
+    depends_on:
+      app:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - 'if [ "$${NODE_ENV}" = "production" ]; then echo "NODE_ENV=production: no sample data is loaded."; exit 0; fi; exec bun apps/api/src/clients/postgres/dev-seed.ts'
+
+volumes:
+  postgres-data:

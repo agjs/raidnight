@@ -1,0 +1,12 @@
+A sheet of nine game class emblems for a dark, minimal app interface.
+
+Layout: one square image, an exact 3 by 3 grid of equal square cells, no lines between cells. Each emblem is centred in its cell with generous empty margin around it (the emblem fills about 60% of the cell). Background of the whole image: flat solid colour #191918, nothing else.
+
+Style: flat, modern, minimal emblem. Each emblem is a single bold silhouette in ONE flat colour (given below) with at most a slightly darker shade of the same colour for one inner detail. Thick simple shapes that stay readable at 32 pixels. No outlines, no gradients, no glow, no shadows, no texture, no circles or shields behind the emblem, no frames.
+
+The nine emblems, row by row, left to right:
+Row 1: (1) two crossed battle axes, colour #C79C6E. (2) a war hammer with three short rays above it, colour #F58CBA. (3) a drawn bow with an arrow, colour #ABD473.
+Row 2: (4) two crossed daggers, colour #FFF569. (5) a tall staff topped with a radiant sun disc, colour #FFFFFF. (6) a carved totem pole with a lightning bolt beside it, colour #2F8BEA.
+Row 3: (7) a faceted crystal with a four-point star spark, colour #69CCF0. (8) a horned skull with a small flame above it, colour #9482C9. (9) a bear paw print with a leaf as its centre pad, colour #FF7D0A.
+
+Avoid: any text, letters, numbers or runes; any logo or watermark; any emblem, icon or symbol copied from an existing game; photographic or painted rendering; perspective; borders.

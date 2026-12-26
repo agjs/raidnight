@@ -1,0 +1,79 @@
+-- Plan: the raid as the site planned it (players, who plays each boss, reserves, held items). Pure.
+--
+-- A plan arrives as text from the raid's page or from the raid leader's addon. Nothing in it is trusted:
+-- `Plan.read` checks every field and builds a clean copy, so the rest of the addon never meets a surprise.
+--
+--   { v = 1, kind = "plan", made = <unix time>,
+--     raid = { id, name, key, at = <unix time>, size, community },
+--     players = { { id, n = first name, s = surname, c = "WARRIOR", r = "tank", b = true when benched }, ... },
+--     bosses = { { p = position, n = name, a = { other names }, ["in"] = { player numbers },
+--                  g = { { player numbers of group 1 }, { of group 2 }, ... } or nothing }, ... },
+--     reserves = { { i = item id, n = item name, p = { player numbers } }, ... },
+--     holds = { { i = item id, n = item name, p = player number }, ... },
+--     sales = { { i = item id, n = item name, g = price in gold }, ... } }   items the raid sells: no roll
+
+---@class RaidNightPlan
+---@field v number
+---@field kind "plan"
+---@field made number
+---@field raid RaidNightPlanRaid
+---@field players RaidNightPlanPlayer[]
+---@field bosses RaidNightPlanBoss[]
+---@field reserves RaidNightPlanReserve[]
+---@field holds RaidNightPlanHold[]
+---@field sales RaidNightPlanSale[]
+
+---@alias RaidNightRole "tank"|"healer"|"melee"|"ranged"
+
+---@class RaidNightPlanReserve
+---@field i integer
+---@field n string
+---@field p integer[]
+
+---@class RaidNightPlanHold
+---@field i integer
+---@field n string
+---@field p integer
+
+---@class RaidNightPlanSale
+---@field i integer
+---@field n string
+---@field g integer
+
+-- the lookups Plan.index builds for one plan
+---@class RaidNightPlanIndex
+---@field byFull table<string, integer>
+---@field byFirst table<string, integer>
+---@field reserves table<integer, RaidNightPlanReserve>
+---@field holds table<integer, RaidNightPlanHold>
+---@field sales table<integer, RaidNightPlanSale>
+---@field bossByName table<string, integer>
+
+-- what the plan says about one item (Plan.item)
+---@class RaidNightPlanItem
+---@field reserved RaidNightPlanPlayer[]
+---@field heldFor RaidNightPlanPlayer?
+---@field price integer?
+
+---@class RaidNightPlanRaid
+---@field id string
+---@field name string
+---@field key string?
+---@field at number?
+---@field size number?
+---@field community string?
+
+---@class RaidNightPlanPlayer
+---@field id string?
+---@field n string
+---@field s string?
+---@field c string?
+---@field r RaidNightRole?
+---@field b true?
+
+---@class RaidNightPlanBoss
+---@field p number
+---@field n string
+---@field a string[]
+---@field in number[]
+---@field g number[][]?

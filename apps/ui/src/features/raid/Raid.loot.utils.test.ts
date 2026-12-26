@@ -1,0 +1,175 @@
+import { describe, expect, test } from "bun:test";
+
+import { lockActionOf, toRaidLoot } from "@/features/raid/Raid.loot.utils";
+import type { IRaidLootBody } from "@/features/raid/Raid.types";
+
+type Item = IRaidLootBody["items"][number];
+
+const item = (over: Partial<Item>): Item => ({
+  id: 1,
+  name: "Warglaive",
+  quality: "legendary",
+  slot: "Main Hand",
+  category: "Weapon",
+  link: null,
+  wearing: false,
+  reservedByMe: false,
+  type: "Sword",
+  ilvl: 156,
+  classes: ["warrior", "rogue"],
+  bind: "BoP",
+  setName: null,
+  stats: { Agility: 22 },
+  level: 70,
+  icon: null,
+  onlyClasses: null,
+  uniqueEquipped: null,
+  canUse: true,
+  score: 40,
+  tag: null,
+  best: false,
+  bestInSlot: false,
+  bossPosition: 1,
+  bossName: "Gatekeeper",
+  reservedBy: [],
+  hold: null,
+  sale: null,
+  ...over
+});
+
+const loot = (items: Item[]): Parameters<typeof toRaidLoot>[1] => ({
+  items,
+  bestInSlot: { total: 17, inRaid: 3 },
+  wornKnown: true
+});
+
+const sale: NonNullable<Item["sale"]> = {
+  id: "s1",
+  itemId: 1,
+  itemName: "Warglaive",
+  price: 500,
+  note: null,
+  status: "for_sale",
+  proposedBy: "Aria",
+  yes: 6,
+  no: 1,
+  voters: 10,
+  needed: 6,
+  myVote: true,
+  canVote: false,
+  buyer: { characterId: "c9", name: "Bram" }
+};
+
+describe("toRaidLoot", () => {
+  test("groups items by boss, counted from zero and in boss order", () => {
+    const result = toRaidLoot(
+      "r1",
+      loot([
+        item({ id: 1, bossPosition: 3, bossName: "Last" }),
+        item({ id: 2, bossPosition: 1, bossName: "First" }),
+        item({ id: 3, bossPosition: 3, bossName: "Last" })
+      ])
+    );
+
+    expect(
+      result.bosses.map((b) => [
+        b.bossIndex,
+        b.bossName,
+        b.items.map((i) => i.id)
+      ])
+    ).toEqual([
+      [0, "First", [2]],
+      [2, "Last", [1, 3]]
+    ]);
+    expect(result.raidId).toBe("r1");
+    expect(result.bestInSlot).toEqual({ total: 17, inRaid: 3 });
+    expect(result.wornKnown).toBe(true);
+  });
+
+  test("renames the server's item and survey fields", () => {
+    const entry = toRaidLoot(
+      "r1",
+      loot([
+        item({
+          setName: "Azzinoth",
+          onlyClasses: ["warrior"],
+          uniqueEquipped: "Unique-Equipped",
+          tag: "BiS",
+          best: true,
+          bestInSlot: true
+        })
+      ])
+    ).bosses[0]?.items[0];
+
+    expect(entry).toMatchObject({
+      set: "Azzinoth",
+      only: ["Warrior"],
+      unique: "Unique-Equipped",
+      canEquip: true,
+      score: 40,
+      tag: "BiS",
+      suggested: true,
+      bestInSlot: true
+    });
+  });
+
+  test("leaves out class limits and uniqueness an item does not have", () => {
+    const entry = toRaidLoot("r1", loot([item({ uniqueEquipped: "" })]))
+      .bosses[0]?.items[0];
+
+    expect(entry).not.toHaveProperty("only");
+    expect(entry).not.toHaveProperty("unique");
+  });
+
+  test("keys reservations, holds and sales by item id", () => {
+    const result = toRaidLoot(
+      "r1",
+      loot([
+        item({
+          id: 7,
+          reservedBy: ["Cole"],
+          hold: {
+            characterId: "c2",
+            heldFor: "Dana",
+            reason: null,
+            setBy: "Aria"
+          },
+          sale
+        })
+      ])
+    );
+
+    expect(result.reservedBy).toEqual({ 7: ["Cole"] });
+    expect(result.holds[7]).toEqual({
+      itemId: 7,
+      itemName: "Warglaive",
+      playerId: "c2",
+      heldFor: "Dana",
+      reason: null,
+      setBy: "Aria"
+    });
+    expect(result.sales[7]?.buyer).toEqual({ playerId: "c9", name: "Bram" });
+    expect(result.sales[7]?.price).toBe(500);
+  });
+
+  test("drops a rejected sale and keeps an unbought one without a buyer", () => {
+    const result = toRaidLoot(
+      "r1",
+      loot([
+        item({ id: 1, sale: { ...sale, status: "rejected" } }),
+        item({ id: 2, sale: { ...sale, status: "voting", buyer: null } })
+      ])
+    );
+
+    expect(Object.keys(result.sales)).toEqual(["2"]);
+    expect(result.sales[2]?.buyer).toBeNull();
+  });
+});
+
+describe("lockActionOf", () => {
+  test("turns the leader's choice into the server's action", () => {
+    expect(lockActionOf(true)).toBe("lock");
+    expect(lockActionOf(false)).toBe("open");
+    expect(lockActionOf(null)).toBe("auto");
+  });
+});

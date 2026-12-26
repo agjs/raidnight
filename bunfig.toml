@@ -1,0 +1,3 @@
+[install]
+# one copy of each package at the root, so the web and server share one Elysia (the Eden types need it)
+linker = "hoisted"

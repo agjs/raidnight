@@ -1,0 +1,254 @@
+import { describe, expect, test } from "bun:test";
+import {
+  bisSummary,
+  categoryOf,
+  statScore,
+  surveyLoot,
+  wornScore,
+} from "../../../src/lib/loot/loot";
+import { type ILootItem } from "../../../src/lib/loot/loot.types";
+import { must } from "../../helpers/must";
+
+const weights = {
+  Strength: 1,
+  Stamina: 0.5,
+  Ap: 0.2,
+  HitRating: 3,
+  MeleeDps: 4,
+  Healing: 0.1,
+  SpellDamage: 0,
+};
+
+const item = (
+  id: number,
+  slot: string,
+  stats: Record<string, number | string>,
+  extra: Partial<ILootItem> = {}
+): ILootItem => ({
+  id,
+  name: `Item ${id}`,
+  slot,
+  classes: ["warrior", "paladin"],
+  onlyClasses: null,
+  stats,
+  bossPosition: 0,
+  ...extra,
+});
+
+// The row for one item; the test fails when the list has none for it.
+function rowFor<T extends { itemId: number }>(
+  rows: readonly T[],
+  itemId: number
+): T {
+  return must(
+    rows.find((row) => row.itemId === itemId),
+    `the row for item ${itemId}`
+  );
+}
+
+describe("stat score", () => {
+  test("weighted sum of numeric stats", () => {
+    expect(
+      statScore(item(1, "chest", { strength: 10, stamina: 4, hit: 1 }), {
+        Strength: 1,
+        Stamina: 0.5,
+        HitRating: 3,
+      })
+    ).toBe(10 + 2 + 3);
+  });
+  test("weapon dps uses the melee or ranged weight by slot", () => {
+    expect(statScore(item(2, "one-hand", { weapon_dps: 50 }), weights)).toBe(
+      200
+    );
+    expect(
+      statScore(item(3, "ranged", { weapon_dps: 40 }), {
+        RangedDps: 2,
+        MeleeDps: 9,
+      })
+    ).toBe(80);
+  });
+  test("spell power counts toward healing and damage only when they are not given", () => {
+    expect(
+      statScore(item(4, "chest", { spell_power: 10 }), {
+        SpellDamage: 2,
+        Healing: 1,
+      })
+    ).toBe(30);
+    expect(
+      statScore(item(5, "chest", { spell_power: 10, spell_healing: 6 }), {
+        SpellDamage: 2,
+        Healing: 1,
+      })
+    ).toBe(26);
+  });
+  test("text stats and unknown stats are ignored", () => {
+    expect(
+      statScore(item(6, "chest", { equip_1: "Something", fancy: 9 }), weights)
+    ).toBe(0);
+  });
+  test("categories group slots", () => {
+    expect(categoryOf("chest")).toBe("armor");
+    expect(categoryOf("token")).toBe("token");
+    expect(categoryOf("neck")).toBe("jewel");
+    expect(categoryOf("nonsense")).toBe("other");
+  });
+});
+
+describe("survey", () => {
+  const rows = surveyLoot(
+    [
+      item(10, "chest", { strength: 100 }),
+      item(11, "chest", { strength: 90 }),
+      item(12, "chest", { strength: 50 }),
+      item(13, "chest", { strength: 999 }, { classes: ["mage"] }),
+      item(14, "token", { stamina: 1 }),
+      item(15, "trinket", { strength: 10 }, { onlyClasses: ["Paladin"] }),
+    ],
+    { class: "Warrior", weights: { Strength: 1, Stamina: 1 } }
+  );
+  const byId = (id: number) => rowFor(rows, id);
+
+  test("items the class cannot use score nothing and are never suggested", () => {
+    expect(byId(13)).toMatchObject({
+      canUse: false,
+      score: 0,
+      best: false,
+      tag: null,
+    });
+    expect(byId(15).canUse).toBe(false);
+  });
+
+  test("top two per slot within 80% of the best are suggested", () => {
+    expect(byId(10)).toMatchObject({ best: true, tag: "Best chest" });
+    expect(byId(11)).toMatchObject({ best: true, tag: "2nd best chest" });
+    expect(byId(12)).toMatchObject({ best: false, tag: null });
+  });
+
+  test("tier tokens are always suggested for a class that can use them", () => {
+    expect(byId(14)).toMatchObject({ best: true, tag: "Your tier token" });
+  });
+});
+
+describe("best in slot", () => {
+  const items = [
+    item(20, "chest", { strength: 50 }),
+    item(21, "chest", { strength: 100 }),
+    item(22, "chest", { strength: 40 }, { classes: ["mage"] }),
+    item(23, "token", { stamina: 1 }),
+    item(24, "neck", { strength: 1 }),
+  ];
+  const rows = surveyLoot(items, {
+    class: "Warrior",
+    weights: { Strength: 1 },
+    bestInSlot: new Set([20, 22, 23]),
+  });
+  const byId = (id: number) => rowFor(rows, id);
+
+  test("a usable best-in-slot item is flagged, suggested and tagged", () => {
+    expect(byId(20)).toMatchObject({
+      bestInSlot: true,
+      best: true,
+      tag: "Best in slot",
+    });
+  });
+
+  test("best in slot is only for usable items", () => {
+    expect(byId(22)).toMatchObject({
+      canUse: false,
+      bestInSlot: false,
+      best: false,
+      tag: null,
+    });
+  });
+
+  test("the best-in-slot tag does not replace the tier token tag", () => {
+    expect(byId(23)).toMatchObject({
+      bestInSlot: true,
+      best: true,
+      tag: "Your tier token",
+    });
+  });
+
+  test("a non-listed item still gets the score ranking", () => {
+    expect(byId(21)).toMatchObject({
+      bestInSlot: false,
+      best: true,
+    });
+    expect(must(byId(21), "item 21").tag).toMatch(/Best chest/);
+  });
+
+  test("summary counts the whole list and the pieces that drop in this raid", () => {
+    const list = [
+      { itemId: 20 },
+      { itemId: 21 },
+      { itemId: 999 },
+      { itemId: null },
+      { itemId: 20 },
+    ];
+
+    expect(bisSummary(list, new Set([20, 999]))).toEqual({
+      total: 5,
+      inRaid: 2,
+    });
+    expect(bisSummary([], new Set())).toEqual({ total: 0, inRaid: 0 });
+  });
+});
+
+test("with worn gear known, only what beats it is suggested, and a worn piece never is", () => {
+  const w = { Stamina: 1 };
+  const piece = (id: number, slot: string, stamina: number): ILootItem => ({
+    id,
+    name: `i${id}`,
+    slot,
+    classes: ["warrior"],
+    onlyClasses: null,
+    stats: { stamina },
+    bossPosition: 1,
+  });
+  const items = [
+    piece(1, "head", 30),
+    piece(2, "head", 20),
+    piece(3, "head", 10),
+    piece(4, "finger", 12),
+    piece(5, "trinket", 5),
+  ];
+  const worn = [
+    { slot: "head", itemId: 99, stats: { stamina: 15 } },
+    { slot: "finger_1", itemId: 98, stats: { stamina: 20 } },
+    { slot: "finger_2", itemId: 97, stats: { stamina: 8 } },
+    { slot: "trinket_1", itemId: 96, stats: { stamina: 50 } },
+    { slot: "trinket_2", itemId: 95, stats: { stamina: 50 } },
+  ];
+  const by = new Map(
+    surveyLoot(items, { class: "warrior", weights: w, worn }).map((r) => [
+      r.itemId,
+      r,
+    ])
+  );
+
+  expect(must(by.get(1), "item 1").tag).toBe("Best upgrade: head");
+  expect(must(by.get(2), "item 2").best).toBe(false); // beats the worn 15, but is under four fifths of the best
+  expect(must(by.get(3), "item 3").best).toBe(false); // worse than what is worn
+  expect(must(by.get(4), "item 4").best).toBe(true); // beats the weaker of the two rings
+  expect(must(by.get(5), "item 5").best).toBe(true); // trinkets are not compared
+  expect(
+    wornScore(
+      "two-hand",
+      [
+        { slot: "main_hand", itemId: 1, stats: { stamina: 10 } },
+        { slot: "off_hand", itemId: 2, stats: { stamina: 5 } },
+      ],
+      w
+    )
+  ).toBe(15);
+  // a best-in-slot piece that is already worn is shown as worn, not suggested
+  const mine = surveyLoot([piece(1, "head", 30)], {
+    class: "warrior",
+    weights: w,
+    bestInSlot: new Set([1]),
+    worn: [{ slot: "head", itemId: 1, stats: { stamina: 30 } }],
+  })[0];
+
+  expect(must(mine, "mine").best).toBe(false);
+  expect(must(mine, "mine").tag).toBe("You wear this");
+});

@@ -1,0 +1,19 @@
+# Ignore rules for the image build. The build context is the repository root (see Dockerfile).
+.git
+**/.git
+**/node_modules
+**/.pg
+**/.env
+**/.env.*
+**/dist
+**/*.log
+**/.DS_Store
+docs
+tools
+art
+output
+infra
+.github
+.claude
+apps/addon
+data/raw

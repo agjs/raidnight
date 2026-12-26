@@ -1,0 +1,65 @@
+import { eq } from "drizzle-orm";
+import { charactersOf, playingCharacterId } from "./profile-character.service";
+import { isKnownTimeZone } from "./profile.utils";
+import { communitiesOf } from "../communities";
+import { db } from "../../clients/postgres/connection";
+import * as schema from "../../clients/postgres/schema";
+import { ApiErrors } from "../../lib/errors";
+import { type IViewer } from "../../middleware/viewer.types";
+
+/**
+ * The signed-in person: who they are, every character they have, the communities they are in, and the
+ * character they play in the community they are acting in (their latest one when they are in none).
+ */
+export async function meAccount(viewer: IViewer) {
+  const characters = await charactersOf(viewer.id);
+  const playingId = await playingCharacterId(viewer);
+  const communities = await communitiesOf(viewer.id);
+
+  return {
+    user: viewer,
+    character:
+      characters.find((character) => character.id === playingId) ?? null,
+    characters,
+    communities,
+  };
+}
+
+// Whether the bot may write to the player on Discord.
+export async function readMessagesOff(viewer: IViewer) {
+  const [user] = await db()
+    .select({ off: schema.users.messagesOff })
+    .from(schema.users)
+    .where(eq(schema.users.id, viewer.id));
+
+  return { off: user?.off ?? false };
+}
+
+export async function setMessagesOff(viewer: IViewer, off: boolean) {
+  await db()
+    .update(schema.users)
+    .set({ messagesOff: off })
+    .where(eq(schema.users.id, viewer.id));
+
+  return { off };
+}
+
+export async function setTimeZone(
+  viewer: IViewer,
+  timeZone: string | undefined
+) {
+  if (timeZone === undefined) {
+    return { ok: true };
+  }
+
+  if (!isKnownTimeZone(timeZone)) {
+    throw ApiErrors.badRequest("unknown time zone");
+  }
+
+  await db()
+    .update(schema.users)
+    .set({ timeZone })
+    .where(eq(schema.users.id, viewer.id));
+
+  return { ok: true };
+}

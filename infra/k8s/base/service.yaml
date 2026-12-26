@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: raid-planner
+  namespace: raid-planner
+  labels:
+    app: raid-planner
+spec:
+  type: ClusterIP
+  selector:
+    app: raid-planner
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

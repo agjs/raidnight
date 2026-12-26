@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report (private)
+    url: https://github.com/agjs/raidnight/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue for it.
+  - name: Contributing
+    url: https://github.com/agjs/raidnight/blob/main/CONTRIBUTING.md
+    about: How to run the checks and what a good pull request looks like.

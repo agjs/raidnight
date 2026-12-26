@@ -1,0 +1,348 @@
+import { and, asc, eq } from "drizzle-orm";
+
+import { INSERT_CHUNK_SIZE } from "./lead.constants";
+import {
+  type IDropRow,
+  type IReserveRow,
+  type IRosterWrite,
+} from "./lead.types";
+import { isRole, prioritiesOf } from "./lead.utils";
+import {
+  announceSpots,
+  characterRows,
+  factsFor,
+  getSetting,
+  raidDetail,
+  raidNeeds,
+  scoreFor,
+  signupsFor,
+  type IFacts,
+  type ISignup,
+  type RaidRow,
+} from "../raids";
+import { db } from "../../clients/postgres/connection";
+import * as schema from "../../clients/postgres/schema";
+import { requireFirst, requireValue } from "../../lib/collections/require";
+import { storedRosterFrom } from "../../lib/explain/explain";
+import { partyGroups } from "../../lib/groups/groups";
+import { byId } from "../../lib/ids/ids";
+import { nowMs } from "../../lib/time/now";
+import { groupOf } from "../../lib/roles/roles";
+import { type Group, type Role } from "../../lib/roles/roles.types";
+import { planRoster } from "../../lib/roster/roster";
+import { type IPlayerIn } from "../../lib/roster/roster.types";
+
+// Facts are computed for every counted player, so a missing entry is a broken assumption.
+function factsOf(
+  facts: ReadonlyMap<string, IFacts>,
+  characterId: string
+): IFacts {
+  return requireValue(facts.get(characterId), "player facts");
+}
+
+// How many players of each group are signed up: a group short of players gets the "role we are short on" factor.
+function countByGroup(roles: readonly Role[]): Record<Group, number> {
+  return {
+    tank: roles.filter((role) => groupOf(role) === "tank").length,
+    healer: roles.filter((role) => groupOf(role) === "healer").length,
+    damage: roles.filter((role) => groupOf(role) === "damage").length,
+  };
+}
+
+// The boss positions (zero-based) each item drops from, by item.
+function bossIndexesByItem(drops: readonly IDropRow[]): Map<number, number[]> {
+  const indexes = new Map<number, number[]>();
+
+  for (const drop of drops) {
+    indexes.set(drop.itemId, [
+      ...(indexes.get(drop.itemId) ?? []),
+      drop.position - 1,
+    ]);
+  }
+
+  return indexes;
+}
+
+// The bosses a player has reserved an item from, so the planner can keep them off those bosses.
+function reservedBossesOf(
+  characterId: string,
+  reserves: readonly IReserveRow[],
+  indexesByItem: ReadonlyMap<number, number[]>
+): number[] {
+  return reserves
+    .filter((reserve) => reserve.characterId === characterId)
+    .flatMap((reserve) => indexesByItem.get(reserve.itemId) ?? []);
+}
+
+// The first `waitSpots` players who waited longest, when each has waited at least one raid.
+function longestWaitingPinned(
+  counted: readonly ISignup[],
+  benchedOf: (characterId: string) => number,
+  waitSpots: number
+): Set<string> {
+  const byWait = [...counted].sort((first, second) => {
+    const byBench =
+      benchedOf(second.character.id) - benchedOf(first.character.id);
+
+    return byBench !== 0
+      ? byBench
+      : byId(first.character.id, second.character.id);
+  });
+
+  return new Set(
+    byWait
+      .slice(0, waitSpots)
+      .filter((signup) => benchedOf(signup.character.id) > 0)
+      .map((signup) => signup.character.id)
+  );
+}
+
+// The in-game party number of every player on one boss, from the planner's lineup.
+function partyNumbersOf(
+  lineup: Record<string, string>,
+  classById: ReadonlyMap<string, string>
+): Map<string, number> {
+  const playing = Object.entries(lineup).flatMap(([id, slot]) =>
+    isRole(slot) ? [{ id, role: slot, cls: classById.get(id) }] : []
+  );
+  const parties = new Map<string, number>();
+
+  for (const group of partyGroups(playing)) {
+    for (const memberId of group.members) {
+      parties.set(memberId, group.number);
+    }
+  }
+
+  return parties;
+}
+
+// Plan rows for every counted player on every boss, plus one decision record per player.
+function rosterWriteFor(input: {
+  raidId: string;
+  bosses: readonly { id: number; position: number }[];
+  counted: readonly ISignup[];
+  result: ReturnType<typeof planRoster>;
+  classById: ReadonlyMap<string, string>;
+  record: ReturnType<typeof storedRosterFrom>;
+}): IRosterWrite {
+  const planRowsForRun = input.bosses.flatMap((boss) => {
+    const plan = requireFirst(
+      input.result.bosses.filter(
+        (bossPlan) => bossPlan.index === boss.position - 1
+      ),
+      "boss plan"
+    );
+    const parties = partyNumbersOf(plan.lineup, input.classById);
+
+    return input.counted.map((signup) => ({
+      raidId: input.raidId,
+      bossId: boss.id,
+      characterId: signup.character.id,
+      role: plan.lineup[signup.character.id] ?? "out",
+      partyNumber: parties.get(signup.character.id) ?? null,
+      protected: false,
+    }));
+  });
+  const decisionRows = input.counted.map((signup) => ({
+    raidId: input.raidId,
+    kind: "roster",
+    subjectCharacterId: signup.character.id,
+    record: { ...input.record },
+  }));
+
+  return { planRows: planRowsForRun, decisionRows };
+}
+
+// Inserts rows in chunks, in order, inside the caller's transaction.
+async function insertInChunks<Row>(
+  insert: (chunk: Row[]) => Promise<unknown>,
+  rows: Row[]
+): Promise<void> {
+  for (let start = 0; start < rows.length; start += INSERT_CHUNK_SIZE) {
+    await insert(rows.slice(start, start + INSERT_CHUNK_SIZE));
+  }
+}
+
+// A raid nobody is counted into has no line-up: its plan and roster are cleared.
+async function clearLineup(raidId: string): Promise<void> {
+  await db().transaction(async (tx) => {
+    await tx
+      .delete(schema.planEntries)
+      .where(eq(schema.planEntries.raidId, raidId));
+    await tx
+      .delete(schema.raidRoster)
+      .where(eq(schema.raidRoster.raidId, raidId));
+  });
+}
+
+// Runs the roster planner for a raid and saves the plan, roster flags and the decision record.
+export async function runRoster(
+  raid: RaidRow,
+  opts: { announce?: boolean } = {}
+) {
+  const { def, bosses } = await raidDetail(raid);
+  const chars = await characterRows(raid.communityId);
+  const signups = await signupsFor(raid, chars);
+  const counted = signups.filter((signup) => signup.counted);
+
+  if (counted.length === 0) {
+    // nobody is counted in: there is no line-up to keep
+    await clearLineup(raid.id);
+
+    return { inRaid: 0, benched: 0, signedUp: 0, bosses: bosses.length };
+  }
+
+  const now = nowMs();
+  const facts = await factsFor(raid.communityId, chars, now);
+  const needs = raidNeeds(bosses);
+  const { weights, minimums } = prioritiesOf(raid);
+  const overflow = await getSetting<number>(
+    raid.communityId,
+    "overflowRatio",
+    0.3
+  );
+  const waitSpots = minimums.longestWaitSpots;
+  const countedByGroup = countByGroup(
+    counted.map((signup) => signup.character.mainRole)
+  );
+  const short = (group: Group) => countedByGroup[group] < needs[group];
+  const benchedOf = (characterId: string) =>
+    factsOf(facts, characterId).benched;
+  const waitPinned = longestWaitingPinned(counted, benchedOf, waitSpots);
+
+  const reserves = await db()
+    .select({
+      characterId: schema.softReserves.characterId,
+      itemId: schema.softReserves.itemId,
+    })
+    .from(schema.softReserves)
+    .where(eq(schema.softReserves.raidId, raid.id));
+  const drops = await db()
+    .select({
+      itemId: schema.bossDrops.itemId,
+      position: schema.bosses.position,
+    })
+    .from(schema.bossDrops)
+    .innerJoin(schema.bosses, eq(schema.bosses.id, schema.bossDrops.bossId))
+    .where(eq(schema.bosses.raidKey, raid.raidKey))
+    .orderBy(asc(schema.bosses.position), asc(schema.bossDrops.itemId));
+  const indexesByItem = bossIndexesByItem(drops);
+
+  const players: IPlayerIn[] = counted.map((signup) => {
+    const character = signup.character;
+    const playerFacts = factsOf(facts, character.id);
+    const { score } = scoreFor(
+      playerFacts,
+      short(groupOf(character.mainRole)),
+      weights
+    );
+
+    return {
+      id: character.id,
+      name: character.firstName,
+      main: character.mainRole,
+      second: character.switchOk ? character.secondRole : null,
+      canSwitch: character.switchOk,
+      score,
+      pinned:
+        waitPinned.has(character.id) || signup.pinned === "in" ? "in" : null,
+      explicitProtect: null,
+      reservedBosses: [
+        ...new Set(reservedBossesOf(character.id, reserves, indexesByItem)),
+      ],
+    };
+  });
+
+  const result = planRoster({
+    size: def.size,
+    overflow,
+    players,
+    bosses: bosses.map((boss) => ({
+      name: boss.name,
+      needs: {
+        tank: boss.needTanks,
+        healer: boss.needHealers,
+        damage: boss.needDamage,
+      },
+    })),
+  });
+  const classById = new Map(chars.map((char) => [char.id, char.cls]));
+  const record = storedRosterFrom({
+    size: def.size,
+    overflowPct: Math.round(overflow * 100),
+    signed: counted.length,
+    record: result.record,
+    priorities: {
+      weights,
+      longestWaitSpots: waitSpots,
+      longestWaitPinned: [...waitPinned],
+    },
+    factors: Object.fromEntries(
+      counted.map((signup) => {
+        const playerFacts = factsOf(facts, signup.character.id);
+
+        return [
+          signup.character.id,
+          {
+            benched: playerFacts.benched,
+            attended: playerFacts.attended,
+            of: playerFacts.of,
+            roleShort: short(groupOf(signup.character.mainRole)),
+          },
+        ];
+      })
+    ),
+    names: Object.fromEntries(chars.map((char) => [char.id, char.firstName])),
+  });
+  const write = rosterWriteFor({
+    raidId: raid.id,
+    bosses,
+    counted,
+    result,
+    classById,
+    record,
+  });
+  const benchedSet = new Set(result.benched);
+
+  await db().transaction(async (tx) => {
+    await tx
+      .delete(schema.planEntries)
+      .where(eq(schema.planEntries.raidId, raid.id));
+    await insertInChunks(
+      (chunk) => tx.insert(schema.planEntries).values(chunk),
+      write.planRows
+    );
+    await tx
+      .delete(schema.raidRoster)
+      .where(eq(schema.raidRoster.raidId, raid.id));
+    await tx.insert(schema.raidRoster).values(
+      counted.map((signup) => ({
+        raidId: raid.id,
+        characterId: signup.character.id,
+        benched: benchedSet.has(signup.character.id),
+        pinned: signup.pinned,
+      }))
+    );
+    // the record of the last run is the one that explains the line-up
+    await tx
+      .delete(schema.decisions)
+      .where(
+        and(
+          eq(schema.decisions.raidId, raid.id),
+          eq(schema.decisions.kind, "roster")
+        )
+      );
+    await tx.insert(schema.decisions).values(write.decisionRows);
+  });
+
+  if (opts.announce !== false) {
+    await announceSpots(raid);
+  }
+
+  return {
+    inRaid: result.inRaid.length,
+    benched: result.benched.length,
+    signedUp: counted.length,
+    bosses: result.bosses.length,
+  };
+}

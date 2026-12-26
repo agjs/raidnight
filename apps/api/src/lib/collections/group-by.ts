@@ -1,0 +1,20 @@
+// Groups items by a key, in a Map keyed by that value. Each group keeps its items in their original order.
+export function groupBy<T, K>(
+  items: readonly T[],
+  keyOf: (item: T) => K
+): Map<K, T[]> {
+  const groups = new Map<K, T[]>();
+
+  for (const item of items) {
+    const key = keyOf(item);
+    const group = groups.get(key);
+
+    if (group) {
+      group.push(item);
+    } else {
+      groups.set(key, [item]);
+    }
+  }
+
+  return groups;
+}

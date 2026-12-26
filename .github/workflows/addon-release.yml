@@ -1,0 +1,204 @@
+# Releases the in-game addon when a tag like addon-v0.1.0 is pushed (the site's own releases use v1.2.3).
+# addon-v0.2.0-beta and addon-v0.2.0-alpha.1 are released as a beta and an alpha of 0.2.0.
+#
+# release     runs every check, builds the zip, its checksum and the release notes. It holds no secret and may write nothing.
+# publish     (tag pushes only) attaches the zip to a GitHub release, then uploads it to CurseForge when the repository
+#             has a CurseForge project id (variable CURSEFORGE_PROJECT_ID) and token (secret CF_API_KEY).
+# rehearsal   (run by hand only) checks what would be sent to CurseForge and sends nothing.
+#
+# publish and rehearsal run in the `publish` environment, so the maintainer can require an approval in the
+# repository settings. How to release: docs/addon/releasing.md.
+name: addon-release
+
+on:
+  push:
+    tags: ["addon-v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build and check everything, publish nothing. A real release needs a pushed tag."
+        type: boolean
+        default: true
+      tag:
+        description: "The tag to rehearse, e.g. addon-v0.2.0-beta. Empty: addon-v<the TOC's version>."
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: addon-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/addon
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      label: ${{ steps.release.outputs.label }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+    steps:
+      - name: Only a pushed tag publishes
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+        working-directory: .
+        run: |
+          echo "::error::A release is published only by pushing an addon-v tag. Run this workflow by hand with dry_run on."
+          exit 1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Lua tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq luajit lua-check
+          curl -sSL -o /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64.zip
+          echo "${STYLUA_SHA256}  /tmp/stylua.zip" | sha256sum -c -
+          sudo unzip -q -o /tmp/stylua.zip -d /usr/local/bin
+          curl -sSL -o /tmp/lua-language-server.tar.gz https://github.com/LuaLS/lua-language-server/releases/download/3.19.4/lua-language-server-3.19.4-linux-x64.tar.gz
+          echo "${LUALS_SHA256}  /tmp/lua-language-server.tar.gz" | sha256sum -c -
+          sudo mkdir -p /opt/lua-language-server
+          sudo tar -xzf /tmp/lua-language-server.tar.gz -C /opt/lua-language-server
+          sudo ln -sf /opt/lua-language-server/bin/lua-language-server /usr/local/bin/lua-language-server
+        env:
+          STYLUA_SHA256: 0614b17b21f02f8ac6f39723c5a2f1920c3421ecefa4e5a79e0e7a871d821849
+          LUALS_SHA256: a43117ea088ff99c5b312e57c2d491d5fe4d31c9014550778d95aee1e356a558
+      - name: Format, lint, types, repo rules, tests, package
+        run: ./check.sh
+      - name: The tag must name the version in the TOC and have a changelog section
+        id: release
+        run: |
+          if [ "$EVENT" = "push" ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="${TAG_INPUT:-addon-v$(sed -n 's/^## Version:[[:space:]]*//p' RaidNight.toc)}"
+          fi
+          python3 tools/release_meta.py tag "$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG_INPUT: ${{ inputs.tag }}
+      - name: Checksum, release notes and the CurseForge metadata
+        run: |
+          zip="RaidNight-${VERSION}.zip"
+          test -f "dist/${zip}" || { echo "::error::check.sh did not build dist/${zip}"; exit 1; }
+          (cd dist && sha256sum "${zip}" > "${zip}.sha256" && cat "${zip}.sha256")
+          python3 tools/release_meta.py notes "$TAG" > dist/release-notes.md
+          python3 tools/publish.py --tag "$TAG" --zip "dist/${zip}" --dry-run
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: addon-release
+          path: |
+            apps/addon/dist/RaidNight-${{ steps.release.outputs.version }}.zip
+            apps/addon/dist/RaidNight-${{ steps.release.outputs.version }}.zip.sha256
+            apps/addon/dist/release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
+  rehearsal:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: publish
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/addon
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: addon
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: addon-release
+          path: apps/addon/dist
+      - name: What would be sent to CurseForge (nothing is uploaded)
+        run: |
+          (cd dist && sha256sum -c "RaidNight-${VERSION}.zip.sha256")
+          if [ -z "$PROJECT" ]; then
+            echo "::notice title=CurseForge::The repository variable CURSEFORGE_PROJECT_ID is not set. A release would skip CurseForge."
+          fi
+          if [ -z "$CF_API_KEY" ]; then
+            echo "::notice title=CurseForge::The secret CF_API_KEY is not set. A release would skip CurseForge, and the game version ids cannot be looked up now."
+          fi
+          python3 tools/publish.py --tag "$TAG" --zip "dist/RaidNight-${VERSION}.zip" --project "$PROJECT" --dry-run
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          TAG: ${{ needs.release.outputs.tag }}
+          VERSION: ${{ needs.release.outputs.version }}
+
+  publish:
+    if: ${{ github.event_name == 'push' }}
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: publish
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        working-directory: apps/addon
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: addon
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: addon-release
+          path: apps/addon/dist
+      - name: The zip is the one that was checked
+        run: cd dist && sha256sum -c "RaidNight-${VERSION}.zip.sha256"
+      - name: Build provenance for the zip
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: apps/addon/dist/RaidNight-${{ needs.release.outputs.version }}.zip
+      - name: GitHub release
+        run: |
+          zip="dist/RaidNight-${VERSION}.zip"
+          {
+            cat dist/release-notes.md
+            printf '\n\nInstall: unzip RaidNight-%s.zip into the Interface/AddOns folder of the game, then restart the game.\n' "$VERSION"
+            printf '\nsha256: %s\n' "$(cut -d ' ' -f 1 "${zip}.sha256")"
+          } > "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice title=GitHub release::The release for ${TAG} exists already; its files are replaced."
+            gh release upload "$TAG" "$zip" "${zip}.sha256" --clobber
+          elif [ "$PRERELEASE" = "true" ]; then
+            gh release create "$TAG" "$zip" "${zip}.sha256" --verify-tag --title "Raid Night addon ${LABEL}" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
+          else
+            gh release create "$TAG" "$zip" "${zip}.sha256" --verify-tag --title "Raid Night addon ${LABEL}" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          LABEL: ${{ needs.release.outputs.label }}
+          PRERELEASE: ${{ needs.release.outputs.prerelease }}
+      - name: CurseForge
+        run: |
+          if [ -z "$PROJECT" ] || [ -z "$CF_API_KEY" ]; then
+            echo "::notice title=CurseForge skipped::Not uploaded to CurseForge: the repository needs the variable CURSEFORGE_PROJECT_ID and the secret CF_API_KEY (docs/addon/releasing.md). The GitHub release is published."
+            exit 0
+          fi
+          python3 tools/publish.py --tag "$TAG" --zip "dist/RaidNight-${VERSION}.zip" --project "$PROJECT"
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}

@@ -1,0 +1,96 @@
+-- Store: what the addon keeps between play sessions, in RaidNightDB (one table for the whole account, so a leader
+-- who swaps characters keeps the raid). Everything read back from disk is checked before it is used
+-- (Store.repair.utils.lua).
+local _, ns = ...
+---@class CoreStore
+local Store = ns.module("Core.Store")
+
+-- Written by a newer addon (the player went back a version, or shares the account folder with another
+-- install). That data is left exactly as it is: this version works in memory and saves nothing.
+---@return RaidNightSaved
+local function workInMemory()
+  Store.db = Store.fresh()
+  local settings = {}
+  for key, value in pairs(Store.DEFAULTS) do
+    settings[key] = value
+  end
+  Store.db.settings = settings
+  Store.readOnly = true
+  return Store.db
+end
+
+---@param db table
+local function repairSettings(db)
+  if type(db.settings) ~= "table" then
+    db.settings = {}
+  end
+  for key, value in pairs(Store.DEFAULTS) do
+    if type(db.settings[key]) ~= type(value) then
+      db.settings[key] = value
+    end
+  end
+end
+
+---@param db table
+---@param readPlan fun(raw: any): RaidNightPlan?
+local function repairPlan(db, readPlan)
+  if db.plan ~= nil then
+    db.plan = readPlan(db.plan) -- nil when the saved plan no longer reads
+    if not db.plan then
+      db.planFrom = nil
+    end
+  end
+end
+
+-- Reads RaidNightDB. `readPlan` is Plan.read, passed in so this file needs no feature.
+---@param readPlan fun(raw: any): RaidNightPlan?
+---@return RaidNightSaved
+function Store.load(readPlan)
+  local db = RaidNightDB
+  if type(db) ~= "table" or type(db.schema) ~= "number" then
+    db = Store.fresh()
+  elseif db.schema > Store.SCHEMA then
+    return workInMemory()
+  end
+  Store.readOnly = false
+  repairSettings(db)
+  repairPlan(db, readPlan)
+  db.sessions = Store.repairSessions(db.sessions)
+  db.desk = Store.repairDesk(db.desk)
+  RaidNightDB = db
+  Store.db = db
+  return db
+end
+
+---@param key RaidNightSettingKey
+---@return any
+function Store.setting(key)
+  return Store.db.settings[key]
+end
+
+---@param key RaidNightSettingKey
+---@param value any
+function Store.set(key, value)
+  Store.db.settings[key] = value
+end
+
+-- ---------- the plan ----------
+
+-- `from` is "site" for a plan the player pasted, or the name of the leader whose addon sent it.
+---@param plan RaidNightPlan
+---@param from string
+function Store.savePlan(plan, from)
+  Store.db.plan = plan
+  Store.db.planFrom = from
+end
+
+---@return RaidNightPlan? plan
+---@return string? from
+function Store.plan()
+  return Store.db.plan, Store.db.planFrom
+end
+
+function Store.clearPlan()
+  Store.db.plan = nil
+  Store.db.planFrom = nil
+end

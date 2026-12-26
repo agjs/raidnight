@@ -1,0 +1,28 @@
+local fixtures = require("fixtures")
+local views = require("views")
+local ns = loadAddon(views.FILES)
+local Views, Session = ns.module("UI.Views"), ns.module("Features.Session")
+local actions = views.actions
+
+describe("Views.report", function()
+  it("explains itself before anything is recorded", function()
+    expect(Views.text(Views.report(views.context(ns)))).toContain("Nothing recorded yet")
+  end)
+
+  it("sums up the night and offers the report", function()
+    local session = Session.new("raid-1", 1000)
+    Session.pullStart(session, 501, "Chillhowl", fixtures.members(), 1100)
+    Session.pullEnd(session, 501, true, fixtures.members(), 1400)
+    local rows = Views.report(views.context(ns, { session = session, recording = true }))
+    local text = Views.text(rows)
+    expect(text).toContain("Players seen  4")
+    expect(text).toContain("Boss fights  1 (1 kill)")
+    expect(actions(rows)).toEqual({ "export", "finish" })
+  end)
+
+  it("offers only the report once the night is finished", function()
+    local session = Session.new("raid-1", 1000)
+    Session.check(session, { { name = "Brakk", flask = true, food = true } }, 1050)
+    expect(actions(Views.report(views.context(ns, { session = session, recording = false })))).toEqual({ "export" })
+  end)
+end)

@@ -1,0 +1,297 @@
+{
+  "_about": "Curated list of the raids the planner supports. Edit by hand. 'source_slug' is the raid's page slug on the loot source (tools/loot.py); 'bosses' is kill order, with other names sources use for the same boss. 'guide' is a link to a third-party strategy guide for players; we link, we do not copy. 'path' groups bosses that can be killed in any order within the group. 'requires' lists what a player needs to enter or reach a boss.",
+  "game": "WoW: Forever",
+  "raids": [
+    {
+      "key": "barrow-deeps",
+      "name": "The Barrow Deeps",
+      "size": 10,
+      "source_slug": "barrow-deeps",
+      "bosses": [
+        {
+          "name": "Chillhowl",
+          "needs": {
+            "tanks": 2,
+            "healers": 2,
+            "damage": 6
+          },
+          "aliases": [
+            "Deepscar Matriarch"
+          ],
+          "guide": "https://talentsforever.com/raids/barrow-deeps/chillhowl"
+        },
+        {
+          "name": "Elder Tangleclaw",
+          "needs": {
+            "tanks": 1,
+            "healers": 3,
+            "damage": 6
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/elder-tangleclaw"
+        },
+        {
+          "name": "Khalith the Dreadspinner",
+          "needs": {
+            "tanks": 2,
+            "healers": 3,
+            "damage": 5
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/khalith-the-dreadspinner"
+        },
+        {
+          "name": "Well of Sorrow",
+          "needs": {
+            "tanks": 2,
+            "healers": 2,
+            "damage": 6
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/well-of-sorrow"
+        },
+        {
+          "name": "Amethrax",
+          "needs": {
+            "tanks": 1,
+            "healers": 2,
+            "damage": 7
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/amethrax"
+        },
+        {
+          "name": "Del'lynar Songwood",
+          "needs": {
+            "tanks": 2,
+            "healers": 2,
+            "damage": 6
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/dellynar-songwood",
+          "requires": [
+            "Brooch of the Wardens",
+            "The Watchers reputation"
+          ]
+        },
+        {
+          "name": "Ravus and Darlissa",
+          "needs": {
+            "tanks": 2,
+            "healers": 3,
+            "damage": 5
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/ravus-and-darlissa",
+          "requires": [
+            "Brooch of the Wardens",
+            "The Watchers reputation"
+          ]
+        },
+        {
+          "name": "Sonya Darkhallow",
+          "needs": {
+            "tanks": 1,
+            "healers": 3,
+            "damage": 6
+          },
+          "guide": "https://talentsforever.com/raids/barrow-deeps/sonya-darkhallow",
+          "requires": [
+            "Brooch of the Wardens",
+            "The Watchers reputation"
+          ]
+        },
+        {
+          "name": "Umbrinoth",
+          "needs": {
+            "tanks": 2,
+            "healers": 3,
+            "damage": 5
+          },
+          "note": "hidden ninth boss",
+          "guide": "https://talentsforever.com/raids/barrow-deeps/umbrinoth",
+          "requires": [
+            "Brooch of the Wardens",
+            "The Watchers reputation"
+          ]
+        }
+      ],
+      "guide": "https://talentsforever.com/raids/barrow-deeps",
+      "requires_level": 60
+    },
+    {
+      "key": "hyjal-summit",
+      "name": "Hyjal Summit",
+      "size": 20,
+      "source_slug": "hyjal-summit",
+      "bosses": [
+        {
+          "name": "Bandalar",
+          "needs": {
+            "tanks": 2,
+            "healers": 5,
+            "damage": 13
+          },
+          "aliases": [
+            "Bandalar, Summit Guardian"
+          ],
+          "guide": "https://talentsforever.com/raids/hyjal-summit/bandalar",
+          "path": "Start"
+        },
+        {
+          "name": "Old Gloomlurker",
+          "needs": {
+            "tanks": 2,
+            "healers": 5,
+            "damage": 13
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/old-gloomlurker",
+          "path": "The Undergrove"
+        },
+        {
+          "name": "Gharalis the Abyssal",
+          "needs": {
+            "tanks": 2,
+            "healers": 4,
+            "damage": 14
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/gharalis-the-abyssal",
+          "path": "The Undergrove"
+        },
+        {
+          "name": "Kathris the Haunted",
+          "needs": {
+            "tanks": 3,
+            "healers": 5,
+            "damage": 12
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/kathris-the-haunted",
+          "path": "The Undergrove"
+        },
+        {
+          "name": "Ancient of Decay",
+          "needs": {
+            "tanks": 2,
+            "healers": 5,
+            "damage": 13
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/ancient-of-decay",
+          "path": "The Verdant Labyrinth"
+        },
+        {
+          "name": "Time-Lost Battalion",
+          "needs": {
+            "tanks": 3,
+            "healers": 5,
+            "damage": 12
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/time-lost-battalion",
+          "path": "The Verdant Labyrinth"
+        },
+        {
+          "name": "Sylvestris Dusksong",
+          "needs": {
+            "tanks": 2,
+            "healers": 4,
+            "damage": 14
+          },
+          "aliases": [
+            "Sylvesteris Dusksong"
+          ],
+          "guide": "https://talentsforever.com/raids/hyjal-summit/sylvestris-dusksong",
+          "path": "The Verdant Labyrinth"
+        },
+        {
+          "name": "Anara Chillwind",
+          "needs": {
+            "tanks": 2,
+            "healers": 5,
+            "damage": 13
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/anara-chillwind",
+          "path": "The Southern Peaks"
+        },
+        {
+          "name": "Elder Minderel",
+          "needs": {
+            "tanks": 2,
+            "healers": 5,
+            "damage": 13
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/elder-minderel",
+          "path": "The Southern Peaks"
+        },
+        {
+          "name": "Tracker Stillwind",
+          "needs": {
+            "tanks": 1,
+            "healers": 5,
+            "damage": 14
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/tracker-stillwind",
+          "path": "The Southern Peaks"
+        },
+        {
+          "name": "Council of Thorns",
+          "needs": {
+            "tanks": 3,
+            "healers": 6,
+            "damage": 11
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/council-of-thorns",
+          "path": "The last three"
+        },
+        {
+          "name": "Nythus the Dreambound",
+          "needs": {
+            "tanks": 2,
+            "healers": 5,
+            "damage": 13
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/nythus-the-dreambound",
+          "path": "The last three"
+        },
+        {
+          "name": "The Wild King",
+          "needs": {
+            "tanks": 2,
+            "healers": 6,
+            "damage": 12
+          },
+          "guide": "https://talentsforever.com/raids/hyjal-summit/the-wild-king",
+          "path": "The last three"
+        }
+      ],
+      "guide": "https://talentsforever.com/raids/hyjal-summit",
+      "note": "Bandalar first; the three middle paths in any order; the last three open once all paths are done. Single source (talentsforever.com).",
+      "requires_level": 60
+    },
+    {
+      "key": "onyxias-lair",
+      "name": "Onyxia's Lair",
+      "size": 40,
+      "source_slug": "onyxia-s-lair",
+      "bosses": [
+        {
+          "name": "Onyxia",
+          "needs": {
+            "tanks": 3,
+            "healers": 10,
+            "damage": 27
+          },
+          "aliases": [
+            "Onyxia Prime"
+          ],
+          "guide": "https://talentsforever.com/raids/onyxias-lair"
+        }
+      ],
+      "guide": "https://talentsforever.com/raids/onyxias-lair",
+      "requires": [
+        "Drakefire Amulet (carried, every player)"
+      ],
+      "requires_level": 60
+    }
+  ],
+  "reset": {
+    "schedule": "weekly, all three raids",
+    "us": "Tuesday 07:00 PST",
+    "eu": "Wednesday 04:00 GMT",
+    "kr": "Thursday 08:00 KST",
+    "tw": "Thursday 07:00 CST",
+    "source": "https://worldofwarcraft.blizzard.com/en-gb/news/24320506/world-of-warcraft-forever-raids-go-live-december-9"
+  }
+}

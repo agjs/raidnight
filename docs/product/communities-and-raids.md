@@ -1,0 +1,46 @@
+# Communities, members and raids
+
+How the app decides who belongs where, and what a leader can change. The look and the screen behaviour are in
+[design.md](design.md).
+
+## Joining and signing in
+
+- Anyone may sign in with Discord. A person belongs to communities.
+- Signing in through a community's invite link (`<PUBLIC_URL>/join/<code>`) joins it. Someone already signed in joins
+  with one click on the same page.
+- Without a community, a person sees the list of communities, where they can start one or ask to join one.
+- A community's pages are at `/c/<slug>/…`. The web app sends the slug with every request (`x-community`), and the
+  server takes the caller's role from their membership there.
+- An admin sees the invite link under Lead → Settings and replaces it, choosing whether the new link expires: never,
+  7 days or 30 days (30 days by default).
+- Platform owners are listed in `ADMIN_DISCORD_IDS`. They can list and close any community (`/api/platform/…`). That
+  alone does not make them an admin of a community.
+
+## Members
+
+- **Removing a member** (admin only, Lead → Players → member): they are taken out of that community's upcoming raids
+  through the drop-out service, which offers replacements. They need the invite link to come back. They get one notice
+  saying who removed them. Their past attendance stays. The last admin and yourself cannot be removed.
+- **Restoring a removed member** (admin, Lead → Players → Removed): they sign in again as a member, without an invite.
+- **Leaving** (Account → Leave the community): works like a removal, but no notice is sent and the decision says they
+  left. The last admin cannot leave. They come back with an invite.
+
+## Raids
+
+- Leaders start a raid from Lead: pick the raid and length; the times are proposed.
+- A leader of that raid or an admin can cancel it before it starts. Soft reserves and holds are freed, each signed-in or
+  rostered player gets one notice, and the decision records who cancelled. Cancelled raids are hidden from the
+  calendar, the raid lists and the bot.
+- A cancelled raid can be restored by its leader or an admin until it starts (Lead → Start time → Cancelled, for the
+  next 14 days). It returns to the status it had, and each player who was told gets one notice that it is back on. Freed
+  reserves and holds are not brought back: players pick their reserves again.
+
+## Line-up groups
+
+A leader's move of one player to another in-game group never moves anyone else. Only a move into a full group names one
+player who swaps places with the mover. Every change is undoable as a whole.
+
+## Priorities
+
+"Prepared" and "Crafted" have no data source yet, so they are hidden and their weights count for nothing. The one place
+that decides this is `NO_DATA_YET` in `apps/api/src/lib/priorities/priorities.constants.ts`.

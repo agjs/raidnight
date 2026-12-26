@@ -1,0 +1,306 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { id } from "../columns";
+import { communities } from "./communities.schema";
+import {
+  raidStatus,
+  answerKind,
+  attendanceResult,
+  requestStatus,
+} from "../enums";
+import { users, characters } from "./identity.schema";
+import { priorityPresets } from "./loot.schema";
+
+// ---- game data --------------------------------------------------------------------------------
+export const raids = pgTable("raids", {
+  key: text("key").primaryKey(),
+  name: text("name").notNull(),
+  size: integer("size").notNull(),
+  sourceSlug: text("source_slug").notNull(),
+  guide: text("guide"),
+  note: text("note"),
+  requiresLevel: integer("requires_level"),
+  requires: jsonb("requires").$type<string[]>().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+});
+
+export const bosses = pgTable(
+  "bosses",
+  {
+    id: serial("id").primaryKey(),
+    raidKey: text("raid_key")
+      .notNull()
+      .references(() => raids.key, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    aliases: jsonb("aliases").$type<string[]>().notNull().default([]),
+    guide: text("guide"),
+    note: text("note"),
+    // bosses that can be killed in any order share a path label
+    path: text("path"),
+    requires: jsonb("requires").$type<string[]>().notNull().default([]),
+    // line-up needed on this boss
+    needTanks: integer("need_tanks").notNull(),
+    needHealers: integer("need_healers").notNull(),
+    needDamage: integer("need_damage").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [uniqueIndex("bosses_position").on(table.raidKey, table.position)]
+);
+
+export const scheduledRaids = pgTable(
+  "scheduled_raids",
+  {
+    id: id(),
+    communityId: uuid("community_id")
+      .notNull()
+      .references(() => communities.id, { onDelete: "cascade" }),
+    raidKey: text("raid_key")
+      .notNull()
+      .references(() => raids.key),
+    startsAt: timestamp("starts_at", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+    lengthHours: integer("length_hours").notNull(),
+    /*
+     * false when the leader did not say how long it runs: length_hours is then only the time players are asked
+     * to keep free, and no end time is shown
+     */
+    lengthKnown: boolean("length_known").notNull().default(true),
+    status: raidStatus("status").notNull().default("proposed"),
+    // the status a cancelled raid had before the cancel, so a restore can put it back
+    statusBeforeCancel: raidStatus("status_before_cancel"),
+    leaderUserId: uuid("leader_user_id")
+      .notNull()
+      .references(() => users.id),
+    // candidate start times the leader chose from, for the "best of N" reason
+    options: integer("options").notNull().default(1),
+    presetSlug: text("preset_slug").references(() => priorityPresets.slug),
+    // the priorities used, copied at the time so old raids do not change with presets
+    priorities: jsonb("priorities").$type<{
+      weights: Record<string, number>;
+      minimums: {
+        gearMin: number | null;
+        noShowsAllowed: number | null;
+        longestWaitSpots: number;
+      };
+    }>(),
+    reserveLimit: integer("reserve_limit").notNull().default(2),
+    // null: lock when the raid starts; "locked" or "open": leader override
+    reservesLock: text("reserves_lock"),
+    confirmedAt: timestamp("confirmed_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    /*
+     * when the line-up was settled: before it the plan is provisional and rebuilds with every answer, after it
+     * places are kept and only change through an offer a player takes or a leader's edit
+     * when the start was last moved: a button on a message from before that is out of date
+     */
+    movedAt: timestamp("moved_at", { mode: "date", withTimezone: true }),
+    settledAt: timestamp("settled_at", { mode: "date", withTimezone: true }),
+    // a line-up that settled critically short: when the leaders must have decided, and what they chose ("proceed")
+    shortDeadline: timestamp("short_deadline", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    shortChoice: text("short_choice"),
+    // Warcraft Logs report for this raid: a code a leader pasted, or one found by time window
+    logReportCode: text("log_report_code"),
+    logSyncedAt: timestamp("log_synced_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    logError: text("log_error"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("raids_start").on(table.startsAt)]
+);
+
+// A player's explicit answer per raid, for one of their characters.
+export const raidAnswers = pgTable(
+  "raid_answers",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    answer: answerKind("answer").notNull(),
+    lateCancel: boolean("late_cancel").notNull().default(false),
+    answeredAt: timestamp("answered_at", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.userId] })]
+);
+
+export const raidRoster = pgTable(
+  "raid_roster",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    benched: boolean("benched").notNull().default(false),
+    // leader pin for this raid only: "in" or "out"
+    pinned: text("pinned"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.characterId] })]
+);
+
+// The per-boss plan. role "out" means sitting out that boss.
+export const planEntries = pgTable(
+  "plan_entries",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    bossId: integer("boss_id")
+      .notNull()
+      .references(() => bosses.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    partyNumber: integer("party_number"),
+    protected: boolean("protected").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.raidId, table.bossId, table.characterId] }),
+  ]
+);
+
+/*
+ * A leader's placement for one character on one boss: survives re-planning until a leader clears it.
+ * role is a role or "out"; party is the in-game group the leader chose, or null for the planner's choice.
+ */
+export const lineupPins = pgTable(
+  "lineup_pins",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    bossId: integer("boss_id")
+      .notNull()
+      .references(() => bosses.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    partyNumber: integer("party_number"),
+    actorUserId: uuid("actor_user_id")
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.raidId, table.bossId, table.characterId] }),
+  ]
+);
+
+export const bossRequests = pgTable("boss_requests", {
+  id: id(),
+  raidId: uuid("raid_id")
+    .notNull()
+    .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+  bossId: integer("boss_id")
+    .notNull()
+    .references(() => bosses.id, { onDelete: "cascade" }),
+  characterId: uuid("character_id")
+    .notNull()
+    .references(() => characters.id, { onDelete: "cascade" }),
+  replacesCharacterId: uuid("replaces_character_id").references(
+    () => characters.id,
+    { onDelete: "set null" }
+  ),
+  status: requestStatus("status").notNull().default("open"),
+  decidedByUserId: uuid("decided_by_user_id").references(() => users.id),
+  decidedAt: timestamp("decided_at", { mode: "date", withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+});
+
+export const attendanceRecords = pgTable(
+  "attendance_records",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    result: attendanceResult("result").notNull(),
+    markedByUserId: uuid("marked_by_user_id").references(() => users.id),
+    markedAt: timestamp("marked_at", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.characterId] })]
+);

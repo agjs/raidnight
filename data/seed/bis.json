@@ -1,0 +1,4218 @@
+{
+ "fetched": "2026-12-23",
+ "source": "wowtbc.gg BiS lists (t1 phase)",
+ "specs": {
+  "druid/balance": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278270,
+     "in_loot": true,
+     "name": "Decayer's Drape",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278307,
+     "in_loot": true,
+     "name": "Starshaper Vestments",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278274,
+     "in_loot": true,
+     "name": "Summitrider Footpads",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275982,
+     "in_loot": false,
+     "name": "Warden's Signet of Brilliance",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278941,
+     "in_loot": true,
+     "name": "Songwood Grasps",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278457,
+     "in_loot": true,
+     "name": "Starsong Circlet",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278414,
+     "in_loot": true,
+     "name": "Miststalker Leggings",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272430,
+     "in_loot": false,
+     "name": "Swarming Idol",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278946,
+     "in_loot": true,
+     "name": "Deepburn Mantle",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278210,
+     "in_loot": true,
+     "name": "Moonwake Bands",
+     "rank": 1
+    }
+   ]
+  },
+  "druid/bear": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278446,
+     "in_loot": true,
+     "name": "Cloak of the Verdant Conclave",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280988,
+     "in_loot": false,
+     "name": "Grovekeeper Armor",
+     "rank": 1,
+     "token": 279024,
+     "token_name": "Corrupted Chestguard of the Warden"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280990,
+     "in_loot": false,
+     "name": "Grovekeeper Treads",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Trash",
+     "id": 279518,
+     "in_loot": true,
+     "name": "Nordrassil's Ward",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278506,
+     "in_loot": true,
+     "name": "Ring of Root and Star",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280991,
+     "in_loot": false,
+     "name": "Grovekeeper Gauntlets",
+     "rank": 1,
+     "token": 279034,
+     "token_name": "Corrupted Gloves of the Warden"
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280989,
+     "in_loot": false,
+     "name": "Grovekeeper Leggings",
+     "rank": 1,
+     "token": 279037,
+     "token_name": "Corrupted Leggings of the Warden"
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278323,
+     "in_loot": true,
+     "name": "Great Bear's Mark",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "Magistrate Barthilas",
+     "id": 23198,
+     "in_loot": false,
+     "name": "Idol of Brutality",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278987,
+     "in_loot": true,
+     "name": "Doomwarden Spaulders",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272437,
+     "in_loot": false,
+     "name": "Adaptive Combat Assistant",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278228,
+     "in_loot": true,
+     "name": "Halberd of Regret",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278497,
+     "in_loot": true,
+     "name": "Cord of Ancient Burden",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278300,
+     "in_loot": true,
+     "name": "Astral Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "druid/feral": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 278412,
+     "in_loot": true,
+     "name": "Cloak of the Unerring",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278509,
+     "in_loot": true,
+     "name": "Vest of the Lightless Sky",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "The Barrow Deeps / Well of Sorrow",
+     "id": 278930,
+     "in_loot": true,
+     "name": "Stillwater Striders",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 1
+    },
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278945,
+     "in_loot": true,
+     "name": "The Uncertain Circle",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280209,
+     "in_loot": true,
+     "name": "Gloves of Stolen Divinity",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278294,
+     "in_loot": true,
+     "name": "Dusksong Dungarees",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 278969,
+     "in_loot": true,
+     "name": "Idol of Primal Attraction",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Khalith the Dreadspinner",
+     "id": 278660,
+     "in_loot": true,
+     "name": "Twin Fang Mantle",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "For The Horde! / General Drakkisath's Demise",
+     "id": 13965,
+     "in_loot": false,
+     "name": "Blackhand's Breadth",
+     "rank": 1
+    },
+    {
+     "from": "Blackmaw Behemoth",
+     "id": 280065,
+     "in_loot": false,
+     "name": "Behemoth Bones",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278477,
+     "in_loot": true,
+     "name": "Sorlandris, Branch of a Thousand Shapes",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "druid/restoration": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278317,
+     "in_loot": true,
+     "name": "Shroud of Vitality",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Shade of Hakkar",
+     "id": 12462,
+     "in_loot": false,
+     "name": "Embrace of the Wind Serpent",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278522,
+     "in_loot": true,
+     "name": "Footpads of the Sisterhood",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278498,
+     "in_loot": true,
+     "name": "Astraea's Promise",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275983,
+     "in_loot": false,
+     "name": "Warden's Signet of Resolve",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278947,
+     "in_loot": true,
+     "name": "Hands of the Ancestors",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278318,
+     "in_loot": true,
+     "name": "Headdress of Enduring Faith",
+     "rank": 1
+    }
+   ],
+   "held in off-hand": [
+    {
+     "from": "Kirtonos the Herald",
+     "id": 15805,
+     "in_loot": false,
+     "name": "Penelope's Rose",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278448,
+     "in_loot": true,
+     "name": "Lucid Slumber Leggings",
+     "rank": 1
+    }
+   ],
+   "main hand": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278223,
+     "in_loot": true,
+     "name": "Fang of the Forlorn",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278913,
+     "in_loot": true,
+     "name": "Umbrinoth's Heart",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "Enchanting",
+     "id": 279250,
+     "in_loot": false,
+     "name": "Idol of Swiftness",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 279487,
+     "in_loot": true,
+     "name": "Shoulders of the First Priestess",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Darkmoon Beast Deck",
+     "id": 19288,
+     "in_loot": false,
+     "name": "Darkmoon Card: Blue Dragon",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272439,
+     "in_loot": false,
+     "name": "Serenity Field",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278272,
+     "in_loot": true,
+     "name": "Belt of Restorative Gales",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278505,
+     "in_loot": true,
+     "name": "Shackles of Lost Sisters",
+     "rank": 1
+    }
+   ]
+  },
+  "hunter/beast_mastery": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278962,
+     "in_loot": true,
+     "name": "Omenfur Pelt",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280896,
+     "in_loot": false,
+     "name": "Wildstalker's Breastplate",
+     "rank": 1,
+     "token": 279024,
+     "token_name": "Corrupted Chestguard of the Warden"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280894,
+     "in_loot": false,
+     "name": "Wildstalker's Greaves",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278433,
+     "in_loot": true,
+     "name": "Loop of Lingering Echoes",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280893,
+     "in_loot": false,
+     "name": "Wildstalker's Gauntlets",
+     "rank": 1,
+     "token": 279034,
+     "token_name": "Corrupted Gloves of the Warden"
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280898,
+     "in_loot": false,
+     "name": "Wildstalker's Helm",
+     "rank": 1,
+     "token": 279031,
+     "token_name": "Corrupted Helm of the Warden"
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278436,
+     "in_loot": true,
+     "name": "Leggings of Borrowed Flesh",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278957,
+     "in_loot": true,
+     "name": "Buriza-Do Kyanon",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280897,
+     "in_loot": false,
+     "name": "Wildstalker's Spaulders",
+     "rank": 1,
+     "token": 279028,
+     "token_name": "Corrupted Pauldrons of the Warden"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "For The Horde! / General Drakkisath's Demise",
+     "id": 13965,
+     "in_loot": false,
+     "name": "Blackhand's Breadth",
+     "rank": 1
+    },
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278669,
+     "in_loot": true,
+     "name": "Blackmaw Chopper",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278499,
+     "in_loot": true,
+     "name": "Kindred Bands",
+     "rank": 1
+    }
+   ]
+  },
+  "hunter/marksmanship": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278962,
+     "in_loot": true,
+     "name": "Omenfur Pelt",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Leatherworking",
+     "id": 252483,
+     "in_loot": false,
+     "name": "Dawn Armor",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280894,
+     "in_loot": false,
+     "name": "Wildstalker's Greaves",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278433,
+     "in_loot": true,
+     "name": "Loop of Lingering Echoes",
+     "rank": 1
+    },
+    {
+     "from": "Stormpike Guard / Frostwolf Clan - Exalted",
+     "id": 19325,
+     "in_loot": false,
+     "name": "Don Julio's Band",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278205,
+     "in_loot": true,
+     "name": "Longwatch Handguards",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Leatherworking",
+     "id": 252605,
+     "in_loot": false,
+     "name": "Black Dragonscale Helm",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278436,
+     "in_loot": true,
+     "name": "Leggings of Borrowed Flesh",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278957,
+     "in_loot": true,
+     "name": "Buriza-Do Kyanon",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280897,
+     "in_loot": false,
+     "name": "Wildstalker's Spaulders",
+     "rank": 1,
+     "token": 279028,
+     "token_name": "Corrupted Pauldrons of the Warden"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "For The Horde! / General Drakkisath's Demise",
+     "id": 13965,
+     "in_loot": false,
+     "name": "Blackhand's Breadth",
+     "rank": 1
+    },
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278669,
+     "in_loot": true,
+     "name": "Blackmaw Chopper",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278499,
+     "in_loot": true,
+     "name": "Kindred Bands",
+     "rank": 1
+    }
+   ]
+  },
+  "hunter/survival": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278259,
+     "in_loot": true,
+     "name": "Phantom Commander Cloak",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280896,
+     "in_loot": false,
+     "name": "Wildstalker's Breastplate",
+     "rank": 1,
+     "token": 279024,
+     "token_name": "Corrupted Chestguard of the Warden"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280894,
+     "in_loot": false,
+     "name": "Wildstalker's Greaves",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278433,
+     "in_loot": true,
+     "name": "Loop of Lingering Echoes",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278205,
+     "in_loot": true,
+     "name": "Longwatch Handguards",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280898,
+     "in_loot": false,
+     "name": "Wildstalker's Helm",
+     "rank": 1,
+     "token": 279031,
+     "token_name": "Corrupted Helm of the Warden"
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278436,
+     "in_loot": true,
+     "name": "Leggings of Borrowed Flesh",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278957,
+     "in_loot": true,
+     "name": "Buriza-Do Kyanon",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280897,
+     "in_loot": false,
+     "name": "Wildstalker's Spaulders",
+     "rank": 1,
+     "token": 279028,
+     "token_name": "Corrupted Pauldrons of the Warden"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "For The Horde! / General Drakkisath's Demise",
+     "id": 13965,
+     "in_loot": false,
+     "name": "Blackhand's Breadth",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "The Barrow Deeps / Amethrax",
+     "id": 278614,
+     "in_loot": true,
+     "name": "Strataspike",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278499,
+     "in_loot": true,
+     "name": "Kindred Bands",
+     "rank": 1
+    }
+   ]
+  },
+  "mage/arcane": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278270,
+     "in_loot": true,
+     "name": "Decayer's Drape",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280450,
+     "in_loot": false,
+     "name": "Manaflare Robes",
+     "rank": 1,
+     "token": 279024,
+     "token_name": "Corrupted Chestguard of the Warden"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280452,
+     "in_loot": false,
+     "name": "Manaflare Boots",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272406,
+     "in_loot": false,
+     "name": "Channeler's Ring",
+     "rank": 1
+    },
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280451,
+     "in_loot": false,
+     "name": "Manaflare Gloves",
+     "rank": 1,
+     "token": 279034,
+     "token_name": "Corrupted Gloves of the Warden"
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280455,
+     "in_loot": false,
+     "name": "Manaflare Crown",
+     "rank": 1,
+     "token": 279031,
+     "token_name": "Corrupted Helm of the Warden"
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278520,
+     "in_loot": true,
+     "name": "Moonscribe Trousers",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280454,
+     "in_loot": false,
+     "name": "Manaflare Mantle",
+     "rank": 1,
+     "token": 279028,
+     "token_name": "Corrupted Pauldrons of the Warden"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280208,
+     "in_loot": true,
+     "name": "Bracers of the Unmade King",
+     "rank": 1
+    }
+   ]
+  },
+  "mage/fire": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278270,
+     "in_loot": true,
+     "name": "Decayer's Drape",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280450,
+     "in_loot": false,
+     "name": "Manaflare Robes",
+     "rank": 1,
+     "token": 279024,
+     "token_name": "Corrupted Chestguard of the Warden"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280452,
+     "in_loot": false,
+     "name": "Manaflare Boots",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278395,
+     "in_loot": true,
+     "name": "Band of the Bound Wyrm",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278971,
+     "in_loot": true,
+     "name": "Gloves of Distant Self",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280455,
+     "in_loot": false,
+     "name": "Manaflare Crown",
+     "rank": 1,
+     "token": 279031,
+     "token_name": "Corrupted Helm of the Warden"
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278520,
+     "in_loot": true,
+     "name": "Moonscribe Trousers",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280454,
+     "in_loot": false,
+     "name": "Manaflare Mantle",
+     "rank": 1,
+     "token": 279028,
+     "token_name": "Corrupted Pauldrons of the Warden"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 279047,
+     "in_loot": true,
+     "name": "Black Court Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "mage/frost": {
+   "back": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280205,
+     "in_loot": true,
+     "name": "Cloak of Wild Majesty",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Tailoring",
+     "id": 14152,
+     "in_loot": false,
+     "name": "Robe of the Archmage",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280452,
+     "in_loot": false,
+     "name": "Manaflare Boots",
+     "rank": 1,
+     "token": 279040,
+     "token_name": "Corrupted Boots of the Warden"
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275982,
+     "in_loot": false,
+     "name": "Warden's Signet of Brilliance",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280451,
+     "in_loot": false,
+     "name": "Manaflare Gloves",
+     "rank": 1,
+     "token": 279034,
+     "token_name": "Corrupted Gloves of the Warden"
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280455,
+     "in_loot": false,
+     "name": "Manaflare Crown",
+     "rank": 1,
+     "token": 279031,
+     "token_name": "Corrupted Helm of the Warden"
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280453,
+     "in_loot": false,
+     "name": "Manaflare Pants",
+     "rank": 1,
+     "token": 279037,
+     "token_name": "Corrupted Leggings of the Warden"
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278546,
+     "in_loot": true,
+     "name": "Shockseed Amulet",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280454,
+     "in_loot": false,
+     "name": "Manaflare Mantle",
+     "rank": 1,
+     "token": 279028,
+     "token_name": "Corrupted Pauldrons of the Warden"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 228166,
+     "in_loot": true,
+     "name": "Key to the Kingdom",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278986,
+     "in_loot": true,
+     "name": "Defiance Waistcord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280208,
+     "in_loot": true,
+     "name": "Bracers of the Unmade King",
+     "rank": 1
+    }
+   ]
+  },
+  "paladin/holy": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278917,
+     "in_loot": true,
+     "name": "Drape of the Black March",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278422,
+     "in_loot": true,
+     "name": "Gloomhide Chestguard",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280932,
+     "in_loot": false,
+     "name": "Justice Treads",
+     "rank": 1,
+     "token": 279041,
+     "token_name": "Corrupted Boots of the Sentinel"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278498,
+     "in_loot": true,
+     "name": "Astraea's Promise",
+     "rank": 1
+    },
+    {
+     "from": "For All To See / Celebrating Good Times",
+     "id": 18403,
+     "in_loot": false,
+     "name": "Dragonslayer's Signet",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278923,
+     "in_loot": true,
+     "name": "Grips of Tortured Worlds",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278247,
+     "in_loot": true,
+     "name": "Hood of Twisted Renewal",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278408,
+     "in_loot": true,
+     "name": "Chaps of Faded Reverie",
+     "rank": 1
+    }
+   ],
+   "main hand": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278985,
+     "in_loot": true,
+     "name": "Felbrand",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278913,
+     "in_loot": true,
+     "name": "Umbrinoth's Heart",
+     "rank": 1
+    }
+   ],
+   "off hand": [
+    {
+     "from": "Blacksmithing",
+     "id": 279262,
+     "in_loot": false,
+     "name": "Evergreen Shield",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272436,
+     "in_loot": false,
+     "name": "Libram of Economy",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278263,
+     "in_loot": true,
+     "name": "Spritewing Mantle",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Ambassador Flamelash",
+     "id": 11832,
+     "in_loot": false,
+     "name": "Burst of Knowledge",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272439,
+     "in_loot": false,
+     "name": "Serenity Field",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278392,
+     "in_loot": true,
+     "name": "Grovemender's Cinch",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278321,
+     "in_loot": true,
+     "name": "Snowdrift Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "paladin/protection": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278446,
+     "in_loot": true,
+     "name": "Cloak of the Verdant Conclave",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280941,
+     "in_loot": false,
+     "name": "Justice Chestguard",
+     "rank": 1,
+     "token": 279025,
+     "token_name": "Corrupted Chestguard of the Sentinel"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280939,
+     "in_loot": false,
+     "name": "Justice Sabatons",
+     "rank": 1,
+     "token": 279041,
+     "token_name": "Corrupted Boots of the Sentinel"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278506,
+     "in_loot": true,
+     "name": "Ring of Root and Star",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275984,
+     "in_loot": false,
+     "name": "Warden's Signet of Vigilance",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 279493,
+     "in_loot": true,
+     "name": "Chillhowl's Dominion",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280937,
+     "in_loot": false,
+     "name": "Justice Greathelm",
+     "rank": 1,
+     "token": 279032,
+     "token_name": "Corrupted Helm of the Sentinel"
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280940,
+     "in_loot": false,
+     "name": "Justice Legguards",
+     "rank": 1,
+     "token": 279038,
+     "token_name": "Corrupted Leggings of the Sentinel"
+    }
+   ],
+   "main hand": [
+    {
+     "from": "Blacksmithing",
+     "id": 22383,
+     "in_loot": false,
+     "name": "Sageblade",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278475,
+     "in_loot": true,
+     "name": "Gorget of Remorse",
+     "rank": 1
+    }
+   ],
+   "off hand": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278216,
+     "in_loot": true,
+     "name": "Bulwark of Lost Seasons",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "World drop",
+     "id": 23203,
+     "in_loot": false,
+     "name": "Libram of Fervor",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278297,
+     "in_loot": true,
+     "name": "Thundercrest Pauldrons",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278208,
+     "in_loot": true,
+     "name": "Seed of Eternity",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278240,
+     "in_loot": true,
+     "name": "Rootbound Girdle",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278507,
+     "in_loot": true,
+     "name": "Dream Prison Shackles",
+     "rank": 1
+    }
+   ]
+  },
+  "paladin/retribution": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278446,
+     "in_loot": true,
+     "name": "Cloak of the Verdant Conclave",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278452,
+     "in_loot": true,
+     "name": "Warplate of Burden",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278459,
+     "in_loot": true,
+     "name": "Direclaw Greaves",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Amethrax",
+     "id": 278921,
+     "in_loot": true,
+     "name": "Ring of Violet Diamonds",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 279503,
+     "in_loot": true,
+     "name": "Talons of the Iron Raven",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Well of Sorrow",
+     "id": 278932,
+     "in_loot": true,
+     "name": "Undertow Legplates",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "World drop",
+     "id": 23203,
+     "in_loot": false,
+     "name": "Libram of Fervor",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278915,
+     "in_loot": true,
+     "name": "Pauldrons of Shattered Summits",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "Darkmoon Elementals Deck",
+     "id": 19289,
+     "in_loot": false,
+     "name": "Darkmoon Card: Maelstrom",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278678,
+     "in_loot": true,
+     "name": "Drazhuul, Harvester of Empires",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278989,
+     "in_loot": true,
+     "name": "Worldbreaker Belt",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "priest/discipline": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278317,
+     "in_loot": true,
+     "name": "Shroud of Vitality",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Saving the Best for Last",
+     "id": 226945,
+     "in_loot": false,
+     "name": "Virtuous Robe",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Anthion's Parting Words",
+     "id": 226952,
+     "in_loot": false,
+     "name": "Virtuous Sandals",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278498,
+     "in_loot": true,
+     "name": "Astraea's Promise",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275983,
+     "in_loot": false,
+     "name": "Warden's Signet of Resolve",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Just Compensation",
+     "id": 226950,
+     "in_loot": false,
+     "name": "Virtuous Mitts",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278940,
+     "in_loot": true,
+     "name": "Circlet of Preserved Moments",
+     "rank": 1
+    }
+   ],
+   "held in off-hand": [
+    {
+     "from": "Stormpike Guard / Frostwolf Clan - Exalted",
+     "id": 19312,
+     "in_loot": false,
+     "name": "Lei of the Lifegiver",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278448,
+     "in_loot": true,
+     "name": "Lucid Slumber Leggings",
+     "rank": 1
+    }
+   ],
+   "main hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 278551,
+     "in_loot": true,
+     "name": "Matron's Call",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278913,
+     "in_loot": true,
+     "name": "Umbrinoth's Heart",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Enchanting",
+     "id": 279246,
+     "in_loot": false,
+     "name": "Torch of Light",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 279487,
+     "in_loot": true,
+     "name": "Shoulders of the First Priestess",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Ambassador Flamelash",
+     "id": 11832,
+     "in_loot": false,
+     "name": "Burst of Knowledge",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272439,
+     "in_loot": false,
+     "name": "Serenity Field",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278272,
+     "in_loot": true,
+     "name": "Belt of Restorative Gales",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "An Earnest Proposition",
+     "id": 226949,
+     "in_loot": false,
+     "name": "Virtuous Bracers",
+     "rank": 1
+    }
+   ]
+  },
+  "priest/holy": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278317,
+     "in_loot": true,
+     "name": "Shroud of Vitality",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Saving the Best for Last",
+     "id": 226945,
+     "in_loot": false,
+     "name": "Virtuous Robe",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Anthion's Parting Words",
+     "id": 226952,
+     "in_loot": false,
+     "name": "Virtuous Sandals",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278498,
+     "in_loot": true,
+     "name": "Astraea's Promise",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275983,
+     "in_loot": false,
+     "name": "Warden's Signet of Resolve",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Just Compensation",
+     "id": 226950,
+     "in_loot": false,
+     "name": "Virtuous Mitts",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278940,
+     "in_loot": true,
+     "name": "Circlet of Preserved Moments",
+     "rank": 1
+    }
+   ],
+   "held in off-hand": [
+    {
+     "from": "Stormpike Guard / Frostwolf Clan - Exalted",
+     "id": 19312,
+     "in_loot": false,
+     "name": "Lei of the Lifegiver",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278448,
+     "in_loot": true,
+     "name": "Lucid Slumber Leggings",
+     "rank": 1
+    }
+   ],
+   "main hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 278551,
+     "in_loot": true,
+     "name": "Matron's Call",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278913,
+     "in_loot": true,
+     "name": "Umbrinoth's Heart",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Enchanting",
+     "id": 279246,
+     "in_loot": false,
+     "name": "Torch of Light",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 279487,
+     "in_loot": true,
+     "name": "Shoulders of the First Priestess",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Ambassador Flamelash",
+     "id": 11832,
+     "in_loot": false,
+     "name": "Burst of Knowledge",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272439,
+     "in_loot": false,
+     "name": "Serenity Field",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278272,
+     "in_loot": true,
+     "name": "Belt of Restorative Gales",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "An Earnest Proposition",
+     "id": 226949,
+     "in_loot": false,
+     "name": "Virtuous Bracers",
+     "rank": 1
+    }
+   ]
+  },
+  "priest/shadow": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278270,
+     "in_loot": true,
+     "name": "Decayer's Drape",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278541,
+     "in_loot": true,
+     "name": "Vest of Unshackled Beasts",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278463,
+     "in_loot": true,
+     "name": "Shriekstep Slippers",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275982,
+     "in_loot": false,
+     "name": "Warden's Signet of Brilliance",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278971,
+     "in_loot": true,
+     "name": "Gloves of Distant Self",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278615,
+     "in_loot": true,
+     "name": "Crown of the Hollow Queen",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Well of Sorrow",
+     "id": 279495,
+     "in_loot": true,
+     "name": "Leggings of Overwhelming Power",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278546,
+     "in_loot": true,
+     "name": "Shockseed Amulet",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278946,
+     "in_loot": true,
+     "name": "Deepburn Mantle",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280208,
+     "in_loot": true,
+     "name": "Bracers of the Unmade King",
+     "rank": 1
+    }
+   ]
+  },
+  "rogue/assassination": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 18204,
+     "in_loot": true,
+     "name": "Eskhandar's Pelt",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280879,
+     "in_loot": false,
+     "name": "Grimstitch Chestpiece",
+     "rank": 1,
+     "token": 279025,
+     "token_name": "Corrupted Chestguard of the Sentinel"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280878,
+     "in_loot": false,
+     "name": "Grimstitch Boots",
+     "rank": 1,
+     "token": 279041,
+     "token_name": "Corrupted Boots of the Sentinel"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278433,
+     "in_loot": true,
+     "name": "Loop of Lingering Echoes",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280875,
+     "in_loot": false,
+     "name": "Grimstitch Gloves",
+     "rank": 1,
+     "token": 279035,
+     "token_name": "Corrupted Gloves of the Sentinel"
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280872,
+     "in_loot": false,
+     "name": "Grimstitch Pants",
+     "rank": 1,
+     "token": 279038,
+     "token_name": "Corrupted Leggings of the Sentinel"
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "one-hand": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278461,
+     "in_loot": true,
+     "name": "Secare'alas, Edge of Shattering Skies",
+     "rank": 1
+    },
+    {
+     "from": "Warchief Rend Blackhand",
+     "id": 12590,
+     "in_loot": false,
+     "name": "Felstriker",
+     "rank": 2
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278666,
+     "in_loot": true,
+     "name": "Crystalstring Hornbow",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280876,
+     "in_loot": false,
+     "name": "Grimstitch Spaulders",
+     "rank": 1,
+     "token": 279029,
+     "token_name": "Corrupted Pauldrons of the Sentinel"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "Darkmoon Elementals Deck",
+     "id": 19289,
+     "in_loot": false,
+     "name": "Darkmoon Card: Maelstrom",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "rogue/combat": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 18204,
+     "in_loot": true,
+     "name": "Eskhandar's Pelt",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280879,
+     "in_loot": false,
+     "name": "Grimstitch Chestpiece",
+     "rank": 1,
+     "token": 279025,
+     "token_name": "Corrupted Chestguard of the Sentinel"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280878,
+     "in_loot": false,
+     "name": "Grimstitch Boots",
+     "rank": 1,
+     "token": 279041,
+     "token_name": "Corrupted Boots of the Sentinel"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278433,
+     "in_loot": true,
+     "name": "Loop of Lingering Echoes",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280875,
+     "in_loot": false,
+     "name": "Grimstitch Gloves",
+     "rank": 1,
+     "token": 279035,
+     "token_name": "Corrupted Gloves of the Sentinel"
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280872,
+     "in_loot": false,
+     "name": "Grimstitch Pants",
+     "rank": 1,
+     "token": 279038,
+     "token_name": "Corrupted Leggings of the Sentinel"
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "one-hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 17068,
+     "in_loot": true,
+     "name": "Deathbringer",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278218,
+     "in_loot": true,
+     "name": "Rumination",
+     "rank": 2
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278666,
+     "in_loot": true,
+     "name": "Crystalstring Hornbow",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280876,
+     "in_loot": false,
+     "name": "Grimstitch Spaulders",
+     "rank": 1,
+     "token": 279029,
+     "token_name": "Corrupted Pauldrons of the Sentinel"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "Darkmoon Elementals Deck",
+     "id": 19289,
+     "in_loot": false,
+     "name": "Darkmoon Card: Maelstrom",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "rogue/subtlety": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278259,
+     "in_loot": true,
+     "name": "Phantom Commander Cloak",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280879,
+     "in_loot": false,
+     "name": "Grimstitch Chestpiece",
+     "rank": 1,
+     "token": 279025,
+     "token_name": "Corrupted Chestguard of the Sentinel"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280878,
+     "in_loot": false,
+     "name": "Grimstitch Boots",
+     "rank": 1,
+     "token": 279041,
+     "token_name": "Corrupted Boots of the Sentinel"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Gharalis the Abyssal",
+     "id": 278433,
+     "in_loot": true,
+     "name": "Loop of Lingering Echoes",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280875,
+     "in_loot": false,
+     "name": "Grimstitch Gloves",
+     "rank": 1,
+     "token": 279035,
+     "token_name": "Corrupted Gloves of the Sentinel"
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280872,
+     "in_loot": false,
+     "name": "Grimstitch Pants",
+     "rank": 1,
+     "token": 279038,
+     "token_name": "Corrupted Leggings of the Sentinel"
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "off hand": [
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 18202,
+     "in_loot": true,
+     "name": "Eskhandar's Left Claw",
+     "rank": 1
+    }
+   ],
+   "one-hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 17068,
+     "in_loot": true,
+     "name": "Deathbringer",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278666,
+     "in_loot": true,
+     "name": "Crystalstring Hornbow",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280876,
+     "in_loot": false,
+     "name": "Grimstitch Spaulders",
+     "rank": 1,
+     "token": 279029,
+     "token_name": "Corrupted Pauldrons of the Sentinel"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Darkmoon Elementals Deck",
+     "id": 19289,
+     "in_loot": false,
+     "name": "Darkmoon Card: Maelstrom",
+     "rank": 1
+    },
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278977,
+     "in_loot": true,
+     "name": "Nightwarden Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "shaman/elemental": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278270,
+     "in_loot": true,
+     "name": "Decayer's Drape",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278307,
+     "in_loot": true,
+     "name": "Starshaper Vestments",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278301,
+     "in_loot": true,
+     "name": "Phasewalkers",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278395,
+     "in_loot": true,
+     "name": "Band of the Bound Wyrm",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278988,
+     "in_loot": true,
+     "name": "Legionmaster's Handgrips",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278457,
+     "in_loot": true,
+     "name": "Starsong Circlet",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278414,
+     "in_loot": true,
+     "name": "Miststalker Leggings",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "off hand": [
+    {
+     "from": "The Barrow Deeps / Amethrax",
+     "id": 278658,
+     "in_loot": true,
+     "name": "Crystalline Rampart",
+     "rank": 1
+    }
+   ],
+   "one-hand": [
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278209,
+     "in_loot": true,
+     "name": "Bandalar's Grasp",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "World drop",
+     "id": 23199,
+     "in_loot": false,
+     "name": "Totem of the Storm",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278959,
+     "in_loot": true,
+     "name": "Skyhowl Spaulder",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 279489,
+     "in_loot": true,
+     "name": "Starcaller Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Amethrax",
+     "id": 279494,
+     "in_loot": true,
+     "name": "Vambraces of Echoing Stone",
+     "rank": 1
+    }
+   ]
+  },
+  "shaman/enhancement": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278539,
+     "in_loot": true,
+     "name": "Astral Veil",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280955,
+     "in_loot": false,
+     "name": "Spiritcaller Armor",
+     "rank": 1,
+     "token": 279026,
+     "token_name": "Corrupted Chestguard of the Harbinger"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280953,
+     "in_loot": false,
+     "name": "Spiritcaller Treads",
+     "rank": 1,
+     "token": 279042,
+     "token_name": "Corrupted Boots of the Harbinger"
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Amethrax",
+     "id": 278921,
+     "in_loot": true,
+     "name": "Ring of Violet Diamonds",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280952,
+     "in_loot": false,
+     "name": "Spiritcaller Grips",
+     "rank": 1,
+     "token": 279036,
+     "token_name": "Corrupted Gloves of the Harbinger"
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280954,
+     "in_loot": false,
+     "name": "Spiritcaller Leggings",
+     "rank": 1,
+     "token": 279039,
+     "token_name": "Corrupted Leggings of the Harbinger"
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "Pix Xizzix",
+     "id": 272432,
+     "in_loot": false,
+     "name": "Totem of the Maelstrom",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280956,
+     "in_loot": false,
+     "name": "Spiritcaller Spaulders",
+     "rank": 1,
+     "token": 279030,
+     "token_name": "Corrupted Pauldrons of the Harbinger"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "Darkmoon Elementals Deck",
+     "id": 19289,
+     "in_loot": false,
+     "name": "Darkmoon Card: Maelstrom",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278217,
+     "in_loot": true,
+     "name": "Wyr'raendor, the Rotcleaver",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "shaman/restoration": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278317,
+     "in_loot": true,
+     "name": "Shroud of Vitality",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278422,
+     "in_loot": true,
+     "name": "Gloomhide Chestguard",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 278556,
+     "in_loot": true,
+     "name": "Sayaadstep Sandals",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278498,
+     "in_loot": true,
+     "name": "Astraea's Promise",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Bandalar",
+     "id": 278519,
+     "in_loot": true,
+     "name": "Votive Ring",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278947,
+     "in_loot": true,
+     "name": "Hands of the Ancestors",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278247,
+     "in_loot": true,
+     "name": "Hood of Twisted Renewal",
+     "rank": 1
+    }
+   ],
+   "held in off-hand": [
+    {
+     "from": "Kirtonos the Herald",
+     "id": 15805,
+     "in_loot": false,
+     "name": "Penelope's Rose",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / Council of Thorns",
+     "id": 278408,
+     "in_loot": true,
+     "name": "Chaps of Faded Reverie",
+     "rank": 1
+    }
+   ],
+   "main hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 278551,
+     "in_loot": true,
+     "name": "Matron's Call",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278913,
+     "in_loot": true,
+     "name": "Umbrinoth's Heart",
+     "rank": 1
+    }
+   ],
+   "relic": [
+    {
+     "from": "Isalien",
+     "id": 22345,
+     "in_loot": false,
+     "name": "Totem of Tides",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278481,
+     "in_loot": true,
+     "name": "Final Bloom Spaulders",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Ambassador Flamelash",
+     "id": 11832,
+     "in_loot": false,
+     "name": "Burst of Knowledge",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272439,
+     "in_loot": false,
+     "name": "Serenity Field",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278272,
+     "in_loot": true,
+     "name": "Belt of Restorative Gales",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278257,
+     "in_loot": true,
+     "name": "Spiritbound Wristguards",
+     "rank": 1
+    }
+   ]
+  },
+  "warlock/affliction": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278539,
+     "in_loot": true,
+     "name": "Astral Veil",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Tailoring",
+     "id": 14153,
+     "in_loot": false,
+     "name": "Robe of the Void",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278463,
+     "in_loot": true,
+     "name": "Shriekstep Slippers",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275982,
+     "in_loot": false,
+     "name": "Warden's Signet of Brilliance",
+     "rank": 1
+    },
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278971,
+     "in_loot": true,
+     "name": "Gloves of Distant Self",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278280,
+     "in_loot": true,
+     "name": "Tempestwing Circlet",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Well of Sorrow",
+     "id": 279495,
+     "in_loot": true,
+     "name": "Leggings of Overwhelming Power",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278946,
+     "in_loot": true,
+     "name": "Deepburn Mantle",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 1
+    },
+    {
+     "from": "Harnessing Shadows",
+     "id": 18467,
+     "in_loot": false,
+     "name": "Royal Seal of Eldre'Thalas",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Silverwing Sentinels / Warsong Outriders - Exalted",
+     "id": 19595,
+     "in_loot": false,
+     "name": "Dryad's Wrist Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "warlock/demonology": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278539,
+     "in_loot": true,
+     "name": "Astral Veil",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280883,
+     "in_loot": false,
+     "name": "Demonheart Robes",
+     "rank": 1,
+     "token": 279026,
+     "token_name": "Corrupted Chestguard of the Harbinger"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280889,
+     "in_loot": false,
+     "name": "Demonheart Boots",
+     "rank": 1,
+     "token": 279042,
+     "token_name": "Corrupted Boots of the Harbinger"
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278395,
+     "in_loot": true,
+     "name": "Band of the Bound Wyrm",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278971,
+     "in_loot": true,
+     "name": "Gloves of Distant Self",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280887,
+     "in_loot": false,
+     "name": "Demonheart Skullcap",
+     "rank": 1,
+     "token": 279033,
+     "token_name": "Corrupted Helm of the Harbinger"
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280886,
+     "in_loot": false,
+     "name": "Demonheart Leggings",
+     "rank": 1,
+     "token": 279039,
+     "token_name": "Corrupted Leggings of the Harbinger"
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278946,
+     "in_loot": true,
+     "name": "Deepburn Mantle",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278304,
+     "in_loot": true,
+     "name": "Prism of Duality",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 279047,
+     "in_loot": true,
+     "name": "Black Court Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "warlock/destruction": {
+   "back": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278270,
+     "in_loot": true,
+     "name": "Decayer's Drape",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280883,
+     "in_loot": false,
+     "name": "Demonheart Robes",
+     "rank": 1,
+     "token": 279026,
+     "token_name": "Corrupted Chestguard of the Harbinger"
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280889,
+     "in_loot": false,
+     "name": "Demonheart Boots",
+     "rank": 1,
+     "token": 279042,
+     "token_name": "Corrupted Boots of the Harbinger"
+    }
+   ],
+   "finger": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 278981,
+     "in_loot": true,
+     "name": "Signet of Darkhallow",
+     "rank": 1
+    },
+    {
+     "from": "The Watchers - Exalted",
+     "id": 275982,
+     "in_loot": false,
+     "name": "Warden's Signet of Brilliance",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Del'lynar Songwood",
+     "id": 278971,
+     "in_loot": true,
+     "name": "Gloves of Distant Self",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 280887,
+     "in_loot": false,
+     "name": "Demonheart Skullcap",
+     "rank": 1,
+     "token": 279033,
+     "token_name": "Corrupted Helm of the Harbinger"
+    }
+   ],
+   "legs": [
+    {
+     "from": "The Barrow Deeps / Sonya Darkhallow",
+     "id": 280886,
+     "in_loot": false,
+     "name": "Demonheart Leggings",
+     "rank": 1,
+     "token": 279039,
+     "token_name": "Corrupted Leggings of the Harbinger"
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278495,
+     "in_loot": true,
+     "name": "King's Covenant",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278226,
+     "in_loot": true,
+     "name": "Wand of Forgotten Wails",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 280882,
+     "in_loot": false,
+     "name": "Demonheart Spaulders",
+     "rank": 1,
+     "token": 279030,
+     "token_name": "Corrupted Pauldrons of the Harbinger"
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Harnessing Shadows",
+     "id": 18467,
+     "in_loot": false,
+     "name": "Royal Seal of Eldre'Thalas",
+     "rank": 1
+    },
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272438,
+     "in_loot": false,
+     "name": "Weakness Analyzer",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / Kathris the Haunted",
+     "id": 278229,
+     "in_loot": true,
+     "name": "Soulrip Staff",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Tailoring",
+     "id": 18405,
+     "in_loot": false,
+     "name": "Belt of the Archmage",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 279047,
+     "in_loot": true,
+     "name": "Black Court Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "warrior/arms": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 18204,
+     "in_loot": true,
+     "name": "Eskhandar's Pelt",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278452,
+     "in_loot": true,
+     "name": "Warplate of Burden",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280900,
+     "in_loot": false,
+     "name": "Greaves of Glory",
+     "rank": 1,
+     "token": 279042,
+     "token_name": "Corrupted Boots of the Harbinger"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278311,
+     "in_loot": true,
+     "name": "Ring of Last Light",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278239,
+     "in_loot": true,
+     "name": "Grips of Fading Life",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278486,
+     "in_loot": true,
+     "name": "Mortal King Legguards",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278666,
+     "in_loot": true,
+     "name": "Crystalstring Hornbow",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278915,
+     "in_loot": true,
+     "name": "Pauldrons of Shattered Summits",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Emperor Dagran Thaurissan",
+     "id": 11815,
+     "in_loot": false,
+     "name": "Hand of Justice",
+     "rank": 1
+    },
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 2
+    }
+   ],
+   "two-hand": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278478,
+     "in_loot": true,
+     "name": "Temerabor, Greatsword of Reckoning",
+     "rank": 1
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "warrior/fury": {
+   "back": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 18204,
+     "in_loot": true,
+     "name": "Eskhandar's Pelt",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278452,
+     "in_loot": true,
+     "name": "Warplate of Burden",
+     "rank": 1
+    }
+   ],
+   "feet": [
+    {
+     "from": "Hyjal Summit / Tracker Stillwind",
+     "id": 280900,
+     "in_loot": false,
+     "name": "Greaves of Glory",
+     "rank": 1,
+     "token": 279042,
+     "token_name": "Corrupted Boots of the Harbinger"
+    }
+   ],
+   "finger": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278311,
+     "in_loot": true,
+     "name": "Ring of Last Light",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280212,
+     "in_loot": true,
+     "name": "Band of Fallen Ambition",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278537,
+     "in_loot": true,
+     "name": "Great-Horn Gauntlets",
+     "rank": 1
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278488,
+     "in_loot": true,
+     "name": "Thaloruun, Crown of the Wild King",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278486,
+     "in_loot": true,
+     "name": "Mortal King Legguards",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 279498,
+     "in_loot": true,
+     "name": "Locket of Forbidden Love",
+     "rank": 1
+    }
+   ],
+   "one-hand": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 17068,
+     "in_loot": true,
+     "name": "Deathbringer",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Time-Lost Battalion",
+     "id": 278218,
+     "in_loot": true,
+     "name": "Rumination",
+     "rank": 2
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278666,
+     "in_loot": true,
+     "name": "Crystalstring Hornbow",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278915,
+     "in_loot": true,
+     "name": "Pauldrons of Shattered Summits",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Overlord Wyrmthalak",
+     "id": 22321,
+     "in_loot": false,
+     "name": "Heart of Wyrmthalak",
+     "rank": 1
+    },
+    {
+     "from": "Darkmoon Elementals Deck",
+     "id": 19289,
+     "in_loot": false,
+     "name": "Darkmoon Card: Maelstrom",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278308,
+     "in_loot": true,
+     "name": "Moonsplitter Cord",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278948,
+     "in_loot": true,
+     "name": "Destructive Bindings",
+     "rank": 1
+    }
+   ]
+  },
+  "warrior/protection": {
+   "back": [
+    {
+     "from": "Onyxia's Lair / Onyxia",
+     "id": 278550,
+     "in_loot": true,
+     "name": "Regent's Veil",
+     "rank": 1
+    }
+   ],
+   "chest": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280902,
+     "in_loot": false,
+     "name": "Breastplate of Glory",
+     "rank": 1,
+     "token": 279026,
+     "token_name": "Corrupted Chestguard of the Harbinger"
+    }
+   ],
+   "feet": [
+    {
+     "from": "The Barrow Deeps / Elder Tangleclaw",
+     "id": 278961,
+     "in_loot": true,
+     "name": "Earthshaker Sabatons",
+     "rank": 1
+    }
+   ],
+   "finger": [
+    {
+     "from": "Stormpike Guard / Frostwolf Clan - Exalted",
+     "id": 19325,
+     "in_loot": false,
+     "name": "Don Julio's Band",
+     "rank": 1
+    },
+    {
+     "from": "Hyjal Summit / Old Gloomlurker",
+     "id": 278426,
+     "in_loot": true,
+     "name": "Gloomrunner's Ring",
+     "rank": 2
+    }
+   ],
+   "hands": [
+    {
+     "from": "The Barrow Deeps / Ravus and Darlissa",
+     "id": 280899,
+     "in_loot": false,
+     "name": "Gauntlets of Glory",
+     "rank": 1,
+     "token": 279036,
+     "token_name": "Corrupted Gloves of the Harbinger"
+    }
+   ],
+   "head": [
+    {
+     "from": "Hyjal Summit / Elder Minderel",
+     "id": 278315,
+     "in_loot": true,
+     "name": "Helm of the Unbreakable",
+     "rank": 1
+    }
+   ],
+   "legs": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 278486,
+     "in_loot": true,
+     "name": "Mortal King Legguards",
+     "rank": 1
+    }
+   ],
+   "neck": [
+    {
+     "from": "Hyjal Summit / Nythus the Dreambound",
+     "id": 278475,
+     "in_loot": true,
+     "name": "Gorget of Remorse",
+     "rank": 1
+    }
+   ],
+   "off hand": [
+    {
+     "from": "Hyjal Summit / Ancient of Decay",
+     "id": 278216,
+     "in_loot": true,
+     "name": "Bulwark of Lost Seasons",
+     "rank": 1
+    }
+   ],
+   "one-hand": [
+    {
+     "from": "Hyjal Summit / The Wild King",
+     "id": 280207,
+     "in_loot": true,
+     "name": "Amalgamation Splitter",
+     "rank": 1
+    }
+   ],
+   "ranged": [
+    {
+     "from": "The Barrow Deeps / Chillhowl",
+     "id": 278666,
+     "in_loot": true,
+     "name": "Crystalstring Hornbow",
+     "rank": 1
+    }
+   ],
+   "shoulder": [
+    {
+     "from": "Hyjal Summit / Sylvestris Dusksong",
+     "id": 278297,
+     "in_loot": true,
+     "name": "Thundercrest Pauldrons",
+     "rank": 1
+    }
+   ],
+   "trinket": [
+    {
+     "from": "Pix Xizzix (STV)",
+     "id": 272437,
+     "in_loot": false,
+     "name": "Adaptive Combat Assistant",
+     "rank": 1
+    },
+    {
+     "from": "Codex of Defense",
+     "id": 18466,
+     "in_loot": false,
+     "name": "Royal Seal of Eldre'Thalas",
+     "rank": 2
+    }
+   ],
+   "waist": [
+    {
+     "from": "Hyjal Summit / Anara Chillwind",
+     "id": 278303,
+     "in_loot": true,
+     "name": "Shattering Star Girdle",
+     "rank": 1
+    }
+   ],
+   "wrist": [
+    {
+     "from": "The Barrow Deeps / Umbrinoth",
+     "id": 278685,
+     "in_loot": true,
+     "name": "Armplates of Dominion",
+     "rank": 1
+    }
+   ]
+  }
+ }
+}

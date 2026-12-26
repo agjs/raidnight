@@ -1,0 +1,70 @@
+/*
+ * Pure: Blizzard's JSON in, our rows out. Shapes follow the public profile API for retail WoW; the Forever
+ * payload is assumed to match and is checked by `bun run blizzard:check`. Nothing here guesses a value:
+ * a missing field is skipped and counted.
+ */
+
+// Blizzard slot types we keep. Shirt and tabard are cosmetic and do not count toward gear.
+export const GEAR_SLOT_TYPES = [
+  "HEAD",
+  "NECK",
+  "SHOULDER",
+  "BACK",
+  "CHEST",
+  "WRIST",
+  "HANDS",
+  "WAIST",
+  "LEGS",
+  "FEET",
+  "FINGER_1",
+  "FINGER_2",
+  "TRINKET_1",
+  "TRINKET_2",
+  "MAIN_HAND",
+  "OFF_HAND",
+  "RANGED",
+] as const;
+
+// Blizzard's stat types in our stat names. A type not listed here is reported in `unknownStats`, never guessed.
+export const STAT_NAME: Partial<Record<string, string>> = {
+  STRENGTH: "strength",
+  AGILITY: "agility",
+  STAMINA: "stamina",
+  INTELLECT: "intellect",
+  SPIRIT: "spirit",
+  DEFENSE_SKILL_RATING: "defense",
+  DODGE_RATING: "dodge",
+  PARRY_RATING: "parry",
+  BLOCK_RATING: "block",
+  BLOCK_VALUE: "block_value",
+  EXPERTISE_RATING: "expertise",
+  HIT_RATING: "hit",
+  HIT_MELEE_RATING: "hit",
+  HIT_RANGED_RATING: "hit",
+  HIT_SPELL_RATING: "hit",
+  CRIT_RATING: "crit",
+  CRIT_MELEE_RATING: "crit",
+  CRIT_RANGED_RATING: "crit",
+  CRIT_SPELL_RATING: "crit",
+  HASTE_RATING: "haste",
+  HASTE_MELEE_RATING: "haste",
+  HASTE_SPELL_RATING: "haste",
+  EXTRA_ARMOR: "armor",
+  ATTACK_POWER: "attack_power",
+  RANGED_ATTACK_POWER: "ranged_attack_power",
+  FERAL_ATTACK_POWER: "feral_attack_power",
+  SPELL_POWER: "spell_power",
+  SPELL_DAMAGE_DONE: "spell_power",
+  SPELL_HEALING_DONE: "spell_healing",
+  MANA_REGENERATION: "mp5",
+  HEALTH_REGEN: "hp5",
+  SPELL_PENETRATION: "spell_penetration",
+  ARMOR_PENETRATION: "armor_penetration",
+  HEALTH: "health",
+  MANA: "mana",
+  NATURE_RESISTANCE: "nature_resistance",
+  FROST_RESISTANCE: "frost_resistance",
+  SHADOW_RESISTANCE: "shadow_resistance",
+  FIRE_RESISTANCE: "fire_resistance",
+  ARCANE_RESISTANCE: "arcane_resistance",
+};

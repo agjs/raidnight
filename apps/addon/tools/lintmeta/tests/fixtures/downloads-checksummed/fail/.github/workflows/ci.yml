@@ -1,0 +1,20 @@
+name: sample
+on: [push]
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/addon
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Lua tools
+        run: |
+          curl -sSL -o /tmp/stylua.zip https://example.com/stylua.zip
+          sudo unzip /tmp/stylua.zip
+      - name: Another
+        run: echo "${SUM}  /tmp/stylua.zip" | sha256sum -c -
+      - name: Format, lint, tests, package
+        run: ./check.sh
+      - name: Notes
+        run: python3 tools/publish.py

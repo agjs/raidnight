@@ -1,0 +1,118 @@
+import { communityPath } from "@/lib/community/community";
+
+import { Crest } from "@/components/core/Crest/index";
+import { Button } from "@/components/ui/Button/index";
+import { Icon } from "@/components/ui/Icon/index";
+import { Menu } from "@/components/ui/Menu/index";
+import { RowLink, RowName, RowText } from "@/components/ui/Row/index";
+
+import {
+  COMMUNITY_MENU_COPY,
+  COMMUNITY_MENU_PATHS
+} from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.constants";
+import { useCommunityMenu } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.hooks";
+import type {
+  ICommunityMenuProps,
+  IMenuEntry
+} from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.types";
+
+function MenuEntry({ entry }: { entry: IMenuEntry }) {
+  return (
+    <RowLink
+      role='menuitem'
+      variant='menu'
+      compact
+      on={entry.isCurrent}
+      href={communityPath(entry.slug)}
+    >
+      <Crest crest={entry.crest} size={26} />
+      <RowText>
+        <RowName>{entry.name}</RowName>
+      </RowText>
+      {entry.isCurrent && <Icon name='tick' />}
+    </RowLink>
+  );
+}
+
+function AllCommunities({
+  inside,
+  onClose
+}: {
+  inside: boolean;
+  onClose: () => void;
+}) {
+  const label = (
+    <>
+      <Icon name='search' />
+      <RowText>
+        <RowName>{COMMUNITY_MENU_COPY.allCommunities}</RowName>
+      </RowText>
+    </>
+  );
+
+  if (inside) {
+    return (
+      <RowLink
+        role='menuitem'
+        variant='menu'
+        compact
+        to={COMMUNITY_MENU_PATHS.communities}
+        onClick={onClose}
+      >
+        {label}
+      </RowLink>
+    );
+  }
+
+  return (
+    <RowLink
+      role='menuitem'
+      variant='menu'
+      compact
+      href={COMMUNITY_MENU_PATHS.communities}
+    >
+      {label}
+    </RowLink>
+  );
+}
+
+export function CommunityMenu(props: ICommunityMenuProps) {
+  const view = useCommunityMenu(props);
+  const entryRows = view.entries.map((entry) => (
+    <MenuEntry key={entry.slug} entry={entry} />
+  ));
+
+  return (
+    <div
+      className="relative flex items-center self-stretch pl-[30px] before:absolute before:top-1/2 before:left-0 before:-mt-[11px] before:h-[22px] before:w-px before:bg-rule-strong before:content-[''] max-[800px]:ml-auto max-[800px]:pl-0 max-[800px]:before:hidden"
+      ref={view.boxRef}
+    >
+      <Button
+        variant='ghost'
+        size='text'
+        aria-haspopup='menu'
+        aria-expanded={view.open}
+        aria-label={view.label}
+        title={props.current.name}
+        onClick={view.onToggle}
+      >
+        <Crest crest={props.current.crest} size={30} />
+        <span className='ml-2 flex flex-none'>
+          <Icon name='chevron' size={13} turn='down' />
+        </span>
+      </Button>
+      {view.open && (
+        <div className='absolute top-[calc(100%-10px)] -right-3 z-30 w-[min(270px,92vw)] max-[800px]:top-[calc(100%+4px)] max-[800px]:right-0'>
+          <Menu floating role='menu'>
+            {entryRows}
+            <div className='mt-1 border-t border-hairline pt-1'>
+              <AllCommunities inside={props.inside} onClose={view.onClose} />
+            </div>
+          </Menu>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default CommunityMenu;

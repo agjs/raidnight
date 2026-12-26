@@ -1,0 +1,23 @@
+.env
+.env.*
+!.env.example
+node_modules/
+
+# local database, build output, caches
+.pg/
+dist/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+.claude/settings.local.json
+# local screenshots and review captures, not committed
+output/
+
+# source paintings the art tools read and write; created locally
+/art/
+
+# fetched source pages; the tools in tools/ re-create them
+data/raw/
+.eslintcache
+.claude/worktrees/

@@ -1,0 +1,26 @@
+# The public host. It must match PUBLIC_URL and DISCORD_REDIRECT_URI in Vault, and have a DNS record
+# that points at your ingress controller (Traefik, as the k3s default).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: raid-planner
+  namespace: raid-planner
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: raid-planner.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: raid-planner
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - raid-planner.example.com
+      secretName: raid-planner-tls

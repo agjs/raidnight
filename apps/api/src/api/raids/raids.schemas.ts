@@ -1,0 +1,264 @@
+import { t } from "elysia";
+import { Type } from "@sinclair/typebox";
+
+const NullableString = t.Union([t.String(), t.Null()]);
+const NullableInteger = t.Union([Type.Integer(), t.Null()]);
+const NullableBoolean = t.Union([t.Boolean(), t.Null()]);
+
+const SlotLiteral = t.Union([
+  t.Literal("tank"),
+  t.Literal("healer"),
+  t.Literal("melee"),
+  t.Literal("ranged"),
+  t.Literal("out"),
+]);
+
+const RoleLiteral = t.Union([
+  t.Literal("tank"),
+  t.Literal("healer"),
+  t.Literal("melee"),
+  t.Literal("ranged"),
+]);
+
+const StandingLiteral = t.Union([
+  t.Literal("in"),
+  t.Literal("out"),
+  t.Literal("free"),
+  t.Literal("busy"),
+]);
+
+// Request bodies
+
+export const StandingBodySchema = t.Object({
+  answer: t.Union([t.Literal("in"), t.Literal("out")]),
+});
+
+export const BossRequestBodySchema = t.Object({
+  bossPosition: Type.Integer({ minimum: 1 }),
+});
+
+export const BossDecisionBodySchema = t.Object({
+  approve: t.Boolean(),
+});
+
+export const ReserveBodySchema = t.Object({
+  itemId: Type.Integer(),
+});
+
+// Responses
+
+const ShortageView = t.Object({
+  level: t.Union([t.Literal("playable"), t.Literal("critical")]),
+  summary: t.String(),
+  decideBy: NullableString,
+  proceeding: t.Boolean(),
+});
+
+const FillView = t.Object({
+  signed: Type.Integer(),
+  playing: NullableInteger,
+  benched: Type.Integer(),
+  summary: t.String(),
+});
+
+const HoldView = t.Object({
+  characterId: t.String(),
+  heldFor: t.String(),
+  reason: NullableString,
+  setBy: t.String(),
+});
+
+const SeatView = t.Object({
+  id: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  protected: t.Boolean(),
+  pinned: t.Boolean(),
+});
+
+const GroupMemberView = t.Object({
+  id: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  role: RoleLiteral,
+});
+
+const ChangeView = t.Object({
+  id: t.String(),
+  name: t.String(),
+  kind: t.Union([t.Literal("in"), t.Literal("out"), t.Literal("switch")]),
+  from: t.Optional(t.String()),
+  to: t.Optional(t.String()),
+});
+
+const BossView = t.Object({
+  position: Type.Integer(),
+  name: t.String(),
+  guide: NullableString,
+  needs: t.Object({
+    tank: Type.Integer(),
+    healer: Type.Integer(),
+    damage: Type.Integer(),
+  }),
+  lineup: t.Object({
+    tank: t.Array(SeatView),
+    healer: t.Array(SeatView),
+    melee: t.Array(SeatView),
+    ranged: t.Array(SeatView),
+    out: t.Array(SeatView),
+  }),
+  groups: t.Array(
+    t.Object({
+      number: Type.Integer(),
+      reason: t.String(),
+      members: t.Array(GroupMemberView),
+    })
+  ),
+  changes: t.Array(ChangeView),
+});
+
+const RequestView = t.Object({
+  id: t.String(),
+  bossPosition: t.Optional(Type.Integer()),
+  from: t.String(),
+  replaces: NullableString,
+  status: t.String(),
+});
+
+const MyPlanSeat = t.Object({
+  role: SlotLiteral,
+  party: NullableInteger,
+  protected: t.Boolean(),
+});
+
+const MyView = t.Object({
+  characterId: t.String(),
+  standing: StandingLiteral,
+  picks: t.Array(Type.Integer()),
+  plan: t.Record(t.String(), MyPlanSeat),
+});
+
+export const RaidPageResponse = t.Object({
+  raid: t.Object({
+    id: t.String(),
+    key: t.String(),
+    name: t.String(),
+    size: Type.Integer(),
+    startsAt: t.String(),
+    lengthHours: Type.Integer(),
+    lengthKnown: t.Boolean(),
+    status: t.String(),
+    leader: t.String(),
+    reserveLimit: Type.Integer(),
+    settledAt: NullableString,
+    canReopen: t.Boolean(),
+    shortage: t.Union([ShortageView, t.Null()]),
+    reservesLocked: t.Boolean(),
+    reservesLockOverride: NullableString,
+    fill: FillView,
+  }),
+  bosses: t.Array(BossView),
+  holds: t.Array(
+    t.Object({
+      itemId: Type.Integer(),
+      itemName: t.String(),
+      characterId: t.String(),
+      heldFor: t.String(),
+      reason: NullableString,
+      setBy: t.String(),
+      setAt: t.String(),
+    })
+  ),
+  requests: t.Array(RequestView),
+  me: t.Union([MyView, t.Null()]),
+});
+
+const SaleStatus = t.Union([
+  t.Literal("voting"),
+  t.Literal("for_sale"),
+  t.Literal("rejected"),
+  t.Literal("sold"),
+]);
+
+const SaleView = t.Object({
+  id: t.String(),
+  itemId: Type.Integer(),
+  itemName: t.String(),
+  price: t.Number(),
+  note: NullableString,
+  status: SaleStatus,
+  proposedBy: t.String(),
+  yes: Type.Integer(),
+  no: Type.Integer(),
+  voters: Type.Integer(),
+  needed: Type.Integer(),
+  myVote: NullableBoolean,
+  canVote: t.Boolean(),
+  buyer: t.Union([
+    t.Object({ characterId: t.String(), name: t.String() }),
+    t.Null(),
+  ]),
+});
+
+const LootItemView = t.Object({
+  id: Type.Integer(),
+  name: t.String(),
+  quality: t.String(),
+  slot: t.String(),
+  category: t.String(),
+  type: NullableString,
+  ilvl: NullableInteger,
+  classes: t.Array(t.String()),
+  onlyClasses: t.Union([t.Array(t.String()), t.Null()]),
+  bind: NullableString,
+  setName: NullableString,
+  level: NullableInteger,
+  uniqueEquipped: NullableString,
+  link: NullableString,
+  icon: NullableString,
+  stats: t.Record(t.String(), t.Union([t.Number(), t.String()])),
+  bossPosition: Type.Integer(),
+  bossName: t.String(),
+  canUse: t.Boolean(),
+  score: t.Number(),
+  tag: NullableString,
+  best: t.Boolean(),
+  bestInSlot: t.Boolean(),
+  wearing: t.Boolean(),
+  reservedBy: t.Array(t.String()),
+  reservedByMe: t.Boolean(),
+  hold: t.Union([HoldView, t.Null()]),
+  sale: t.Union([SaleView, t.Null()]),
+});
+
+export const RaidLootResponse = t.Object({
+  spec: t.String(),
+  cls: t.String(),
+  bestInSlot: t.Object({
+    total: Type.Integer(),
+    inRaid: Type.Integer(),
+  }),
+  wornKnown: t.Boolean(),
+  reserveLimit: Type.Integer(),
+  picks: t.Array(Type.Integer()),
+  raidName: t.String(),
+  items: t.Array(LootItemView),
+});
+
+export const StandingResponse = t.Object({
+  standing: t.Union([t.Literal("in"), t.Literal("out")]),
+  lateCancel: t.Boolean(),
+  undoMinutes: t.Number(),
+});
+
+export const BossRequestResponse = t.Object({
+  id: t.String(),
+});
+
+export const BossDecisionResponse = t.Object({
+  status: t.Union([t.Literal("approved"), t.Literal("declined")]),
+});
+
+export const ReservePicksResponse = t.Object({
+  picks: t.Array(Type.Integer()),
+});

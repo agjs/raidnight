@@ -1,0 +1,220 @@
+import { type IChange, type IFacts, type PlanRow } from "./raids-detail.types";
+import { isRole } from "./raids-roles.utils";
+import { partyGroups } from "../../lib/groups/groups";
+import { factorValues, scoreOf } from "../../lib/priorities/priorities";
+import {
+  type FactorKey,
+  type Weights,
+} from "../../lib/priorities/priorities.types";
+import { type Slot } from "../../lib/lineup-edit/lineup-edit.types";
+import { groupOf } from "../../lib/roles/roles";
+import { type Role, type Needs } from "../../lib/roles/roles.types";
+import { HOUR_MS } from "../../lib/time/time.constants";
+
+// Loads stored rows and turns them into the inputs the domain engines take. No rules live here.
+export const SIX_WEEKS_MS = 42 * 24 * HOUR_MS;
+
+interface IBossRecord {
+  id: number;
+  position: number;
+  name: string;
+  guide: string | null;
+  needTanks: number;
+  needHealers: number;
+  needDamage: number;
+}
+
+interface INameOf {
+  name: string;
+  cls: string;
+}
+
+interface ISeat {
+  id: string;
+  name: string;
+  cls: string;
+  protected: boolean;
+  pinned: boolean;
+}
+
+// Max line-up need per group across the raid's bosses: what a full roster must have.
+export function raidNeeds(
+  bosses: { needTanks: number; needHealers: number; needDamage: number }[]
+): Needs {
+  return {
+    tank: Math.max(...bosses.map((bisEntry) => bisEntry.needTanks)),
+    healer: Math.max(...bosses.map((bisEntry) => bisEntry.needHealers)),
+    damage: Math.max(...bosses.map((bisEntry) => bisEntry.needDamage)),
+  };
+}
+
+function emptyLineup(): Record<Slot, ISeat[]> {
+  return { tank: [], healer: [], melee: [], ranged: [], out: [] };
+}
+
+function seatsOf(
+  rows: PlanRow[],
+  names: Map<string, INameOf>
+): Record<Slot, ISeat[]> {
+  const lineup = emptyLineup();
+
+  for (const row of rows) {
+    const person = names.get(row.characterId) ?? {
+      name: "a player",
+      cls: "",
+    };
+
+    lineup[row.role].push({
+      id: row.characterId,
+      name: person.name,
+      cls: person.cls,
+      protected: row.protected,
+      pinned: row.pinned,
+    });
+  }
+
+  return lineup;
+}
+
+// The in-game groups of one boss: the players who play it, seated by the planner, with the leaders' party pins.
+function groupsOf(
+  bossId: number,
+  plan: PlanRow[],
+  playing: { characterId: string; role: Role }[],
+  names: Map<string, INameOf>
+) {
+  const chosen = new Map(
+    plan.flatMap((row) =>
+      row.bossId === bossId && row.pinnedParty !== null
+        ? [[row.characterId, row.pinnedParty] as const]
+        : []
+    )
+  );
+
+  return partyGroups(
+    playing.map((row) => ({
+      id: row.characterId,
+      role: row.role,
+      cls: names.get(row.characterId)?.cls,
+    })),
+    chosen,
+    Math.max(0, ...chosen.values())
+  ).map((group) => ({
+    number: group.number,
+    reason: group.reason,
+    members: group.members.flatMap((id) => {
+      const row = playing.find((pick) => pick.characterId === id);
+
+      if (!row) {
+        return [];
+      }
+
+      return [
+        {
+          id,
+          name: names.get(id)?.name ?? "a player",
+          cls: names.get(id)?.cls ?? "",
+          role: row.role,
+        },
+      ];
+    }),
+  }));
+}
+
+// What moved between the boss before and this one. Only a move across a group (tank, healer, damage) is a switch.
+function changesBetween(
+  prev: Record<string, Slot>,
+  current: Record<string, Slot>,
+  names: Map<string, INameOf>
+): IChange[] {
+  const changes: IChange[] = [];
+
+  for (const id of new Set([...Object.keys(prev), ...Object.keys(current)])) {
+    const before = prev[id] ?? "out";
+    const after = current[id] ?? "out";
+    const name = names.get(id)?.name ?? id;
+
+    if (before === after) {
+      continue;
+    }
+
+    if (before === "out") {
+      changes.push({ id, name, kind: "in", to: after });
+    } else if (after === "out") {
+      changes.push({ id, name, kind: "out", from: before });
+    } else if (groupOf(before) !== groupOf(after)) {
+      changes.push({ id, name, kind: "switch", from: before, to: after });
+    }
+  }
+
+  return changes;
+}
+
+// Per boss: lineup by role, in-game groups, and the changes from the boss before.
+export function bossViews(
+  bosses: IBossRecord[],
+  plan: PlanRow[],
+  names: Map<string, INameOf>
+) {
+  let prev: Record<string, Slot> | null = null;
+
+  return bosses.map((boss) => {
+    const rows = plan.filter((pick) => pick.bossId === boss.id);
+    const playing = rows.flatMap((row) =>
+      isRole(row.role) ? [{ characterId: row.characterId, role: row.role }] : []
+    );
+    const current: Record<string, Slot> = Object.fromEntries(
+      rows.map((row) => [row.characterId, row.role] as const)
+    );
+    const changes = prev ? changesBetween(prev, current, names) : [];
+
+    prev = current;
+
+    return {
+      position: boss.position,
+      name: boss.name,
+      guide: boss.guide,
+      needs: {
+        tank: boss.needTanks,
+        healer: boss.needHealers,
+        damage: boss.needDamage,
+      },
+      lineup: seatsOf(rows, names),
+      groups: groupsOf(boss.id, plan, playing, names),
+      changes,
+    };
+  });
+}
+
+export function weightsOf(
+  row: { weights: Record<string, number> } | undefined
+): Weights {
+  return row?.weights ?? {};
+}
+
+export function scoreFor(
+  facts: IFacts,
+  roleShort: boolean,
+  weights: Weights
+): { score: number; values: Record<FactorKey, number> } {
+  const values = factorValues({
+    benched: facts.benched,
+    attended: facts.attended,
+    of: facts.of,
+    gear: facts.gear,
+    roleShort,
+    logs: facts.logs,
+  });
+
+  return { score: scoreOf(values, weights), values };
+}
+
+/** A stored text value that was actually filled in: not missing, not empty. */
+export function hasText(value: string | null): value is string {
+  return value !== null && value !== "";
+}
+
+/** A leader's pin on a player: "in", "out", or none. */
+export function pinOf(value: string | null | undefined): "in" | "out" | null {
+  return value === "in" || value === "out" ? value : null;
+}

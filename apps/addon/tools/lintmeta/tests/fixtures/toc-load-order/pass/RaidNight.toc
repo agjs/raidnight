@@ -1,0 +1,9 @@
+## Interface: 16001
+## Version: 1.2.3
+# load order
+
+Core\Namespace\Namespace.service.lua
+Core\Text\Text.utils.lua
+Features\Loot\Loot.utils.lua
+Features\Loot\Loot.desk.service.lua
+Init.lua

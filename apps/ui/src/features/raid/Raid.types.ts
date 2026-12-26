@@ -1,0 +1,88 @@
+import type { GetBody } from "@/lib/api/client.types";
+import type { paths as IPaths } from "@/lib/api/schema";
+import type { AttendanceMark } from "@/lib/attendance/Attendance.types";
+import type { RaidRole } from "@/lib/game/Game.types";
+import type { AwardHow, BossSlot } from "@/lib/raid/Raid.types";
+
+/** The server's reading of an addon report, before its words are checked. */
+export type IAddonReportBody =
+  IPaths["/api/lead/raids/{id}/addon-report"]["post"]["responses"][200]["content"]["application/json"];
+
+/** The server's list of a raid's awards. */
+export type IAwardsBody =
+  IPaths["/api/raids/{id}/awards"]["get"]["responses"][200]["content"]["application/json"];
+
+export interface IAddonReportView {
+  saved: boolean;
+  summary: {
+    attended: number;
+    late: number;
+    noShow: number;
+    kills: number;
+    wipes: number;
+    items: number;
+    bossesUnknown: string[];
+  };
+  /** One row per player who was meant to play; `changes` is false when the mark is already what the report says. */
+  attendance: {
+    name: string;
+    result: AttendanceMark;
+    was: AttendanceMark | null;
+    changes: boolean;
+  }[];
+  loot: {
+    itemName: string;
+    playerName: string;
+    how: AwardHow;
+    onRoster: boolean;
+  }[];
+  /** Names the addon saw in the raid group that are not on this raid's roster. */
+  strangers: string[];
+}
+
+export interface ILootAward {
+  itemId: number;
+  itemName: string;
+  /** Null when the player is not on the raid's roster. */
+  characterId: string | null;
+  playerName: string;
+  how: AwardHow;
+  rolls: { name: string; roll: number }[];
+  boss: string | null;
+  awardedAt: string;
+}
+
+/** One thing a leader can do to a player's place on one boss. */
+export type LineUpAction =
+  | { kind: "move" | "bring"; role: RaidRole }
+  | { kind: "sit" }
+  | { kind: "group"; party: number; swapWith?: string } // swapWith: the member of a full group who trades places with the mover
+  | { kind: "swap"; with: string }
+  | { kind: "clear" };
+
+/** A move offered for one player on one boss, with what it leaves short. */
+export interface ILineUpOption {
+  action: LineUpAction;
+  title: string;
+  hint: string;
+  /** Plain lines such as "leaves 1 healer of 3 needed". Empty when nothing breaks. */
+  breaks: string[];
+  /** Later bosses the change cannot be made on, with the reason. */
+  skipped: string[];
+}
+
+/** The pins as they were before a change, so the change can be undone. */
+export interface ILineUpUndo {
+  bossPosition: number;
+  characterId: string;
+  pin: { role: BossSlot; party: number | null } | null;
+}
+
+export interface ILineUpResult {
+  changed: { characterId: string; name: string }[];
+  breaks: string[];
+  skipped: string[];
+  undo: ILineUpUndo[];
+}
+
+export type IRaidLootBody = GetBody<"/api/raids/{id}/loot">;

@@ -1,0 +1,63 @@
+import { PageHero } from "@/components/core/PageHero/index";
+
+import { AnswerActions } from "@/features/raid/components/AnswerActions/index";
+import { COPY } from "@/features/raid/components/RaidHeader/RaidHeader.constants";
+import { useRaidHeader } from "@/features/raid/components/RaidHeader/RaidHeader.hooks";
+import type { IRaidHeaderProps } from "@/features/raid/components/RaidHeader/RaidHeader.types";
+import { RaidSeals } from "@/features/raid/components/RaidSeals/index";
+import { RaidStepper } from "@/features/raid/components/RaidStepper/index";
+
+export function RaidHeader(props: IRaidHeaderProps) {
+  const { plan, played, standing } = props;
+  const view = useRaidHeader(props);
+
+  return (
+    <PageHero art={view.art} wide>
+      <div className='flex w-full flex-col justify-center gap-2'>
+        {props.hasStepper && (
+          <RaidStepper onPrevious={props.onPrevious} onNext={props.onNext} />
+        )}
+        <div
+          className='animate-[raid-in_.32s_cubic-bezier(.2,.7,.2,1)_both] motion-reduce:animate-none'
+          key={plan.raid.id}
+        >
+          <h1 className='my-0 overflow-hidden pb-[.08em] text-[44px] leading-[1.05] tracking-[-.035em] text-ellipsis whitespace-nowrap text-fg [text-shadow:0_2px_24px_rgba(0,0,0,.7)] max-[720px]:text-[34px]'>
+            {plan.raid.name}
+          </h1>
+          <div className='text-[15px] text-muted [text-shadow:0_1px_14px_rgba(0,0,0,.85)]'>
+            {view.isConfirmed ? (
+              <>
+                <b>{view.dateText}</b>
+                {COPY.separator}
+                {view.hoursText}
+                {COPY.yourTime}
+              </>
+            ) : (
+              <b>{COPY.noTime}</b>
+            )}
+            {COPY.separator}
+            {plan.raid.size}
+            {COPY.players}
+          </div>
+          <RaidSeals
+            plan={plan}
+            characterName={props.characterName}
+            played={played}
+            standing={standing}
+          />
+          {!played && (
+            <AnswerActions
+              standing={standing}
+              isPending={props.isAnswerPending}
+              onCantMakeIt={props.onCantMakeIt}
+              onAnswerIn={props.onAnswerIn}
+              onAnswerOut={props.onAnswerOut}
+            />
+          )}
+        </div>
+      </div>
+    </PageHero>
+  );
+}
+
+export default RaidHeader;

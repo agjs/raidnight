@@ -1,0 +1,28 @@
+# Repository secret-scan configuration, read by the `secrets` job in .github/workflows/ci.yml.
+# It extends gitleaks' default rules and allows only the known false positives below.
+# Anything else that matches fails the scan. Keep allowlists narrow and say why.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixture: a Discord snowflake-shaped test value, not a real account. The maintainer confirms it is fake."
+paths = [
+  '''apps/api/tests/bot/core/bot\.test\.ts''',
+  '''app/server/tests/bot/core/bot\.test\.ts''', # the same test at its earlier paths, still in the history
+  '''app/server/test/bot\.test\.ts''',
+]
+
+[[allowlists]]
+description = "Local storage key name in files that exist only in the history (the web app's removed sample-data layer and its screen comparison script), not a credential."
+paths = [
+  '''app/web/src/api/fixtures/store\.ts''',
+  '''app/web/src/lib/api/fixtures/store\.constants\.ts''',
+  '''app/web/scripts/parity/run\.mjs''',
+]
+
+[[allowlists]]
+description = "Checksums of pinned tool downloads (StyLua, LuaLS), not secrets."
+regexes = [
+  '''(?i)(STYLUA|LUALS)_SHA256:\s*[0-9a-f]{64}''',
+]

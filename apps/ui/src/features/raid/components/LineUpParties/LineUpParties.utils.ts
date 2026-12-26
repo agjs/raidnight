@@ -1,0 +1,41 @@
+import type { RaidRole } from "@/lib/game/Game.types";
+import type { IParty, IRosterPlayer } from "@/lib/raid/Raid.types";
+import { noteFor } from "@/lib/raid/groups";
+
+const PARTY_SIZE = 5;
+
+/** The role a party member plays on the boss, falling back to their own when they have no place. */
+function roleOn(player: IRosterPlayer, bossIndex: number): RaidRole {
+  const slot = player.slots[bossIndex];
+
+  return slot === undefined || slot === "out" ? player.role : slot;
+}
+
+export function partyViewOf(
+  party: IParty,
+  players: IRosterPlayer[],
+  bossIndex: number
+) {
+  const isFull = party.members.length >= PARTY_SIZE;
+
+  return {
+    number: party.number,
+    reason: party.reason,
+    zoneKey: `g-${String(party.number)}`,
+    target: { kind: "party" as const, number: party.number, full: isFull },
+    slot: { number: party.number, full: isFull },
+    members: party.members.flatMap((id) => {
+      const player = players.find((candidate) => candidate.id === id);
+
+      return player
+        ? [
+            {
+              player,
+              role: roleOn(player, bossIndex),
+              note: noteFor(player, bossIndex)
+            }
+          ]
+        : [];
+    })
+  };
+}

@@ -1,0 +1,206 @@
+import type { GetBody } from "@/lib/api/client.types";
+import type { ClassName, RaidRole } from "@/lib/game/Game.types";
+import type { IHold } from "@/lib/loot/loot.types";
+
+/** A boss slot in a line-up: a role, or sitting out. */
+export type BossSlot = RaidRole | "out";
+
+export type RaidStatus = "proposed" | "confirmed" | "cancelled";
+
+export interface IRaidInfo {
+  /** The scheduled raid's id: the web address and every call use it. */
+  id: string;
+  key: string;
+  name: string;
+  size: number;
+  date: string;
+  start: string;
+  /** Null when the leader did not say how long the raid runs: only the start is known. */
+  end: string | null;
+  status: RaidStatus;
+  /** Whether the line-up is settled: places are kept from then on. Before that it plans again with every answer. */
+  settled: boolean;
+  /** When an unsettled line-up of a confirmed raid settles by itself: date and time, the viewer's. Null otherwise. */
+  settles: { date: string; time: string } | null;
+  /** A leader can still undo an early settlement: the automatic settle time is ahead. */
+  canReopen: boolean;
+  /** Open places in a settled line-up. Critical ones wait for a leader's choice until `decideBy` (the viewer's time). */
+  shortage: {
+    level: "playable" | "critical";
+    summary: string;
+    decideBy: { date: string; time: string } | null;
+    proceeding: boolean;
+  } | null;
+  leaderName: string;
+  guideUrl: string | null;
+  /** Entry requirements, e.g. "Drakefire Amulet". */
+  requires: string[];
+}
+
+/**
+ * Where the player stands for a raid. "in" and "out" are explicit answers and always win.
+ * "free" and "busy" come from usual times: free means every hour of the raid is in the usual times.
+ */
+export type Standing = "in" | "out" | "free" | "busy";
+
+export interface IBoss {
+  name: string;
+  guideUrl: string | null;
+  need: { tanks: number; healers: number; damage: number };
+  /** In-game parties of five for this boss, from the line-up. */
+  parties: IParty[];
+  /** What changes for players from the boss before. Empty for the first boss. */
+  changes: ILineUpChange[];
+}
+
+/** One in-game party: the ids of the players in it, and why it is built that way. */
+export interface IParty {
+  number: number;
+  reason: string;
+  members: string[];
+}
+
+export interface ILineUpChange {
+  playerId: string;
+  name: string;
+  kind: "in" | "out" | "switch";
+  text: string;
+}
+
+export interface IRosterPlayer {
+  id: string;
+  name: string;
+  cls: ClassName;
+  role: RaidRole;
+  isYou: boolean;
+  /** Index of the boss this player has protected, or null. */
+  protectedBoss: number | null;
+  /** One entry per boss, in boss order. */
+  slots: BossSlot[];
+  /** One flag per boss: a leader pinned this player's place there. Only leaders' screens show the mark. */
+  pinned?: boolean[];
+}
+
+export interface IRaidPlan {
+  raid: IRaidInfo;
+  /** How full the raid is, the same sentence the calendar shows. */
+  fillSummary: string;
+  bosses: IBoss[];
+  players: IRosterPlayer[];
+  /** Signed up but not in the line-up for any boss. */
+  bench: { id: string; name: string; cls: ClassName }[];
+  /** Items held for players in this raid, shown above the tabs. */
+  holds: IHold[];
+  yourStanding: Standing;
+}
+
+export interface IBossRequest {
+  id: string;
+  raidId: string;
+  fromName: string;
+  /** True when the request is the signed-in player's own. */
+  mine: boolean;
+  onBench: boolean;
+  bossIndex: number;
+  replacesName: string | null;
+  status: "open" | "approved" | "declined";
+}
+
+export interface IReserveState {
+  /** Item ids the player has reserved for this raid. */
+  picks: number[];
+  limit: number;
+  started: boolean;
+  /** The leader's override; null means follow the raid start. */
+  leaderLock: boolean | null;
+  locked: boolean;
+  /** How many players have picked something, shown to leaders. */
+  playersWithPicks: number;
+}
+
+/** `have` of `need`: how many a time has against how many the line-up needs. */
+export interface IFill {
+  have: number;
+  need: number;
+}
+
+/** `start` is epoch ms; `free` of `pool` players are free then; `filled` when every role can be filled. */
+export interface IStartOptions {
+  pool: number;
+  size: number;
+  rows: {
+    start: number;
+    free: number;
+    filled: boolean;
+    /** The raid already on at that time, if any. */ taken?: string | null;
+  }[];
+}
+
+export type FactorKey =
+  "waited" | "role" | "attendance" | "gear" | "logs" | "prepared" | "crafted";
+
+export type Weights = Record<FactorKey, number>;
+
+export interface IFactor {
+  key: FactorKey;
+  label: string;
+  about: string;
+}
+
+/** Minimums for a raid's roster. Null means off. */
+export interface IMinimums {
+  gearMin: number | null;
+  noShowsAllowed: number | null;
+  longestWaitSpots: number;
+}
+
+export interface IPreset {
+  id: string;
+  name: string;
+  about: string;
+  weights: Weights;
+  minimums: IMinimums;
+  builtIn: boolean;
+}
+
+export interface IPriorities {
+  factors: IFactor[];
+  presets: IPreset[];
+  defaultPresetId: string;
+  /** The preset in force for this raid, or null when the weights are custom. */
+  presetId: string | null;
+  weights: Weights;
+  minimums: IMinimums;
+}
+
+/** Factor values per player, each 0 to 1. Used to preview who comes in under a set of weights. */
+export interface IRosterCandidate {
+  name: string;
+  factors: Record<FactorKey, number>;
+}
+
+/** A scheduled raid, for the Lead raid picker. */
+export interface IRaidRef {
+  raidId: string;
+  name: string;
+  key: string;
+  status: RaidStatus | "done";
+  date: string;
+  start: string;
+  /** Whether the raid's start is in the past. */
+  finished: boolean;
+}
+
+export type AwardHow = "reserve" | "roll" | "held" | "given" | "looted";
+
+export type IRaidDetailBody = GetBody<"/api/raids/{id}">;
+
+export type IScheduledRaidsBody = GetBody<"/api/scheduled-raids">;
+
+export type IBossRequestsBody = GetBody<"/api/raids/{id}/requests">;
+
+export type IReservesBody = GetBody<"/api/raids/{id}/reserves">;
+
+export type IPrioritiesViewBody = GetBody<"/api/lead/raids/{id}/priorities">;
+
+export type IPresetsBody = GetBody<"/api/lead/presets">;

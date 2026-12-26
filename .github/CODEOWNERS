@@ -1,0 +1,5 @@
+# Every change needs the maintainer's review. See CONTRIBUTING.md.
+*                       @agjs
+/.github/               @agjs
+/AGENTS.md              @agjs
+/.gitleaks.toml         @agjs

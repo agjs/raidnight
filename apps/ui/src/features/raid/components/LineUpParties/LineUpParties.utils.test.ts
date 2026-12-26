@@ -1,0 +1,58 @@
+import { describe, expect, test } from "bun:test";
+
+import type { IRosterPlayer } from "@/lib/raid/Raid.types";
+
+import { partyViewOf } from "@/features/raid/components/LineUpParties/LineUpParties.utils";
+
+function player(id: string, extra: Partial<IRosterPlayer> = {}): IRosterPlayer {
+  return {
+    id,
+    name: id,
+    cls: "Warrior",
+    role: "melee",
+    isYou: false,
+    protectedBoss: null,
+    slots: [],
+    ...extra
+  };
+}
+
+describe("partyViewOf", () => {
+  test("describes the party and skips unknown members", () => {
+    const view = partyViewOf(
+      { number: 2, reason: "buffs", members: ["a", "ghost"] },
+      [player("a", { slots: ["tank"], isYou: true })],
+      0
+    );
+
+    expect(view.zoneKey).toBe("g-2");
+    expect(view.reason).toBe("buffs");
+    expect(view.target).toEqual({ kind: "party", number: 2, full: false });
+    expect(view.slot).toEqual({ number: 2, full: false });
+    expect(view.members).toHaveLength(1);
+    expect(view.members[0]?.role).toBe("tank");
+    expect(view.members[0]?.note).toBe("you");
+  });
+
+  test("falls back to the player's own role when out or not placed", () => {
+    const view = partyViewOf(
+      { number: 1, reason: "", members: ["a", "b"] },
+      [player("a", { slots: ["out"], role: "healer" }), player("b")],
+      0
+    );
+
+    expect(view.members.map((m) => m.role)).toEqual(["healer", "melee"]);
+  });
+
+  test("is full at five members", () => {
+    const view = partyViewOf(
+      { number: 1, reason: "", members: ["a", "b", "c", "d", "e"] },
+      [],
+      0
+    );
+
+    expect(view.target.full).toBe(true);
+    expect(view.slot.full).toBe(true);
+    expect(view.members).toEqual([]);
+  });
+});

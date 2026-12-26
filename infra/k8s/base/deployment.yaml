@@ -1,0 +1,97 @@
+# The site: the web app and its API (see Dockerfile). The Discord bot and the scheduled jobs are switched
+# off here and run in worker.yaml, so this one can be replaced without a gap: the new pod starts and passes
+# its health check before the old one stops. A version that cannot start never takes the site down.
+# The overlay pins the image tag (images:).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: raid-planner
+  namespace: raid-planner
+  labels:
+    app: raid-planner
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: raid-planner
+  template:
+    metadata:
+      labels:
+        app: raid-planner
+    spec:
+      serviceAccountName: raid-planner
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: raid-planner-ghcr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: raid-planner
+          image: ghcr.io/REPLACE-OWNER/raid-planner:REPLACE-TAG
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: BOT_ENABLED
+              value: "0"
+            - name: JOBS_ENABLED
+              value: "0"
+          envFrom:
+            - secretRef:
+                name: raid-planner-secrets
+            - secretRef:
+                name: raid-planner-db-url
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          # Startup covers the migrations and the game-data seed (up to ~5 minutes) so liveness cannot
+          # restart the pod while it is still starting.
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          # The health route checks the database, so a database outage fails these probes too.
+          # Thresholds are generous so a short outage does not restart the app.
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

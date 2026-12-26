@@ -1,0 +1,31 @@
+local fixtures = require("fixtures")
+local mock = require("wow-mock")
+
+mock.install()
+local ns = mock.loadToc("", "RaidNight")
+local Recorder = ns.module("Features.Recorder")
+local Current = ns.module("Features.PlanInUse")
+Current.importText(ns.module("Core.Codec").pack(fixtures.rawPlan()))
+local plan, index = Current.plan, Current.index
+
+describe("which loot is recorded", function()
+  it("takes planned items of any quality, and good items", function()
+    expect(Recorder.isWorthRecording(index, 17064, 0)).toBe(true)
+    expect(Recorder.isWorthRecording(index, 17080, 0)).toBe(true)
+    expect(Recorder.isWorthRecording(index, 17090, 0)).toBe(true)
+    expect(Recorder.isWorthRecording(index, 1, Recorder.MIN_QUALITY - 1)).toBe(false)
+    expect(Recorder.isWorthRecording(nil, 17064, Recorder.MIN_QUALITY)).toBe(true)
+  end)
+
+  it("knows a roll with one winner", function()
+    expect(Recorder.wonRoll({ winners = { "Vexa Nightbloom" } }, "Vexa Nightbloom")).toBeTruthy()
+    expect(Recorder.wonRoll({ winners = { "Vexa", "Quill" } }, "Vexa")).toBeFalsy()
+    expect(Recorder.wonRoll(nil, "Vexa")).toBeFalsy()
+  end)
+
+  it("knows an item held for the player who got it", function()
+    expect(Recorder.howLooted(plan, index, 17080, "Mendra Thornwick")).toBe("held")
+    expect(Recorder.howLooted(plan, index, 17080, "Vexa Nightbloom")).toBe("looted")
+    expect(Recorder.howLooted(nil, nil, 17080, "Mendra Thornwick")).toBe("looted")
+  end)
+end)

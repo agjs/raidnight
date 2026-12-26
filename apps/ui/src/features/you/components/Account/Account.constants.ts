@@ -1,0 +1,36 @@
+export const COPY = {
+  characters: "Your characters",
+  anotherCharacter: "Another character",
+  anotherHint: "You play one character in each community.",
+  addCharacter: "Add a character",
+  battlenetHeading: "Battle.net",
+  verified: "Verified",
+  someVerified: "Some characters are verified",
+  notVerified: "Not verified yet",
+  verifiedHint:
+    "Your gear, talents and recipes are read from the game every day.",
+  unverifiedHint:
+    "Verifying reads your gear, talents and recipes from the game. We only see which characters are yours.",
+  raidingHeading: "Raiding",
+  usualTimes: "Your usual raid times",
+  plannedAround: "Raids are planned around them.",
+  changeOnWeek: "Change on the Week tab",
+  discordMessages: "Discord messages",
+  messagesOff: "Off. Your leaders see that the bot cannot reach you.",
+  messagesOn: "On. The bot tells you about raids, your spot and your reserves.",
+  turnOn: "Turn them on",
+  stopThem: "Stop them",
+  botWillNot: "The bot will not write to you.",
+  botWritesAgain: "The bot writes to you again.",
+  accountHeading: "Account",
+  leavingHint:
+    "Leaving takes you out of its upcoming raids. You can come back with an invite link.",
+  leavePrefix: "Leave",
+  signedIn: "Signed in with Discord",
+  noPassword: "Raid Night keeps no password.",
+  signOut: "Sign out",
+  playPrefix: "Play in",
+  nowPlay: "You now play",
+  inCommunity: "in",
+  playHere: "you play this one in"
+} as const;

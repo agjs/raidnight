@@ -1,0 +1,17 @@
+import type { IRaidPlan } from "@/lib/raid/Raid.types";
+
+import type { RaidStanding } from "@/features/raid/components/AnswerActions/index";
+
+export interface IRaidHeaderProps {
+  plan: IRaidPlan;
+  characterName: string;
+  played: boolean;
+  standing: RaidStanding;
+  hasStepper: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+  isAnswerPending: boolean;
+  onCantMakeIt: () => void;
+  onAnswerIn: () => void;
+  onAnswerOut: () => void;
+}

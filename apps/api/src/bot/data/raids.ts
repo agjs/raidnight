@@ -1,0 +1,136 @@
+import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { holdsOf } from "../../api/holds";
+import {
+  type ICharacterRow,
+  type RaidRow,
+  raidById,
+  raidDetail,
+  signupsFor,
+} from "../../api/raids";
+import { db } from "../../clients/postgres/connection";
+import * as schema from "../../clients/postgres/schema";
+import { requireFirst } from "../../lib/collections/require";
+import { isHttpError } from "../../lib/errors";
+import { holdLine } from "../../lib/holds/holds";
+import { standingOf } from "../../lib/standing/standing";
+import { type Standing } from "../../lib/standing/standing.types";
+import { type IRaidLine } from "../messages/commands.types";
+import { inCommunity } from "./players";
+import { type IPlayer, type IRaidInfo } from "./data.types";
+
+const HOUR_MS = 3_600_000;
+// A raid stays in the upcoming list for three hours after it starts.
+const LISTED_AFTER_START_MS = 3 * HOUR_MS;
+
+export async function raidInfo(raidId: string): Promise<IRaidInfo | null> {
+  try {
+    const raid = await raidById(raidId);
+    const { def: definition, bosses } = await raidDetail(raid);
+    const [community] = await db()
+      .select({ name: schema.communities.name })
+      .from(schema.communities)
+      .where(eq(schema.communities.id, raid.communityId));
+
+    return {
+      raid,
+      name: definition.name,
+      size: definition.size,
+      bosses,
+      community: community?.name ?? "",
+    };
+  } catch (error) {
+    if (isHttpError(error) && error.status === 404) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+// Standing of one character for one raid: the answer, and whether they are counted as signed up.
+export async function standingFor(
+  raid: RaidRow,
+  character: ICharacterRow
+): Promise<{ standing: Standing; counted: boolean }> {
+  const signup = requireFirst(
+    await signupsFor(raid, [character]),
+    "the signup of a character"
+  );
+
+  return {
+    standing: standingOf(signup.answer ?? null, signup.free),
+    counted: signup.counted,
+  };
+}
+
+// Upcoming raids (proposed or confirmed) in the player's communities, soonest first.
+export async function upcomingRaids(
+  player: IPlayer,
+  nowMs: number,
+  limit = 5
+): Promise<RaidRow[]> {
+  const communityIds = player.memberships.map(
+    (membership) => membership.communityId
+  );
+
+  return communityIds.length === 0
+    ? []
+    : db()
+        .select()
+        .from(schema.scheduledRaids)
+        .where(
+          and(
+            inArray(schema.scheduledRaids.communityId, communityIds),
+            gte(
+              schema.scheduledRaids.startsAt,
+              new Date(nowMs - LISTED_AFTER_START_MS)
+            ),
+            inArray(schema.scheduledRaids.status, ["proposed", "confirmed"])
+          )
+        )
+        .orderBy(asc(schema.scheduledRaids.startsAt))
+        .limit(limit);
+}
+
+// "Held: <item> for <name>" lines for a raid; empty when nothing is held.
+export async function heldLinesFor(raidId: string): Promise<string[]> {
+  const holds = await holdsOf(raidId);
+
+  return holds.map((hold) => holdLine(hold.itemName, hold.heldFor));
+}
+
+export async function raidLinesFor(
+  player: IPlayer,
+  nowMs: number
+): Promise<IRaidLine[]> {
+  const raids = await upcomingRaids(player, nowMs);
+  const lines = await Promise.all(
+    raids.map((raid) => raidLineFor(raid, player))
+  );
+
+  return lines.filter((line): line is IRaidLine => line !== null);
+}
+
+// A raid's line for a player who has a character in its community; null for everyone else.
+async function raidLineFor(
+  raid: RaidRow,
+  player: IPlayer
+): Promise<IRaidLine | null> {
+  const character = inCommunity(player, raid.communityId).character;
+
+  if (character === null) {
+    return null;
+  }
+
+  const info = await raidInfo(raid.id);
+  const { standing, counted } = await standingFor(raid, character);
+
+  return {
+    raidId: raid.id,
+    name: info?.name ?? raid.raidKey,
+    startsAt: raid.startsAt.getTime(),
+    standing,
+    counted,
+    held: await heldLinesFor(raid.id),
+  };
+}

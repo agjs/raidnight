@@ -1,0 +1,100 @@
+import type { RaidRole } from "@/lib/game/Game.types";
+import { classOf } from "@/lib/game/Game.utils";
+import { changeText } from "@/lib/raid/Raid.server.utils";
+import type {
+  IBoss,
+  IRaidDetailBody,
+  IRaidInfo,
+  IRaidPlan,
+  IRosterPlayer
+} from "@/lib/raid/Raid.types";
+
+const SLOTS = ["tank", "healer", "melee", "ranged", "out"] as const;
+
+/** The plan of one raid: each boss's line-up, and every player's place boss by boss. */
+export function toRaidPlan(
+  detail: IRaidDetailBody,
+  info: IRaidInfo
+): IRaidPlan {
+  const players = new Map<string, IRosterPlayer>();
+  const protectedAt = new Map<string, number>();
+  const bosses: IBoss[] = detail.bosses.map((b, index) => {
+    const lineup = b.lineup;
+
+    for (const role of SLOTS) {
+      for (const member of lineup[role]) {
+        if (!players.has(member.id)) {
+          players.set(member.id, {
+            id: member.id,
+            name: member.name,
+            cls: classOf(member.cls),
+            role: "melee",
+            isYou: detail.me?.characterId === member.id,
+            protectedBoss: null,
+            slots: []
+          });
+        }
+
+        if (member.protected) {
+          protectedAt.set(member.id, index);
+        }
+      }
+    }
+
+    return {
+      name: b.name,
+      guideUrl: b.guide,
+      need: {
+        tanks: b.needs.tank,
+        healers: b.needs.healer,
+        damage: b.needs.damage
+      },
+      parties: b.groups.map((g) => ({
+        number: g.number,
+        reason: g.reason,
+        members: g.members.map((m) => m.id)
+      })),
+      changes: b.changes.map((c) => ({
+        playerId: c.id,
+        name: c.name,
+        kind: c.kind,
+        text: changeText(c.kind, c.from, c.to)
+      }))
+    };
+  });
+
+  // A player's slot per boss, in boss order.
+  for (const [id, player] of players) {
+    player.slots = detail.bosses.map(
+      (b): RaidRole | "out" =>
+        SLOTS.find((r) => b.lineup[r].some((m) => m.id === id)) ?? "out"
+    );
+    player.role = player.slots.find((s) => s !== "out") ?? "melee";
+    player.protectedBoss = protectedAt.get(id) ?? null;
+    player.pinned = detail.bosses.map((b) =>
+      SLOTS.some((r) => b.lineup[r].some((m) => m.id === id && m.pinned))
+    );
+  }
+
+  const all = [...players.values()];
+  const bench = all
+    .filter((p) => p.slots.every((s) => s === "out"))
+    .map((p) => ({ id: p.id, name: p.name, cls: p.cls }));
+
+  return {
+    raid: info,
+    fillSummary: detail.raid.fill.summary,
+    bosses,
+    players: all.filter((p) => !p.slots.every((s) => s === "out")),
+    bench,
+    yourStanding: detail.me?.standing ?? "busy",
+    holds: detail.holds.map((h) => ({
+      itemId: h.itemId,
+      itemName: h.itemName,
+      playerId: h.characterId,
+      heldFor: h.heldFor,
+      reason: h.reason,
+      setBy: h.setBy
+    }))
+  };
+}

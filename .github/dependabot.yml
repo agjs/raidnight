@@ -1,0 +1,50 @@
+version: 2
+updates:
+  # The Bun workspace at the repository root: bun.lock covers apps/api and apps/ui (exact pins in their package.json files).
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 8
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore"
+      include: scope
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # The base image of the app's Dockerfile (pinned by digest).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore"
+      include: scope
+
+  # The images in the Docker Compose files of the self-hosting setup (pinned by digest).
+  - package-ecosystem: docker-compose
+    directory: /infra/compose
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore"
+      include: scope
+
+  # Action versions in .github/workflows, pinned by commit SHA.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore"
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
