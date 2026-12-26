@@ -1,5 +1,6 @@
 import { ApiErrors, getErrorMessage } from "../../lib/errors";
 import { API_ROOT } from "./discord-client.constants";
+import { heartbeatIntervalMs } from "./discord-gateway.utils";
 import { logger } from "../../config/logger";
 import { fieldOf, hasText } from "../http/values.utils";
 import { sleep } from "../http/sleep.utils";
@@ -30,7 +31,6 @@ const OP_RECONNECT = 7;
 const OP_INVALID_SESSION = 9;
 const OP_HELLO = 10;
 
-const DEFAULT_HEARTBEAT_MS = 41_250;
 const RECONNECT_DELAY_MS = 5_000;
 
 const IDENTIFY_PROPERTIES = {
@@ -49,10 +49,6 @@ function describeFailure(err: unknown): string {
 
 function isGatewayMessage(value: unknown): value is IGatewayMessage {
   return typeof fieldOf(value, "op") === "number";
-}
-
-function heartbeatIntervalMs(hello: unknown): number {
-  return Number(fieldOf(hello, "heartbeat_interval") ?? DEFAULT_HEARTBEAT_MS);
 }
 
 async function gatewayUrl(token: string): Promise<string> {
