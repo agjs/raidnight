@@ -24,7 +24,7 @@ services:
   postgres:
     # PostgreSQL version: change it only here. Pinned by digest; to move to a new version, look up the new tag's
     # digest, change this line, and test the stack. A different major version needs a data upgrade first (see the guide).
-    image: ${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}
+    image: ${POSTGRES_IMAGE:-postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8}
     restart: unless-stopped
     environment:
       POSTGRES_USER: raidplanner
