@@ -68,7 +68,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.8",
     "eslint-plugin-sonarjs": "4.2.2",
-    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unicorn": "81.0.2",
     "openapi-typescript": "7.13.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
