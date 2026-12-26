@@ -52,7 +52,7 @@ export const SHELL_CLASS = {
   screen: "w-full max-w-[1280px]",
   hud: "flex w-full max-w-[1280px] min-h-[76px] items-center gap-9 mb-7 border-b border-rule max-[900px]:gap-[18px] max-[800px]:flex-wrap max-[800px]:py-3",
   logo: `${LOGO} [&>span]:hidden`,
-  logoBare: `${LOGO} [&>span]:block hover:[&>span>small]:text-fg-soft`,
+  logoBare: `${LOGO} [&>span]:flex hover:[&>span>small]:text-fg-soft`,
   tabs: "flex flex-wrap gap-[30px] self-stretch ml-0 mr-auto max-[800px]:order-3 max-[800px]:w-full max-[520px]:flex-nowrap",
   leadTabs:
     "relative flex flex-none flex-wrap gap-[30px] self-stretch ml-0 pl-9 max-[900px]:pl-[18px] max-[800px]:order-4 max-[800px]:w-full max-[760px]:pl-0 max-[520px]:flex-nowrap",
