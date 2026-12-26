@@ -1,5 +1,6 @@
 # OpenSSF Scorecard: scores the repository's security practices weekly and on every push to main.
-# Results go to the code-scanning tab and, with publish_results, to the public Scorecard database.
+# Results go to the public Scorecard database (publish_results) and are kept as a run artifact. They are not sent to
+# the code-scanning tab: Scorecard grades project habits (age, reviews, fuzzing), and that tab is for findings in code.
 name: scorecard
 
 on:
@@ -41,6 +42,3 @@ jobs:
           name: scorecard-results
           path: results.sarif
           retention-days: 30
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: results.sarif
