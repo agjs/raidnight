@@ -106,6 +106,19 @@
 }
 
 /* Keyframes named by `animate-[...]` utilities. */
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The spinner for a player who asked for less motion: it does not turn. */
+@keyframes spinner-fade {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 @keyframes drawer-in {
   from {
     transform: translateX(32px);

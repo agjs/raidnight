@@ -39,9 +39,14 @@ export function VerifyLine() {
           {SHELL_COPY.loot}
         </span>
       </p>
-      <Button variant='bnet' size='small' onClick={verify.start}>
+      <Button
+        variant='bnet'
+        size='small'
+        loading={verify.isOpening}
+        onClick={verify.start}
+      >
         <BattlenetMark />
-        {SHELL_COPY.verifyButton}
+        {verify.label}
       </Button>
     </aside>
   );

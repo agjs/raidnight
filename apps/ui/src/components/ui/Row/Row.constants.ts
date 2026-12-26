@@ -1,5 +1,12 @@
 import { cva } from "class-variance-authority";
 
+/*
+ * A row whose action is under way: the spinner sits at its end, in the place of the icon that was there,
+ * and the row is dimmed less than a disabled one.
+ */
+const BUSY =
+  "cursor-default opacity-70 disabled:opacity-70 [&>.spinner]:ml-auto [&>svg:has(+.spinner)]:hidden";
+
 /**
  * Every row that can be pressed. `list` is a row of a list, a hairline under it; `menu` an action in a menu panel
  * (`compact` in a popup); `radio` one choice of a list of choices; `choice` the same under a rule, its mark at the
@@ -21,7 +28,8 @@ export const rowVariants = cva("", {
       gear: "group flex min-h-[58px] w-full cursor-default items-center gap-3 border-0 border-t border-hairline bg-transparent px-0 py-2 text-left text-inherit [font:inherit]"
     },
     on: { true: "", false: "" },
-    compact: { true: "", false: "" }
+    compact: { true: "", false: "" },
+    busy: { true: BUSY, false: "" }
   },
   compoundVariants: [
     { variant: "menu", on: true, class: "bg-card-raised" },
@@ -74,7 +82,7 @@ export const rowVariants = cva("", {
         "border-b-transparent hover:border-b-rule-strong min-[1000px]:hover:bg-panel [&_b]:font-semibold [&_b]:text-muted hover:[&_b]:text-fg [&>span:last-child]:text-dim"
     }
   ],
-  defaultVariants: { variant: "list", on: false, compact: false }
+  defaultVariants: { variant: "list", on: false, compact: false, busy: false }
 });
 
 /** A row of a list that is not pressed: the same hairline row, with its own actions inside. */

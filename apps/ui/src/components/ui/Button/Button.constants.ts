@@ -1,8 +1,16 @@
 import { cva } from "class-variance-authority";
 
+import { SPINNER_IN_PLACE } from "@/components/ui/Spinner/index";
+
 // What the filled and outlined buttons share (the old `.btn`). No outer margin.
 const BOX =
   "m-0 inline-flex cursor-pointer items-center justify-center gap-2 rounded-app border no-underline disabled:cursor-default disabled:opacity-40 [&_.ico]:size-[15px]";
+
+/*
+ * A button whose action is under way (`loading`). It keeps its width, and it is dimmed less than a disabled one, so
+ * its label stays readable. A link cannot be disabled, so it stops taking the pointer.
+ */
+const BUSY = `pointer-events-none cursor-default opacity-70 disabled:opacity-70 ${SPINNER_IN_PLACE}`;
 
 /**
  * Every look a button has. Ivory `primary` is the main action, `steel` the secondary, `quiet` reads as text until
@@ -45,16 +53,38 @@ export const buttonVariants = cva("", {
     on: {
       true: "",
       false: ""
+    },
+    busy: {
+      true: BUSY,
+      false: ""
     }
   },
   compoundVariants: [
+    // a busy button keeps its own colours: only a button that cannot be pressed turns grey
+    {
+      variant: "primary",
+      busy: true,
+      class: "disabled:border-ivory disabled:bg-ivory disabled:text-ink"
+    },
+    {
+      variant: "steel",
+      busy: true,
+      class:
+        "disabled:border-rule-strong disabled:bg-transparent disabled:text-fg"
+    },
     {
       variant: "ghost",
       on: true,
       class: "bg-ivory text-ink hover:bg-ivory hover:text-ink"
     }
   ],
-  defaultVariants: { variant: "primary", size: "md", wide: false, on: false }
+  defaultVariants: {
+    variant: "primary",
+    size: "md",
+    wide: false,
+    on: false,
+    busy: false
+  }
 });
 
 /** The old `.nav`: the round previous and next buttons. */
