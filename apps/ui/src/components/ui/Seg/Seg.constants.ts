@@ -1,14 +1,20 @@
 import { cva } from "class-variance-authority";
 
-import { SPINNER_IN_PLACE } from "@/components/ui/Spinner/index";
+import {
+  SPINNER_IN_PLACE,
+  SPINNER_WAITING
+} from "@/components/ui/Spinner/index";
 
 /** The old `.seg`: the frame of a switch between a few options. */
 export const segVariants = cva(
   "inline-flex max-w-full flex-wrap gap-[3px] rounded-[10px] border border-rule-strong p-[3px]"
 );
 
-/** An option that is being saved: the spinner stands where its icon was, so the option keeps its width. */
-export const SEG_BUTTON_BUSY = `pointer-events-none cursor-default opacity-40 ${SPINNER_IN_PLACE}`;
+/*
+ * An option that is being saved: the spinner stands where its icon was, so the option keeps its width; its words
+ * fade as in a disabled one and the spinner stays brass (`SPINNER_WAITING`).
+ */
+const BUSY = `${SPINNER_WAITING} ${SPINNER_IN_PLACE}`;
 
 /** One option of a switch (the old `.seg button`); `on` is the chosen one, `small` the old `.seg.small`. */
 export const segButtonVariants = cva(
@@ -22,9 +28,12 @@ export const segButtonVariants = cva(
       size: {
         md: "px-3.5 text-[14px]",
         small: "px-3 text-[13px]"
-      }
+      },
+      busy: { true: BUSY, false: "" }
     },
-    defaultVariants: { on: false, size: "md" }
+    // the chosen option is ivory: its box fades with its words
+    compoundVariants: [{ on: true, busy: true, class: "bg-ivory/40" }],
+    defaultVariants: { on: false, size: "md", busy: false }
   }
 );
 

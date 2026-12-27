@@ -1,0 +1,72 @@
+# Publishes Storybook (the web app's primitives) with GitHub Pages, from the build of `main`. Pull requests are not
+# published here: Pages holds one site per repository, so a pull request's preview is the `storybook` artifact of its
+# `ci` run. Until Pages is switched on (Settings, Pages, Source: GitHub Actions) the build still runs and the deploy
+# is skipped. Only GitHub's own actions are used. See docs/maintainers/repository-settings.md.
+name: storybook
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One deployment at a time. A newer push waits for the one under way: a deployment is never cut off half done.
+concurrency:
+  group: storybook-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # to read whether Pages is switched on; nothing is changed
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Build Storybook
+        run: bun run --cwd apps/ui build-storybook
+      - name: Is Pages switched on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if gh api "repos/${REPOSITORY}/pages" --silent; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not switched on for this repository, so Storybook was built and not published."
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.pages.outputs.enabled == 'true'
+        with:
+          path: apps/ui/storybook-static
+
+  deploy:
+    name: deploy to pages
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

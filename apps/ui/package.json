@@ -19,7 +19,9 @@
     "test": "bun test src",
     "validate": "bun run generate:api:check && bun run check && bun run test && bun run build",
     "smoke": "bun scripts/smoke-http.ts",
-    "lint:meta": "lint-meta"
+    "lint:meta": "lint-meta",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",
@@ -52,6 +54,8 @@
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@eslint/json": "2.1.1",
+    "@storybook/addon-a11y": "10.6.11",
+    "@storybook/react-vite": "10.6.11",
     "@tailwindcss/vite": "4.3.5",
     "@trivago/prettier-plugin-sort-imports": "6.0.2",
     "@types/bun": "1.5.0",
@@ -74,6 +78,7 @@
     "oxlint-tsgolint": "7.0.2008",
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "storybook": "10.6.11",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",

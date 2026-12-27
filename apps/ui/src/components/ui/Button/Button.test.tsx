@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { cn } from "@/lib/classnames/cn";
+
 import { Button, LinkButton } from "@/components/ui/Button/Button";
 import { buttonVariants } from "@/components/ui/Button/Button.constants";
 
@@ -36,14 +38,36 @@ describe("Button", () => {
 
 describe("the busy look", () => {
   test("takes no pointer, hides the icon the spinner stands in for, and keeps the variant's disabled look", () => {
-    const busy = buttonVariants({ variant: "primary", busy: true });
+    const busy = cn(buttonVariants({ variant: "primary", busy: true }));
 
     expect(busy).toContain("pointer-events-none");
     expect(busy).toContain("cursor-default");
     expect(busy).toContain("[&>.spinner+svg]:hidden");
-    expect(busy).toContain("disabled:bg-card");
-    expect(busy).toContain("disabled:opacity-40");
-    expect(busy).not.toContain("opacity-70");
+    expect(busy).toContain("disabled:bg-card/40");
+    expect(busy).toContain("disabled:border-rule/40");
+    expect(busy).toContain("text-dim");
+  });
+
+  test("is not faded as a whole: what it holds fades and the spinner stays brass", () => {
+    const busy = cn(buttonVariants({ variant: "primary", busy: true }));
+
+    expect(busy).toContain("disabled:opacity-100");
+    expect(busy).not.toContain("disabled:opacity-40");
+    expect(busy).toContain("[&>*:not(.spinner)]:opacity-40");
+    expect(busy).toContain("[&>.spinner]:text-brass");
+  });
+
+  test("the big button's blue is for its mark, not for the spinner", () => {
+    const hero = buttonVariants({ size: "hero", busy: true });
+
+    expect(hero).toContain("[&>svg:first-child:not(.spinner)]:text-[#0b6fd6]");
+  });
+
+  test("a link that is being opened takes the same look, though it cannot be disabled", () => {
+    const busy = cn(buttonVariants({ variant: "primary", busy: true }));
+
+    expect(busy.split(" ")).toContain("bg-card/40");
+    expect(busy.split(" ")).not.toContain("bg-ivory");
   });
 
   test("a button with no icon keeps its label in place, unseen, under the spinner", () => {

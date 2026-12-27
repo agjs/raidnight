@@ -1,17 +1,25 @@
 import { cva } from "class-variance-authority";
 
-import { SPINNER_IN_PLACE } from "@/components/ui/Spinner/index";
+import {
+  SPINNER_IN_PLACE,
+  SPINNER_WAITING
+} from "@/components/ui/Spinner/index";
 
 // What the filled and outlined buttons share (the old `.btn`). No outer margin.
 const BOX =
   "m-0 inline-flex cursor-pointer items-center justify-center gap-2 rounded-app border no-underline disabled:cursor-default disabled:opacity-40 [&_.ico]:size-[15px]";
 
 /*
- * A button whose press is still being carried out. It is disabled, so it takes the variant's own disabled look, and
- * it takes no pointer, so nothing answers a hover. It keeps its width. A link cannot be disabled, so it is dimmed
- * the way a disabled button is.
+ * A button whose press is still being carried out. It takes the look of a disabled one without being faded as a
+ * whole (`SPINNER_WAITING`): its words and icons fade, its box fades in the compound variants below, and the brass
+ * spinner does not. It takes no pointer, so nothing answers a hover, and it keeps its width. A link cannot be
+ * disabled, so it is given the same look by its variant.
  */
-const BUSY = `pointer-events-none cursor-default aria-disabled:opacity-40 ${SPINNER_IN_PLACE}`;
+const BUSY = `${SPINNER_WAITING} ${SPINNER_IN_PLACE}`;
+
+/* The box of a disabled ivory or steel button, at the 40% a disabled button is shown at. */
+const BUSY_BOX =
+  "border-rule/40 bg-card/40 text-dim disabled:border-rule/40 disabled:bg-card/40";
 
 /**
  * Every look a button has. Ivory `primary` is the main action, `steel` the secondary, `quiet` reads as text until
@@ -43,7 +51,7 @@ export const buttonVariants = cva("", {
       step: "min-h-[30px] w-12 flex-none rounded-[8px] p-0 text-[16px]",
       icon: "size-[34px] [&_.ico]:size-[17px]",
       // the one big suggested way on a page: an icon, the words, an arrow at the end
-      hero: "min-h-[68px] w-full gap-[14px] rounded-[14px] px-[22px] text-left text-[19px] tracking-[-.01em] [&>.ico]:size-[18px] [&>.ico]:opacity-70 [&>span]:flex-1 [&>svg:first-child]:text-[#0b6fd6]",
+      hero: "min-h-[68px] w-full gap-[14px] rounded-[14px] px-[22px] text-left text-[19px] tracking-[-.01em] [&>.ico]:size-[18px] [&>.ico]:opacity-70 [&>span]:flex-1 [&>svg:first-child:not(.spinner)]:text-[#0b6fd6]",
       text: ""
     },
     wide: {
@@ -65,7 +73,14 @@ export const buttonVariants = cva("", {
       variant: "ghost",
       on: true,
       class: "bg-ivory text-ink hover:bg-ivory hover:text-ink"
-    }
+    },
+    { variant: ["primary", "steel"], busy: true, class: BUSY_BOX },
+    {
+      variant: "bnet",
+      busy: true,
+      class: "border-[#23406b]/40 bg-[#0f1d33]/40"
+    },
+    { variant: "ghost", on: true, busy: true, class: "bg-ivory/40" }
   ],
   defaultVariants: {
     variant: "primary",

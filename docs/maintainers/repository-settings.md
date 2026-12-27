@@ -56,6 +56,7 @@ Settings, then **Actions**, then **General**.
 11. **Actions permissions**: allow **select actions**. Allow GitHub's own actions, plus these verified creators:
     `oven-sh/setup-bun`, `docker/*`, `google/osv-scanner-action`, `github/codeql-action`, `ossf/scorecard-action`,
     `actions/attest-build-provenance`, `actions/dependency-review-action`, `actions/upload-artifact`.
+    The Pages actions (`actions/upload-pages-artifact`, `actions/deploy-pages`) are GitHub's own.
 12. Tick **Require actions to be pinned to a full-length commit SHA** (the workflows are already pinned).
 13. **Fork pull request workflows**: **Require approval for all outside collaborators**. Leave "Send write tokens" and secrets for forks off.
 14. **Workflow permissions**: **Read repository contents** by default. Leave **Allow GitHub Actions to create and approve pull requests** off.
@@ -77,13 +78,20 @@ Settings, then **Advanced Security** (or **Code security**).
     repository and set its visibility. **Decide:** public (anyone can pull the image; the deploy overlay needs no pull secret) or private.
     Public is what a self-hosting reader needs.
 
+## Pages
+
+20. **Pages**, **Build and deployment**, **Source**: choose **GitHub Actions**. `storybook.yml` then publishes
+    Storybook (the web app's primitives) from every push to `main`. Until this is set the workflow builds Storybook
+    and skips the deployment. GitHub creates the environment `github-pages` by itself; leave its rule that only the
+    default branch deploys. A site on Pages is public even when the repository is private (**decide**).
+
 ## After the first run
 
-20. Open one pull request with a Conventional Commits title. Confirm `merge-gate` appears in the picker, then select it in
+21. Open one pull request with a Conventional Commits title. Confirm `merge-gate` appears in the picker, then select it in
     the `main` ruleset (item 7). The jobs it waits for are listed in `ci.yml`.
-21. Check the `secrets` job log: it must pass the gitleaks version and checksum step. If the checksum fails, check the
+22. Check the `secrets` job log: it must pass the gitleaks version and checksum step. If the checksum fails, check the
     value in `.github/workflows/ci.yml` against the release's published archive, then fix it.
-22. The Postgres service image in `ci.yml` is pinned by digest. When `postgres:17-alpine` moves, update the digest in
+23. The Postgres service image in `ci.yml` is pinned by digest. When `postgres:17-alpine` moves, update the digest in
     `ci.yml` and in `infra/compose/compose.yaml` (the same image), and check the `server` job after the change.
 
 ## Deliberately not in the checklist

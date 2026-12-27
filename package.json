@@ -17,6 +17,8 @@
     "start": "bun run --cwd apps/api start",
     "dev:web": "bun run --cwd apps/ui dev",
     "build": "bun run --cwd apps/ui build",
+    "storybook": "bun run --cwd apps/ui storybook",
+    "build-storybook": "bun run --cwd apps/ui build-storybook",
     "smoke": "bun run --cwd apps/ui smoke",
     "blizzard:check": "bun run --cwd apps/api blizzard:check",
     "wcl:check": "bun run --cwd apps/api wcl:check",

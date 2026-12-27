@@ -82,6 +82,32 @@ jobs:
       - name: Tests and build
         run: bun run --cwd apps/ui test && bun run --cwd apps/ui build
 
+  # Storybook (the web app's primitives, one story file per folder of apps/ui/src/components/ui): a story that no
+  # longer builds fails here. The static build is kept as an artifact, which is the preview of a pull request.
+  storybook:
+    name: storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Build Storybook
+        run: bun run --cwd apps/ui build-storybook
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook
+          path: apps/ui/storybook-static
+          if-no-files-found: error
+          retention-days: 14
+
   # The Raid Night addon (Lua 5.1, the game's dialect): the same checks as apps/addon/check.sh.
   addon:
     name: addon
@@ -262,7 +288,7 @@ jobs:
   merge-gate:
     name: merge-gate
     if: always()
-    needs: [server, web, addon, repo-rules, secrets, semgrep, osv-scanner, codeql, dependency-review, pr-title]
+    needs: [server, web, storybook, addon, repo-rules, secrets, semgrep, osv-scanner, codeql, dependency-review, pr-title]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -271,6 +297,7 @@ jobs:
         env:
           SERVER: ${{ needs.server.result }}
           WEB: ${{ needs.web.result }}
+          STORYBOOK: ${{ needs.storybook.result }}
           ADDON: ${{ needs.addon.result }}
           REPO_RULES: ${{ needs['repo-rules'].result }}
           SECRETS: ${{ needs.secrets.result }}
@@ -281,8 +308,8 @@ jobs:
           PR_TITLE: ${{ needs['pr-title'].result }}
         run: |
           failed=0
-          for pair in "server=$SERVER" "web=$WEB" "addon=$ADDON" "repo-rules=$REPO_RULES" "secrets=$SECRETS" \
-                      "semgrep=$SEMGREP" "osv-scanner=$OSV" "codeql=$CODEQL" \
+          for pair in "server=$SERVER" "web=$WEB" "storybook=$STORYBOOK" "addon=$ADDON" "repo-rules=$REPO_RULES" \
+                      "secrets=$SECRETS" "semgrep=$SEMGREP" "osv-scanner=$OSV" "codeql=$CODEQL" \
                       "dependency-review=$DEPENDENCY_REVIEW" "pr-title=$PR_TITLE"; do
             name=${pair%%=*}
             result=${pair#*=}

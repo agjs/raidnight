@@ -36,3 +36,13 @@ ignoreUntil = "2027-03-31T00:00:00Z"
 reason = """
 minimatch ReDoS (second advisory on the same copies, same reasoning as above). Remove when those tools move to minimatch 11.
 """
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = "2027-03-31T00:00:00Z"
+reason = """
+glob 13.0.7 lets an oversized `ignore` pattern burn CPU (same family as the minimatch entries above). The copy comes from
+@joshwooding/vite-plugin-react-docgen-typescript under @storybook/react-vite 10.6.11, a development tool: it globs the
+project's own story files with patterns written by the maintainers, never request input, and is not in the image. The fix
+is on the glob 14 line only. Remove when Storybook's docgen plugin moves to glob 14.
+"""

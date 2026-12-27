@@ -57,7 +57,8 @@ component has its own folder under `components/`.
 ## Commands
 
 Run these from `apps/ui`, or from the repository root with `bun run --cwd apps/ui <command>`. The root
-`package.json` has shortcuts for three of them: `bun run dev:web`, `bun run build` and `bun run smoke`.
+`package.json` has shortcuts for some of them: `bun run dev:web`, `bun run build`, `bun run smoke`,
+`bun run storybook` and `bun run build-storybook`.
 
 | Command                              | What it does                                                               |
 | ------------------------------------ | -------------------------------------------------------------------------- |
@@ -71,15 +72,33 @@ Run these from `apps/ui`, or from the repository root with `bun run --cwd apps/u
 | `bun run test`                       | The unit and component tests under `src/`.                                 |
 | `bun run smoke`                      | The end-to-end check. It needs a running server on a fresh dev seed.       |
 | `bun run validate`                   | `generate:api:check`, `check`, `test`, then `build`. This is the web gate. |
+| `bun run storybook`                  | Storybook on port 6006: every primitive on its own.                        |
+| `bun run build-storybook`            | Builds Storybook into `storybook-static/`. CI runs it.                     |
 
 ## How it is gated
 
 `bun run validate` must pass before a change is done, and CI runs it as the `web` job. Check any change to a screen
 in a real browser too, including a phone-sized view. Tests sit beside the file they cover.
 
+## Storybook
+
+`bun run storybook` opens every primitive of `src/components/ui` on its own, at http://localhost:6006, with the
+app's stylesheet and font. Use it to see and try a change to a control before it is approved.
+
+- A story file sits beside its component: `Button/Button.stories.tsx`. Every primitive folder has one, and
+  `src/components/ui/Stories.test.ts` fails when one is missing.
+- Every story file exports `Default`. A new variant, size or state gets an example in the `All variants` story.
+- A story is written like a screen: the primitives only, no raw `button` or `input`. Stories are linted and
+  typechecked with the rest of `src/`.
+- `Button`, `LinkButton`, `Row`, `SegButton` and `Switch` have `Pending` stories whose press starts a real mutation
+  of two seconds, so the spinner and the disabled look can be watched.
+
+[Storybook](../../docs/development/storybook.md) has the whole of it, with CI and the published site.
+
 ## See also
 
 - [Running the app locally](../../docs/development/running-the-app.md)
 - [Look and feel](../../docs/agents/look-and-feel.md) and [the actions toolbar](../../docs/agents/toolbar.md)
+- [Storybook](../../docs/development/storybook.md)
 - [Testing](../../docs/development/testing.md) and [quality gates](../../docs/development/quality-gates.md)
 - [How the planner works](../../docs/product/design.md)

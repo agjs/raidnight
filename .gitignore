@@ -6,6 +6,7 @@ node_modules/
 # local database, build output, caches
 .pg/
 dist/
+storybook-static/
 *.log
 .DS_Store
 __pycache__/
