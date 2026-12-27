@@ -1,9 +1,14 @@
 import { cva } from "class-variance-authority";
 
+import { SPINNER_IN_PLACE } from "@/components/ui/Spinner/index";
+
 /** The old `.seg`: the frame of a switch between a few options. */
 export const segVariants = cva(
   "inline-flex max-w-full flex-wrap gap-[3px] rounded-[10px] border border-rule-strong p-[3px]"
 );
+
+/** An option that is being saved: the spinner stands where its icon was, so the option keeps its width. */
+export const SEG_BUTTON_BUSY = `pointer-events-none cursor-default opacity-40 ${SPINNER_IN_PLACE}`;
 
 /** One option of a switch (the old `.seg button`); `on` is the chosen one, `small` the old `.seg.small`. */
 export const segButtonVariants = cva(

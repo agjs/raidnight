@@ -12,7 +12,17 @@ export const SHELL_COPY = {
   gear: "Your gear, read from the game",
   recipes: "Your recipes on Crafting",
   loot: "Loot picks that beat what you wear",
-  verifyButton: "Verify with Battle.net"
+  verifyButton: "Verify with Battle.net",
+  // said once when the player comes back from Battle.net
+  verifiedPrefix: "Verified",
+  character: "character",
+  characters: "characters",
+  missingPrefix: "not on that account",
+  readingGear: "Reading gear from the game.",
+  notOnAccount: "None of your characters are on that Battle.net account.",
+  taken: "That Battle.net account is linked to another player.",
+  cancelled: "Battle.net sign-in cancelled.",
+  failed: "Battle.net could not be reached. Try again."
 } as const;
 
 export const SHELL_ICONS = {

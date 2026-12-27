@@ -1,4 +1,7 @@
-// The frame for a community's pages: the top bar, the verify line for a new character, and the page.
+/*
+ * The frame for a community's pages: the top bar, the verify line for a new character, and the page. It also says
+ * what a Battle.net sign-in came back with, whichever page the player returns to.
+ */
 import { Outlet } from "react-router-dom";
 
 import {
@@ -14,12 +17,14 @@ import {
 } from "@/components/core/AppShell/AppShell.utils";
 import { Hud } from "@/components/core/AppTopBar/AppTopBar";
 import { VerifyLine } from "@/components/core/VerifyLine/VerifyLine";
+import { useVerifyOutcome } from "@/components/core/VerifyLine/VerifyLine.hooks";
 
 export function Shell() {
   const session = useAccountSession();
   const character = useAccountCharacter();
 
   useRememberCommunity(session?.community?.slug);
+  useVerifyOutcome();
 
   if (!session || !character) {
     return null;

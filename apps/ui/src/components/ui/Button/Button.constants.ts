@@ -1,8 +1,17 @@
 import { cva } from "class-variance-authority";
 
+import { SPINNER_IN_PLACE } from "@/components/ui/Spinner/index";
+
 // What the filled and outlined buttons share (the old `.btn`). No outer margin.
 const BOX =
   "m-0 inline-flex cursor-pointer items-center justify-center gap-2 rounded-app border no-underline disabled:cursor-default disabled:opacity-40 [&_.ico]:size-[15px]";
+
+/*
+ * A button whose press is still being carried out. It is disabled, so it takes the variant's own disabled look, and
+ * it takes no pointer, so nothing answers a hover. It keeps its width. A link cannot be disabled, so it is dimmed
+ * the way a disabled button is.
+ */
+const BUSY = `pointer-events-none cursor-default aria-disabled:opacity-40 ${SPINNER_IN_PLACE}`;
 
 /**
  * Every look a button has. Ivory `primary` is the main action, `steel` the secondary, `quiet` reads as text until
@@ -45,6 +54,10 @@ export const buttonVariants = cva("", {
     on: {
       true: "",
       false: ""
+    },
+    busy: {
+      true: BUSY,
+      false: ""
     }
   },
   compoundVariants: [
@@ -54,7 +67,13 @@ export const buttonVariants = cva("", {
       class: "bg-ivory text-ink hover:bg-ivory hover:text-ink"
     }
   ],
-  defaultVariants: { variant: "primary", size: "md", wide: false, on: false }
+  defaultVariants: {
+    variant: "primary",
+    size: "md",
+    wide: false,
+    on: false,
+    busy: false
+  }
 });
 
 /** The old `.nav`: the round previous and next buttons. */

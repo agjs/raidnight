@@ -2,11 +2,15 @@
  * Every row that can be pressed: pick a `variant`. `Row` is a button, `RowLink` the same row as a link, and `RowBox`
  * a row of a list that is not pressed, with `RowText`, `RowName` and `RowMeta` for its words. The looks are a closed
  * set: no `className`, no `style`. A row says what it is to a screen reader by its variant: a `radio` row is a radio
- * (a checkbox with `multiple`), a `nav` row a pressed button, a `rail` row the current one.
+ * (a checkbox with `multiple`), a `nav` row a pressed button, a `rail` row the current one. A row whose press is
+ * still being carried out shows a spinner at its end and takes no second press (see `usePress`).
  */
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/classnames/cn";
+import { usePress } from "@/lib/press/Press.hooks";
+
+import { Spinner } from "@/components/ui/Spinner/index";
 
 import {
   rowBoxVariants,
@@ -46,17 +50,28 @@ export function Row({
   compact,
   multiple = false,
   colour,
+  disabled = false,
   type = "button",
+  onClick,
+  children,
   ...rest
 }: IRowProps) {
+  const { spinning, onPress } = usePress(onClick);
+
   return (
     <button
       type={type}
-      className={cn(rowVariants({ variant, on, compact }))}
+      className={cn(rowVariants({ variant, on, compact, busy: spinning }))}
       style={colour === undefined ? undefined : { color: colour }}
+      aria-busy={spinning ? true : undefined}
+      disabled={spinning || disabled}
+      onClick={onPress}
       {...stateOf(variant, on, multiple)}
       {...rest}
-    />
+    >
+      {children}
+      {spinning ? <Spinner /> : null}
+    </button>
   );
 }
 

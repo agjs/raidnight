@@ -2,10 +2,16 @@
  * Every button in the app: pick a `variant` and a `size`. The looks are a closed set, so a button takes no
  * `className` and no `style`; its parent places it. A text button (`link`, `subtle`, `tip`) takes the size of the
  * text round it. `LinkButton` is the same set of looks on a link: `to` for a page of the app, `href` for any other.
+ * A button shows for itself that its action is under way (a spinner, `aria-busy`, no second press): `usePress`
+ * follows what the press started, so a screen passes no pending flag. A busy button looks and acts disabled.
  */
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/classnames/cn";
+import { usePress } from "@/lib/press/Press.hooks";
+
+import { Spinner } from "@/components/ui/Spinner/index";
+import type { SpinnerSize } from "@/components/ui/Spinner/index";
 
 import { buttonVariants, navButtonVariants } from "./Button.constants";
 import type {
@@ -23,9 +29,32 @@ function sizeFor(variant: ButtonVariant, size?: ButtonSize): ButtonSize {
   return size ?? (TEXT_VARIANTS.has(variant) ? "text" : "md");
 }
 
-function lookOf({ variant = "primary", size, wide }: IButtonLook, on = false) {
+function lookOf(
+  { variant = "primary", size, wide }: IButtonLook,
+  state: { on?: boolean; busy?: boolean } = {}
+) {
   return cn(
-    buttonVariants({ variant, size: sizeFor(variant, size), wide, on })
+    buttonVariants({ variant, size: sizeFor(variant, size), wide, ...state })
+  );
+}
+
+const SPINNER_BY_SIZE: Partial<Record<ButtonSize, SpinnerSize>> = {
+  hero: 26,
+  icon: 17
+};
+
+const SPINNER_BY_VARIANT: Partial<Record<ButtonVariant, SpinnerSize>> = {
+  primary: 15,
+  steel: 15,
+  quiet: 15,
+  danger: 15,
+  subtle: 14
+};
+
+/** The spinner is as large as the icon it stands in for, so the button keeps its width. */
+function spinnerSizeOf({ variant = "primary", size }: IButtonLook) {
+  return (
+    SPINNER_BY_SIZE[sizeFor(variant, size)] ?? SPINNER_BY_VARIANT[variant] ?? 16
   );
 }
 
@@ -35,36 +64,71 @@ export function Button({
   wide,
   on,
   colour,
+  disabled = false,
   type = "button",
+  onClick,
+  children,
   ...rest
 }: IButtonProps) {
+  const press = usePress(onClick);
+
   return (
     <button
       type={type}
-      className={lookOf({ variant, size, wide }, on)}
+      className={lookOf({ variant, size, wide }, { on, busy: press.spinning })}
       style={colour === undefined ? undefined : { color: colour }}
       aria-pressed={on}
+      aria-busy={press.spinning ? true : undefined}
+      disabled={press.spinning || disabled}
+      onClick={press.onPress}
       {...rest}
-    />
+    >
+      {press.spinning ? (
+        <Spinner size={spinnerSizeOf({ variant, size })} />
+      ) : null}
+      {children}
+    </button>
   );
 }
 
-/** A link that looks like a button. */
+/** A link that looks like a button. While it is being opened it shows the spinner and takes no second click. */
 export function LinkButton({
   variant,
   size,
   wide,
   to,
   href,
+  onClick,
+  children,
   ...rest
 }: ILinkButtonProps) {
-  const className = lookOf({ variant, size, wide });
+  const press = usePress(onClick);
+  const shared = {
+    className: lookOf({ variant, size, wide }, { busy: press.spinning }),
+    onClick: press.onPress,
+    "aria-busy": press.spinning ? true : undefined,
+    "aria-disabled": press.spinning ? true : undefined,
+    ...rest
+  };
+  const spinner = press.spinning ? (
+    <Spinner size={spinnerSizeOf({ variant, size })} />
+  ) : null;
 
   if (to !== undefined) {
-    return <Link className={className} to={to} {...rest} />;
+    return (
+      <Link to={to} {...shared}>
+        {spinner}
+        {children}
+      </Link>
+    );
   }
 
-  return <a className={className} href={href} {...rest} />;
+  return (
+    <a href={href} {...shared}>
+      {spinner}
+      {children}
+    </a>
+  );
 }
 
 /** The round previous and next button (the old `.nav`). */
