@@ -4,10 +4,7 @@ import { useBossRequests } from "@/lib/raid/Raid.queries";
 
 import { useToast } from "@/components/ui/Toast/index";
 
-import {
-  useNudgeUnansweredMutation,
-  useProceedShortMutation
-} from "@/features/lead/Lead.lineup.mutations";
+import { useNudgeUnansweredMutation } from "@/features/lead/Lead.lineup.mutations";
 import {
   useReopenLineupMutation,
   useSettleLineupMutation
@@ -34,13 +31,11 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
   const { data: requests } = useBossRequests(plan.raid.id);
   const nudge = useNudgeUnansweredMutation();
   const settle = useSettleLineupMutation();
-  const proceed = useProceedShortMutation();
   const reopen = useReopenLineupMutation();
   const toast = useToast();
   const [isFirstOpen, setFirstOpen] = useState(false);
 
   const { raid } = plan;
-  const short = raid.shortage;
   const signed = plan.players.length + plan.bench.length;
   // a place needs a pressed yes, so the ones worth asking are those whose usual hours fit and who have said nothing
   const waiting: IWaiting = times?.unanswered ?? {
@@ -67,17 +62,6 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
 
   const onCloseFirst = () => {
     setFirstOpen(false);
-  };
-
-  const onProceed = () => {
-    proceed.mutate([raid.id], {
-      onSuccess: () => {
-        toast(PLAYERS_COPY.proceedDone);
-      },
-      onError: (err) => {
-        toast(err.message);
-      }
-    });
   };
 
   const onReopen = () => {
@@ -126,18 +110,6 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
       label: PLAYERS_COPY.whoFirst,
       isDisabled: false,
       onClick: onOpenFirst
-    });
-  }
-
-  if (short?.level === "critical" && !short.proceeding && !started) {
-    actions.push({
-      key: "proceed",
-      variant: "primary",
-      size: "small",
-      icon: "tick",
-      label: PLAYERS_COPY.goAhead,
-      isDisabled: proceed.isPending,
-      onClick: onProceed
     });
   }
 

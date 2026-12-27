@@ -1,6 +1,6 @@
 /*
  * Restore a cancelled raid from a drawer that says what comes back: the raid, one notice to those who were told,
- * and not the reserves that were freed.
+ * and the soft reserves and holds its cancel kept.
  */
 import { Button } from "@/components/ui/Button/index";
 import { Dialog, DrawerFoot } from "@/components/ui/Dialog/index";
@@ -21,7 +21,7 @@ export function RestoreRaidDialogView({ view }: IRestoreRaidDialogViewProps) {
     <Dialog labelledBy={TITLE_ID} onClose={view.onClose}>
       <h2 id={TITLE_ID}>{view.title}</h2>
       <p>{COPY.goesBack}</p>
-      <p className='text-dim'>{COPY.notBroughtBack}</p>
+      <p className='text-dim'>{COPY.comesBack}</p>
       <DrawerFoot>
         <Button disabled={view.isPending} onClick={view.onRestore}>
           <Icon name='undo' />

@@ -2,7 +2,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { refreshRoster } from "./lead-roster.service";
 import { runRoster } from "./lead-roster-run.service";
-import { escalateIfShort, shortageFor } from "./lead-shortage.service";
+import { tellLeadersIfShort } from "./lead-shortage.service";
 import { SETTLE_HOURS } from "./lead.constants";
 import { type IPlanEntryRow } from "./lead.types";
 import { canReopen } from "./lead.utils";
@@ -89,20 +89,6 @@ export async function recordVersion(
   return version;
 }
 
-// A leader who settles a critically short line-up early has seen the shortage: that choice is recorded as proceeding.
-async function recordProceedIfCritical(raid: RaidRow): Promise<void> {
-  const shortage = await shortageFor(raid);
-
-  if (shortage.level !== "critical") {
-    return;
-  }
-
-  await db()
-    .update(schema.scheduledRaids)
-    .set({ shortChoice: "proceed" })
-    .where(eq(schema.scheduledRaids.id, raid.id));
-}
-
 // The roster decision the last run saved, if any, so the version can point at it.
 async function latestRosterDecision(raidId: string) {
   const rows = await db()
@@ -167,13 +153,11 @@ export async function settleRaid(
   );
 
   /*
-   * A line-up that settles by itself critically short goes to the leaders with a deadline. A leader who settles it
-   * early has the shortage in front of them: that is their choice to go ahead, and nobody is released by a clock.
+   * A line-up that settles by itself critically short is told to the leaders; a leader who settles it early has
+   * the shortage in front of them. Either way the raid stays on: only a leader cancels it.
    */
-  if (byLeader !== null) {
-    await recordProceedIfCritical(raid);
-  } else {
-    await escalateIfShort(raid, now);
+  if (byLeader === null) {
+    await tellLeadersIfShort(raid);
   }
 
   return { settled: true };
@@ -204,7 +188,7 @@ export async function reopenLineup(
   await db().transaction(async (tx) => {
     await tx
       .update(schema.scheduledRaids)
-      .set({ settledAt: null, shortDeadline: null, shortChoice: null })
+      .set({ settledAt: null })
       .where(eq(schema.scheduledRaids.id, raid.id));
     // outcomes not sent yet (held overnight, say) would tell a place that is not final
     await tx

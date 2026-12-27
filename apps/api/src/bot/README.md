@@ -7,25 +7,25 @@ Nothing here has been run against Discord yet; the tests use the recording fake 
 
 ## Layout
 
-| Path | What it holds |
-| --- | --- |
-| `core/` | `inbound.ts` turns gateway events into the bot's shape, `bot.ts` takes one inbound event and gives one reply, `start.ts` starts the bot from `src/index.ts`. |
-| `commands/` | The list of slash commands. |
-| `handlers/` | What each slash command and button press does. |
-| `messages/` | Pure builders for text and buttons. |
-| `data/` | The only database reads in the bot, one file per kind of read. |
-| `compose/` | Turns one outbox row into one message, with one composer per kind. |
-| `outbox/` | Delivery: claims with a lease, quiet hours, retries, permanent failures, offer expiry, raid cards. |
-| `reading/` | The model step for typed text: prompt, schema, validation, the OpenRouter adapter, limits. Without a model key the bot offers buttons only. |
+| Path        | What it holds                                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core/`     | `inbound.ts` turns gateway events into the bot's shape, `bot.ts` takes one inbound event and gives one reply, `start.ts` starts the bot from `src/index.ts`. |
+| `commands/` | The list of slash commands.                                                                                                                                  |
+| `handlers/` | What each slash command and button press does.                                                                                                               |
+| `messages/` | Pure builders for text and buttons.                                                                                                                          |
+| `data/`     | The only database reads in the bot, one file per kind of read.                                                                                               |
+| `compose/`  | Turns one outbox row into one message, with one composer per kind.                                                                                           |
+| `outbox/`   | Delivery: claims with a lease, quiet hours, retries, permanent failures, offer expiry, raid cards.                                                           |
+| `reading/`  | The model step for typed text: prompt, schema, validation, the OpenRouter adapter, limits. Without a model key the bot offers buttons only.                  |
 
 The Discord client itself is in `src/clients/discord/`:
 
-| File | What it is |
-| --- | --- |
-| `discord-transport.ts` | The interface for everything the bot does to Discord, and the message shape. |
-| `discord-client.ts` | The real REST client, with no dependencies. |
-| `discord-gateway.ts` | The WebSocket for button presses, slash commands and typed messages. |
-| `discord-fake-transport.ts` | The recording fake the tests use. |
+| File                        | What it is                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `discord-transport.ts`      | The interface for everything the bot does to Discord, and the message shape. |
+| `discord-client.ts`         | The real REST client, with no dependencies.                                  |
+| `discord-gateway.ts`        | The WebSocket for button presses, slash commands and typed messages.         |
+| `discord-fake-transport.ts` | The recording fake the tests use.                                            |
 
 ## Register the slash commands
 

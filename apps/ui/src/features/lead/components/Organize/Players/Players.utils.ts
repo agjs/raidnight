@@ -69,7 +69,7 @@ export function shortageText(
   return ` ${summary.charAt(0).toUpperCase()}${summary.slice(1)}.`;
 }
 
-/** A critical shortage: either it is going ahead, or a leader must decide by a time. */
+/** A critical shortage is only said: the raid stays on unless a leader cancels it. */
 export function criticalText(
   short: IShortage | null,
   started: boolean
@@ -78,17 +78,7 @@ export function criticalText(
     return "";
   }
 
-  if (short.proceeding) {
-    return PLAYERS_COPY.tooFewRaid;
-  }
-
-  if (short.decideBy === null) {
-    return "";
-  }
-
-  const { date, time } = short.decideBy;
-
-  return ` Too few for a full raid: go ahead or cancel by ${shortDate(date)}, ${time}, or the players are released.`;
+  return PLAYERS_COPY.tooFewRaid;
 }
 
 export function unreachableText(unreachable: string[]): string {

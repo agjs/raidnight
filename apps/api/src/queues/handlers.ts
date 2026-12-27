@@ -5,9 +5,9 @@ import { notifyPlayer } from "./notify";
 import {
   askAttendance,
   checkOffer,
-  closeShortRaid,
   finishCharacterDrop,
   sendFinalReserves,
+  retireShortDeadline,
   sendWeeklyCheck,
   settleLineup,
 } from "./raid-jobs";
@@ -24,7 +24,7 @@ export const handlers: Record<string, Handler> = {
   "weekly-check-user": sendWeeklyCheck,
   settle: settleLineup,
   "drop-start": finishCharacterDrop,
-  "short-deadline": closeShortRaid,
+  "short-deadline": retireShortDeadline,
   "offer-check": checkOffer,
 };
 

@@ -50,8 +50,6 @@ export const ReserveBodySchema = t.Object({
 const ShortageView = t.Object({
   level: t.Union([t.Literal("playable"), t.Literal("critical")]),
   summary: t.String(),
-  decideBy: NullableString,
-  proceeding: t.Boolean(),
 });
 
 const FillView = t.Object({

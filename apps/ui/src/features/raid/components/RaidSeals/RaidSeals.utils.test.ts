@@ -128,9 +128,7 @@ describe("sealsOf", () => {
         settles: { date: "2026-12-27", time: "18:00" },
         shortage: {
           level: "critical",
-          summary: "short one tank",
-          decideBy: null,
-          proceeding: false
+          summary: "short one tank"
         }
       },
       bench: [{ id: "b", name: "Bo", cls: "Rogue" }]

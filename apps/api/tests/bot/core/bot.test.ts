@@ -267,6 +267,61 @@ describe("standing from the buttons", () => {
   });
 });
 
+describe("a short line-up: nothing is decided on Discord", () => {
+  test("the go-ahead button of an older notice changes nothing and says the raid stays on", async () => {
+    const { bot, transport } = botAt(clockBefore(barrow));
+    const [before] = await db()
+      .select()
+      .from(schema.scheduledRaids)
+      .where(eq(schema.scheduledRaids.id, barrow.id));
+
+    await press(bot, leader.discordId, cid("sh", barrow.id, "go"));
+    const r = must(transport.lastResponse(), LAST_REPLY);
+
+    expect(r.reply.message.content).toContain(
+      "stays on unless a leader cancels it."
+    );
+    expect(ids(r.reply.message)).toEqual([]);
+    const [after] = await db()
+      .select()
+      .from(schema.scheduledRaids)
+      .where(eq(schema.scheduledRaids.id, barrow.id));
+
+    expect(after).toEqual(must(before, "the raid"));
+  });
+
+  test("a notice queued with the old deadline wording never goes out with it", async () => {
+    const { transport, now } = botAt(clockBefore(barrow));
+    const [queued] = await db()
+      .insert(schema.outbox)
+      .values({
+        userId: leader.id,
+        kind: "raid-short",
+        raidId: barrow.id,
+        text: "Barrow Deeps is short: 2 tanks short. Go ahead anyway or call it off by Mon 18:00. With no choice the players are released.",
+      })
+      .returning({ id: schema.outbox.id });
+
+    await runAt(now, transport);
+    const [row] = await db()
+      .select()
+      .from(schema.outbox)
+      .where(eq(schema.outbox.id, must(queued, "the queued notice").id));
+
+    expect(must(row, "the notice").sentAt).not.toBeNull();
+    const sent = transport.log.flatMap((entry) =>
+      entry.via === "send" && entry.discordUserId === leader.discordId
+        ? [entry.message]
+        : []
+    );
+
+    for (const message of sent) {
+      expect(message.content).not.toContain("call it off by");
+      expect(ids(message)).not.toContain(cid("sh", barrow.id, "go"));
+    }
+  });
+});
+
 describe("boss requests: only a leader decides", () => {
   test("a member cannot approve; a leader can, and the player hears the answer", async () => {
     const [boss1] = await db()

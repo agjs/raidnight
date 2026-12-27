@@ -25,25 +25,6 @@ export function useNudgeUnansweredMutation() {
   });
 }
 
-export function useProceedShortMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ([raidId]: [raidId: string]) => {
-      return unwrap(
-        apiClient.POST("/api/lead/raids/{id}/proceed-short", {
-          params: { path: { id: raidId } }
-        })
-      );
-    },
-    onSuccess: () => {
-      forgetShared();
-
-      return queryClient.invalidateQueries();
-    }
-  });
-}
-
 export function useConfirmStartTimeMutation() {
   const queryClient = useQueryClient();
 

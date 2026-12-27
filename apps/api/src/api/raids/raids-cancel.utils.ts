@@ -1,3 +1,9 @@
+import {
+  type IKept,
+  type IKeptFacts,
+  type IKeptHold,
+  type IKeptReserve,
+} from "./raids-cancel.types";
 import { type RaidRow } from "./raids-detail.types";
 
 export const whenOf = (raid: RaidRow) =>
@@ -27,4 +33,102 @@ export function toldUserIdsOf(record: unknown): string[] | null {
   return Array.isArray(told)
     ? told.filter((userId): userId is string => typeof userId === "string")
     : null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function listOf(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
+function keptReserveOf(row: Record<string, unknown>): IKeptReserve[] {
+  const { characterId, itemId, at } = row;
+
+  return typeof characterId === "string" &&
+    typeof itemId === "number" &&
+    typeof at === "string"
+    ? [{ characterId, itemId, at }]
+    : [];
+}
+
+function keptHoldOf(row: Record<string, unknown>): IKeptHold[] {
+  const { itemId, characterId, reason, setByUserId, at } = row;
+
+  if (
+    typeof itemId !== "number" ||
+    typeof characterId !== "string" ||
+    typeof setByUserId !== "string" ||
+    typeof at !== "string"
+  ) {
+    return [];
+  }
+
+  return [
+    {
+      itemId,
+      characterId,
+      reason: typeof reason === "string" ? reason : null,
+      setByUserId,
+      at,
+    },
+  ];
+}
+
+/*
+ * The soft reserves and holds a cancel kept, as its decision record stored them. Empty for a record without
+ * them: a raid cancelled before they were kept, which has nothing to bring back.
+ */
+export function keptOf(record: unknown): IKept {
+  const kept = isRecord(record) && isRecord(record.kept) ? record.kept : {};
+
+  return {
+    reserves: listOf(kept.reserves).flatMap(keptReserveOf),
+    holds: listOf(kept.holds).flatMap(keptHoldOf),
+  };
+}
+
+/*
+ * What of it is still valid when the raid is restored. A hold or reserve is dropped when its player is not in the
+ * community, its item does not drop in the raid, or (a hold) the leader who set it is gone. A reserve is also
+ * dropped when its item is held, and each player keeps their earliest picks up to the raid's limit as it is now.
+ */
+export function validKept(kept: IKept, facts: IKeptFacts): IKept {
+  const stillHere = (entry: { characterId: string; itemId: number }) =>
+    facts.characterIds.has(entry.characterId) &&
+    facts.itemIds.has(entry.itemId);
+  const holds = kept.holds.filter(
+    (hold, index, all) =>
+      stillHere(hold) &&
+      facts.userIds.has(hold.setByUserId) &&
+      all.findIndex((other) => other.itemId === hold.itemId) === index
+  );
+  const held = new Set(holds.map((hold) => hold.itemId));
+  const open = kept.reserves.filter(
+    (reserve, index, all) =>
+      stillHere(reserve) &&
+      !held.has(reserve.itemId) &&
+      all.findIndex(
+        (other) =>
+          other.characterId === reserve.characterId &&
+          other.itemId === reserve.itemId
+      ) === index
+  );
+  const reserves = open.filter(
+    (reserve, index) =>
+      open
+        .slice(0, index)
+        .filter((other) => other.characterId === reserve.characterId).length <
+      facts.reserveLimit
+  );
+
+  return { reserves, holds };
+}
+
+/** The time a kept row was first made; now when the stored text is not a date. */
+export function keptDate(at: string, now: number): Date {
+  const time = Date.parse(at);
+
+  return new Date(Number.isNaN(time) ? now : time);
 }

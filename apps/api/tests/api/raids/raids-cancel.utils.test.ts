@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
+import { keptOf, validKept } from "../../../src/api/raids";
 import { nowMs } from "../../../src/lib/time/now";
 import { and, db, eq, schema } from "../../helpers/db";
 import { must } from "../../helpers/must";
@@ -147,7 +148,7 @@ describe("cancelling a raid", () => {
     expect(new Set(notices.map((notice) => notice.userId)).size).toBe(told);
   });
 
-  test("the raid is cancelled, its reserves and holds are freed, and the decision names who cancelled", async () => {
+  test("the raid is cancelled, its reserves and holds are out of their tables, and the decision names who cancelled", async () => {
     const [row] = await db()
       .select()
       .from(schema.scheduledRaids)
@@ -234,5 +235,79 @@ describe("cancelling a raid", () => {
     );
 
     expect(res.status).toBe(200);
+  });
+});
+
+describe("what a cancel kept, and what of it a restore brings back", () => {
+  const at = "2026-01-01T10:00:00.000Z";
+  const facts = {
+    characterIds: new Set(["ann", "bo"]),
+    itemIds: new Set([1, 2, 3]),
+    userIds: new Set(["lead"]),
+    reserveLimit: 2,
+  };
+  const hold = (itemId: number, characterId: string, setByUserId = "lead") => ({
+    itemId,
+    characterId,
+    reason: null,
+    setByUserId,
+    at,
+  });
+  const pick = (characterId: string, itemId: number) => ({
+    characterId,
+    itemId,
+    at,
+  });
+
+  test("a record without kept rows, or with broken ones, has nothing to bring back", () => {
+    expect(keptOf(undefined)).toEqual({ reserves: [], holds: [] });
+    expect(keptOf({ toldUserIds: ["a"] })).toEqual({ reserves: [], holds: [] });
+    expect(
+      keptOf({
+        kept: {
+          reserves: [pick("ann", 1), { characterId: "ann" }, "x"],
+          holds: [hold(2, "bo"), { itemId: "2" }],
+        },
+      })
+    ).toEqual({ reserves: [pick("ann", 1)], holds: [hold(2, "bo")] });
+  });
+
+  test("a player who left, an item that no longer drops and a leader who is gone drop their rows", () => {
+    expect(
+      validKept(
+        {
+          reserves: [pick("ann", 1), pick("gone", 1), pick("ann", 9)],
+          holds: [hold(2, "bo"), hold(3, "gone"), hold(3, "bo", "nobody")],
+        },
+        facts
+      )
+    ).toEqual({ reserves: [pick("ann", 1)], holds: [hold(2, "bo")] });
+  });
+
+  test("a reserve on a held item is dropped, and each player keeps their earliest picks up to the limit", () => {
+    expect(
+      validKept(
+        {
+          reserves: [
+            pick("ann", 1),
+            pick("ann", 2),
+            pick("ann", 3),
+            pick("bo", 3),
+            pick("bo", 1),
+          ],
+          holds: [hold(2, "bo")],
+        },
+        facts
+      )
+    ).toEqual({
+      reserves: [pick("ann", 1), pick("ann", 3), pick("bo", 3), pick("bo", 1)],
+      holds: [hold(2, "bo")],
+    });
+    expect(
+      validKept(
+        { reserves: [pick("ann", 1), pick("ann", 3)], holds: [] },
+        { ...facts, reserveLimit: 1 }
+      ).reserves
+    ).toEqual([pick("ann", 1)]);
   });
 });

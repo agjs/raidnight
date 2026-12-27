@@ -43,9 +43,7 @@ const waiting: IWaiting = {
 
 const short: IShortage = {
   level: "critical",
-  summary: "one healer short",
-  decideBy: { date: "2026-03-03", time: "18:00" },
-  proceeding: false
+  summary: "one healer short"
 };
 
 const raid: IRaidInfo = {
@@ -112,24 +110,15 @@ describe("shortageText", () => {
 });
 
 describe("criticalText", () => {
-  test("asks for a decision by a time", () => {
-    const text = criticalText(short, false);
-
-    expect(text).toContain("3 Mar");
-    expect(text).toContain("18:00");
-  });
-
-  test("says when the raid runs short anyway", () => {
-    expect(criticalText({ ...short, proceeding: true }, false)).toBe(
-      PLAYERS_COPY.tooFewRaid
-    );
+  test("says the raid is too few and stays on, with no deadline", () => {
+    expect(criticalText(short, false)).toBe(PLAYERS_COPY.tooFewRaid);
+    expect(PLAYERS_COPY.tooFewRaid).toContain("stays on unless you cancel");
   });
 
   test("is empty otherwise", () => {
     expect(criticalText(null, false)).toBe("");
     expect(criticalText(short, true)).toBe("");
     expect(criticalText({ ...short, level: "playable" }, false)).toBe("");
-    expect(criticalText({ ...short, decideBy: null }, false)).toBe("");
   });
 });
 

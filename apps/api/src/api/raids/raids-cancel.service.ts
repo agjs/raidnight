@@ -1,7 +1,21 @@
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { characterRows } from "./raids-availability.service";
-import { toldUserIdsOf, whenOf, statusToRestore } from "./raids-cancel.utils";
+import {
+  CANCEL_KEEPS,
+  RESTORE_BACK,
+  RESTORE_NONE,
+} from "./raids-cancel.constants";
+import { type IKept } from "./raids-cancel.types";
+import {
+  keptDate,
+  keptOf,
+  toldUserIdsOf,
+  validKept,
+  whenOf,
+  statusToRestore,
+} from "./raids-cancel.utils";
+import { raidItems } from "./raids-loot.service";
 import { raidDetail, signupsFor } from "./raids-detail.service";
 import { type RaidRow } from "./raids-detail.types";
 import { type IViewer } from "../../middleware/viewer.types";
@@ -10,13 +24,13 @@ import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
 import { queueMessages } from "../../queues/notify";
 import { nowMs } from "../../lib/time/now";
-import { hasText } from "./raids-detail.utils";
 
 /*
- * Cancelling a raid before it starts. Soft reserves and holds are freed, every player signed in or rostered
+ * Cancelling a raid before it starts. Its soft reserves and holds leave their tables, so nothing counts or shows
+ * them while it is cancelled, and are kept in the cancel's decision record. Every player signed in or rostered
  * gets one notice, and the decision records who cancelled. A cancelled raid can be restored until it starts:
- * it goes back to the status it had, the players who were told get one notice, and freed reserves and holds
- * are not brought back.
+ * it goes back to the status it had, with its answers and line-up (never removed), and the kept reserves and
+ * holds that are still valid are put back. The players who were told get one notice.
  */
 export async function tellList(raid: RaidRow): Promise<string[]> {
   const chars = await characterRows(raid.communityId);
@@ -64,11 +78,39 @@ async function cardsNotTold(raidId: string, toldIds: string[]) {
     .filter((userId) => !toldIds.includes(userId));
 }
 
+// The raid's soft reserves and holds as they stand, in the order they were made.
+async function keptNow(raidId: string): Promise<IKept> {
+  const reserves = await db()
+    .select()
+    .from(schema.softReserves)
+    .where(eq(schema.softReserves.raidId, raidId))
+    .orderBy(asc(schema.softReserves.createdAt));
+  const holds = await db()
+    .select()
+    .from(schema.itemHolds)
+    .where(eq(schema.itemHolds.raidId, raidId))
+    .orderBy(asc(schema.itemHolds.createdAt));
+
+  return {
+    reserves: reserves.map((row) => ({
+      characterId: row.characterId,
+      itemId: row.itemId,
+      at: row.createdAt.toISOString(),
+    })),
+    holds: holds.map((row) => ({
+      itemId: row.itemId,
+      characterId: row.characterId,
+      reason: row.reason,
+      setByUserId: row.setByUserId,
+      at: row.createdAt.toISOString(),
+    })),
+  };
+}
+
 export async function cancelRaid(
   raid: RaidRow,
   actor: Pick<IViewer, "id" | "displayName">,
-  now: number = nowMs(),
-  why: string | null = null
+  now: number = nowMs()
 ) {
   assertCancellable(raid, now);
 
@@ -76,13 +118,14 @@ export async function cancelRaid(
   const name = def.name;
   const when = whenOf(raid);
   const userIds = await tellList(raid);
-  const calledOff = hasText(why);
+  const kept = await keptNow(raid.id);
 
   await db().transaction(async (tx) => {
     await tx
       .update(schema.scheduledRaids)
       .set({ status: "cancelled", statusBeforeCancel: raid.status })
       .where(eq(schema.scheduledRaids.id, raid.id));
+    // kept in the decision record below: a restore puts them back
     await tx
       .delete(schema.softReserves)
       .where(eq(schema.softReserves.raidId, raid.id));
@@ -102,18 +145,15 @@ export async function cancelRaid(
       raidId: raid.id,
       kind: "raid-cancelled",
       record: {
-        title: calledOff
-          ? `${name} was called off`
-          : `${name} was cancelled by ${actor.displayName}`,
+        title: `${name} was cancelled by ${actor.displayName}`,
         rules: [
-          calledOff
-            ? `Called off: ${why}`
-            : `Cancelled before the start, at ${when}`,
-          `${userIds.length} players were told; soft reserves and holds were released`,
+          `Cancelled before the start, at ${when}`,
+          `${userIds.length} players were told; soft reserves and holds are kept for a restore`,
         ],
         cancelledBy: actor.displayName,
         told: userIds.length,
         toldUserIds: userIds,
+        kept,
       },
     });
   });
@@ -131,10 +171,8 @@ export async function cancelRaid(
       userId,
       kind: "raid-cancelled",
       raidId: raid.id,
-      payload: { by: actor.displayName, why },
-      text: calledOff
-        ? `${name} on ${when} is called off: ${why}. You are free then; your soft reserves and holds for it are released.`
-        : `${name} on ${when} has been cancelled by ${actor.displayName}. Your soft reserves and holds for it are released.`,
+      payload: { by: actor.displayName, kept: true },
+      text: `${name} on ${when} has been cancelled by ${actor.displayName}. ${CANCEL_KEEPS}`,
     }))
   );
   // everyone else who was asked still has the question on Discord: it changes where it is, without a new message
@@ -152,9 +190,49 @@ export async function cancelRaid(
   return { ok: true as const, told: userIds.length };
 }
 
+// The reserves and holds the latest cancel kept that are still valid now.
+async function keptToRestore(raid: RaidRow, record: unknown): Promise<IKept> {
+  const kept = keptOf(record);
+
+  if (kept.reserves.length === 0 && kept.holds.length === 0) {
+    return kept;
+  }
+
+  const chars = await characterRows(raid.communityId);
+  const items = await raidItems(raid.raidKey);
+  const setters = [...new Set(kept.holds.map((hold) => hold.setByUserId))];
+  const users =
+    setters.length === 0
+      ? []
+      : await db()
+          .select({ id: schema.users.id })
+          .from(schema.users)
+          .where(inArray(schema.users.id, setters));
+
+  return validKept(kept, {
+    characterIds: new Set(chars.map((char) => char.id)),
+    itemIds: new Set(items.map((item) => item.id)),
+    userIds: new Set(users.map((user) => user.id)),
+    reserveLimit: raid.reserveLimit,
+  });
+}
+
+// The users who get a reserve or a hold back.
+async function usersOfKept(raid: RaidRow, kept: IKept): Promise<Set<string>> {
+  const ids = new Set(
+    [...kept.reserves, ...kept.holds].map((entry) => entry.characterId)
+  );
+  const chars = ids.size === 0 ? [] : await characterRows(raid.communityId);
+
+  return new Set(
+    chars.filter((char) => ids.has(char.id)).map((char) => char.userId)
+  );
+}
+
 /*
- * Restores a cancelled raid that has not started. Those told about the cancel get one notice; freed reserves and
- * holds are not brought back, and the notice says so.
+ * Restores a cancelled raid that has not started: its status, and the soft reserves and holds its cancel kept, as
+ * far as they are still valid. A cancel record without kept rows has none to bring back. Those told about
+ * the cancel get one notice that says which of the two is true for them.
  */
 export async function restoreRaid(
   raid: RaidRow,
@@ -173,13 +251,47 @@ export async function restoreRaid(
   const { def } = await raidDetail(raid);
   const name = def.name;
   const when = whenOf(raid);
-  const userIds = await toldAtCancel(raid);
+  const record = await cancelRecordOf(raid);
+  const userIds = toldUserIdsOf(record) ?? (await tellList(raid));
+  const kept = await keptToRestore(raid, record);
+  const gotBack = await usersOfKept(raid, kept);
 
   await db().transaction(async (tx) => {
     await tx
       .update(schema.scheduledRaids)
       .set({ status: back, statusBeforeCancel: null })
       .where(eq(schema.scheduledRaids.id, raid.id));
+
+    if (kept.holds.length > 0) {
+      await tx
+        .insert(schema.itemHolds)
+        .values(
+          kept.holds.map((hold) => ({
+            raidId: raid.id,
+            itemId: hold.itemId,
+            characterId: hold.characterId,
+            reason: hold.reason,
+            setByUserId: hold.setByUserId,
+            createdAt: keptDate(hold.at, now),
+          }))
+        )
+        .onConflictDoNothing();
+    }
+
+    if (kept.reserves.length > 0) {
+      await tx
+        .insert(schema.softReserves)
+        .values(
+          kept.reserves.map((reserve) => ({
+            raidId: raid.id,
+            characterId: reserve.characterId,
+            itemId: reserve.itemId,
+            createdAt: keptDate(reserve.at, now),
+          }))
+        )
+        .onConflictDoNothing();
+    }
+
     await tx.insert(schema.decisions).values({
       raidId: raid.id,
       kind: "raid-restored",
@@ -187,7 +299,7 @@ export async function restoreRaid(
         title: `${name} was restored by ${actor.displayName}`,
         rules: [
           `Restored before the start, at ${when}`,
-          `${userIds.length} players were told it is back on; soft reserves and holds that were freed are not brought back`,
+          `${userIds.length} players were told it is back on; ${kept.reserves.length} soft reserves and ${kept.holds.length} holds were brought back`,
         ],
         restoredBy: actor.displayName,
         told: userIds.length,
@@ -211,16 +323,16 @@ export async function restoreRaid(
       userId,
       kind: "raid-restored",
       raidId: raid.id,
-      payload: { by: actor.displayName },
-      text: `${name} on ${when} is back on, restored by ${actor.displayName}. Your soft reserves and holds were not brought back: pick your reserves again.`,
+      payload: { by: actor.displayName, back: gotBack.has(userId) },
+      text: `${name} on ${when} is back on, restored by ${actor.displayName}. ${gotBack.has(userId) ? RESTORE_BACK : RESTORE_NONE}`,
     }))
   );
 
   return { ok: true as const, status: back, told: userIds.length };
 }
 
-// Who the latest cancel told; a record without that list means the players are worked out again.
-async function toldAtCancel(raid: RaidRow): Promise<string[]> {
+// The latest cancel's decision record: who it told, and the reserves and holds it kept.
+async function cancelRecordOf(raid: RaidRow): Promise<unknown> {
   const [cancel] = await db()
     .select({ record: schema.decisions.record })
     .from(schema.decisions)
@@ -233,5 +345,5 @@ async function toldAtCancel(raid: RaidRow): Promise<string[]> {
     .orderBy(desc(schema.decisions.id))
     .limit(1);
 
-  return toldUserIdsOf(cancel?.record) ?? (await tellList(raid));
+  return cancel?.record;
 }

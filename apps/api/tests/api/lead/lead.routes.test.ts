@@ -4,7 +4,6 @@ import {
   isRole,
   refreshRoster,
   settleRaid,
-  shortDeadline,
   shortageFor,
 } from "../../../src/api/lead";
 import { decideOffer, openOffer } from "../../../src/api/loot";
@@ -25,6 +24,7 @@ import {
   seedGameData,
 } from "../../helpers/db";
 import { app } from "../../../src/config/app";
+import { handlers } from "../../../src/queues/handlers";
 import { requireAt } from "../../../src/lib/collections/require";
 import { explainRoster } from "../../../src/lib/explain/explain";
 import { type IStoredRoster } from "../../../src/lib/explain/explain.types";
@@ -849,7 +849,7 @@ describe("a raid that settles short", () => {
       });
     }
 
-    // settled by the clock, not by a leader: that is when a shortage is put to the leaders with a deadline
+    // settled by the clock, not by a leader: that is when the leaders are told of a shortage
     const settled = await settleRaid(await row(id));
 
     expect(settled.settled).toBe(true);
@@ -857,87 +857,83 @@ describe("a raid that settles short", () => {
     return id;
   };
 
-  test("critically short: the leaders are asked to decide by a deadline, and with no choice the players are released", async () => {
+  const outboxOf = (id: string, kind: string) =>
+    db()
+      .select()
+      .from(schema.outbox)
+      .where(and(eq(schema.outbox.raidId, id), eq(schema.outbox.kind, kind)));
+
+  test("critically short: the leaders are told, there is no deadline and the raid stays on", async () => {
     // one tank, one healer and two damage for a ten-player raid
     const id = await make(42, ["Brakk", "Mendra", "Vexa", "Quill"]);
     const raid = await row(id);
 
-    expect(raid.shortDeadline).not.toBeNull();
-    const deadline = must(raid.shortDeadline, "the decision deadline");
-
     expect(await levelOf(shortageFor(raid))).toBe("critical");
-    expect(deadline.getTime()).toBeLessThanOrEqual(raid.startsAt.getTime());
-    const asked = await db()
-      .select()
-      .from(schema.outbox)
-      .where(
-        and(eq(schema.outbox.raidId, id), eq(schema.outbox.kind, "raid-short"))
-      );
+    expect(raid.status).toBe("confirmed");
+    expect(raid.shortDeadline).toBeNull();
+    expect(raid.shortChoice).toBeNull();
+    const told = await outboxOf(id, "raid-short");
 
-    expect(asked.length).toBeGreaterThan(0);
-    expect(must(asked.at(0), "the first ask").text).toContain("short");
-    // the raid page says so to everyone
+    expect(told.length).toBeGreaterThan(0);
+    expect(must(told.at(0), "the first notice").text).toMatch(
+      /is short: .+\. It stays on unless a leader cancels it\.$/
+    );
+    // nothing is booked to act on it later
+    const booked = await db()
+      .select()
+      .from(schema.jobs)
+      .where(eq(schema.jobs.kind, "short-deadline"));
+
+    expect(booked.filter((job) => job.payload.raidId === id).length).toBe(0);
+    // the raid page says so to everyone, with nothing to decide
     const page = await call("GET", `/api/raids/${encodeURIComponent(id)}`, {
       token: await tokenFor("Quill"),
     });
 
     expect(pathOf(page.body, "raid", "shortage", "level")).toBe("critical");
-    // before the deadline nothing happens; at it, the raid is called off and everyone who said yes is told
-    expect(await shortDeadline(id, deadline.getTime() - 30 * 60_000)).toBe(
-      "kept"
+    expect(pathOf(page.body, "raid", "shortage")).not.toHaveProperty(
+      "decideBy"
     );
-    expect(await shortDeadline(id, deadline.getTime())).toBe("released");
-    expect(await statusOfRow(row(id))).toBe("cancelled");
-    const told = await db()
-      .select()
-      .from(schema.outbox)
-      .where(
-        and(
-          eq(schema.outbox.raidId, id),
-          eq(schema.outbox.kind, "raid-cancelled")
-        )
-      );
-
-    expect(told.length).toBe(4);
-    expect(must(told.at(0), "the first cancellation notice").text).toContain(
-      "called off"
-    );
+    expect(await countOf(outboxOf(id, "raid-cancelled"))).toBe(0);
   });
 
-  test("a leader who chooses to go ahead keeps the raid past the deadline", async () => {
+  test("a deadline job from before does nothing, even with an old deadline that has passed", async () => {
     const id = await make(49, ["Brakk", "Mendra", "Vexa", "Quill"]);
 
-    expect(
-      await statusOf(
-        call(
-          "POST",
-          `/api/lead/raids/${encodeURIComponent(id)}/proceed-short`,
-          {
-            token: await tokenFor("Quill"),
-          }
-        )
-      )
-    ).toBe(403);
-    expect(
-      await statusOf(
-        call(
-          "POST",
-          `/api/lead/raids/${encodeURIComponent(id)}/proceed-short`,
-          {
-            token: vexa,
-          }
-        )
-      )
-    ).toBe(200);
-    const raid = await row(id);
+    // as the planner once left it: a deadline in the past and no choice made
+    await db()
+      .update(schema.scheduledRaids)
+      .set({ shortDeadline: new Date(Date.now() - HOUR), shortChoice: null })
+      .where(eq(schema.scheduledRaids.id, id));
+    const before = await row(id);
+    const handler = must(handlers["short-deadline"], "the job's handler");
 
+    // a job queued before must still find its handler, and finish
+    await handler({ raidId: id });
+    expect(await row(id)).toEqual(before);
+    expect(before.status).toBe("confirmed");
+    expect(await countOf(outboxOf(id, "raid-cancelled"))).toBe(0);
+    // the raid page shows the shortage and nothing about a deadline
+    const page = await call("GET", `/api/raids/${encodeURIComponent(id)}`, {
+      token: vexa,
+    });
+
+    const shortage = await shortageFor(before);
+
+    expect(pathOf(page.body, "raid", "shortage")).toEqual({
+      level: "critical",
+      summary: shortage.summary,
+    });
+    // the choice that once stopped the deadline is gone
     expect(
-      await shortDeadline(
-        id,
-        must(raid.shortDeadline, "the deadline").getTime()
+      await statusOf(
+        call(
+          "POST",
+          `/api/lead/raids/${encodeURIComponent(id)}/proceed-short`,
+          { token: vexa }
+        )
       )
-    ).toBe("kept");
-    expect(await statusOfRow(row(id))).toBe("confirmed");
+    ).toBe(404);
   });
 
   test("a playable shortage is shown but nobody is asked to decide", async () => {

@@ -17,7 +17,6 @@ import {
 import { readinessOf } from "./lead-readiness.service";
 import {
   endLeadRaid,
-  proceedShortLead,
   reopenLeadLineup,
   settleLeadRaid,
 } from "./lead-lineup.service";
@@ -135,20 +134,6 @@ export const leadLineupRoutes = new Elysia({
       const actor = requireRole(viewer, ROLE.leader);
 
       return reopenLeadLineup(actor, params.id);
-    },
-    {
-      params: t.Object({ id: UUID }),
-      response: { 200: OkResponse, ...LEAD_ERRORS },
-      detail: { tags: ["Lead"] },
-    }
-  )
-  // A line-up that settled critically short: a leader chooses to run it anyway, so the deadline releases nobody.
-  .post(
-    "/lead/raids/:id/proceed-short",
-    async ({ viewer, params }) => {
-      const actor = requireRole(viewer, ROLE.leader);
-
-      return proceedShortLead(actor, params.id);
     },
     {
       params: t.Object({ id: UUID }),

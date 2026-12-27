@@ -1,5 +1,5 @@
+import { shortageFor, shortNotice } from "../../api/lead";
 import { siteLinks } from "../core/links";
-import { cid } from "../core/custom-id";
 import {
   heldLinesFor,
   planFor,
@@ -7,7 +7,7 @@ import {
   standingFor,
   offerRow,
 } from "../data/data";
-import { act, link, msg } from "../messages/shared";
+import { link, msg } from "../messages/shared";
 import { raidAnnounced } from "../messages/raids";
 import {
   attendanceAsk,
@@ -17,7 +17,6 @@ import {
 import { raidReminder, spotOffer, replacementOffer } from "../messages/spots";
 import { type Composed, type IComposeContext } from "./compose.types";
 import { idOf, raidInfoOf, reservesUnlocked, skip } from "./compose.utils";
-import { isPresent } from "../core/text";
 import { SKIP_REASON } from "./compose.constants";
 
 /*
@@ -178,16 +177,33 @@ export async function composeReservesFinal({
   };
 }
 
-// A line-up that settled critically short, put to a leader: go ahead from here, or open the raid to call it off.
-export function composeShortLineup({ row, site }: IComposeContext): Composed {
-  if (!isPresent(row.raidId)) {
+/*
+ * A line-up that settled critically short, told to a leader. The words are written from the line-up as it stands,
+ * so a notice held back (overnight, say) is not sent once the places have filled.
+ */
+export async function composeShortLineup({
+  row,
+  site,
+}: IComposeContext): Promise<Composed> {
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
     return skip(SKIP_REASON.raidGone);
   }
 
+  if (info.raid.status !== "confirmed") {
+    return skip(SKIP_REASON.raidOver);
+  }
+
+  const shortage = await shortageFor(info.raid);
+
+  if (shortage.level !== "critical") {
+    return skip(SKIP_REASON.notShort);
+  }
+
   return {
-    message: msg(row.text, [
-      act(cid("sh", row.raidId, "go"), "Go ahead anyway", true),
-      link(siteLinks.raid(site, row.raidId), "Open the raid"),
+    message: msg(shortNotice(info.name, shortage.summary), [
+      link(siteLinks.raid(site, info.raid.id), "Open the raid"),
     ]),
   };
 }
