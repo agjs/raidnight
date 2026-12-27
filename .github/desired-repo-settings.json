@@ -42,6 +42,12 @@
       "prevent_self_review": false
     }
   },
+  "pages": {
+    "build_type": "workflow",
+    "workflow": "storybook.yml",
+    "environment": "github-pages",
+    "deployment_branch": "main"
+  },
   "actions": {
     "allowed_actions": "selected",
     "sha_pinning_required": true,

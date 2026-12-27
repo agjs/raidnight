@@ -4,11 +4,18 @@
     "src/**/index.ts",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
+    "src/**/*.stories.tsx",
+    ".storybook/*.{ts,tsx}",
     "scripts/**/*.ts",
     "meta.config.mjs",
     "policy/**/*.mjs"
   ],
-  "project": ["src/**/*.{ts,tsx}!", "src/**/*.css", "scripts/**/*.ts"],
+  "project": [
+    "src/**/*.{ts,tsx}!",
+    "src/**/*.css",
+    "scripts/**/*.ts",
+    ".storybook/**/*.{ts,tsx}"
+  ],
   "ignoreExportsUsedInFile": true,
   "include": ["files", "dependencies", "unlisted", "exports", "types"]
 }

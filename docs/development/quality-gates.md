@@ -27,6 +27,8 @@ Other commands, each run by the gate above:
   the locked baseline. It runs in CI.
 - `knip` finds unused files, exports and dependencies.
 - `typecheck:native` runs the Go-based TypeScript compiler. It catches what `tsc` does not.
+- `bun run --cwd apps/ui build-storybook` builds [Storybook](storybook.md). It is not part of `scripts/gate.sh`; CI runs
+  it as the `storybook` job, so a story that no longer builds fails a pull request.
 
 ## Security checks (CI)
 

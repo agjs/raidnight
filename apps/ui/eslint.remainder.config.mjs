@@ -37,12 +37,17 @@ const VARIANTS_IMPORT_SELECTOR =
   "ImportDeclaration[source.value=/components\\/ui\\//] > ImportSpecifier[imported.name=/Variants$/]";
 const VARIANTS_IMPORT_MESSAGE =
   "Use the primitive itself (LinkButton, RowLink, Card, Toolbar...) with a variant: a *Variants class helper is not imported outside src/components/ui.";
-const TS_FILES = ["src/**/*.{ts,tsx}", "scripts/**/*.ts"];
+const TS_FILES = [
+  "src/**/*.{ts,tsx}",
+  "scripts/**/*.ts",
+  ".storybook/**/*.{ts,tsx}"
+];
 
 export default [
   {
     ignores: [
       "dist",
+      "storybook-static",
       "node_modules",
       "coverage",
       ".eslintcache",
@@ -322,6 +327,37 @@ export default [
     }
   },
 
+  // A story shows the primitives the way a screen uses them, so the screens' rules hold in it although it sits in
+  // src/components/ui: no raw control, no restyled primitive.
+  {
+    files: ["src/components/ui/**/*.stories.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: NOW_SELECTOR, message: NOW_MESSAGE },
+        { selector: RAW_CONTROL_SELECTOR, message: RAW_CONTROL_MESSAGE },
+        {
+          selector: CLOSED_PRIMITIVE_SELECTOR,
+          message: CLOSED_PRIMITIVE_MESSAGE
+        },
+        {
+          selector: VARIANTS_IMPORT_SELECTOR,
+          message: VARIANTS_IMPORT_MESSAGE
+        }
+      ]
+    }
+  },
+
+  // Storybook's file shape is a `meta` constant, the story objects and the small components they render, in one
+  // file. Splitting them would fight the tool, so the one-kind-per-module rule is off for stories and its config.
+  {
+    files: ["src/**/*.stories.tsx", ".storybook/**/*.{ts,tsx}"],
+    plugins: { "module-boundaries": pluginModuleBoundaries },
+    rules: {
+      "module-boundaries/single-semantic-module": "off"
+    }
+  },
+
   {
     files: ["src/lib/time/**/*.ts"],
     rules: { "no-restricted-syntax": "off" }
@@ -361,7 +397,7 @@ export default [
     }
   },
   {
-    files: ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+    files: TS_FILES,
     linterOptions: {
       noInlineConfig: true,
       reportUnusedDisableDirectives: "error"
