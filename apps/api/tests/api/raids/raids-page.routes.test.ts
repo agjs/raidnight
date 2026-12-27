@@ -187,6 +187,12 @@ describe("a raid page", () => {
       })
       .returning({ id: schema.scheduledRaids.id });
     const soonId = must(soon[0], "soon[0]").id;
+
+    // a sample raid can fall at this hour, and a yes to two raids at once is refused: Quill is out of the others
+    await db()
+      .update(schema.raidAnswers)
+      .set({ answer: "out" })
+      .where(eq(schema.raidAnswers.userId, await userIdOf("Quill")));
     // a no from someone who never said yes breaks no commitment
     const first = await api.api
       .raids({ id: soonId })
