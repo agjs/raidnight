@@ -25,7 +25,10 @@ export interface IPastDay {
   label: string;
 }
 
-/** A change to one day only: free or away for some hours of that date, whatever the usual week says. */
+/**
+ * A change to one day only: free or away for part of that date, whatever the usual week says. from and until are
+ * minutes of that day: a whole day runs from 0 until 1440.
+ */
 export interface IDayChange {
   id: string;
   date: string;

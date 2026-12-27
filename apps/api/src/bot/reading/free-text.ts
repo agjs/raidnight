@@ -1,5 +1,5 @@
-import { cid } from "../core/custom-id";
-import { hourLabel } from "../core/time";
+import { cid, clockId } from "../core/custom-id";
+import { clockLabel } from "../core/time";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { logger } from "../../config/logger";
 import { act, msg } from "../messages/shared";
@@ -100,10 +100,10 @@ function availabilityConfirm(
   }
 
   return msg(
-    `I read that as: free on ${day} from ${hourLabel(reading.from)} to ${hourLabel(reading.until)}. Right?`,
+    `I read that as: free on ${day} from ${clockLabel(reading.from)} to ${clockLabel(reading.until)}. Right?`,
     [
       act(
-        cid("wu", reading.date, reading.from, reading.until),
+        cid("wu", reading.date, clockId(reading.from), clockId(reading.until)),
         "Yes, save it",
         true
       ),

@@ -2,7 +2,12 @@ import { t } from "elysia";
 
 import { UUID } from "../../lib/ids/uuid";
 
-const HourSchema = t.Number({ multipleOf: 1, minimum: 0, maximum: 23 });
+// Times are minutes of the player's day, on the quarter hour: 1350 is 22:30.
+const QuarterStartSchema = t.Number({
+  multipleOf: 15,
+  minimum: 0,
+  maximum: 1425,
+});
 
 const WeekdayIndexSchema = t.Number({ multipleOf: 1, minimum: 0, maximum: 6 });
 
@@ -18,7 +23,7 @@ const WeekdayNameSchema = t.Union([
 
 export const UsualSlotSchema = t.Object({
   weekday: WeekdayIndexSchema,
-  hour: HourSchema,
+  minute: QuarterStartSchema,
 });
 
 export const UsualTimesResponseSchema = t.Object({
@@ -32,13 +37,13 @@ export const SaveUsualTimesBodySchema = t.Object({
 
 export const SaveUsualTimesResponseSchema = t.Object({
   ok: t.Boolean(),
-  hours: t.Number(),
+  minutes: t.Number(),
 });
 
 export const AddOverrideBodySchema = t.Object({
   date: t.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" }),
-  from: t.Number({ multipleOf: 1, minimum: 0, maximum: 23 }),
-  until: t.Number({ multipleOf: 1, minimum: 1, maximum: 24 }),
+  from: QuarterStartSchema,
+  until: t.Number({ multipleOf: 15, minimum: 15, maximum: 1440 }),
   available: t.Boolean(),
 });
 

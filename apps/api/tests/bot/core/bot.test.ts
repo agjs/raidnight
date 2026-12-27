@@ -521,11 +521,15 @@ describe("weekly check: one week only", () => {
     const date = dayId.split(":")[1];
 
     await press(bot, member.discordId, dayId);
-    await press(bot, member.discordId, cid("wf", must(date, "date"), 19));
+    await press(bot, member.discordId, cid("wf", must(date, "date"), "1900"));
     expect(
       ids(must(transport.lastResponse(), LAST_REPLY).reply.message)
-    ).toContain(cid("wu", must(date, "date"), 19, 21));
-    await press(bot, member.discordId, cid("wu", must(date, "date"), 19, 21));
+    ).toContain(cid("wu", must(date, "date"), "1900", "2100"));
+    await press(
+      bot,
+      member.discordId,
+      cid("wu", must(date, "date"), "1900", "2100")
+    );
     expect(
       must(transport.lastResponse(), LAST_REPLY).reply.message.content
     ).toContain("This week only");
@@ -563,11 +567,70 @@ describe("weekly check: one week only", () => {
     expect(localParts(CPH, added.endsAt.getTime()).hour).toBe(21);
   });
 
+  test("a time on the quarter hour is saved to the minute, past midnight too", async () => {
+    const { bot, transport } = botAt(clockBefore(barrow));
+    const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");
+
+    await press(bot, member.discordId, cid("wu", date, "2230", "2515"));
+    expect(
+      must(transport.lastResponse(), LAST_REPLY).reply.message.content
+    ).toContain("22:30 to 01:15");
+    const rows = await db()
+      .select()
+      .from(schema.availabilityOverrides)
+      .where(
+        and(
+          eq(schema.availabilityOverrides.userId, member.id),
+          eq(schema.availabilityOverrides.available, true)
+        )
+      );
+    const saved = must(rows.at(-1), "the saved change");
+    const start = localParts(CPH, saved.startsAt.getTime());
+    const end = localParts(CPH, saved.endsAt.getTime());
+
+    expect([start.hour, start.minute]).toEqual([22, 30]);
+    expect([end.hour, end.minute]).toEqual([1, 15]);
+    expect(saved.endsAt.getTime() - saved.startsAt.getTime()).toBe(
+      165 * 60_000
+    );
+  });
+
+  test("a button sent before quarter hours, with whole hours, still saves", async () => {
+    const { bot, transport } = botAt(clockBefore(barrow));
+    const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");
+
+    await press(bot, member.discordId, cid("wu", date, 19, 21));
+    expect(
+      must(transport.lastResponse(), LAST_REPLY).reply.message.content
+    ).toContain("19:00 to 21:00");
+  });
+
+  test("a time off the quarter hour, or with no such minute, is out of date", async () => {
+    const { bot, transport } = botAt(clockBefore(barrow));
+    const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");
+
+    for (const [from, until] of [
+      ["2210", "2300"],
+      ["2200", "2275"],
+      ["2200", "2800"],
+      ["2300", "2200"],
+    ]) {
+      await press(
+        bot,
+        member.discordId,
+        cid("wu", date, must(from, "from"), must(until, "until"))
+      );
+      expect(
+        must(transport.lastResponse(), LAST_REPLY).reply.message.content
+      ).not.toContain("Saved for");
+    }
+  });
+
   test("not free that day writes one removal and nothing else", async () => {
     const { bot, transport, now } = botAt(clockBefore(barrow));
     const date = datesLeftThisWeek(CPH, clockBefore(barrow))[0];
 
-    await setDayThisWeek(member.id, CPH, must(date, "date"), 18, 20); // a prior change for that day, to be replaced
+    await setDayThisWeek(member.id, CPH, must(date, "date"), 1080, 1200); // a prior change for that day, to be replaced
     await press(bot, member.discordId, cid("wn", must(date, "date")));
     expect(
       must(transport.lastResponse(), LAST_REPLY).reply.message.content
@@ -603,8 +666,8 @@ describe("weekly check: one week only", () => {
 async function queueWeekly() {
   const { runWeeklyCheckFor } = await import("../../../src/queues/weekly");
   const users = await db()
-    .selectDistinct({ userId: schema.usualSlots.userId })
-    .from(schema.usualSlots);
+    .selectDistinct({ userId: schema.usualQuarters.userId })
+    .from(schema.usualQuarters);
 
   for (const u of users) {
     await runWeeklyCheckFor(u.userId);

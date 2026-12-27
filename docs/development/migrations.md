@@ -1,0 +1,62 @@
+# Database migrations
+
+Production holds real players' data. Every change to the schema is a new migration that keeps that data. `0000_init.sql`
+is never edited again, and nothing is fixed by reseeding.
+
+## Where they are and how they run
+
+- `apps/api/migrations/` holds one SQL file per migration, with `meta/_journal.json` (the order) and one snapshot per
+  migration (what Drizzle thinks the schema is after it).
+- `bun run --cwd apps/api db:migrate` applies what is not applied yet to the database in `DATABASE_URL`.
+- In a container the server migrates before it starts: `apps/api/src/clients/postgres/prepare.ts` takes a database
+  lock, applies the migrations, loads the game data, then the server starts. Two containers starting together wait for
+  each other. There is no separate migration job.
+- All migrations that are still to run are applied in one transaction. A start that stops half-way leaves the database
+  as it was, and the next start runs them again from the top.
+
+## Writing one
+
+1. Change the schema in `apps/api/src/clients/postgres/schema/`.
+2. In `apps/api`, `bunx drizzle-kit generate --name what_it_does` writes the SQL, the snapshot and the journal entry.
+   When a table or column goes and another comes, it asks whether that is a rename; it needs a real terminal for that.
+3. Read the SQL. Drizzle writes the change of shape only. Add by hand what moves the data: `INSERT ... SELECT`,
+   `UPDATE`, a default for rows that exist. Keep `--> statement-breakpoint` between statements.
+4. Add a test to `apps/api/tests/clients/postgres/migrate.test.ts`. It builds a database at the schema before, fills
+   it with rows like production's, runs the migration and checks the rows after. It also runs the whole chain on an
+   empty database.
+5. Run `bun run --cwd apps/api validate`.
+
+## The old server is still running
+
+A release starts the new server beside the old one (`infra/k8s/base/deployment.yaml`: one more, none fewer). The new
+one migrates first, then loads the game data, and only then takes over. For that time, up to a few minutes, the old
+server reads and writes a database that already has the new schema. So a migration must leave everything the old
+server uses in place:
+
+- **Add, do not change.** A new table or a new column with a default is safe. Dropping or renaming a table or a column
+  the old server reads makes its requests fail until it is gone.
+- **Move in two releases.** The first release adds the new shape, copies the data and keeps the old shape working. The
+  release after it removes the old shape. Say in the first migration's header what the second one must remove.
+- **Carry the old server's writes across.** While both shapes exist, a trigger on the old table copies what the old
+  server writes into the new one.
+
+## Open second steps
+
+| Added in | Still to remove, in a later release | How |
+| --- | --- | --- |
+| `0001_usual_quarters` | The table `usual_slots`, its triggers `usual_slots_mirror_insert` and `usual_slots_mirror_delete`, the function `usual_slots_mirror()` | In `apps/api`: `bunx drizzle-kit generate --custom --name drop_usual_slots`, then `DROP TABLE "usual_slots";` and `DROP FUNCTION "usual_slots_mirror"();` |
+
+`usual_slots` is not in the Drizzle schema any more, so `db:generate` will not drop it on its own.
+
+## 0001: usual times by the quarter of an hour
+
+Usual raid times were one row per hour (`usual_slots`: user, weekday, hour, in UTC). They are now one row per quarter
+of an hour (`usual_quarters`: user, weekday, quarter 0 to 95, in UTC), so a player can be free from 22:30, and a time
+zone half or three quarters of an hour off UTC keeps the times it was given.
+
+- Every hour row becomes its four quarters: hour 20 is quarters 80, 81, 82 and 83. The time each row was set comes
+  along.
+- `usual_slots` stays, unchanged. The old server keeps reading and writing it; the two triggers rebuild a player's
+  quarters from their hour rows whenever the old server changes them. The new server never touches `usual_slots`.
+- For the time both servers run, the old one does not see times saved through the new one. Nothing is lost: the new
+  table is the one that counts from then on.

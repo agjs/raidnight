@@ -130,8 +130,8 @@ export interface IProfileExtras {
   attended: { attended: number; of: number } | null;
 }
 
-/** A usual hour as the player saves it, in their own zone. */
+/** A usual quarter of an hour as the player saves it, in their own zone: the minute of the day it starts at. */
 export interface IUsualSlot {
   weekday: number;
-  hour: number;
+  minute: number;
 }

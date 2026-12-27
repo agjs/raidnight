@@ -28,7 +28,7 @@ export async function readingContext(
       name: row.name,
       when: clockLabel(timeZone, row.startsAt.getTime()),
     })),
-    today: `${dayLabel(timeZone, nowMs)}, ${twoDigits(localNow.hour)}:00`,
+    today: `${dayLabel(timeZone, nowMs)}, ${twoDigits(localNow.hour)}:${twoDigits(localNow.minute)}`,
   };
 }
 
@@ -64,7 +64,9 @@ async function upcomingRaidRows(player: IPlayer, nowMs: number) {
     .limit(MAX_RAIDS);
 }
 
-// "Thursday 24 December 20:00" in the player's zone, for the raid lines.
+// "Thu 24 Dec 20:30" in the player's zone, for the raid lines.
 function clockLabel(timeZone: string, ms: number): string {
-  return `${dayLabel(timeZone, ms)} ${twoDigits(localParts(timeZone, ms).hour)}:00`;
+  const local = localParts(timeZone, ms);
+
+  return `${dayLabel(timeZone, ms)} ${twoDigits(local.hour)}:${twoDigits(local.minute)}`;
 }

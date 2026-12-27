@@ -16,7 +16,7 @@ import { ApiErrors } from "../../lib/errors";
 import { standingOf } from "../../lib/standing/standing";
 import { type Answer } from "../../lib/standing/standing.types";
 import { nowMs } from "../../lib/time/now";
-import { HOUR_MS } from "../../lib/time/time.constants";
+import { HOUR_MS, QUARTER_MINUTES } from "../../lib/time/time.constants";
 import { type Member } from "../../middleware/viewer.types";
 
 async function raidNameOf(raidKey: string): Promise<string | undefined> {
@@ -142,13 +142,14 @@ async function pastRaidsOf(me: ICharacterRow) {
   });
 }
 
-async function usualHoursOf(userId: string): Promise<number> {
+/** How long a week the player is usually free, in minutes. */
+async function usualMinutesOf(userId: string): Promise<number> {
   const usual = await db()
-    .select({ hour: schema.usualSlots.hour })
-    .from(schema.usualSlots)
-    .where(eq(schema.usualSlots.userId, userId));
+    .select({ quarter: schema.usualQuarters.quarter })
+    .from(schema.usualQuarters)
+    .where(eq(schema.usualQuarters.userId, userId));
 
-  return usual.length;
+  return usual.length * QUARTER_MINUTES;
 }
 
 /** The caller's character in the community they act in, or null when they have none there. */
@@ -173,7 +174,7 @@ export async function myPage(viewer: Member) {
       facts: null,
       past: [],
       decisions: [],
-      usualHours: 0,
+      usualMinutes: 0,
     };
   }
 
@@ -188,7 +189,7 @@ export async function myPage(viewer: Member) {
     facts,
     past: await pastRaidsOf(me),
     decisions: await decisionsAbout(me.id),
-    usualHours: await usualHoursOf(viewer.id),
+    usualMinutes: await usualMinutesOf(viewer.id),
   };
 }
 

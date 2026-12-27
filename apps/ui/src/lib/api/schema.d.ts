@@ -3119,21 +3119,21 @@ export interface operations {
                         timeZone: string;
                         slots: {
                             weekday: number;
-                            hour: number;
+                            minute: number;
                         }[];
                     };
                     "multipart/form-data": {
                         timeZone: string;
                         slots: {
                             weekday: number;
-                            hour: number;
+                            minute: number;
                         }[];
                     };
                     "text/plain": {
                         timeZone: string;
                         slots: {
                             weekday: number;
-                            hour: number;
+                            minute: number;
                         }[];
                     };
                 };
@@ -3152,19 +3152,19 @@ export interface operations {
                 "application/json": {
                     slots: {
                         weekday: number;
-                        hour: number;
+                        minute: number;
                     }[];
                 };
                 "multipart/form-data": {
                     slots: {
                         weekday: number;
-                        hour: number;
+                        minute: number;
                     }[];
                 };
                 "text/plain": {
                     slots: {
                         weekday: number;
-                        hour: number;
+                        minute: number;
                     }[];
                 };
             };
@@ -3177,15 +3177,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         ok: boolean;
-                        hours: number;
+                        minutes: number;
                     };
                     "multipart/form-data": {
                         ok: boolean;
-                        hours: number;
+                        minutes: number;
                     };
                     "text/plain": {
                         ok: boolean;
-                        hours: number;
+                        minutes: number;
                     };
                 };
             };
@@ -3399,7 +3399,7 @@ export interface operations {
                             kind: string;
                             createdAt: string;
                         }[];
-                        usualHours: number;
+                        usualMinutes: number;
                     };
                     "multipart/form-data": {
                         user: {
@@ -3470,7 +3470,7 @@ export interface operations {
                             kind: string;
                             createdAt: string;
                         }[];
-                        usualHours: number;
+                        usualMinutes: number;
                     };
                     "text/plain": {
                         user: {
@@ -3541,7 +3541,7 @@ export interface operations {
                             kind: string;
                             createdAt: string;
                         }[];
-                        usualHours: number;
+                        usualMinutes: number;
                     };
                 };
             };

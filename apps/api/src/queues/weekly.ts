@@ -49,8 +49,8 @@ export async function ensureWeeklyChecks(
   now: number = nowMs()
 ): Promise<number> {
   const rows = await db()
-    .selectDistinct({ userId: schema.usualSlots.userId })
-    .from(schema.usualSlots);
+    .selectDistinct({ userId: schema.usualQuarters.userId })
+    .from(schema.usualQuarters);
 
   for (const row of rows) {
     await scheduleWeeklyCheck(row.userId, now);

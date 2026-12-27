@@ -6,7 +6,11 @@ import * as schema from "./schema";
 import { seedGameData } from "./seed";
 import { env, isProduction, databaseName } from "../../config/env";
 import { logger } from "../../config/logger";
-import { LEADER_PRESET_SLUG, SAMPLE_SLUG } from "./dev-seed/dev-seed.constants";
+import {
+  LEADER_PRESET_SLUG,
+  SAMPLE_SLUG,
+  TEST_HOURS_AHEAD,
+} from "./dev-seed/dev-seed.constants";
 import {
   createSamplePeople,
   writeLeaderPreset,
@@ -15,6 +19,8 @@ import { writePastRaids } from "./dev-seed/dev-seed.past-raids";
 import { writeUpcomingRaids } from "./dev-seed/dev-seed.upcoming";
 import { writeBarrowRaid } from "./dev-seed/dev-seed.barrow";
 import { userIdOf } from "./dev-seed/dev-seed.context";
+import { type ISeedCalendar, seedCalendar } from "./dev-seed/dev-seed.calendar";
+import { nowMs } from "../../lib/time/now";
 
 export { SAMPLE_SLUG } from "./dev-seed/dev-seed.constants";
 
@@ -54,8 +60,11 @@ async function clearPreviousSample(tx: ITransaction): Promise<void> {
  * The sample people, their preset, the past record and the upcoming raids. Returns the two raids whose
  * line-ups the planner writes after the transaction.
  */
-async function writeSampleCommunity(tx: ITransaction): Promise<string[]> {
-  const cast = await createSamplePeople(tx);
+async function writeSampleCommunity(
+  tx: ITransaction,
+  calendar: ISeedCalendar
+): Promise<string[]> {
+  const cast = await createSamplePeople(tx, calendar);
 
   await writeLeaderPreset(tx, cast.communityId, userIdOf(cast, "Vexa"));
   await writePastRaids(tx, cast);
@@ -92,8 +101,23 @@ async function countSampleRows(): Promise<unknown> {
   return counts[0];
 }
 
-/** Writes the sample community: a leader, a helper, members, a past record and three upcoming raids. */
-export async function devSeed(log: ILog = logDevSeed): Promise<void> {
+/**
+ * How long before the first upcoming raid the sample is written, at the least. A developer gets the week they are
+ * in: the Barrow Deeps on the coming Sunday. Tests get two days or more, so no test runs in the last hours before
+ * a sample raid or after it has started, whatever the hour and weekday the suite runs at.
+ */
+function hoursAhead(): number {
+  return env.NODE_ENV === "test" ? TEST_HOURS_AHEAD : 0;
+}
+
+/**
+ * Writes the sample community: a leader, a helper, members, a past record and three upcoming raids. The raids
+ * are placed from `now` (see dev-seed.calendar.ts), so the sample never goes stale.
+ */
+export async function devSeed(
+  log: ILog = logDevSeed,
+  now: number = nowMs()
+): Promise<void> {
   if (isProduction) {
     throw ApiErrors.internal(
       "db:dev-seed refuses to run when NODE_ENV=production"
@@ -105,7 +129,7 @@ export async function devSeed(log: ILog = logDevSeed): Promise<void> {
   const signedUpRaids = await db().transaction(async (tx) => {
     await clearPreviousSample(tx);
 
-    return writeSampleCommunity(tx);
+    return writeSampleCommunity(tx, seedCalendar(now, hoursAhead()));
   });
 
   await planSignedUpRaids(signedUpRaids);

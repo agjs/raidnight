@@ -12,3 +12,5 @@ export {
   claimNextJob,
   claimOutboxRows,
 } from "../../src/clients/postgres/claims";
+export { connect } from "../../src/clients/postgres/connection";
+export { seedCalendar } from "../../src/clients/postgres/dev-seed/dev-seed.calendar";

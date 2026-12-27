@@ -121,8 +121,8 @@ export interface IWeekColumnInput extends IWeekDataInput {
   last: number;
 }
 
-/** A run of consecutive hours, from the first up to, not including, the second. */
-export interface IHourRun {
+/** A stretch of free time in night minutes, from the first up to, not including, the second. */
+export interface ITimeRun {
   from: number;
   to: number;
 }

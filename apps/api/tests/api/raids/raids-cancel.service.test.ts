@@ -247,6 +247,8 @@ let brakk: string;
 let quill: string;
 let oxhide: string;
 
+const DAY_MS = 86_400_000;
+
 let raidId = "";
 
 beforeAll(async () => {
@@ -258,7 +260,10 @@ beforeAll(async () => {
   await tokenFor("Mendra");
   oxhide = await tokenFor("Oxhide");
   const [latest] = await db()
-    .select({ id: schema.scheduledRaids.id })
+    .select({
+      id: schema.scheduledRaids.id,
+      startsAt: schema.scheduledRaids.startsAt,
+    })
     .from(schema.scheduledRaids)
     .where(
       and(
@@ -269,7 +274,20 @@ beforeAll(async () => {
     .orderBy(desc(schema.scheduledRaids.startsAt))
     .limit(1);
 
-  raidId = must(latest, "latest").id;
+  const raid = must(latest, "latest");
+
+  raidId = raid.id;
+
+  /*
+   * The list of cancelled raids looks two weeks ahead. The sample's last raid is 8 to 15 days away, by the
+   * weekday the suite runs on: past 13 days it is taken a week earlier, to the same weekday and hour.
+   */
+  if (raid.startsAt.getTime() - Date.now() > 13 * DAY_MS) {
+    await db()
+      .update(schema.scheduledRaids)
+      .set({ startsAt: new Date(raid.startsAt.getTime() - 7 * DAY_MS) })
+      .where(eq(schema.scheduledRaids.id, raidId));
+  }
 });
 
 describe("restoring a cancelled raid", () => {

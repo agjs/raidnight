@@ -19,17 +19,17 @@ import { session } from "../session";
 async function usualSlots(api: TSmokeClient) {
   const { slots } = await unwrap(api.GET("/api/me/usual-times"));
 
-  return slots.map((s) => ({ weekday: s.weekday, hour: s.hour }));
+  return slots.map((s) => ({ weekday: s.weekday, minute: s.minute }));
 }
 
-/** Adds the hour to the usual week, or takes it out when it is there. */
+/** Adds the quarter of an hour to the usual week, or takes it out when it is there. */
 async function toggleUsualSlot(
   api: TSmokeClient,
-  slot: { weekday: number; hour: number }
+  slot: { weekday: number; minute: number }
 ) {
   const current = await usualSlots(api);
   const others = current.filter(
-    (s) => s.weekday !== slot.weekday || s.hour !== slot.hour
+    (s) => s.weekday !== slot.weekday || s.minute !== slot.minute
   );
   const slots = others.length === current.length ? [...current, slot] : others;
 
@@ -126,22 +126,25 @@ export async function runSessionChecks(ctx: ISmokeContext): Promise<void> {
       );
     }
   );
-  await check("toggleUsualSlot adds and removes one hour", async () => {
-    const sunday = WEEKDAYS.indexOf("Sun");
-    const slot = { weekday: sunday, hour: 3 };
-    const added = await toggleUsualSlot(member, slot);
+  await check(
+    "toggleUsualSlot adds and removes one quarter of an hour",
+    async () => {
+      const sunday = WEEKDAYS.indexOf("Sun");
+      const slot = { weekday: sunday, minute: 210 };
+      const added = await toggleUsualSlot(member, slot);
 
-    assert(
-      added.some((s) => s.weekday === sunday && s.hour === 3),
-      "slot not added"
-    );
-    const removed = await toggleUsualSlot(member, slot);
+      assert(
+        added.some((s) => s.weekday === sunday && s.minute === 210),
+        "slot not added"
+      );
+      const removed = await toggleUsualSlot(member, slot);
 
-    assert(
-      !removed.some((s) => s.weekday === sunday && s.hour === 3),
-      "slot not removed"
-    );
-  });
+      assert(
+        !removed.some((s) => s.weekday === sunday && s.minute === 210),
+        "slot not removed"
+      );
+    }
+  );
   await check(
     "getCalendar: raids with standing, month, today, usual times",
     async () => {

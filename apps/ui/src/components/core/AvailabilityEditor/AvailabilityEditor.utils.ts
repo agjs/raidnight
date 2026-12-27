@@ -1,6 +1,11 @@
 import type { IUsualSlot, Weekday } from "@/lib/time/Time.types";
-import { WEEK_DAYS } from "@/lib/time/dates";
-import { NIGHT_ENDS, nightRange } from "@/lib/time/nights";
+import { WEEK_DAYS, hoursText } from "@/lib/time/dates";
+import {
+  NIGHT_ENDS,
+  QUARTER,
+  nightRange,
+  quartersBetween
+} from "@/lib/time/nights";
 
 import {
   AVAILABILITY_CLASS,
@@ -9,6 +14,7 @@ import {
   FULL_DAY_NAME,
   LAST_START,
   LONGEST_EVENING,
+  SHORTEST_KEPT,
   USUAL_EVENING
 } from "@/components/core/AvailabilityEditor/AvailabilityEditor.constants";
 import type {
@@ -17,25 +23,23 @@ import type {
   ITimesView
 } from "@/components/core/AvailabilityEditor/AvailabilityEditor.types";
 
-/** Every hour from `from` to `to`, both included. Empty when `to` is before `from`. */
-export function hoursBetween(from: number, to: number): number[] {
-  return Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+/** Every quarter of an hour from `from` to `to`, both included. Empty when `to` is before `from`. */
+export function timesBetween(from: number, to: number): number[] {
+  return quartersBetween(from, to + QUARTER);
 }
 
-/** "3 hours" or "1 hour". */
-export function hoursLabel(hours: number): string {
-  const unit = hours === 1 ? AVAILABILITY_COPY.hour : AVAILABILITY_COPY.hours;
-
-  return `${String(hours)} ${unit}`;
+/** "3 hours", "1 hour" or "2.5 hours", from the minutes. */
+export function hoursLabel(minutes: number): string {
+  return hoursText(minutes);
 }
 
-/** The line under the week: how many hours a week are free, or that none are switched on. */
-export function summaryText(total: number): string {
-  if (total === 0) {
+/** The line under the week: how long a week is free, or that no day is switched on. */
+export function summaryText(minutes: number): string {
+  if (minutes === 0) {
     return AVAILABILITY_COPY.none;
   }
 
-  return `${AVAILABILITY_COPY.summaryStart}${hoursLabel(total)}${AVAILABILITY_COPY.summaryEnd}`;
+  return `${AVAILABILITY_COPY.summaryStart}${hoursLabel(minutes)}${AVAILABILITY_COPY.summaryEnd}`;
 }
 
 /** The evening a switched-off day turns on as: the latest evening already set, or the usual one. */
@@ -58,18 +62,18 @@ export function centreInList(
   el?.scrollIntoView({ block: "center" });
 }
 
-/** The start hours offered for an evening: the usual range, widened to include the chosen start. */
+/** The start times offered for an evening: the usual range, widened to include the chosen start. */
 function fromOptions(range: INightRange): number[] {
-  return hoursBetween(
+  return timesBetween(
     Math.min(FIRST_START, range.from),
     Math.max(LAST_START, range.from)
   );
 }
 
-/** The end hours offered for an evening: from one hour after the start, up to the longest evening. */
+/** The end times offered for an evening: from a quarter of an hour after the start, up to the longest evening. */
 function untilOptions(range: INightRange): number[] {
-  return hoursBetween(
-    range.from + 1,
+  return timesBetween(
+    range.from + QUARTER,
     Math.min(NIGHT_ENDS, Math.max(range.from + LONGEST_EVENING, range.until))
   );
 }
@@ -87,9 +91,13 @@ function timesView(
       options: fromOptions(range),
       end: false,
       onPick: (from) => {
+        // a start moved to or past the end takes the end along, an hour on
         setDay(day, {
           from,
-          until: Math.min(NIGHT_ENDS, Math.max(range.until, from + 1))
+          until: Math.min(
+            NIGHT_ENDS,
+            range.until > from ? range.until : from + SHORTEST_KEPT
+          )
         });
       }
     },

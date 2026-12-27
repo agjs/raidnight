@@ -1,4 +1,5 @@
 import { requireValue } from "../../../lib/collections/require";
+import { type ISeedCalendar } from "./dev-seed.calendar";
 import { type Role } from "../../../lib/roles/roles.types";
 
 /** One sample player, as the seed wrote them: the ids the later steps refer to. */
@@ -14,6 +15,8 @@ export interface ISamplePerson {
 /** Everything the later seed steps need from the people step. */
 export interface ISampleCast {
   communityId: string;
+  /** When the sample happens: see dev-seed.calendar.ts. */
+  calendar: ISeedCalendar;
   people: Map<string, ISamplePerson>;
 }
 

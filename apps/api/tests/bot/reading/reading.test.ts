@@ -45,6 +45,21 @@ const answers: Record<string, unknown> = {
     from_hour: 18,
     until_hour: 22,
   },
+  "free thursday 20:30 to 23:15": {
+    kind: "availability",
+    date: THURSDAY,
+    from_hour: 20,
+    from_minute: 30,
+    until_hour: 23,
+    until_minute: 15,
+  },
+  "free thursday from 22:30 until midnight": {
+    kind: "availability",
+    date: THURSDAY,
+    from_hour: 22,
+    from_minute: 30,
+    until_hour: 24,
+  },
   "not free friday at all": {
     kind: "availability",
     date: "2026-12-25",
@@ -117,8 +132,25 @@ describe("typed text becomes one structured answer", () => {
     expect(await read(model, "free thursday from 18 until 22")).toEqual({
       kind: "availability",
       date: THURSDAY,
-      from: 18,
-      until: 22,
+      from: 18 * 60,
+      until: 22 * 60,
+    });
+  });
+
+  test("times on the quarter hour keep their minutes", async () => {
+    expect(await read(model, "free thursday 20:30 to 23:15")).toEqual({
+      kind: "availability",
+      date: THURSDAY,
+      from: 20 * 60 + 30,
+      until: 23 * 60 + 15,
+    });
+    expect(
+      await read(model, "free thursday from 22:30 until midnight")
+    ).toEqual({
+      kind: "availability",
+      date: THURSDAY,
+      from: 22 * 60 + 30,
+      until: 24 * 60,
     });
   });
 
@@ -184,6 +216,28 @@ describe("typed text becomes one structured answer", () => {
         from_hour: 18,
         until_hour: 25,
       },
+      {
+        kind: "availability",
+        date: THURSDAY,
+        from_hour: 18,
+        from_minute: 20,
+        until_hour: 22,
+      }, // not on the quarter hour
+      {
+        kind: "availability",
+        date: THURSDAY,
+        from_hour: 18,
+        until_hour: 24,
+        until_minute: 15,
+      }, // past midnight
+      {
+        kind: "availability",
+        date: THURSDAY,
+        from_hour: 20,
+        from_minute: 30,
+        until_hour: 20,
+        until_minute: 30,
+      }, // no time at all
       { kind: "make_leader" },
     ]) {
       expect(validateReading(raw, ctx)).toEqual({ kind: "not_understood" });
@@ -224,6 +278,16 @@ describe("what the model is told", () => {
       '"leader"'
     );
   });
+
+  test("the tool schema takes times to the quarter of an hour", () => {
+    expect(READING_SCHEMA.properties.from_minute).toMatchObject({
+      enum: [0, 15, 30, 45],
+    });
+    expect(READING_SCHEMA.properties.until_minute).toMatchObject({
+      enum: [0, 15, 30, 45],
+    });
+    expect(SYSTEM_PROMPT).toContain("from_hour 22, from_minute 30");
+  });
 });
 
 describe("the confirmation is buttons, never a save", () => {
@@ -244,15 +308,16 @@ describe("the confirmation is buttons, never a save", () => {
       reading: {
         kind: "availability",
         date: THURSDAY,
-        from: 18,
-        until: 22,
+        from: 18 * 60,
+        until: 22 * 60 + 30,
       },
       ctx,
     });
 
+    expect(window.content).toContain("from 18:00 to 22:30");
     expect(
       window.rows.flat().map((b) => (b.kind === "action" ? b.id : ""))
-    ).toEqual(["wu:2026-12-24:18:22", "wk:change"]);
+    ).toEqual(["wu:2026-12-24:1800:2230", "wk:change"]);
     const off = interpretationConfirm({
       reading: {
         kind: "availability",

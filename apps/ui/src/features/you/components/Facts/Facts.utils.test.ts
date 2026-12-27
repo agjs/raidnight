@@ -13,7 +13,7 @@ const page: IMyPage = {
     spec: "druid/bear",
     secondSpec: null
   },
-  usualHours: 0,
+  usualMinutes: 0,
   attended: { attended: 3, of: 4 },
   benchedCount: 1,
   noShows: 0,

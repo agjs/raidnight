@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
+import { utcSlotToLocal } from "../../../src/api/profile/profile.utils";
 import {
+  floorQuarter,
   localParts,
   localSlotToUtc,
   nextWeekdayAt,
   zonedToInstant,
   zoneOffsetMs,
+  utcQuarter,
   utcWeekday,
   slotKey,
 } from "../../../src/lib/time/time";
@@ -54,23 +57,91 @@ describe("usual slots", () => {
   const ref = Date.parse("2026-12-23T12:00:00Z"); // a Wednesday
 
   test("Tuesday 20:00 Copenhagen is Tuesday 19:00 UTC", () => {
-    expect(localSlotToUtc(COPENHAGEN, 1, 20, ref)).toEqual({
+    expect(localSlotToUtc(COPENHAGEN, 1, 20 * 60, ref)).toEqual({
       weekday: 1,
-      hour: 19,
+      quarter: 19 * 4,
+    });
+  });
+
+  test("a quarter keeps its minutes: Tuesday 22:30 Copenhagen is 21:30 UTC", () => {
+    expect(localSlotToUtc(COPENHAGEN, 1, 22 * 60 + 30, ref)).toEqual({
+      weekday: 1,
+      quarter: 21 * 4 + 2,
     });
   });
 
   test("late evening local can roll to the next UTC day", () => {
-    // Sunday 00:30 local is Saturday 23:30 UTC in winter
-    expect(localSlotToUtc(COPENHAGEN, 6, 0, ref)).toEqual({
+    // Sunday 00:15 local is Saturday 23:15 UTC in winter
+    expect(localSlotToUtc(COPENHAGEN, 6, 15, ref)).toEqual({
       weekday: 5,
-      hour: 23,
+      quarter: 23 * 4 + 1,
     });
   });
 
   test("UTC zone is unchanged", () => {
-    expect(localSlotToUtc("UTC", 2, 21, ref)).toEqual({ weekday: 2, hour: 21 });
-    expect(slotKey(2, 21)).toBe("2-21");
+    expect(localSlotToUtc("UTC", 2, 21 * 60, ref)).toEqual({
+      weekday: 2,
+      quarter: 84,
+    });
+    expect(slotKey(2, 84)).toBe("2-84");
+  });
+
+  test("a quarter is the quarter of an hour an instant falls in", () => {
+    expect(utcQuarter(Date.parse("2026-12-23T00:14:59Z"))).toBe(0);
+    expect(utcQuarter(Date.parse("2026-12-23T22:30:00Z"))).toBe(90);
+    expect(utcQuarter(Date.parse("2026-12-23T23:59:00Z"))).toBe(95);
+    expect(iso(floorQuarter(Date.parse("2026-12-23T22:44:10Z")))).toBe(
+      "2026-12-23T22:30:00.000Z"
+    );
+  });
+});
+
+describe("zones half or three quarters of an hour off UTC", () => {
+  const ref = Date.parse("2026-12-23T12:00:00Z");
+  const KOLKATA = "Asia/Kolkata"; // UTC+5:30
+  const KATHMANDU = "Asia/Kathmandu"; // UTC+5:45
+
+  test("Tuesday 20:00 in Kolkata is Tuesday 14:30 UTC, to the quarter", () => {
+    expect(localSlotToUtc(KOLKATA, 1, 20 * 60, ref)).toEqual({
+      weekday: 1,
+      quarter: 14 * 4 + 2,
+    });
+  });
+
+  test("Tuesday 20:00 in Kathmandu is Tuesday 14:15 UTC", () => {
+    expect(localSlotToUtc(KATHMANDU, 1, 20 * 60, ref)).toEqual({
+      weekday: 1,
+      quarter: 14 * 4 + 1,
+    });
+  });
+
+  test("an early morning rolls back to the UTC day before", () => {
+    // Monday 02:15 in Kolkata is Sunday 20:45 UTC
+    expect(localSlotToUtc(KOLKATA, 0, 2 * 60 + 15, ref)).toEqual({
+      weekday: 6,
+      quarter: 20 * 4 + 3,
+    });
+  });
+
+  test("every quarter of the week comes back as the time it was given", () => {
+    for (const zone of [KOLKATA, KATHMANDU, COPENHAGEN, "Australia/Adelaide"]) {
+      for (let weekday = 0; weekday < 7; weekday++) {
+        for (let minute = 0; minute < 1440; minute += 15) {
+          const utc = localSlotToUtc(zone, weekday, minute, ref);
+
+          expect(utcSlotToLocal(zone, utc.weekday, utc.quarter, ref)).toEqual({
+            weekday,
+            minute,
+          });
+        }
+      }
+    }
+  });
+
+  test("the wall clock in such a zone carries its minutes", () => {
+    const parts = localParts(KOLKATA, Date.parse("2026-12-23T14:30:00Z"));
+
+    expect([parts.hour, parts.minute]).toEqual([20, 0]);
   });
 });
 

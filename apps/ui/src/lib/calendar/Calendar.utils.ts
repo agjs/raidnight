@@ -26,14 +26,14 @@ export function weekdayOf(index: number): (typeof WEEKDAYS)[number] {
 }
 
 export function toUsualSlots({ slots }: IUsualTimesBody): IUsualSlot[] {
-  return slots.map((s) => ({ day: weekdayOf(s.weekday), hour: s.hour }));
+  return slots.map((s) => ({ day: weekdayOf(s.weekday), minute: s.minute }));
 }
 
 export function toUsualTimesBody(slots: IUsualSlot[]) {
   return {
     slots: slots.map((s) => ({
       weekday: WEEKDAYS.indexOf(s.day),
-      hour: s.hour
+      minute: s.minute
     }))
   };
 }
@@ -85,12 +85,11 @@ export function toCalendarView({
       date: localDate(new Date(p.startsAt)),
       label: shortOutcome(p.result, p.sitOuts)
     })),
-    // an end at midnight comes back as hour 0 of the next day
     dayChanges: changes.map((c) => ({
       id: c.id,
       date: c.date,
       from: c.from,
-      until: c.until === 0 ? 24 : c.until,
+      until: c.until,
       available: c.available
     }))
   };

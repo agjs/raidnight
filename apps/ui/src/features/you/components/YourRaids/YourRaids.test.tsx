@@ -16,7 +16,7 @@ const NONE: IYourRaidsView = {
       spec: "Warrior/protection",
       secondSpec: null
     },
-    usualHours: 0,
+    usualMinutes: 0,
     attended: { attended: 0, of: 0 },
     benchedCount: 0,
     noShows: 0,

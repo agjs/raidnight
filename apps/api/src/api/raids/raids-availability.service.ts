@@ -57,7 +57,7 @@ export async function characterRows(
     .orderBy(asc(schema.characters.id));
 }
 
-// Usual slots and this week's overrides, per user, for a time window.
+// Usual quarters of an hour and this week's overrides, per user, for a time window.
 export async function availability(
   userIds: string[],
   from: number,
@@ -75,11 +75,11 @@ export async function availability(
 
   const slots = await db()
     .select()
-    .from(schema.usualSlots)
-    .where(inArray(schema.usualSlots.userId, userIds));
+    .from(schema.usualQuarters)
+    .where(inArray(schema.usualQuarters.userId, userIds));
 
   for (const row of slots) {
-    out.get(row.userId)?.usual.add(slotKey(row.weekday, row.hour));
+    out.get(row.userId)?.usual.add(slotKey(row.weekday, row.quarter));
   }
 
   const overrides = await db()

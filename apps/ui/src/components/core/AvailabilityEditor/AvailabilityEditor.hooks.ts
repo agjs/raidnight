@@ -3,8 +3,9 @@ import { useMemo, useRef, useState } from "react";
 import { useSetUsualSlotsMutation } from "@/lib/calendar/Calendar.mutations";
 import type { Weekday } from "@/lib/time/Time.types";
 import { WEEK_DAYS } from "@/lib/time/dates";
-import { clock, withNight } from "@/lib/time/nights";
+import { QUARTER, clock, withNight } from "@/lib/time/nights";
 
+import { DAY_MINUTES } from "@/components/core/AvailabilityEditor/AvailabilityEditor.constants";
 import type {
   IAvailabilityEditorProps,
   IAvailabilityView,
@@ -40,11 +41,11 @@ export function useAvailabilityEditor({
 
   return {
     rows: WEEK_DAYS.map((day) => dayRowView(day, usual, setDay, lastSet)),
-    summary: summaryText(usual.length)
+    summary: summaryText(usual.length * QUARTER)
   };
 }
 
-/** One time as a button that opens the list of hours beside it. A press outside or Escape closes the list. */
+/** One time as a button that opens the list of times beside it. A press outside or Escape closes the list. */
 export function useHourPick({
   label,
   value,
@@ -66,20 +67,20 @@ export function useHourPick({
     box,
     buttonLabel: `${label}: ${clock(value)}`,
     valueText: clock(value),
-    options: options.map((hour) => {
-      const selected = hour === value;
+    options: options.map((night) => {
+      const selected = night === value;
 
       return {
-        key: String(hour),
-        text: clock(hour),
+        key: String(night),
+        text: clock(night),
         selected,
-        nextDay: hour >= 24,
+        nextDay: night >= DAY_MINUTES,
         centre: selected ? centreInList : undefined,
         choose: () => {
           setOpen(false);
 
           if (!selected) {
-            onPick(hour);
+            onPick(night);
           }
         }
       };

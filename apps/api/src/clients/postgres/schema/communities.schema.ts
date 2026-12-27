@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   jsonb,
   pgTable,
@@ -133,15 +135,19 @@ export const joinRequests = pgTable(
   ]
 );
 
-// Usual weekly availability, stored in UTC: weekday 0 = Monday ... 6 = Sunday, hour 0-23.
-export const usualSlots = pgTable(
-  "usual_slots",
+/*
+ * Usual weekly availability, stored in UTC, one row per free quarter of an hour: weekday 0 = Monday ... 6 = Sunday,
+ * quarter 0-95 (quarter 90 is 22:30 to 22:45). Quarters, not hours, so a player can be free from 22:30 and so a
+ * time zone half or three quarters of an hour off UTC keeps the times it was given.
+ */
+export const usualQuarters = pgTable(
+  "usual_quarters",
   {
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     weekday: smallint("weekday").notNull(),
-    hour: smallint("hour").notNull(),
+    quarter: smallint("quarter").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -150,7 +156,15 @@ export const usualSlots = pgTable(
       .defaultNow(),
   },
   (table) => [
-    primaryKey({ columns: [table.userId, table.weekday, table.hour] }),
+    primaryKey({ columns: [table.userId, table.weekday, table.quarter] }),
+    check(
+      "usual_quarters_weekday_range",
+      sql`${table.weekday} between 0 and 6`
+    ),
+    check(
+      "usual_quarters_quarter_range",
+      sql`${table.quarter} between 0 and 95`
+    ),
   ]
 );
 

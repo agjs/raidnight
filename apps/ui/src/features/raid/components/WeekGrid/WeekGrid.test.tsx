@@ -23,10 +23,11 @@ describe("nightHourOf", () => {
 });
 
 describe("freeRuns", () => {
-  test("joins consecutive free hours into one stretch", () => {
-    expect(freeRuns([18, 19, 20, 22])).toEqual([
-      { from: 18, to: 21 },
-      { from: 22, to: 23 }
+  test("joins quarters of an hour that follow each other into one stretch", () => {
+    // 22:30, 22:45, 23:00, then 23:30
+    expect(freeRuns([1350, 1365, 1380, 1410])).toEqual([
+      { from: 1350, to: 1395 },
+      { from: 1410, to: 1425 }
     ]);
   });
 

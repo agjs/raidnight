@@ -30,7 +30,7 @@ const PAGE: IMyPageBody = {
     core: false,
     isNew: false
   },
-  usualHours: 6,
+  usualMinutes: 360,
   past: [
     {
       raidId: "r1",
@@ -67,7 +67,7 @@ describe("toMyPage", () => {
 
     expect(page).toEqual({
       character: BLANK_CHARACTER,
-      usualHours: 6,
+      usualMinutes: 360,
       attended: { attended: 7, of: 9 },
       benchedCount: 2,
       noShows: 1,

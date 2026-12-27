@@ -1,56 +1,72 @@
 import { requireKey } from "../../../lib/collections/require";
-import { localSlotToUtc } from "../../../lib/time/time";
+import { QUARTER_MINUTES } from "../../../lib/time/time.constants";
+import { localSlotToUtc, slotKey } from "../../../lib/time/time";
 import { type ITransaction } from "../connection";
 import * as schema from "../schema";
-import { DAY_INDEX, NOW_REF, TZ } from "./dev-seed.constants";
+import { DAY_INDEX, TZ } from "./dev-seed.constants";
 
-// A day and the hours from one to another, both inclusive (19 to 22 is 19:00 through 22:00 slots).
-type IUsualHours = [day: string, fromHour: number, toHour: number];
+/*
+ * A day and the time free from one clock time until another, as hours: 19 to 23 is 19:00 until 23:00,
+ * and 20.5 to 23.25 is 20:30 until 23:15.
+ */
+type IUsualHours = [day: string, from: number, until: number];
 
-const hours = (day: string, fromHour: number, toHour: number): IUsualHours => [
+const hours = (day: string, from: number, until: number): IUsualHours => [
   day,
-  fromHour,
-  toHour,
+  from,
+  until,
 ];
 
 /** Quill's usual times, as the prototype paints them; the others follow a simple pattern. */
-export function usualHoursOf(name: string, index: number): IUsualHours[] {
+function usualHoursOf(name: string, index: number): IUsualHours[] {
   if (name === "Quill") {
-    return [hours("Tue", 19, 22), hours("Wed", 20, 22), hours("Sun", 18, 22)];
+    return [hours("Tue", 19, 23), hours("Wed", 20, 23), hours("Sun", 18, 23)];
   }
 
+  // every fifth player keeps times off the hour, as real players do: from half an hour before, until half an hour after
+  const more = index % 5 === 4 ? 0.5 : 0;
+
   return [
-    ...(index % 2 === 0 ? [hours("Sun", 19, 22)] : []),
-    ...(index % 3 !== 0 ? [hours("Tue", 20, 22)] : []),
-    ...(index % 4 !== 1 ? [hours("Wed", 20, 22)] : []),
+    ...(index % 2 === 0 ? [hours("Sun", 19, 23)] : []),
+    ...(index % 3 !== 0 ? [hours("Tue", 20 - more, 23 + more)] : []),
+    ...(index % 4 !== 1 ? [hours("Wed", 20, 23 + more / 2)] : []),
   ];
 }
 
-function hourRange(fromHour: number, toHour: number): number[] {
+/** The minute of the day each quarter of an hour starts at, from one clock time until another. */
+function quarterStarts(from: number, until: number): number[] {
   return Array.from(
-    { length: toHour - fromHour + 1 },
-    (_, offset) => fromHour + offset
+    { length: (until - from) * 4 },
+    (_, offset) => from * 60 + offset * QUARTER_MINUTES
   );
 }
 
-/** The usual slots in UTC, one per weekday and hour, so a slot is never written twice. */
-export function usualSlotsFor(
-  name: string,
-  index: number,
-  userId: string
-): { weekday: number; hour: number; userId: string }[] {
+interface ISamplePlayer {
+  name: string;
+  index: number;
+  userId: string;
+}
+
+/**
+ * The usual quarters in UTC, one per weekday and quarter, so a quarter is never written twice. `week` is an
+ * instant in the week the times are for: the zone's offset is taken as it is then.
+ */
+function usualQuartersFor(
+  { name, index, userId }: ISamplePlayer,
+  week: number
+): { weekday: number; quarter: number; userId: string }[] {
   const slots = new Map<
     string,
-    { weekday: number; hour: number; userId: string }
+    { weekday: number; quarter: number; userId: string }
   >();
 
-  for (const [day, fromHour, toHour] of usualHoursOf(name, index)) {
+  for (const [day, from, until] of usualHoursOf(name, index)) {
     const weekday = requireKey(DAY_INDEX, day, `weekday ${day}`);
 
-    for (const hour of hourRange(fromHour, toHour)) {
-      const utc = localSlotToUtc(TZ, weekday, hour, NOW_REF);
+    for (const minute of quarterStarts(from, until)) {
+      const utc = localSlotToUtc(TZ, weekday, minute, week);
 
-      slots.set(`${utc.weekday}-${utc.hour}`, { ...utc, userId });
+      slots.set(slotKey(utc.weekday, utc.quarter), { ...utc, userId });
     }
   }
 
@@ -59,13 +75,12 @@ export function usualSlotsFor(
 
 export async function writeUsualTimes(
   tx: ITransaction,
-  name: string,
-  index: number,
-  userId: string
+  player: ISamplePlayer,
+  week: number
 ): Promise<void> {
-  const slots = usualSlotsFor(name, index, userId);
+  const slots = usualQuartersFor(player, week);
 
   if (slots.length > 0) {
-    await tx.insert(schema.usualSlots).values(slots);
+    await tx.insert(schema.usualQuarters).values(slots);
   }
 }
