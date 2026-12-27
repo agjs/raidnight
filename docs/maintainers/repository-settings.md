@@ -35,19 +35,26 @@ Settings, then **Rules**, then **Rulesets**, then **New branch ruleset**.
      (the job in `ci.yml`). It fails when any other job of `ci.yml` fails, so the rest need not be listed. Its exact
      name is in `.github/desired-repo-settings.json`.
    - **Decide:** require signed commits.
-8. **Ruleset `tags`**, target: tags, pattern `v*.*.*` and a second rule for `addon-v*.*.*`.
-   - Restrict creations to the maintainer (bypass list: the maintainer only).
+8. **Ruleset `tags`**, target: tags, patterns `v*.*.*` and `addon-v*.*.*`.
    - Restrict updates and deletions; block force pushes.
+   - Restrict creations to the maintainer for `addon-v*.*.*` only. `v*.*.*` tags are created by the `release`
+     workflow, which runs only on `main`.
 
 ## Environments
 
 Settings, then **Environments**.
 
 9. **Create the environment `publish`**.
-   - Deployment branches and tags: **selected tags** only, `v*.*.*` and `addon-v*.*.*`.
+   - Deployment branches and tags: **selected tags** only, `addon-v*.*.*`.
    - Required reviewers: the maintainer. Tick **Prevent self-review** only if a second reviewer exists; otherwise leave it off, or the maintainer cannot approve their own release.
 10. **In the `publish` environment, add the environment secret `CF_API_KEY`** (CurseForge) and the environment variable
     `CURSEFORGE_PROJECT_ID`. Delete any repository-level copies of these. They are needed only for the addon release.
+
+11. **Create the environment `production`**, used by the `release` workflow on every merge to `main`.
+    - Deployment branches and tags: **selected branches** only, `main`.
+    - No required reviewers: merging the pull request is the approval.
+    - Optional, to deploy as well: variables `DEPLOY_REPOSITORY` and `DEPLOY_FILE`, secret `DEPLOY_REPO_KEY`
+      (see the self-hosting guide, Releases).
 
 ## Actions
 

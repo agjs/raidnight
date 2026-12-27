@@ -163,9 +163,14 @@ the Vault entry `secret/raid-planner/db-credentials`.
 
 ## Releases
 
-Tag the commit `vX.Y.Z`. `.github/workflows/release.yml` builds the image and pushes it to
-`ghcr.io/<owner>/<repository>:X.Y.Z`. Then set `newTag` in your overlay to `X.Y.Z` and apply again. Do not use
-`latest`.
+Every merge to `main` that changes the app is a release. `.github/workflows/release.yml` works out the next version
+(`feat` raises the minor number, anything else the patch number), pushes `ghcr.io/<owner>/<repository>:X.Y.Z` and tags
+the commit `vX.Y.Z`. Do not use `latest`.
+
+To have the release also deploy, keep your overlay in a repository of your own and set, in the `production`
+environment: the variable `DEPLOY_REPOSITORY` (`owner/name`), the variable `DEPLOY_FILE` (the overlay's
+`kustomization.yaml`), and the secret `DEPLOY_REPO_KEY` (the private half of a deploy key with write access to that
+repository). The release then sets `newTag` there, and Argo CD or Flux rolls it out. Without them, set `newTag` yourself.
 
 ## Operating notes
 
