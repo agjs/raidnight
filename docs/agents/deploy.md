@@ -3,5 +3,6 @@
 The rules for changing the deploy files and cutting a release.
 
 - `infra/k8s/` holds the Kubernetes manifests. Read [the self-hosting guide](../self-hosting/deploy.md) before changing them.
-- Images are built by the `release` workflow on a version tag (`vX.Y.Z`). See
+- A merge to `main` that changes the app is a release: the `release` workflow picks the version, builds the image,
+  tags the commit and updates the maintainer's deploy files. Never tag `vX.Y.Z` by hand. See
   [.github/workflows/release.yml](../../.github/workflows/release.yml).
