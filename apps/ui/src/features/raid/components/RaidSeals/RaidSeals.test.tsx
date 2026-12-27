@@ -17,6 +17,7 @@ const boss = {
   guideUrl: null,
   need: { tanks: 1, healers: 1, damage: 1 },
   parties: [],
+  buffs: { assignments: [], options: [], duplicates: [], missing: [] },
   changes: []
 };
 const plan: IRaidPlan = {

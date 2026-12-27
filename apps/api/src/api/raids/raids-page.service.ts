@@ -2,7 +2,12 @@ import { and, eq } from "drizzle-orm";
 import { holdsOf } from "../holds";
 import { catchUpRoster, canReopen, shortageFor } from "../lead";
 import { characterRows, fillOf } from "./raids-availability.service";
-import { planRows, raidDetail, signupsFor } from "./raids-detail.service";
+import {
+  groupCharactersOf,
+  planRows,
+  raidDetail,
+  signupsFor,
+} from "./raids-detail.service";
 import { picksOf } from "./raids-picks.service";
 import {
   type ICharacterRow,
@@ -91,7 +96,12 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
 
   await catchUpRoster(raid);
   const plan = await planRows(raid.id);
-  const views = bossViews(bosses, plan, names);
+  const views = bossViews(
+    bosses,
+    plan,
+    names,
+    await groupCharactersOf([...new Set(plan.map((row) => row.characterId))])
+  );
   const requests = await openRequestsOf(raid.id);
   const bossPos = new Map(
     bosses.map((bisEntry) => [bisEntry.id, bisEntry.position])

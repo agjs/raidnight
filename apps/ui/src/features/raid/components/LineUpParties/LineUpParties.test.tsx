@@ -13,10 +13,26 @@ function renderToStaticMarkup(node: ReactNode): string {
 const noop = () => undefined;
 
 describe("LineUpParties", () => {
-  test("heads each group and says why it is built that way", () => {
+  test("heads each group and names the buffs that run in it", () => {
     const html = renderToStaticMarkup(
       <LineUpParties
-        parties={[{ number: 1, reason: "Healers spread", members: [] }]}
+        parties={[
+          {
+            number: 1,
+            reason: "1 healer · Mana Spring Totem",
+            members: [],
+            effects: [
+              {
+                id: "mana-spring-totem",
+                name: "Mana Spring Totem",
+                provider: "p1",
+                gains: ["p1"],
+                assumed: false,
+                needs: null
+              }
+            ]
+          }
+        ]}
         players={[]}
         bossIndex={0}
         edit={null}
@@ -25,6 +41,20 @@ describe("LineUpParties", () => {
     ).replaceAll("<!-- -->", "");
 
     expect(html).toContain("<h3>Group 1</h3>");
-    expect(html).toContain("<p>Healers spread</p>");
+    expect(html).toContain(">Mana Spring Totem</button>");
+  });
+
+  test("a group without buffs shows only its players", () => {
+    const html = renderToStaticMarkup(
+      <LineUpParties
+        parties={[{ number: 2, reason: "5 melee", members: [], effects: [] }]}
+        players={[]}
+        bossIndex={0}
+        edit={null}
+        onProfile={noop}
+      />
+    );
+
+    expect(html).not.toContain("<ul>");
   });
 });

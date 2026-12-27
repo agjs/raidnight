@@ -6,6 +6,7 @@ What Raid Night does for a community, and the rules it applies when it decides s
 | --- | --- |
 | [How the planner works](design.md) | The principles, then each part in turn: availability, rosters, dropped players, soft reserves, attendance. |
 | [Communities, members and raids](communities-and-raids.md) | Who belongs where, the four roles, and what a leader can change. |
+| [Party and raid effects](party-effects.md) | What each class brings to a party or the raid, and how the in-game groups are built from it. |
 
 ## See also
 

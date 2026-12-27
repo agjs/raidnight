@@ -1,7 +1,13 @@
 import { eq } from "drizzle-orm";
 import { autoLineupsOf, pinsOf, playerOf } from "./lineup-editor.utils";
 import { type IEditor } from "./lineup.types";
-import { characterRows, raidDetail, raidNeeds, type RaidRow } from "../raids";
+import {
+  characterRows,
+  groupCharactersOf,
+  raidDetail,
+  raidNeeds,
+  type RaidRow,
+} from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { type IEditPlayer } from "../../lib/lineup-edit/lineup-edit.types";
@@ -24,6 +30,8 @@ export async function loadEditor(raid: RaidRow): Promise<IEditor> {
       .filter((character) => inPlan.has(character.id))
       .map((character) => [character.id, playerOf(character)])
   );
+  // every character of the plan, as the raid page reads them: the editor must see the groups the page shows
+  const groupCharacters = await groupCharactersOf([...inPlan]);
 
   return {
     bosses: bosses.map((boss) => ({
@@ -33,6 +41,7 @@ export async function loadEditor(raid: RaidRow): Promise<IEditor> {
       needs: raidNeeds([boss]),
     })),
     players,
+    characters: groupCharacters,
     userOf: new Map(
       characters.map((character) => [character.id, character.userId])
     ),

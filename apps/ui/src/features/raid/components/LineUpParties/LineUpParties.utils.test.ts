@@ -20,13 +20,13 @@ function player(id: string, extra: Partial<IRosterPlayer> = {}): IRosterPlayer {
 describe("partyViewOf", () => {
   test("describes the party and skips unknown members", () => {
     const view = partyViewOf(
-      { number: 2, reason: "buffs", members: ["a", "ghost"] },
+      { number: 2, reason: "buffs", effects: [], members: ["a", "ghost"] },
       [player("a", { slots: ["tank"], isYou: true })],
       0
     );
 
     expect(view.zoneKey).toBe("g-2");
-    expect(view.reason).toBe("buffs");
+    expect(view.memberIds).toEqual(["a", "ghost"]);
     expect(view.target).toEqual({ kind: "party", number: 2, full: false });
     expect(view.slot).toEqual({ number: 2, full: false });
     expect(view.members).toHaveLength(1);
@@ -36,7 +36,7 @@ describe("partyViewOf", () => {
 
   test("falls back to the player's own role when out or not placed", () => {
     const view = partyViewOf(
-      { number: 1, reason: "", members: ["a", "b"] },
+      { number: 1, reason: "", effects: [], members: ["a", "b"] },
       [player("a", { slots: ["out"], role: "healer" }), player("b")],
       0
     );
@@ -46,7 +46,12 @@ describe("partyViewOf", () => {
 
   test("is full at five members", () => {
     const view = partyViewOf(
-      { number: 1, reason: "", members: ["a", "b", "c", "d", "e"] },
+      {
+        number: 1,
+        reason: "",
+        effects: [],
+        members: ["a", "b", "c", "d", "e"]
+      },
       [],
       0
     );

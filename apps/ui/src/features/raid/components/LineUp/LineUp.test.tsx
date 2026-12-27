@@ -39,7 +39,17 @@ const PLAN: IRaidPlan = {
       name: "Gruul",
       guideUrl: null,
       need: { tanks: 2, healers: 2, damage: 6 },
-      parties: [{ number: 1, reason: "Healers spread", members: ["1"] }],
+      parties: [
+        { number: 1, reason: "Healers spread", effects: [], members: ["1"] }
+      ],
+      buffs: {
+        assignments: [],
+        options: [],
+        duplicates: [],
+        missing: [
+          { id: "windfury-totem", name: "Windfury Totem", reason: "no shaman" }
+        ]
+      },
       changes: []
     }
   ],
@@ -97,7 +107,7 @@ describe("LineUp", () => {
     const html = renderLineUp(PROPS, "/raid/r1?view=groups");
 
     expect(html).toContain("<h3>Group 1</h3>");
-    expect(html).toContain("<p>Healers spread</p>");
+    expect(html).toContain("<p>No Windfury Totem: no shaman</p>");
   });
 
   test("draws nothing when the raid has no bosses", () => {

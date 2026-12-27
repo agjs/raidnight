@@ -9,6 +9,7 @@ import { useLineUp } from "@/features/raid/components/LineUp/LineUp.hooks";
 import type { ILineUpProps } from "@/features/raid/components/LineUp/LineUp.types";
 import { LineUpEditBar } from "@/features/raid/components/LineUpEditBar/index";
 import { LineUpParties } from "@/features/raid/components/LineUpParties/index";
+import { RaidBuffs } from "@/features/raid/components/RaidBuffs/index";
 import { RoleGroup } from "@/features/raid/components/RoleGroup/index";
 import { SittingOut } from "@/features/raid/components/SittingOut/index";
 
@@ -28,13 +29,16 @@ export function LineUp(props: ILineUpProps) {
         <BossHeader {...view.header} />
         {view.changes !== null && <BossChanges changes={view.changes} />}
         {view.showParties ? (
-          <LineUpParties
-            parties={view.parties}
-            players={view.players}
-            bossIndex={view.bossIndex}
-            edit={view.activeEdit}
-            onProfile={view.onProfile}
-          />
+          <>
+            <LineUpParties
+              parties={view.parties}
+              players={view.players}
+              bossIndex={view.bossIndex}
+              edit={view.activeEdit}
+              onProfile={view.onProfile}
+            />
+            <RaidBuffs buffs={view.buffs} players={view.players} />
+          </>
         ) : (
           view.roleGroups.map((group) => (
             <RoleGroup

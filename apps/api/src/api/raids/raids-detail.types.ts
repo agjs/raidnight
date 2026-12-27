@@ -1,4 +1,5 @@
 import type * as schema from "../../clients/postgres/schema";
+import type { IGroupCharacter } from "../../lib/groups/groups.types";
 import type { Role } from "../../lib/roles/roles.types";
 import type { Slot } from "../../lib/lineup-edit/lineup-edit.types";
 
@@ -18,6 +19,8 @@ export interface ICharacterRow {
   spec: string;
   secondSpec: string | null;
   gearScore: number | null;
+  // how the talent points are spent in each spec, from the game; null until the character has been read
+  talents: IGroupCharacter["talents"];
   corePin: string | null;
 }
 

@@ -4,6 +4,7 @@ import {
   type IState,
   type Lineup,
 } from "../../lib/lineup-edit/lineup-edit.types";
+import { type IGroupCharacter } from "../../lib/groups/groups.types";
 import { type Needs, type Role } from "../../lib/roles/roles.types";
 
 export interface IActor {
@@ -30,6 +31,7 @@ export interface IBossInfo {
 export interface IEditor {
   bosses: IBossInfo[];
   players: Map<string, IEditPlayer>;
+  characters: Map<string, IGroupCharacter>; // by character id: what the in-game groups are built from
   userOf: Map<string, string>;
   names: Map<string, string>;
   auto: Map<number, Lineup>; // by boss id: the planner's line-up

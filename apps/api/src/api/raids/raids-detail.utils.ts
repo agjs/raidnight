@@ -1,6 +1,8 @@
 import { type IChange, type IFacts, type PlanRow } from "./raids-detail.types";
 import { isRole } from "./raids-roles.utils";
-import { partyGroups } from "../../lib/groups/groups";
+import { groupPlan } from "../../lib/groups/groups";
+import { playingAs } from "../../lib/groups/groups.kit";
+import { type IGroupCharacter } from "../../lib/groups/groups.types";
 import { factorValues, scoreOf } from "../../lib/priorities/priorities";
 import {
   type FactorKey,
@@ -77,49 +79,56 @@ function seatsOf(
   return lineup;
 }
 
-// The in-game groups of one boss: the players who play it, seated by the planner, with the leaders' party pins.
+/*
+ * The in-game groups of one boss and what the raid gets from them. Every player sits in the group the plan rows
+ * give them (the planner's seating with the leaders' pins on it), so the page, the editor and the addon show the
+ * same groups; what is worked out here is which effects run in each and who runs them.
+ */
 function groupsOf(
-  bossId: number,
-  plan: PlanRow[],
+  rows: PlanRow[],
   playing: { characterId: string; role: Role }[],
-  names: Map<string, INameOf>
+  names: Map<string, INameOf>,
+  characters: ReadonlyMap<string, IGroupCharacter>
 ) {
-  const chosen = new Map(
-    plan.flatMap((row) =>
-      row.bossId === bossId && row.pinnedParty !== null
-        ? [[row.characterId, row.pinnedParty] as const]
-        : []
+  const seated = new Map(
+    rows.flatMap((row) =>
+      row.partyNumber === null
+        ? []
+        : [[row.characterId, row.partyNumber] as const]
     )
   );
+  const plan = groupPlan(
+    playing.map((row) =>
+      playingAs(row.characterId, row.role, characters.get(row.characterId))
+    ),
+    seated,
+    Math.max(0, ...seated.values())
+  );
 
-  return partyGroups(
-    playing.map((row) => ({
-      id: row.characterId,
-      role: row.role,
-      cls: names.get(row.characterId)?.cls,
+  return {
+    buffs: plan.raid,
+    groups: plan.parties.map((group) => ({
+      number: group.number,
+      reason: group.reason,
+      effects: group.effects,
+      members: group.members.flatMap((id) => {
+        const row = playing.find((pick) => pick.characterId === id);
+
+        if (!row) {
+          return [];
+        }
+
+        return [
+          {
+            id,
+            name: names.get(id)?.name ?? "a player",
+            cls: names.get(id)?.cls ?? "",
+            role: row.role,
+          },
+        ];
+      }),
     })),
-    chosen,
-    Math.max(0, ...chosen.values())
-  ).map((group) => ({
-    number: group.number,
-    reason: group.reason,
-    members: group.members.flatMap((id) => {
-      const row = playing.find((pick) => pick.characterId === id);
-
-      if (!row) {
-        return [];
-      }
-
-      return [
-        {
-          id,
-          name: names.get(id)?.name ?? "a player",
-          cls: names.get(id)?.cls ?? "",
-          role: row.role,
-        },
-      ];
-    }),
-  }));
+  };
 }
 
 // What moved between the boss before and this one. Only a move across a group (tank, healer, damage) is a switch.
@@ -151,11 +160,12 @@ function changesBetween(
   return changes;
 }
 
-// Per boss: lineup by role, in-game groups, and the changes from the boss before.
+// Per boss: lineup by role, in-game groups with their buffs, and the changes from the boss before.
 export function bossViews(
   bosses: IBossRecord[],
   plan: PlanRow[],
-  names: Map<string, INameOf>
+  names: Map<string, INameOf>,
+  characters: ReadonlyMap<string, IGroupCharacter>
 ) {
   let prev: Record<string, Slot> | null = null;
 
@@ -181,7 +191,7 @@ export function bossViews(
         damage: boss.needDamage,
       },
       lineup: seatsOf(rows, names),
-      groups: groupsOf(boss.id, plan, playing, names),
+      ...groupsOf(rows, playing, names, characters),
       changes,
     };
   });
