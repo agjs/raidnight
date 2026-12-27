@@ -52,8 +52,33 @@ export function toRaidPlan(
       parties: b.groups.map((g) => ({
         number: g.number,
         reason: g.reason,
-        members: g.members.map((m) => m.id)
+        members: g.members.map((m) => m.id),
+        effects: g.effects
       })),
+      buffs: {
+        assignments: b.buffs.assignments.map((a) => ({
+          playerId: a.player,
+          buffs: a.effects.map((e) => ({
+            id: e.id,
+            name: e.name,
+            needs: e.needs,
+            assumed: e.assumed
+          }))
+        })),
+        options: b.buffs.options.map((o) => ({
+          id: o.id,
+          name: o.name,
+          playerId: o.provider,
+          needs: o.needs
+        })),
+        duplicates: b.buffs.duplicates.map((d) => ({
+          id: d.id,
+          name: d.name,
+          playerId: d.provider,
+          sameAs: d.sameAs
+        })),
+        missing: b.buffs.missing
+      },
       changes: b.changes.map((c) => ({
         playerId: c.id,
         name: c.name,

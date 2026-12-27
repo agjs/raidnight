@@ -38,6 +38,7 @@ export async function characterRows(
       spec: schema.characters.spec,
       secondSpec: schema.characters.secondSpec,
       gearScore: schema.characters.gearScore,
+      talents: schema.characters.talents,
       corePin: schema.memberships.corePin,
     })
     .from(schema.memberships)

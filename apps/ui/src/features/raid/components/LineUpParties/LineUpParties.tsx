@@ -5,6 +5,7 @@ import { COPY } from "@/features/raid/components/LineUpParties/LineUpParties.con
 import { useLineUpParties } from "@/features/raid/components/LineUpParties/LineUpParties.hooks";
 import type { ILineUpPartiesProps } from "@/features/raid/components/LineUpParties/LineUpParties.types";
 import { LineUpSlot } from "@/features/raid/components/LineUpSlot/index";
+import { PartyBuffs } from "@/features/raid/components/PartyBuffs/index";
 
 export function LineUpParties(props: ILineUpPartiesProps) {
   const { edit, onProfile } = props;
@@ -35,9 +36,11 @@ export function LineUpParties(props: ILineUpPartiesProps) {
           {party.number}
         </Cap>
         {slots}
-        <p className='mt-2 mb-0 text-[13px] leading-[1.4] text-dim'>
-          {party.reason}
-        </p>
+        <PartyBuffs
+          effects={party.effects}
+          members={party.memberIds}
+          players={props.players}
+        />
       </DropZone>
     );
   });

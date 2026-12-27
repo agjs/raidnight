@@ -20,7 +20,8 @@ export function partyViewOf(
 
   return {
     number: party.number,
-    reason: party.reason,
+    effects: party.effects,
+    memberIds: party.members,
     zoneKey: `g-${String(party.number)}`,
     target: { kind: "party" as const, number: party.number, full: isFull },
     slot: { number: party.number, full: isFull },

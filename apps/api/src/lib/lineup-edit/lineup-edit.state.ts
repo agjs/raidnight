@@ -1,6 +1,11 @@
 import { rolesOf } from "../classes/classes";
 import { partyGroups } from "../groups/groups";
-import { type IParty } from "../groups/groups.types";
+import { playingAs } from "../groups/groups.kit";
+import {
+  type IGroupCharacter,
+  type IParty,
+  type IPlaying,
+} from "../groups/groups.types";
 import { groupOf } from "../roles/roles";
 import { type Group, type Needs, type Role } from "../roles/roles.types";
 import { PARTY_SIZE } from "./lineup-edit.constants";
@@ -20,12 +25,6 @@ const GROUP_NOUN: Record<Group, (count: number) => string> = {
 
 const GROUPS: Group[] = ["tank", "healer", "damage"];
 
-export interface IPlayingPlayer {
-  id: string;
-  role: Role;
-  cls?: string;
-}
-
 // The roles a player may play: the main role, and the second spec when switching is allowed, both only if the class can play them.
 export function playableRoles(player: IEditPlayer): Role[] {
   const canPlay = new Set<Role>(rolesOf(player.cls));
@@ -41,7 +40,7 @@ export function playableRoles(player: IEditPlayer): Role[] {
 export function withPins(
   auto: Lineup,
   pins: ReadonlyMap<string, IPin>,
-  classes?: ReadonlyMap<string, string>
+  characters?: ReadonlyMap<string, IGroupCharacter>
 ): IState {
   const pinnedLineup = [...pins].filter(([id]) => id in auto);
   const lineup: Lineup = {
@@ -54,15 +53,16 @@ export function withPins(
     )
   );
 
-  return { lineup, partyPins, classes };
+  return { lineup, partyPins, characters };
 }
 
+// The players of a line-up in the roles they play, each with the spec and talents that go with the role.
 export function playingOf(
   lineup: Lineup,
-  classes?: ReadonlyMap<string, string>
-): IPlayingPlayer[] {
+  characters?: ReadonlyMap<string, IGroupCharacter>
+): IPlaying[] {
   return Object.entries(lineup).flatMap(([id, slot]) =>
-    slot === "out" ? [] : [{ id, role: slot, cls: classes?.get(id) }]
+    slot === "out" ? [] : [playingAs(id, slot, characters?.get(id))]
   );
 }
 
@@ -76,7 +76,7 @@ function highestPin(state: IState): number {
 
 export function partiesOf(state: IState): IParty[] {
   return partyGroups(
-    playingOf(state.lineup, state.classes),
+    playingOf(state.lineup, state.characters),
     state.partyPins,
     highestPin(state)
   );

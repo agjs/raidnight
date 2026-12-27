@@ -31,11 +31,7 @@ export function stateOf(
   bossId: number,
   pins: Map<string, IPin>
 ): IState {
-  return withPins(
-    ed.auto.get(bossId) ?? {},
-    pins,
-    new Map([...ed.players].map(([id, player]) => [id, player.cls]))
-  );
+  return withPins(ed.auto.get(bossId) ?? {}, pins, ed.characters);
 }
 
 /*

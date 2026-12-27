@@ -104,6 +104,38 @@ describe("a raid page", () => {
     expect(r.data?.requests.map((x) => x.from)).toContain("Hollow");
   });
 
+  test("each boss carries its in-game groups with their buffs, and the raid's side of them", async () => {
+    const page = await api.api.raids({ id: hyjal }).get(signedInAs(quill));
+    const boss = must(page.data?.bosses[0], "the first boss");
+    const seated = boss.groups.flatMap((group) =>
+      group.members.map((member) => member.id)
+    );
+
+    expect(boss.groups.length).toBeGreaterThan(1);
+    expect(boss.groups.every((group) => group.members.length <= 5)).toBe(true);
+
+    for (const group of boss.groups) {
+      const ids = group.members.map((member) => member.id);
+
+      // an effect of a party is run by one of its members, for its members
+      for (const effect of group.effects) {
+        expect(ids).toContain(effect.provider);
+        expect(effect.gains.every((id) => ids.includes(id))).toBe(true);
+      }
+    }
+
+    expect(
+      boss.groups.flatMap((group) => group.effects).length
+    ).toBeGreaterThan(0);
+    expect(boss.buffs.covered.length).toBeGreaterThan(0);
+    expect(
+      boss.buffs.covered.every((effect) => seated.includes(effect.provider))
+    ).toBe(true);
+    expect(
+      boss.buffs.assignments.every((entry) => seated.includes(entry.player))
+    ).toBe(true);
+  });
+
   test("the raid is refused for an unknown id", async () => {
     expect(
       await statusOf(
@@ -187,6 +219,12 @@ describe("a raid page", () => {
       })
       .returning({ id: schema.scheduledRaids.id });
     const soonId = must(soon[0], "soon[0]").id;
+
+    // a sample raid can fall at this hour, and a yes to two raids at once is refused: Quill is out of the others
+    await db()
+      .update(schema.raidAnswers)
+      .set({ answer: "out" })
+      .where(eq(schema.raidAnswers.userId, await userIdOf("Quill")));
     // a no from someone who never said yes breaks no commitment
     const first = await api.api
       .raids({ id: soonId })

@@ -102,6 +102,7 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
     changes: !nobody && bossIndex > 0 ? boss.changes : null,
     showParties: isGroupsView && !nobody,
     parties: boss.parties,
+    buffs: boss.buffs,
     players: plan.players,
     bossIndex,
     roleGroups: roleGroupsOf(plan.players, bossIndex, boss.need),

@@ -13,6 +13,7 @@ import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireFirst } from "../../lib/collections/require";
 import { ApiErrors } from "../../lib/errors";
+import { type IGroupCharacter } from "../../lib/groups/groups.types";
 import { partiesOf, withPins } from "../../lib/lineup-edit/lineup-edit";
 import {
   type Lineup,
@@ -126,26 +127,40 @@ function pinsByBoss(pins: LineupPinRow[]): Map<number, LineupPinRow[]> {
   return byBoss;
 }
 
-async function classesOf(characterIds: string[]): Promise<Map<string, string>> {
+/*
+ * What the in-game groups are built from, per character: class, specs and talents. Read for every character of a
+ * plan, a player who has left the community included, so that the groups are the same wherever they are shown.
+ */
+export async function groupCharactersOf(
+  characterIds: string[]
+): Promise<Map<string, IGroupCharacter>> {
   if (characterIds.length === 0) {
     return new Map();
   }
 
   const rows = await db()
-    .select({ id: schema.characters.id, cls: schema.characters.class })
+    .select({
+      id: schema.characters.id,
+      cls: schema.characters.class,
+      mainRole: schema.characters.mainRole,
+      spec: schema.characters.spec,
+      secondRole: schema.characters.secondRole,
+      secondSpec: schema.characters.secondSpec,
+      talents: schema.characters.talents,
+    })
     .from(schema.characters)
     .where(inArray(schema.characters.id, characterIds));
 
-  return new Map(rows.map((row) => [row.id, row.cls]));
+  return new Map(rows.map((row) => [row.id, row]));
 }
 
 // The party each character sits in once the leaders' pins are laid over the planner's line-up.
 function partyNumbersOf(
   auto: Lineup,
   pinMap: Map<string, { role: Slot; party: number | null }>,
-  classes: Map<string, string>
+  characters: Map<string, IGroupCharacter>
 ): { lineup: Lineup; parties: Map<string, number> } {
-  const state = withPins(auto, pinMap, classes);
+  const state = withPins(auto, pinMap, characters);
   const parties = new Map(
     partiesOf(state).flatMap((group) =>
       group.members.map((id) => [id, group.number] as const)
@@ -158,7 +173,7 @@ function partyNumbersOf(
 function planRowsOfBoss(
   bossRows: (typeof schema.planEntries.$inferSelect)[],
   bossPins: LineupPinRow[],
-  classes: Map<string, string>
+  characters: Map<string, IGroupCharacter>
 ): PlanRow[] {
   const auto: Lineup = Object.fromEntries(
     bossRows.map((row) => [row.characterId, slotOf(row.role)] as const)
@@ -169,7 +184,7 @@ function planRowsOfBoss(
       { role: slotOf(pin.role), party: pin.partyNumber },
     ])
   );
-  const { lineup, parties } = partyNumbersOf(auto, pinMap, classes);
+  const { lineup, parties } = partyNumbersOf(auto, pinMap, characters);
 
   return bossRows.map((row) => ({
     ...row,
@@ -194,7 +209,7 @@ export async function planRows(raidId: string): Promise<PlanRow[]> {
     .from(schema.lineupPins)
     .where(eq(schema.lineupPins.raidId, raidId));
   const byBoss = pinsByBoss(pins);
-  const classes = await classesOf([
+  const characters = await groupCharactersOf([
     ...new Set(rows.map((entryRow) => entryRow.characterId)),
   ]);
   const bossIds = [...new Set(rows.map((entryRow) => entryRow.bossId))];
@@ -203,7 +218,7 @@ export async function planRows(raidId: string): Promise<PlanRow[]> {
     planRowsOfBoss(
       rows.filter((entryRow) => entryRow.bossId === bossId),
       byBoss.get(bossId) ?? [],
-      classes
+      characters
     )
   );
 }
