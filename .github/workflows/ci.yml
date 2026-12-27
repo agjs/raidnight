@@ -138,6 +138,14 @@ jobs:
           # the checksums of the pinned releases (StyLua's and LuaLS's own digests): a changed download fails the job
           STYLUA_SHA256: 0614b17b21f02f8ac6f39723c5a2f1920c3421ecefa4e5a79e0e7a871d821849
           LUALS_SHA256: a43117ea088ff99c5b312e57c2d491d5fe4d31c9014550778d95aee1e356a558
+      - name: A change to what the addon ships raises its version
+        if: ${{ github.event_name == 'pull_request' }}
+        working-directory: .
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE_REF"
+          bash scripts/ci/addon-version-raised.sh FETCH_HEAD
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - name: Format, lint, types, repo rules, tests, package
         run: ./check.sh
 

@@ -1,22 +1,26 @@
-# Releases the in-game addon when a tag like addon-v0.1.0 is pushed (the site's own releases use v1.2.3).
-# addon-v0.2.0-beta and addon-v0.2.0-alpha.1 are released as a beta and an alpha of 0.2.0.
+# Releases the in-game addon when a merge to main changes it (the site has its own workflow, release.yml).
+# The version is the one in RaidNight.toc. A version that has its tag (addon-v0.1.0) already is not released again, so
+# a pull request that changes what the addon ships must raise the version; CI checks that.
 #
 # release     runs every check, builds the zip, its checksum and the release notes. It holds no secret and may write nothing.
-# publish     (tag pushes only) attaches the zip to a GitHub release, then uploads it to CurseForge when the repository
-#             has a CurseForge project id (variable CURSEFORGE_PROJECT_ID) and token (secret CF_API_KEY).
+# publish     (merges only, and only for a new version) tags the commit, attaches the zip to a GitHub release, then
+#             uploads it to CurseForge when the repository has a CurseForge project id (variable
+#             CURSEFORGE_PROJECT_ID) and token (secret CF_API_KEY).
 # rehearsal   (run by hand only) checks what would be sent to CurseForge and sends nothing.
 #
-# publish and rehearsal run in the `publish` environment, so the maintainer can require an approval in the
-# repository settings. How to release: docs/addon/releasing.md.
+# How to release: docs/addon/releasing.md.
 name: addon-release
 
 on:
   push:
-    tags: ["addon-v*.*.*"]
+    branches: [main]
+    paths:
+      - "apps/addon/**"
+      - ".github/workflows/addon-release.yml"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run: build and check everything, publish nothing. A real release needs a pushed tag."
+        description: "Dry run: build and check everything, publish nothing. A real release happens on merge to main."
         type: boolean
         default: true
       tag:
@@ -41,15 +45,16 @@ jobs:
         working-directory: apps/addon
     outputs:
       tag: ${{ steps.release.outputs.tag }}
+      released: ${{ steps.release.outputs.released }}
       version: ${{ steps.release.outputs.version }}
       label: ${{ steps.release.outputs.label }}
       prerelease: ${{ steps.release.outputs.prerelease }}
     steps:
-      - name: Only a pushed tag publishes
+      - name: Only a merge to main publishes
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
         working-directory: .
         run: |
-          echo "::error::A release is published only by pushing an addon-v tag. Run this workflow by hand with dry_run on."
+          echo "::error::A release is published only by a merge to main. Run this workflow by hand with dry_run on."
           exit 1
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -74,15 +79,16 @@ jobs:
       - name: The tag must name the version in the TOC and have a changelog section
         id: release
         run: |
-          if [ "$EVENT" = "push" ]; then
-            tag="$GITHUB_REF_NAME"
-          else
-            tag="${TAG_INPUT:-addon-v$(sed -n 's/^## Version:[[:space:]]*//p' RaidNight.toc)}"
-          fi
+          tag="${TAG_INPUT:-addon-v$(sed -n 's/^## Version:[[:space:]]*//p' RaidNight.toc)}"
           python3 tools/release_meta.py tag "$tag" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${tag}")" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Nothing to release::${tag} is released already."
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
         env:
-          EVENT: ${{ github.event_name }}
           TAG_INPUT: ${{ inputs.tag }}
       - name: Checksum, release notes and the CurseForge metadata
         run: |
@@ -119,7 +125,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-          sparse-checkout: addon
+          sparse-checkout: apps/addon
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: addon-release
@@ -141,7 +147,7 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
 
   publish:
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' && needs.release.outputs.released != 'true' }}
     needs: release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -160,7 +166,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-          sparse-checkout: addon
+          sparse-checkout: apps/addon
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: addon-release
@@ -171,7 +177,18 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: apps/addon/dist/RaidNight-${{ needs.release.outputs.version }}.zip
-      - name: GitHub release
+      - name: CurseForge
+        run: |
+          if [ -z "$PROJECT" ] || [ -z "$CF_API_KEY" ]; then
+            echo "::notice title=CurseForge skipped::Not uploaded to CurseForge: the repository needs the variable CURSEFORGE_PROJECT_ID and the secret CF_API_KEY (docs/addon/releasing.md). The GitHub release is published."
+            exit 0
+          fi
+          python3 tools/publish.py --tag "$TAG" --zip "dist/RaidNight-${VERSION}.zip" --project "$PROJECT"
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      # Last, because it creates the tag: a release that failed before this point has no tag and can be run again.
+      - name: GitHub release and the tag
         run: |
           zip="dist/RaidNight-${VERSION}.zip"
           {
@@ -183,22 +200,12 @@ jobs:
             echo "::notice title=GitHub release::The release for ${TAG} exists already; its files are replaced."
             gh release upload "$TAG" "$zip" "${zip}.sha256" --clobber
           elif [ "$PRERELEASE" = "true" ]; then
-            gh release create "$TAG" "$zip" "${zip}.sha256" --verify-tag --title "Raid Night addon ${LABEL}" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
+            gh release create "$TAG" "$zip" "${zip}.sha256" --target "$GITHUB_SHA" --title "Raid Night addon ${LABEL}" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
           else
-            gh release create "$TAG" "$zip" "${zip}.sha256" --verify-tag --title "Raid Night addon ${LABEL}" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" "$zip" "${zip}.sha256" --target "$GITHUB_SHA" --title "Raid Night addon ${LABEL}" --notes-file "$RUNNER_TEMP/notes.md"
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           LABEL: ${{ needs.release.outputs.label }}
           PRERELEASE: ${{ needs.release.outputs.prerelease }}
-      - name: CurseForge
-        run: |
-          if [ -z "$PROJECT" ] || [ -z "$CF_API_KEY" ]; then
-            echo "::notice title=CurseForge skipped::Not uploaded to CurseForge: the repository needs the variable CURSEFORGE_PROJECT_ID and the secret CF_API_KEY (docs/addon/releasing.md). The GitHub release is published."
-            exit 0
-          fi
-          python3 tools/publish.py --tag "$TAG" --zip "dist/RaidNight-${VERSION}.zip" --project "$PROJECT"
-        env:
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
-          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
