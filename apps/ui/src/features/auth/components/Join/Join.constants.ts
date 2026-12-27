@@ -12,7 +12,8 @@ export const JOIN_COPY = {
   fallbackName: "the community",
   noMembersLine: "A new raiding community, planned around when you are free.",
   signInTitle: "Sign in with Discord",
-  signInText: "No new account and no password. We only see your Discord name.",
+  signInText:
+    "No new account and no password. Discord asks for a verified email on your account first.",
   characterKeptTitle: "Your character comes with you",
   characterKeptText:
     "Nothing to set up again: same character, same raid times.",

@@ -111,6 +111,9 @@ function Landing() {
             <p className='my-0 text-[13.5px] text-dim'>
               {LANDING_COPY.noAccount}
             </p>
+            <p className='my-0 text-[13.5px] text-dim'>
+              {LANDING_COPY.verifyFirst}
+            </p>
           </div>
         </div>
         <img
