@@ -47,7 +47,7 @@ four stories for it:
 
 | Story | What the press starts | What to look for |
 | --- | --- | --- |
-| Pending: a slow mutation | A mutation that takes two seconds. | The spinner in the icon's place, the disabled look, the same width, a second press ignored. |
+| Pending: a slow mutation | A mutation that takes two seconds. | The brass spinner in the icon's place, the disabled look, the same width, a second press ignored. |
 | Pending: done at once | A mutation that is done at once. | No spinner and no flicker. |
 | Pending: a mutation that fails | A mutation that fails after two seconds. | The control comes back and can be pressed again. |
 | Pending: a promise, no mutation | A promise the handler returns. | The same as the slow mutation. |

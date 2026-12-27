@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { cn } from "@/lib/classnames/cn";
 import { usePressDemo } from "@/lib/stories/PressDemo.hooks";
 import type { PressDemoKind } from "@/lib/stories/PressDemo.types";
 import { PressNote } from "@/lib/stories/PressNote";
@@ -270,7 +271,7 @@ function PressBoard({ kind }: ICaseProps) {
 }
 
 /**
- * Press one: its handler starts a real TanStack mutation that takes two seconds. The spinner takes the icon's
+ * Press one: its handler starts a real TanStack mutation that takes two seconds. The brass spinner takes the icon's
  * place (or sits over the words), the button takes the disabled look, keeps its width and ignores a second press.
  */
 export const SlowAction: IStory = {
@@ -282,6 +283,72 @@ export const SlowAction: IStory = {
 export const Loading: IStory = {
   name: "Loading",
   render: () => <PressBoard kind='stuck' />,
+  play: async ({ canvas, userEvent }) => {
+    for (const control of [
+      ...canvas.queryAllByRole("button"),
+      ...canvas.queryAllByRole("link")
+    ]) {
+      await userEvent.click(control);
+    }
+  }
+};
+
+const SURFACES = [
+  { name: "on the page", className: "bg-page" },
+  { name: "on a card", className: "bg-card" },
+  { name: "on a panel", className: "bg-panel" }
+] as const;
+
+function SurfaceButtons() {
+  const demo = usePressDemo("stuck");
+
+  return (
+    <>
+      <Button onClick={demo.onPress}>
+        <Icon name='tick' />
+        Sign up
+      </Button>
+      <Button variant='steel' onClick={demo.onPress}>
+        <Icon name='calendar' />
+        Pick a time
+      </Button>
+      <Button variant='bnet' onClick={demo.onPress}>
+        <Icon name='open' />
+        Verify
+      </Button>
+      <Button variant='quiet' onClick={demo.onPress}>
+        Save the line-up
+      </Button>
+    </>
+  );
+}
+
+function SurfaceRows() {
+  return SURFACES.map((surface) => (
+    <Specimen key={surface.name} label={surface.name} wide>
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-3 rounded-[12px] border border-hairline px-5 py-4",
+          surface.className
+        )}
+      >
+        <SurfaceButtons />
+      </div>
+    </Specimen>
+  ));
+}
+
+/**
+ * The loading state on each ground a button stands on. The button is not faded as a whole, so its look does not
+ * depend on what is behind it: the words fade, the box fades, and the brass spinner stays at full strength.
+ */
+export const LoadingOnSurfaces: IStory = {
+  name: "Loading, on the page, a card and a panel",
+  render: () => (
+    <Specimens stacked>
+      <SurfaceRows />
+    </Specimens>
+  ),
   play: async ({ canvas, userEvent }) => {
     for (const control of canvas.queryAllByRole("button")) {
       await userEvent.click(control);

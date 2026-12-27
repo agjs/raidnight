@@ -1,11 +1,12 @@
 import { cva } from "class-variance-authority";
 
+import { SPINNER_WAITING } from "@/components/ui/Spinner/index";
+
 /*
- * A row whose action is under way: the spinner sits at its end, in the place of the icon that was there,
- * and the row is dimmed as a disabled one is.
+ * A row whose action is under way: the spinner sits at its end, in the place of the icon that was there, and what
+ * the row holds fades as in a disabled one while the spinner stays brass (`SPINNER_WAITING`).
  */
-const BUSY =
-  "pointer-events-none cursor-default opacity-40 [&>.spinner]:ml-auto [&>svg:has(+.spinner)]:hidden";
+const BUSY = `${SPINNER_WAITING} [&>.spinner]:ml-auto [&>svg:has(+.spinner)]:hidden`;
 
 /**
  * Every row that can be pressed. `list` is a row of a list, a hairline under it; `menu` an action in a menu panel
@@ -80,7 +81,10 @@ export const rowVariants = cva("", {
       on: false,
       class:
         "border-b-transparent hover:border-b-rule-strong min-[1000px]:hover:bg-panel [&_b]:font-semibold [&_b]:text-muted hover:[&_b]:text-fg [&>span:last-child]:text-dim"
-    }
+    },
+    // a chosen row has a box of its own: it fades with what the row holds
+    { variant: "menu", on: true, busy: true, class: "bg-card-raised/40" },
+    { variant: "radio", on: true, busy: true, class: "bg-card/40" }
   ],
   defaultVariants: { variant: "list", on: false, compact: false, busy: false }
 });

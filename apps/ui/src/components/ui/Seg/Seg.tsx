@@ -7,12 +7,7 @@ import { usePress } from "@/lib/press/Press.hooks";
 
 import { Spinner } from "@/components/ui/Spinner/index";
 
-import {
-  SEG_BUTTON_BUSY,
-  chipVariants,
-  segButtonVariants,
-  segVariants
-} from "./Seg.constants";
+import { chipVariants, segButtonVariants, segVariants } from "./Seg.constants";
 import type { IChipProps, ISegButtonProps, ISegProps } from "./Seg.types";
 
 export function Seg({ role = "group", ...rest }: ISegProps) {
@@ -33,10 +28,7 @@ export function SegButton({
   return (
     <button
       type={type}
-      className={cn(
-        segButtonVariants({ on, size }),
-        spinning && SEG_BUTTON_BUSY
-      )}
+      className={cn(segButtonVariants({ on, size, busy: spinning }))}
       aria-busy={spinning ? true : undefined}
       disabled={spinning || disabled}
       onClick={onPress}
