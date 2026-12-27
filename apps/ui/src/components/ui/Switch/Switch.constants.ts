@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 
 /** A switch that is being saved: its knob fades in and out until the answer is back. */
 export const SWITCH_BUSY =
-  "cursor-default opacity-70 [&>i]:animate-[spinner-fade_.9s_ease-in-out_infinite]";
+  "pointer-events-none cursor-default opacity-40 [&>i]:animate-[spinner-fade_.9s_ease-in-out_infinite]";
 
 /** An on/off switch with its knob (the `i` inside it). Brass when on. */
 export const switchVariants = cva(

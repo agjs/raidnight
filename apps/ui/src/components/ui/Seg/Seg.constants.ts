@@ -8,7 +8,7 @@ export const segVariants = cva(
 );
 
 /** An option that is being saved: the spinner stands where its icon was, so the option keeps its width. */
-export const SEG_BUTTON_BUSY = `cursor-default opacity-70 ${SPINNER_IN_PLACE}`;
+export const SEG_BUTTON_BUSY = `pointer-events-none cursor-default opacity-40 ${SPINNER_IN_PLACE}`;
 
 /** One option of a switch (the old `.seg button`); `on` is the chosen one, `small` the old `.seg.small`. */
 export const segButtonVariants = cva(

@@ -7,10 +7,11 @@ const BOX =
   "m-0 inline-flex cursor-pointer items-center justify-center gap-2 rounded-app border no-underline disabled:cursor-default disabled:opacity-40 [&_.ico]:size-[15px]";
 
 /*
- * A button whose action is under way (`loading`). It keeps its width, and it is dimmed less than a disabled one, so
- * its label stays readable. A link cannot be disabled, so it stops taking the pointer.
+ * A button whose press is still being carried out. It is disabled, so it takes the variant's own disabled look, and
+ * it takes no pointer, so nothing answers a hover. It keeps its width. A link cannot be disabled, so it is dimmed
+ * the way a disabled button is.
  */
-const BUSY = `pointer-events-none cursor-default opacity-70 disabled:opacity-70 ${SPINNER_IN_PLACE}`;
+const BUSY = `pointer-events-none cursor-default aria-disabled:opacity-40 ${SPINNER_IN_PLACE}`;
 
 /**
  * Every look a button has. Ivory `primary` is the main action, `steel` the secondary, `quiet` reads as text until
@@ -60,18 +61,6 @@ export const buttonVariants = cva("", {
     }
   },
   compoundVariants: [
-    // a busy button keeps its own colours: only a button that cannot be pressed turns grey
-    {
-      variant: "primary",
-      busy: true,
-      class: "disabled:border-ivory disabled:bg-ivory disabled:text-ink"
-    },
-    {
-      variant: "steel",
-      busy: true,
-      class:
-        "disabled:border-rule-strong disabled:bg-transparent disabled:text-fg"
-    },
     {
       variant: "ghost",
       on: true,

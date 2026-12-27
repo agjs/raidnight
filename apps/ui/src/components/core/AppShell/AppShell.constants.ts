@@ -13,7 +13,6 @@ export const SHELL_COPY = {
   recipes: "Your recipes on Crafting",
   loot: "Loot picks that beat what you wear",
   verifyButton: "Verify with Battle.net",
-  openingBattlenet: "Opening Battle.net…",
   // said once when the player comes back from Battle.net
   verifiedPrefix: "Verified",
   character: "character",

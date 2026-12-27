@@ -2,10 +2,10 @@ import { cva } from "class-variance-authority";
 
 /*
  * A row whose action is under way: the spinner sits at its end, in the place of the icon that was there,
- * and the row is dimmed less than a disabled one.
+ * and the row is dimmed as a disabled one is.
  */
 const BUSY =
-  "cursor-default opacity-70 disabled:opacity-70 [&>.spinner]:ml-auto [&>svg:has(+.spinner)]:hidden";
+  "pointer-events-none cursor-default opacity-40 [&>.spinner]:ml-auto [&>svg:has(+.spinner)]:hidden";
 
 /**
  * Every row that can be pressed. `list` is a row of a list, a hairline under it; `menu` an action in a menu panel

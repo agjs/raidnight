@@ -30,12 +30,6 @@ export interface IButtonLook {
   variant?: ButtonVariant;
   size?: ButtonSize;
   wide?: boolean;
-  /**
-   * The button's action is under way: a spinner takes the place of its icon, the button says it is busy and takes
-   * no second press, and its width does not change. A button works this out for itself from what its press
-   * started (see `usePress`); pass `loading` only for what a press cannot see, such as leaving for another site.
-   */
-  loading?: boolean;
 }
 
 export type IButtonProps = ButtonAttributes &

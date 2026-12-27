@@ -3,7 +3,7 @@
  * `className` and no `style`; its parent places it. A text button (`link`, `subtle`, `tip`) takes the size of the
  * text round it. `LinkButton` is the same set of looks on a link: `to` for a page of the app, `href` for any other.
  * A button shows for itself that its action is under way (a spinner, `aria-busy`, no second press): `usePress`
- * follows what the press started, so a screen passes no pending flag. `loading` is for what a press cannot see.
+ * follows what the press started, so a screen passes no pending flag. A busy button looks and acts disabled.
  */
 import { Link } from "react-router-dom";
 
@@ -14,7 +14,6 @@ import { Spinner } from "@/components/ui/Spinner/index";
 import type { SpinnerSize } from "@/components/ui/Spinner/index";
 
 import { buttonVariants, navButtonVariants } from "./Button.constants";
-import { useHeldWidth } from "./Button.hooks";
 import type {
   ButtonSize,
   ButtonVariant,
@@ -65,25 +64,23 @@ export function Button({
   wide,
   on,
   colour,
-  loading = false,
   disabled = false,
   type = "button",
   onClick,
   children,
   ...rest
 }: IButtonProps) {
-  const press = usePress(onClick, loading);
-  const { held, onPress } = useHeldWidth(press.spinning, press.onPress);
+  const press = usePress(onClick);
 
   return (
     <button
       type={type}
       className={lookOf({ variant, size, wide }, { on, busy: press.spinning })}
-      style={colour === undefined ? held : { color: colour, ...held }}
+      style={colour === undefined ? undefined : { color: colour }}
       aria-pressed={on}
       aria-busy={press.spinning ? true : undefined}
       disabled={press.spinning || disabled}
-      onClick={onPress}
+      onClick={press.onPress}
       {...rest}
     >
       {press.spinning ? (
@@ -94,24 +91,21 @@ export function Button({
   );
 }
 
-/** A link that looks like a button. A `loading` one is being opened: it shows the spinner and takes no second click. */
+/** A link that looks like a button. While it is being opened it shows the spinner and takes no second click. */
 export function LinkButton({
   variant,
   size,
   wide,
-  loading = false,
   to,
   href,
   onClick,
   children,
   ...rest
 }: ILinkButtonProps) {
-  const press = usePress(onClick, loading);
-  const { held, onPress } = useHeldWidth(press.spinning, press.onPress);
+  const press = usePress(onClick);
   const shared = {
     className: lookOf({ variant, size, wide }, { busy: press.spinning }),
-    style: held,
-    onClick: onPress,
+    onClick: press.onPress,
     "aria-busy": press.spinning ? true : undefined,
     "aria-disabled": press.spinning ? true : undefined,
     ...rest

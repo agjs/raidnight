@@ -19,12 +19,11 @@ function idlePhase(): PressPhase {
 /**
  * For every control that is pressed. It runs the control's `onClick` and follows what that started (see
  * `createPress`), so no screen has to pass a pending flag down: a second press is ignored at once, and `spinning`
- * turns true if the press lasts. `loading` is for the few cases a press cannot see for itself.
+ * turns true if the press lasts.
  * Outside a query client (a test, a story) it follows only a promise the handler returns.
  */
 export function usePress<T extends HTMLElement>(
-  onClick: MouseEventHandler<T> | undefined,
-  loading = false
+  onClick: MouseEventHandler<T> | undefined
 ): IPress<T> {
   const client = useContext(QueryClientContext);
   const [store] = useState(() => createPress(browserPressDeps()));
@@ -45,5 +44,5 @@ export function usePress<T extends HTMLElement>(
     [client, onClick, store]
   );
 
-  return { spinning: loading || phase === "spinning", onPress };
+  return { spinning: phase === "spinning", onPress };
 }

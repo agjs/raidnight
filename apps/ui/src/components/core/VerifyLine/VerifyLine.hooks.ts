@@ -1,26 +1,16 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { useLeaving } from "@/lib/leaving/Leaving.hooks";
-
-import { SHELL_COPY } from "@/components/core/AppShell/AppShell.constants";
 import { battleNetLoginPath } from "@/components/core/AppShell/AppShell.utils";
 import type { IVerifyStart } from "@/components/core/VerifyLine/VerifyLine.types";
 import { verifyOutcomeMessage } from "@/components/core/VerifyLine/VerifyLine.utils";
 import { useToast } from "@/components/ui/Toast/index";
 
-/**
- * Sends the player to Battle.net to confirm their character, and back to the page they are on. The browser takes a
- * moment to leave, so the button says it is on its way and takes no second click.
- */
+/** Sends the player to Battle.net to confirm their character, and back to the page they are on. */
 export function useVerifyStart(): IVerifyStart {
-  const { leaving, leave } = useLeaving();
-
   return {
-    isOpening: leaving,
-    label: leaving ? SHELL_COPY.openingBattlenet : SHELL_COPY.verifyButton,
     start: () => {
-      leave(battleNetLoginPath(window.location.pathname));
+      window.location.href = battleNetLoginPath(window.location.pathname);
     }
   };
 }
