@@ -16,15 +16,15 @@ import type {
  * The raven at its left end fades in when the plaque is hovered or focused.
  */
 const PLAQUE =
-  "group relative -ml-2.5 inline-flex aspect-[1416/360] w-[372px] max-w-full items-center justify-center p-0 text-[18px] font-extrabold tracking-[-.01em] text-[#2a2114] no-underline [transition:transform_.12s,filter_.12s] before:absolute before:inset-0 before:bg-[url(/cta-plaque.jpg)] before:bg-[length:100%_100%] before:bg-center before:bg-no-repeat before:[clip-path:inset(11.5%_2.4%_11.5%_2.5%_round_999px)] before:[transition:filter_.15s] before:content-[''] after:pointer-events-none after:absolute after:inset-[11.5%_2.4%_11.5%_2.5%] after:rounded-[999px] after:shadow-[0_0_22px_rgba(224,168,74,.22)] after:[transition:box-shadow_.15s] after:content-[''] hover:before:[filter:brightness(1.06)] hover:after:shadow-[0_0_30px_rgba(224,168,74,.42)] focus-visible:rounded-[999px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass active:[transform:translateY(1px)]";
+  "group @container relative -ml-2.5 inline-flex aspect-[1416/360] w-[372px] max-w-full items-center justify-center p-0 text-[18px] font-extrabold tracking-[-.01em] text-[#2a2114] no-underline [transition:transform_.12s,filter_.12s] before:absolute before:inset-0 before:bg-[url(/cta-plaque.jpg)] before:bg-[length:100%_100%] before:bg-center before:bg-no-repeat before:[clip-path:inset(11.5%_2.4%_11.5%_2.5%_round_999px)] before:[transition:filter_.15s] before:content-[''] after:pointer-events-none after:absolute after:inset-[11.5%_2.4%_11.5%_2.5%] after:rounded-[999px] after:shadow-[0_0_22px_rgba(224,168,74,.22)] after:[transition:box-shadow_.15s] after:content-[''] hover:before:[filter:brightness(1.06)] hover:after:shadow-[0_0_30px_rgba(224,168,74,.42)] focus-visible:rounded-[999px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass active:[transform:translateY(1px)]";
 const PLAQUE_RAVEN =
   "absolute top-[16.7%] left-[2.97%] z-[1] h-[66.6%] w-[16.95%] [transform:scale(.97)] rounded-full bg-[url(/cta-raven-hover.jpg)] bg-cover bg-center opacity-0 [transition:opacity_.16s,transform_.16s] group-hover:[transform:scale(1)] group-hover:opacity-100 group-focus-visible:[transform:scale(1)] group-focus-visible:opacity-100";
 const PLAQUE_TEXT =
-  "absolute top-1/2 right-[3%] left-[21.4%] [transform:translateY(-50%)] text-center text-[21px] leading-none tracking-[-.015em] whitespace-nowrap";
+  "absolute top-1/2 right-[3%] left-[21.4%] [transform:translateY(-50%)] text-center text-[5.65cqw] leading-none tracking-[-.015em] whitespace-nowrap";
 
 // the second picture: long soft fades on all four sides, so no edge or corner reads as a box
 const CREED_ART =
-  "aspect-[4/3] w-full [transform:scale(1.22)] object-cover mix-blend-lighten [mask-image:linear-gradient(to_right,transparent_4%,#000_30%,#000_70%,transparent_96%),linear-gradient(to_bottom,transparent_4%,#000_30%,#000_70%,transparent_96%)] [mask-composite:intersect] [-webkit-mask-composite:source-in] max-[900px]:-order-1";
+  "aspect-[4/3] w-full [transform:scale(1.22)] max-[900px]:[transform:none] object-cover mix-blend-lighten [mask-image:linear-gradient(to_right,transparent_4%,#000_30%,#000_70%,transparent_96%),linear-gradient(to_bottom,transparent_4%,#000_30%,#000_70%,transparent_96%)] [mask-composite:intersect] [-webkit-mask-composite:source-in] max-[900px]:-order-1";
 
 function SignInPlaque({ view }: { view: ILandingView }) {
   if (view.directSignIn) {
@@ -88,12 +88,12 @@ function Landing() {
 
   return (
     <>
-      <section className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center gap-7 pt-[5vh] pb-14'>
+      <section className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center gap-7 pt-[5vh] pb-14 max-[900px]:grid-cols-[1fr] max-[900px]:gap-4 max-[900px]:pt-2 max-[900px]:pb-10'>
         <div>
           <div className='mb-3.5 text-[11px] font-extrabold tracking-[.18em] text-brass uppercase'>
             {LANDING_COPY.eyebrow}
           </div>
-          <h1 className='mt-0 mb-[22px] text-[50px] leading-[1.02] tracking-[-.05em]'>
+          <h1 className='mt-0 mb-[22px] text-[50px] leading-[1.02] tracking-[-.05em] max-[900px]:text-[38px]'>
             {LANDING_COPY.headlineFirst}
             <br />
             <span className='whitespace-nowrap text-brass max-[1100px]:whitespace-normal'>
