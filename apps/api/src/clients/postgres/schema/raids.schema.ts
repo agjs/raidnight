@@ -121,7 +121,10 @@ export const scheduledRaids = pgTable(
      */
     movedAt: timestamp("moved_at", { mode: "date", withTimezone: true }),
     settledAt: timestamp("settled_at", { mode: "date", withTimezone: true }),
-    // a line-up that settled critically short: when the leaders must have decided, and what they chose ("proceed")
+    /*
+     * Unused: nothing reads or writes these two. A raid is never cancelled for being short, so there is no
+     * deadline and no choice to store. The columns stay in the table so that no migration is needed.
+     */
     shortDeadline: timestamp("short_deadline", {
       mode: "date",
       withTimezone: true,

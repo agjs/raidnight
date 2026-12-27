@@ -57,8 +57,6 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
         confirmedAt: new Date(current),
         ...(moved ? { movedAt: new Date(current) } : {}),
         settledAt: null,
-        shortDeadline: null,
-        shortChoice: null,
       })
       .where(eq(schema.scheduledRaids.id, raid.id));
 

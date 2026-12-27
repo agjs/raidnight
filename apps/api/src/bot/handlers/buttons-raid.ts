@@ -1,5 +1,4 @@
 import { selfAttendance } from "../../api/attendance";
-import { proceedShort } from "../../api/lead";
 import { decideOffer } from "../../api/loot";
 import { setStanding } from "../../api/standing";
 import { type ICharacterRow } from "../../api/raids";
@@ -11,15 +10,15 @@ import { type IRaidInfo } from "../data/data.types";
 import { ApiErrors } from "../../lib/errors";
 import { attendanceSaved } from "../messages/raid-asks";
 import { LABEL, link, msg } from "../messages/shared";
-import { noCharacter, notLeader } from "../messages/notes";
+import { noCharacter } from "../messages/notes";
 import { replacementPassed, replacementTaken } from "../messages/spots";
-import { LEADER_ROLES, OUT_OF_DATE } from "./buttons.constants";
+import { OUT_OF_DATE } from "./buttons.constants";
 import { type ButtonHandler, type IButtonCall } from "./button.types";
 import { update } from "./reply";
 
 /*
- * Buttons on a raid: the player's answer to it, the leader's go-ahead for a short line-up, a spot offer,
- * and attendance after the raid.
+ * Buttons on a raid: the player's answer to it, a spot offer, attendance after the raid, and the go-ahead
+ * button on a short line-up's notice, which no new notice carries.
  */
 
 const RAID_GONE = "that raid is gone";
@@ -91,16 +90,14 @@ export const handleStanding: ButtonHandler = async (call) => {
   );
 };
 
-// A leader's go-ahead for a line-up that settled short. Anyone else gets the leaders-only reply.
-export const handleShortGoAhead: ButtonHandler = async ({
-  player,
-  deps,
-  first,
-  second,
-}) => {
+/*
+ * "Go ahead anyway": a button no new notice carries, on messages already in leaders' Discord. A short raid stays
+ * on by itself, so there is nothing to choose: the message says so and nothing is changed.
+ */
+export const handleShortGoAhead: ButtonHandler = async ({ deps, first }) => {
   const raidId = uuidArg(first);
 
-  if (raidId === null || second !== "go") {
+  if (raidId === null) {
     throw ApiErrors.conflict(OUT_OF_DATE);
   }
 
@@ -110,19 +107,10 @@ export const handleShortGoAhead: ButtonHandler = async ({
     throw ApiErrors.conflict(RAID_GONE);
   }
 
-  const role = inCommunity(player, info.raid.communityId).role;
-
-  if (!LEADER_ROLES.includes(role)) {
-    return update(notLeader());
-  }
-
-  await proceedShort(info.raid);
-
   return update(
-    msg(
-      `**${info.name}** goes ahead short. Nobody is released; open places stay on offer.`,
-      [link(siteLinks.raid(deps.site, raidId), LABEL.openRaid)]
-    )
+    msg(`**${info.name}** stays on unless a leader cancels it.`, [
+      link(siteLinks.raid(deps.site, raidId), LABEL.openRaid),
+    ])
   );
 };
 

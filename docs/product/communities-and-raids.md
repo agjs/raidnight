@@ -28,12 +28,16 @@ How the app decides who belongs where, and what a leader can change. The look an
 ## Raids
 
 - Leaders start a raid from Lead: pick the raid and length; the times are proposed.
-- A leader of that raid or an admin can cancel it before it starts. Soft reserves and holds are freed, each signed-in or
-  rostered player gets one notice, and the decision records who cancelled. Cancelled raids are hidden from the
-  calendar, the raid lists and the bot.
+- A leader of that raid or an admin can cancel it before it starts. Its soft reserves and holds stop counting and are
+  kept with the cancel, each signed-in or rostered player gets one notice, and the decision records who cancelled.
+  Cancelled raids are hidden from the calendar, the raid lists and the bot.
 - A cancelled raid can be restored by its leader or an admin until it starts (Lead → Start time → Cancelled, for the
-  next 14 days). It returns to the status it had, and each player who was told gets one notice that it is back on. Freed
-  reserves and holds are not brought back: players pick their reserves again.
+  next 14 days). It returns to the status it had, with its answers and line-up, and each player who was told gets one
+  notice that it is back on. The kept soft reserves and holds come back, except those no longer valid: the player left
+  the community, the item no longer drops there, the item is held, or the picks are over the raid's limit (the earliest
+  are kept). A raid cancelled before reserves were kept has none to bring back.
+- A raid is never cancelled by the planner. When a line-up settles critically short, the leaders are told once; the
+  raid stays on unless a leader cancels it.
 
 ## Line-up groups
 

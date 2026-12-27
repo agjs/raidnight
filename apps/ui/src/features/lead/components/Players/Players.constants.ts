@@ -18,9 +18,5 @@ export const COPY = {
   offSpec: " · off-spec ",
   headPlayer: "Player",
   headPlays: "Plays",
-  headGear: "Gear",
-  headAttended: "Attended",
-  headNoShows: "No-shows",
-  headBenched: "Benched",
   headStanding: "Standing"
 } as const;

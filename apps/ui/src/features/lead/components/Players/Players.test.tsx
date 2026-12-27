@@ -24,7 +24,6 @@ const ROW: IPlayersRowView = {
   avatarUrl: null,
   playsText: "Fury Warrior",
   roleLine: "Melee",
-  gearText: "5,200",
   record: null,
   onOpen: () => undefined
 };
@@ -56,7 +55,6 @@ describe("PlayersView", () => {
     expect(html).toMatch(/Players <span[^>]*>1<\/span>/);
     expect(html).toContain("Brakk");
     expect(html).toContain("Fury Warrior");
-    expect(html).toContain("5,200");
   });
 
   test("shows the search and filters only when the view asks for them", () => {
@@ -80,9 +78,6 @@ describe("PlayersView", () => {
 
   test("adds the record columns for leaders, with the pin and the standing", () => {
     const record: IPlayersRowView["record"] = {
-      attendance: { attended: 9, of: 12 },
-      noShows: 1,
-      benched: 2,
       standing: "Core",
       tone: "g",
       pinText: "pinned in"
@@ -93,28 +88,10 @@ describe("PlayersView", () => {
       rows: [{ ...ROW, record }]
     });
 
-    expect(html).toMatch(/9 <span[^>]*>\/ 12<\/span>/);
-    expect(html).toContain("Attended");
+    expect(html).toContain("Standing");
+    expect(html).not.toContain("Attended");
     expect(html).toContain("pinned in");
     expect(html).toContain("Core");
-  });
-
-  test("shows a dash for attendance when nothing was counted yet", () => {
-    const record: IPlayersRowView["record"] = {
-      attendance: null,
-      noShows: 0,
-      benched: 0,
-      standing: "New",
-      tone: "n",
-      pinText: null
-    };
-    const html = renderPlayers({
-      ...BASE,
-      lead: true,
-      rows: [{ ...ROW, record }]
-    });
-
-    expect(html).toContain("–</td>");
   });
 });
 

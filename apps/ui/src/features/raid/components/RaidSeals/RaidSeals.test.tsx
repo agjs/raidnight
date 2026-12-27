@@ -34,9 +34,7 @@ const plan: IRaidPlan = {
     canReopen: false,
     shortage: {
       level: "critical",
-      summary: "no healer",
-      decideBy: null,
-      proceeding: false
+      summary: "no healer"
     },
     leaderName: "Lead",
     guideUrl: null,

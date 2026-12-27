@@ -5,6 +5,7 @@ import { SKIP_REASON } from "./compose.constants";
 import { raidInfoOf, skip } from "./compose.utils";
 import { nonEmptyText } from "../core/text";
 import { raidCard } from "./raid-card";
+import { CANCEL_KEEPS, RESTORE_BACK, RESTORE_NONE } from "../../api/raids";
 
 /*
  * The player's card for a raid, and the notices that replace it when the raid is cancelled or restored.
@@ -72,7 +73,7 @@ export async function composeRaidChange({
   const why = nonEmptyText(row.payload.why);
 
   return {
-    message: msg(changeText(back, at, by, why), [
+    message: msg(changeText(row, at, by, why), [
       link(
         back ? siteLinks.raid(site, info.raid.id) : siteLinks.yourPage(site),
         back ? "Open the raid" : "Open my page"
@@ -81,19 +82,27 @@ export async function composeRaidChange({
   };
 }
 
+/*
+ * The words follow what happened to the player's soft reserves and holds, as the notice's payload marks it. A
+ * notice without the mark (or with a reason, which no new notice has) claims nothing about them.
+ */
 function changeText(
-  back: boolean,
+  row: IComposeContext["row"],
   at: string,
   by: string,
   why: string | null
 ): string {
-  if (back) {
-    return `${at} is back on, restored by ${by}.\nYour soft reserves and holds were not brought back: pick your reserves again.`;
+  if (row.kind === "raid-restored") {
+    return `${at} is back on, restored by ${by}.\n${row.payload.back === true ? RESTORE_BACK : RESTORE_NONE}`;
   }
 
   if (why !== null) {
-    return `${at} is called off: ${why}.\nYou are free then; your soft reserves and holds for it are released.`;
+    return `${at} is called off: ${why}.\nYou are free then.`;
   }
 
-  return `${at} was cancelled by ${by}.\nYour soft reserves and holds for it are released.`;
+  if (row.payload.kept !== true) {
+    return `${at} was cancelled by ${by}.`;
+  }
+
+  return `${at} was cancelled by ${by}.\n${CANCEL_KEEPS}`;
 }

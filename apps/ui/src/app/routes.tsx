@@ -38,7 +38,11 @@ function communityRoutes(slug: string): RouteObject[] {
       children: [
         {
           element: <BareShell />,
-          children: [{ path: "/welcome", element: <Setup /> }]
+          children: [
+            { path: "/welcome", element: <Setup /> },
+            // setup on the way to a raid: a raid link opened before the player had a character
+            { path: "/welcome/raid/:raidId", element: <Setup /> }
+          ]
         },
         {
           element: <Shell />,

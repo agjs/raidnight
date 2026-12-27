@@ -1,6 +1,5 @@
 import type { IPlayerProfile } from "@/lib/character/Character.types";
 import type { IMember } from "@/lib/community/Community.types";
-import { formatInt } from "@/lib/format/format";
 import type { ISpec } from "@/lib/game/Game.types";
 import { ROLE_NAME, roleOfSpec } from "@/lib/game/specs";
 
@@ -108,22 +107,6 @@ export function filterLabel(filter: TStandingFilter): string {
   return filter;
 }
 
-// The gear score the game's addons show; a dash until every worn item's level is known.
-export function gearTextOf(
-  gear: number | undefined,
-  score: number | null | undefined
-): string {
-  if (gear !== undefined && gear !== 0) {
-    return formatInt(gear);
-  }
-
-  if (score !== undefined && score !== null && score !== 0) {
-    return formatInt(score);
-  }
-
-  return COPY.none;
-}
-
 export function roleLineOf(roleName: string, secondName: string): string {
   if (secondName !== "") {
     return `${roleName}${COPY.offSpec}${secondName}`;
@@ -161,13 +144,7 @@ export function pinTextOf(pin: IMember["pin"]): string | null {
 }
 
 export function recordOf(member: IMember): IPlayersRecordView {
-  const attendance =
-    member.of === 0 ? null : { attended: member.attended, of: member.of };
-
   return {
-    attendance,
-    noShows: member.noShows,
-    benched: member.benched,
     standing: member.standing,
     tone: toneOf(member),
     pinText: pinTextOf(member.pin)
@@ -211,7 +188,6 @@ export function toRowView(
     avatarUrl: avatarUrlOf(player.game?.avatarUrl),
     playsText: playsTextOf(entry.specName, player.cls),
     roleLine: roleLineOf(entry.roleName, entry.secondName),
-    gearText: gearTextOf(member?.gear, player.game?.score),
     record: member === undefined ? null : recordOf(member),
     onOpen
   };

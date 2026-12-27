@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 
 import { communityPath, slugOfPath } from "@/lib/community/community";
-import { entryRedirect, outerRedirect } from "@/lib/raid/entry";
+import {
+  entryRedirect,
+  outerRedirect,
+  raidIdOf,
+  raidIdOfPath,
+  raidOr
+} from "@/lib/raid/entry";
 import type { ISession } from "@/lib/session/Session.types";
 
 const base = {
@@ -49,4 +55,36 @@ test("a community is read from the address", () => {
   expect(slugOfPath("/communities/the-late-shift")).toBeNull();
   expect(slugOfPath("/")).toBeNull();
   expect(communityPath("owls", "/me")).toBe("/c/owls/me");
+});
+
+const RAID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+
+test("only a raid id counts as a raid", () => {
+  expect(raidIdOf(RAID)).toBe(RAID);
+  expect(raidIdOf(RAID.toUpperCase())).toBe(RAID);
+  expect(raidIdOf("12")).toBeNull();
+  expect(raidIdOf("https://evil.example")).toBeNull();
+  expect(raidIdOf(`${RAID}/../../x`)).toBeNull();
+  expect(raidIdOf(null)).toBeNull();
+  expect(raidIdOfPath(`/raid/${RAID}/loot`)).toBe(RAID);
+  expect(raidIdOfPath(`/me/${RAID}`)).toBeNull();
+  expect(raidOr(RAID, "/calendar")).toBe(`/raid/${RAID}`);
+  expect(raidOr(null, "/calendar")).toBe("/calendar");
+});
+
+test("a signed-out visitor on a raid link keeps the raid to the start page, and signing in returns to it", () => {
+  expect(outerRedirect(out, `/raid/${RAID}`)).toBe(`/?raid=${RAID}`);
+  expect(outerRedirect(out, `/raid/${RAID}/loot`)).toBe(`/?raid=${RAID}`);
+  expect(outerRedirect(out, "/raid/not-a-raid")).toBe("/");
+  expect(outerRedirect(inDone, "/signin", RAID)).toBe(`/raid/${RAID}`);
+  expect(outerRedirect(out, "/signin", RAID)).toBeNull();
+});
+
+test("a raid link keeps its raid through setup", () => {
+  expect(entryRedirect(inNew, `/raid/${RAID}`)).toBe(`/welcome/raid/${RAID}`);
+  expect(entryRedirect(inNew, `/raid/${RAID}/loot`)).toBe(
+    `/welcome/raid/${RAID}`
+  );
+  expect(entryRedirect(inNew, `/welcome/raid/${RAID}`)).toBeNull();
+  expect(entryRedirect(inNew, "/raid/not-a-raid")).toBe("/welcome");
 });

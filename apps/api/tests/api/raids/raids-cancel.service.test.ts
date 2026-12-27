@@ -12,6 +12,7 @@ import {
   gt,
   inArray,
 } from "../../helpers/db";
+import { raidItems } from "../../../src/api/raids";
 import { app } from "../../../src/config/app";
 import { requireAt } from "../../../src/lib/collections/require";
 import { must } from "../../helpers/must";
@@ -152,6 +153,91 @@ async function outboxOfKind(kind: string) {
   return db().select().from(schema.outbox).where(eq(schema.outbox.kind, kind));
 }
 
+const RESTORED = "raid-restored";
+
+const reservesOfRaid = (id: string) =>
+  db()
+    .select({
+      characterId: schema.softReserves.characterId,
+      itemId: schema.softReserves.itemId,
+      createdAt: schema.softReserves.createdAt,
+    })
+    .from(schema.softReserves)
+    .where(eq(schema.softReserves.raidId, id))
+    .orderBy(schema.softReserves.createdAt);
+
+const holdsOfRaid = (id: string) =>
+  db()
+    .select({
+      itemId: schema.itemHolds.itemId,
+      characterId: schema.itemHolds.characterId,
+      reason: schema.itemHolds.reason,
+      setByUserId: schema.itemHolds.setByUserId,
+      createdAt: schema.itemHolds.createdAt,
+    })
+    .from(schema.itemHolds)
+    .where(eq(schema.itemHolds.raidId, id));
+
+// Two soft reserves for one player and a hold for another, made a while ago, on a raid that has none.
+async function giveReservesAndHold(raid: { id: string; raidKey: string }) {
+  await db()
+    .delete(schema.softReserves)
+    .where(eq(schema.softReserves.raidId, raid.id));
+  await db()
+    .delete(schema.itemHolds)
+    .where(eq(schema.itemHolds.raidId, raid.id));
+  const quillUser = must(await userRow("Quill"), "Quill");
+  const brakkUser = must(await userRow("Brakk"), "Brakk");
+
+  const charOf = async (userId: string) => {
+    const [char] = await db()
+      .select()
+      .from(schema.characters)
+      .where(eq(schema.characters.userId, userId));
+
+    return must(char, "a character");
+  };
+
+  const picker = await charOf(quillUser.id);
+  const holder = await charOf(brakkUser.id);
+  const items = await raidItems(raid.raidKey);
+  const [first, second, third] = items;
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+
+  await db()
+    .insert(schema.softReserves)
+    .values([
+      {
+        raidId: raid.id,
+        characterId: picker.id,
+        itemId: must(first, "an item").id,
+        createdAt: new Date(dayAgo),
+      },
+      {
+        raidId: raid.id,
+        characterId: picker.id,
+        itemId: must(second, "a second item").id,
+        createdAt: new Date(dayAgo + 60_000),
+      },
+    ]);
+  await db()
+    .insert(schema.itemHolds)
+    .values({
+      raidId: raid.id,
+      itemId: must(third, "a third item").id,
+      characterId: holder.id,
+      reason: "set bonus",
+      setByUserId: brakkUser.id,
+      createdAt: new Date(dayAgo),
+    });
+
+  return {
+    userId: quillUser.id,
+    reserves: await reservesOfRaid(raid.id),
+    holds: await holdsOfRaid(raid.id),
+  };
+}
+
 let brakk: string;
 let quill: string;
 let oxhide: string;
@@ -182,8 +268,9 @@ beforeAll(async () => {
 });
 
 describe("restoring a cancelled raid", () => {
-  test("cancel, then restore: the status comes back, the told get one notice, reserves are not brought back", async () => {
+  test("cancel, then restore: the status comes back, the told get one notice, reserves and holds are back", async () => {
     const before = await raidStatusRow(raidId);
+    const had = await giveReservesAndHold(before);
     const told = objectOf(
       await call(
         "GET",
@@ -205,8 +292,16 @@ describe("restoring a cancelled raid", () => {
 
     expect(row.status).toBe("cancelled");
     expect(row.statusBeforeCancel).toBe(before.status);
+    // while it is cancelled nothing counts or shows them: the rows are out of their tables
+    expect(await reservesOfRaid(raidId)).toEqual([]);
+    expect(await holdsOfRaid(raidId)).toEqual([]);
+    const cancelNotices = await outboxOfKind("raid-cancelled");
 
-    const noticesBefore = await countOutbox("raid-restored");
+    expect(textOf(must(cancelNotices.at(-1), "last notice"), "text")).toContain(
+      "Your soft reserves and holds are kept in case it is restored."
+    );
+
+    const noticesBefore = await countOutbox(RESTORED);
     const restoredRes = await call(
       "POST",
       `/api/lead/raids/${encodeURIComponent(raidId)}/restore`,
@@ -219,7 +314,7 @@ describe("restoring a cancelled raid", () => {
     expect(restored.status).toBe(before.status);
     expect(restored.told).toBe(toldCount);
     expect(numberField(told, "told")).toBe(toldCount);
-    expect(await countOutbox("raid-restored")).toBe(noticesBefore + toldCount);
+    expect(await countOutbox(RESTORED)).toBe(noticesBefore + toldCount);
     const after = await raidStatusRow(raidId);
 
     expect(after.status).toBe(before.status);
@@ -231,7 +326,7 @@ describe("restoring a cancelled raid", () => {
       .where(
         and(
           eq(schema.decisions.raidId, raidId),
-          eq(schema.decisions.kind, "raid-restored")
+          eq(schema.decisions.kind, RESTORED)
         )
       );
 
@@ -239,11 +334,99 @@ describe("restoring a cancelled raid", () => {
     expect(
       textOf(must(decisions[0], "decisions[0]").record, "title")
     ).toContain("restored by Brakk");
-    const notices = await outboxOfKind("raid-restored");
-
-    expect(textOf(must(notices.at(-1), "last notice"), "text")).toContain(
-      "pick your reserves again"
+    // every reserve and the hold are back as they were, with the time they were first made
+    expect(await reservesOfRaid(raidId)).toEqual(had.reserves);
+    expect(await holdsOfRaid(raidId)).toEqual(had.holds);
+    const notices = await outboxOfKind(RESTORED);
+    const mine = must(
+      notices.find(
+        (notice) => notice.raidId === raidId && notice.userId === had.userId
+      ),
+      "the notice of a player with reserves"
     );
+
+    expect(mine.text).toContain("Your soft reserves and holds are back.");
+    expect(mine.payload).toMatchObject({ back: true });
+    // a second cancel keeps them again, from the tables as they stand then
+    await call("POST", `/api/lead/raids/${encodeURIComponent(raidId)}/cancel`, {
+      token: brakk,
+    });
+    await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(raidId)}/restore`,
+      { token: brakk }
+    );
+    expect(await reservesOfRaid(raidId)).toEqual(had.reserves);
+    expect(await holdsOfRaid(raidId)).toEqual(had.holds);
+  });
+
+  test("what is no longer valid is dropped at the restore: a lower limit keeps the earliest picks", async () => {
+    const had = await reservesOfRaid(raidId);
+
+    expect(had.length).toBe(2);
+    await call("POST", `/api/lead/raids/${encodeURIComponent(raidId)}/cancel`, {
+      token: brakk,
+    });
+    await db()
+      .update(schema.scheduledRaids)
+      .set({ reserveLimit: 1 })
+      .where(eq(schema.scheduledRaids.id, raidId));
+    await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(raidId)}/restore`,
+      { token: brakk }
+    );
+    expect(await reservesOfRaid(raidId)).toEqual(had.slice(0, 1));
+  });
+
+  test("a raid cancelled before reserves were kept is restored with nothing to bring back, and says so", async () => {
+    await db()
+      .delete(schema.softReserves)
+      .where(eq(schema.softReserves.raidId, raidId));
+    await db()
+      .delete(schema.itemHolds)
+      .where(eq(schema.itemHolds.raidId, raidId));
+    await call("POST", `/api/lead/raids/${encodeURIComponent(raidId)}/cancel`, {
+      token: brakk,
+    });
+    // as an older cancel wrote its record: who was told, and nothing kept
+    const [cancel] = await db()
+      .select()
+      .from(schema.decisions)
+      .where(
+        and(
+          eq(schema.decisions.raidId, raidId),
+          eq(schema.decisions.kind, "raid-cancelled")
+        )
+      )
+      .orderBy(desc(schema.decisions.id))
+      .limit(1);
+    const old = must(cancel, "the cancel decision");
+
+    await db()
+      .update(schema.decisions)
+      .set({ record: { title: "cancelled", told: 0 } })
+      .where(eq(schema.decisions.id, old.id));
+    const before = await countOutbox(RESTORED);
+    const restored = await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(raidId)}/restore`,
+      { token: brakk }
+    );
+
+    expect(restored.status).toBe(200);
+    expect(await reservesOfRaid(raidId)).toEqual([]);
+    expect(await holdsOfRaid(raidId)).toEqual([]);
+    const notices = await outboxOfKind(RESTORED);
+    const fresh = notices.slice(before);
+
+    expect(fresh.length).toBeGreaterThan(0);
+
+    for (const notice of fresh) {
+      expect(notice.text).toContain("You have no soft reserves for it.");
+      expect(notice.text).not.toContain("are back");
+      expect(notice.payload).toMatchObject({ back: false });
+    }
   });
 
   test("a raid that is not cancelled cannot be restored; a member cannot restore", async () => {

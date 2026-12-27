@@ -1,6 +1,7 @@
 export const JOIN_COPY = {
   invitation: "Invitation",
   youAreInvited: "You are invited",
+  youAreInvitedToRaid: "You are invited to a raid",
   expired: "This link has expired",
   noLongerWorks: "This link no longer works",
   askLeader: "Ask a leader of the community for the current one.",

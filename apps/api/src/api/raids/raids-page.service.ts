@@ -9,7 +9,7 @@ import {
   type PlanRow,
   type RaidRow,
 } from "./raids-detail.types";
-import { bossViews, hasText } from "./raids-detail.utils";
+import { bossViews } from "./raids-detail.utils";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { reservesLocked } from "../../lib/reserves/reserves";
@@ -27,10 +27,6 @@ async function shortageView(raid: RaidRow) {
   return {
     level: shortage.level,
     summary: shortage.summary,
-    decideBy: hasText(raid.shortChoice)
-      ? null
-      : (raid.shortDeadline?.toISOString() ?? null),
-    proceeding: raid.shortChoice === "proceed",
   };
 }
 
@@ -117,7 +113,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       // the line-up is provisional until it settles: by itself a day before the start, or earlier by a leader
       settledAt: raid.settledAt ? raid.settledAt.toISOString() : null,
       canReopen: canReopen(raid),
-      // open places, once the line-up is settled: shown to everyone, and put to the leaders when critical
+      // open places, once the line-up is settled: shown to everyone, and the leaders are told when critical
       shortage:
         raid.settledAt && raid.status === "confirmed"
           ? await shortageView(raid)

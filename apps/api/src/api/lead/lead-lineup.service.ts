@@ -1,7 +1,6 @@
 import { raidById } from "../raids";
 import { type Member } from "../../middleware/viewer.types";
 import { endRaid, reopenLineup, settleRaid } from "./lead-settle.service";
-import { proceedShort } from "./lead-shortage.service";
 import { ApiErrors } from "../../lib/errors";
 
 export async function endLeadRaid(actor: Member, raidId: string) {
@@ -30,14 +29,6 @@ export async function reopenLeadLineup(actor: Member, raidId: string) {
   const raid = await raidById(raidId, actor);
 
   await reopenLineup(raid, actor.id);
-
-  return { ok: true };
-}
-
-export async function proceedShortLead(actor: Member, raidId: string) {
-  const raid = await raidById(raidId, actor);
-
-  await proceedShort(raid);
 
   return { ok: true };
 }

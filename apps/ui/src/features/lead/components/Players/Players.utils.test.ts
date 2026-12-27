@@ -9,7 +9,6 @@ import {
   avatarUrlOf,
   buildEntries,
   filterLabel,
-  gearTextOf,
   matchesFilter,
   matchesSearch,
   pinTextOf,
@@ -164,14 +163,8 @@ describe("toneOf and pinTextOf", () => {
 });
 
 describe("recordOf", () => {
-  test("has no attendance before any raid", () => {
-    expect(recordOf(member)).toMatchObject({
-      attendance: { attended: 3, of: 4 },
-      noShows: 1,
-      benched: 2,
-      tone: "g"
-    });
-    expect(recordOf({ ...member, of: 0 }).attendance).toBeNull();
+  test("carries the standing and its tone", () => {
+    expect(recordOf(member)).toMatchObject({ tone: "g" });
   });
 });
 
@@ -191,24 +184,13 @@ describe("toRowView", () => {
     const [bare, recorded] = entries.map((entry) => toRowView(entry, onOpen));
 
     expect(bare?.record).toBeNull();
-    expect(bare?.gearText).toBe(COPY.none);
     expect(recorded).toMatchObject({
       key: "m",
       playsText: "Fire Mage",
       roleLine: "Ranged",
-      gearText: "1,234",
       verified: false,
       avatarUrl: null
     });
     expect(recorded?.onOpen).toBe(onOpen);
-  });
-});
-
-describe("gearTextOf", () => {
-  test("prefers gear, then score, then a dash", () => {
-    expect(gearTextOf(1234, 9)).toBe("1,234");
-    expect(gearTextOf(0, 2000)).toBe("2,000");
-    expect(gearTextOf(undefined, null)).toBe(COPY.none);
-    expect(gearTextOf(0, 0)).toBe(COPY.none);
   });
 });

@@ -182,6 +182,20 @@ export async function leadersOf(
 
 /** The raid a link points at, for a person in its community. */
 export async function raidWhere(userId: string, raidId: string) {
+  const slug = await slugOfRaidFor(userId, raidId);
+
+  if (slug === null) {
+    throw ApiErrors.notFound("no such raid");
+  }
+
+  return { slug };
+}
+
+/** The community a raid is in, for a member of that community; null for anyone else and for a raid that is not there. */
+export async function slugOfRaidFor(
+  userId: string,
+  raidId: string
+): Promise<string | null> {
   const [row] = await db()
     .select({ slug: schema.communities.slug })
     .from(schema.scheduledRaids)
@@ -199,11 +213,7 @@ export async function raidWhere(userId: string, raidId: string) {
     )
     .where(eq(schema.scheduledRaids.id, raidId));
 
-  if (!row) {
-    throw ApiErrors.notFound("no such raid");
-  }
-
-  return row;
+  return row?.slug ?? null;
 }
 
 /** An admin saves the community's rules. The text is checked first. */

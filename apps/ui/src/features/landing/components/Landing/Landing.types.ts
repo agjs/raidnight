@@ -18,6 +18,8 @@ export interface ICreedItemView {
 export interface ILandingView {
   directSignIn: boolean;
   discordUrl: string;
+  /** The sign-in page, with the raid the visitor came for when a raid link sent them here. */
+  signInPath: string;
   steps: ILandingStepView[];
   creed: ICreedItemView[];
 }

@@ -1,5 +1,6 @@
 export const COPY = {
   back: "Back",
   next: "Continue",
-  finish: "Open my calendar"
+  finish: "Open my calendar",
+  finishRaid: "Open the raid"
 } as const;

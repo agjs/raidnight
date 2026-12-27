@@ -4,7 +4,6 @@ import { Suspense, lazy } from "react";
 import { Button } from "@/components/ui/Button/index";
 import { Empty } from "@/components/ui/Empty/index";
 import { Icon } from "@/components/ui/Icon/index";
-import { SectionTitle } from "@/components/ui/SectionTitle/index";
 import { Toolbar, ToolbarTools } from "@/components/ui/Toolbar/index";
 
 import { COPY } from "@/features/lead/components/Rules/Rules.constants";
@@ -20,8 +19,8 @@ const RulesEditor = lazy(
   () => import("@/features/lead/components/RulesEditor/RulesEditor")
 );
 
-// .rules-when: the date of the last change, beside the heading
-const RULES_WHEN = "ml-3.5 text-[13px] font-medium tracking-normal text-dim";
+// the date of the last change; the page heading above already says "Rules"
+const RULES_WHEN = "text-[13px] font-medium text-dim";
 
 function RulesEditorActions({
   isSaveDisabled,
@@ -91,12 +90,9 @@ export function RulesPageView({ view }: IRulesViewProps) {
   return (
     <>
       <Toolbar>
-        <SectionTitle flush>
-          {COPY.title}
-          {view.changedText !== null && (
-            <small className={RULES_WHEN}>{view.changedText}</small>
-          )}
-        </SectionTitle>
+        {view.changedText !== null && (
+          <small className={RULES_WHEN}>{view.changedText}</small>
+        )}
         {view.isAdmin && (
           <ToolbarTools>
             {view.showEdit && (

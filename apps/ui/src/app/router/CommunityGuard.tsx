@@ -1,13 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
-import { entryRedirect } from "@/lib/raid/entry";
+import { entryRedirect, raidIdOfPath, withRaid } from "@/lib/raid/entry";
 import { useSession } from "@/lib/session/Session.queries";
 
 import { Leave } from "@/app/router/Leave";
 import { isRedirectTarget } from "@/app/router/routes.utils";
 
 /**
- * Inside a community: signed-out visitors go to the start page, people who are not members see the community's
+ * Inside a community: signed-out visitors go to the start page (keeping the raid they opened), people who are not members see the community's
  * public page, and a member without a character makes one first.
  */
 export function CommunityGuard({ slug }: { slug: string }) {
@@ -19,7 +19,8 @@ export function CommunityGuard({ slug }: { slug: string }) {
   }
 
   if (!session.signedIn) {
-    return <Leave to='/' />;
+    // a raid link keeps its raid, so signing in returns to it
+    return <Leave to={withRaid("/", raidIdOfPath(pathname))} />;
   }
 
   if (!session.community) {

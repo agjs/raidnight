@@ -24,12 +24,10 @@ export interface IRaidInfo {
   settles: { date: string; time: string } | null;
   /** A leader can still undo an early settlement: the automatic settle time is ahead. */
   canReopen: boolean;
-  /** Open places in a settled line-up. Critical ones wait for a leader's choice until `decideBy` (the viewer's time). */
+  /** Open places in a settled line-up. It is only shown: a short raid stays on unless a leader cancels it. */
   shortage: {
     level: "playable" | "critical";
     summary: string;
-    decideBy: { date: string; time: string } | null;
-    proceeding: boolean;
   } | null;
   leaderName: string;
   guideUrl: string | null;

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { endRaid, settleRaid, SETTLE_HOURS, shortDeadline } from "../api/lead";
+import { endRaid, settleRaid, SETTLE_HOURS } from "../api/lead";
 import { offerCheck } from "../api/loot";
 import { announceReservesFinal, raidById } from "../api/raids";
 import { finishDrop } from "../api/standing";
@@ -81,10 +81,12 @@ export async function finishCharacterDrop(
   await finishDrop(uuidOf(payload.raidId), uuidOf(payload.characterId));
 }
 
-export async function closeShortRaid(
-  payload: Record<string, unknown>
-): Promise<void> {
-  await shortDeadline(uuidOf(payload.raidId));
+/*
+ * A raid is never cancelled for being short, so a "short-deadline" job does nothing. Nothing books this kind; the
+ * handler exists so that a job of it already in the queue finishes instead of failing, without touching its raid.
+ */
+export function retireShortDeadline(): Promise<void> {
+  return Promise.resolve();
 }
 
 export async function checkOffer(

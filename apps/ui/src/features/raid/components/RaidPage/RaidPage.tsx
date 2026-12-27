@@ -55,6 +55,7 @@ export function RaidPage() {
             raidId={view.raidId}
             canOrganize={view.can.plan}
             onOpenAddon={view.onOpenAddon}
+            onCopyInvite={view.onCopyInvite}
           />
         )}
       </div>

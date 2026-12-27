@@ -1,3 +1,7 @@
+import { communityPath } from "@/lib/community/community";
+import { raidOr } from "@/lib/raid/entry";
+
+import type { IInviteCheck } from "@/features/auth/Auth.types";
 import {
   JOIN_COPY,
   JOIN_ICONS
@@ -82,4 +86,50 @@ export function communityNameOf(name: string | undefined): string {
   }
 
   return name;
+}
+
+/** The line over the heading: a raid invite says there is a raid behind it. Nothing of the raid itself is shown. */
+export function invitationCap(raidId: string | null): string {
+  if (raidId === null) {
+    return JOIN_COPY.youAreInvited;
+  }
+
+  return JOIN_COPY.youAreInvitedToRaid;
+}
+
+/**
+ * Where joining ends: the raid of a raid invite when it is a raid of the community just joined, and otherwise
+ * the community's own start. `raidHome` is the community the server says the raid is in, or null.
+ */
+export function joinLanding(
+  slug: string,
+  raidId: string | null,
+  raidHome: string | null
+): string {
+  if (raidId === null || raidHome !== slug) {
+    return communityPath(slug);
+  }
+
+  return communityPath(slug, raidOr(raidId, "/calendar"));
+}
+
+/**
+ * A raid invite opened by a player who is already in the raid's community goes straight to the raid: null when
+ * it does not. A link whose code no longer works still opens the raid for them, as the plain raid link would;
+ * a working code for another community than the raid's does not.
+ */
+export function memberRaidPath(
+  raidId: string | null,
+  raidHome: string | null | undefined,
+  invite: IInviteCheck | undefined
+): string | null {
+  if (raidId === null || raidHome === null || raidHome === undefined) {
+    return null;
+  }
+
+  if (invite?.valid === true && invite.community?.slug !== raidHome) {
+    return null;
+  }
+
+  return joinLanding(raidHome, raidId, raidHome);
 }

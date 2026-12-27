@@ -1272,22 +1272,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/lead/raids/{id}/proceed-short": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["postApiLeadRaidsByIdProceed-short"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/lead/raids/{id}/readiness": {
         parameters: {
             query?: never;
@@ -1945,6 +1929,7 @@ export interface operations {
             query?: {
                 tz?: string;
                 invite?: string;
+                raid?: string;
             };
             header?: never;
             path?: never;
@@ -3815,8 +3800,6 @@ export interface operations {
                             shortage: {
                                 level: "playable" | "critical";
                                 summary: string;
-                                decideBy: string | null;
-                                proceeding: boolean;
                             } | null;
                             reservesLocked: boolean;
                             reservesLockOverride: string | null;
@@ -3937,8 +3920,6 @@ export interface operations {
                             shortage: {
                                 level: "playable" | "critical";
                                 summary: string;
-                                decideBy: string | null;
-                                proceeding: boolean;
                             } | null;
                             reservesLocked: boolean;
                             reservesLockOverride: string | null;
@@ -4059,8 +4040,6 @@ export interface operations {
                             shortage: {
                                 level: "playable" | "critical";
                                 summary: string;
-                                decideBy: string | null;
-                                proceeding: boolean;
                             } | null;
                             reservesLocked: boolean;
                             reservesLockOverride: string | null;
@@ -11300,115 +11279,6 @@ export interface operations {
         };
     };
     postApiLeadRaidsByIdReopen: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        ok: boolean;
-                    };
-                    "multipart/form-data": {
-                        ok: boolean;
-                    };
-                    "text/plain": {
-                        ok: boolean;
-                    };
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-        };
-    };
-    "postApiLeadRaidsByIdProceed-short": {
         parameters: {
             query?: never;
             header?: never;

@@ -26,8 +26,6 @@ export function raidInfoOf(
     shortage?: {
       level: string;
       summary: string;
-      decideBy: string | null;
-      proceeding: boolean;
     } | null;
   },
   catalog: { guideUrl: string | null; requires: string[] }
@@ -56,14 +54,7 @@ export function raidInfoOf(
     shortage: base.shortage
       ? {
           level: base.shortage.level === "critical" ? "critical" : "playable",
-          summary: base.shortage.summary,
-          proceeding: base.shortage.proceeding,
-          decideBy: isText(base.shortage.decideBy)
-            ? {
-                date: localDate(new Date(base.shortage.decideBy)),
-                time: localTime(new Date(base.shortage.decideBy))
-              }
-            : null
+          summary: base.shortage.summary
         }
       : null,
     leaderName: base.leader,
