@@ -42,6 +42,9 @@ function DevUserSignIn({ view }: { view: IDevUserSignInView }) {
               {SIGN_IN_COPY.signInWithDiscord}
             </LinkButton>
           </Cluster>
+          <p className='mt-3 text-[13.5px] text-dim'>
+            {SIGN_IN_COPY.verifyFirst}
+          </p>
           <p className='mt-[22px] text-dim'>{SIGN_IN_COPY.orPickUser}</p>
         </>
       )}
