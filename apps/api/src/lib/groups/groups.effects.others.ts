@@ -20,6 +20,7 @@ export const HUNTER_EFFECTS: readonly IEffect[] = [
     scoring: "raid",
     gives: "Ranged attack power, so for hunters only",
     numbers: "+90 ranged attack power, 45 yd",
+    radius: 45,
   }),
   effect({
     id: "furious-howl",
@@ -30,9 +31,11 @@ export const HUNTER_EFFECTS: readonly IEffect[] = [
     slot: SLOT.pet,
     benefits: ["melee", "tank"],
     scoring: "raid",
-    needs: "wolf pet",
+    needs: "a wolf that knows it",
     gives: "Melee attack power around the hunter's wolf",
     numbers: "+84 melee attack power, 15 yd around the wolf",
+    radius: 15,
+    from: "pet",
   }),
   effect({
     id: "aspect-of-the-pack",
@@ -44,6 +47,7 @@ export const HUNTER_EFFECTS: readonly IEffect[] = [
     scoring: "none",
     gives: "Run speed for the party, dazed when hit: for travel only",
     numbers: "+30% speed",
+    radius: 30,
   }),
   effect({
     id: "aspect-of-the-wild",
@@ -55,6 +59,7 @@ export const HUNTER_EFFECTS: readonly IEffect[] = [
     scoring: "situational",
     gives: "Nature resistance",
     numbers: "+60 Nature resistance, 30 yd",
+    radius: 30,
   }),
 ];
 
@@ -69,6 +74,7 @@ export const WARRIOR_EFFECTS: readonly IEffect[] = [
     scoring: "raid",
     gives: "Melee attack power",
     numbers: "+140 melee attack power, 20 yd (30 with Booming Voice)",
+    radius: 20,
   }),
 ];
 
@@ -82,9 +88,11 @@ export const WARLOCK_EFFECTS: readonly IEffect[] = [
     slot: SLOT.demon,
     benefits: ["tank"],
     scoring: "party",
-    needs: "Imp out",
+    needs: "the Imp out near the tanks",
     gives: "Stamina for the warlock's party while the Imp is out",
     numbers: "+54 Stamina, 30 yd around the Imp",
+    radius: 30,
+    from: "pet",
   }),
   effect({
     id: "paranoia",
@@ -96,6 +104,8 @@ export const WARLOCK_EFFECTS: readonly IEffect[] = [
     scoring: "none",
     gives: "Stealth detection from the Felhunter",
     numbers: "As if 6 levels higher",
+    radius: 30,
+    from: "pet",
   }),
   effect({
     id: "fire-shield",

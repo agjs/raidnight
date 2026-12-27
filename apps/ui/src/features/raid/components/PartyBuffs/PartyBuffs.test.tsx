@@ -13,7 +13,8 @@ describe("PartyBuffs", () => {
             name: "Devotion Aura",
             provider: "p1",
             gains: ["p1"],
-            assumed: false
+            assumed: false,
+            needs: null
           }
         ]}
         members={["p1"]}

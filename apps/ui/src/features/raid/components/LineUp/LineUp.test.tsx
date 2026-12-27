@@ -44,6 +44,8 @@ const PLAN: IRaidPlan = {
       ],
       buffs: {
         assignments: [],
+        options: [],
+        duplicates: [],
         missing: [
           { id: "windfury-totem", name: "Windfury Totem", reason: "no shaman" }
         ]

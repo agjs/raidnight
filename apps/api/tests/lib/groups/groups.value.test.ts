@@ -153,15 +153,79 @@ describe("what a party is worth", () => {
     );
   });
 
-  test("a totem counts less for party members who stand elsewhere", () => {
-    const near = scoreOf([player("s", "healer", "Shaman"), ...casters]);
-    const far = scoreOf([
-      player("s", "melee", "Shaman", "enhancement"),
-      ...casters,
-    ]);
+  test("Dark Inspiration is worth most to priests and druids, half to a shaman, little to a paladin", () => {
+    const shadow = player("sp", "ranged", "Priest");
+    const withHealer = (cls: string) =>
+      scoreOf([shadow, player("h", "healer", cls)]) -
+      scoreOf([player("x", "ranged", "Mage"), player("h", "healer", cls)]);
 
-    // the same Mana Spring for the same three mages, but the melee shaman stands at the boss
-    expect(near).toBeGreaterThan(far);
+    expect(withHealer("Priest")).toBeCloseTo(withHealer("Druid"), 6);
+    expect(withHealer("Priest")).toBeGreaterThan(withHealer("Shaman"));
+    expect(withHealer("Shaman")).toBeGreaterThan(withHealer("Paladin"));
+    // a mage gains next to nothing from Spirit
+    expect(
+      scoreOf([shadow, player("c", "ranged", "Mage")]) -
+        scoreOf([
+          player("x", "ranged", "Warlock"),
+          player("c", "ranged", "Mage"),
+        ])
+    ).toBeLessThan(0.5);
+  });
+
+  test("two Shadow priests in a party: Dark Inspiration counts once, each Vampiric Embrace on its own", () => {
+    const party = partyOf([
+      player("sp1", "ranged", "Priest"),
+      player("sp2", "ranged", "Priest"),
+      ...tanks,
+    ]);
+    const ids = party.effects.map((effect) => effect.id);
+
+    expect(ids.filter((id) => id === "dark-inspiration")).toHaveLength(1);
+    expect(ids.filter((id) => id === "vampiric-embrace")).toHaveLength(2);
+  });
+
+  test("Dark Inspiration reaches the whole party wherever it stands", () => {
+    const healer = player("h", "healer", "Priest");
+    // a Shadow priest at range and a (made-up) one in melee give the healer the same
+    const atRange = scoreOf([player("sp", "ranged", "Priest"), healer]);
+    const alone = scoreOf([healer]);
+
+    expect(atRange - alone).toBeGreaterThanOrEqual(4);
+  });
+
+  test("a totem dropped between the camps loses little; an aura centred on its caster loses more", () => {
+    const mages = casters;
+    const totemNear = scoreOf([
+      player("s", "ranged", "Shaman", "elemental"),
+      ...mages,
+    ]);
+    const totemFar = scoreOf([
+      player("s", "melee", "Shaman", "enhancement"),
+      ...mages,
+    ]);
+    const auraNear = scoreOf([player("p", "healer", "Paladin"), ...mages]);
+    const auraFar = scoreOf([player("p", "melee", "Paladin"), ...mages]);
+    // what the three mages get: the score without the provider's own gain and without the pairs who stand together
+    const magesGain = (score: number, own: number, together: number) =>
+      score - own - together;
+
+    // Mana Spring: 2 per mage in full, nine tenths across the camps
+    expect(magesGain(totemNear, 2, 6 * 0.02)).toBeCloseTo(6, 6);
+    expect(magesGain(totemFar, 1, 3 * 0.02)).toBeCloseTo(5.4, 6);
+    // Concentration Aura: 1.5 per mage in full, six tenths across the camps (a Holy paladin's heal adds to a pair)
+    expect(magesGain(auraNear, 2, 6 * 0.03)).toBeCloseTo(4.5, 6);
+    expect(magesGain(auraFar, 0, 3 * 0.02)).toBeCloseTo(2.7, 6);
+  });
+
+  test("Blood Pact says what it depends on", () => {
+    const pact = must(
+      partyOf([player("w", "ranged", "Warlock"), ...tanks]).effects.find(
+        (effect) => effect.id === "blood-pact"
+      ),
+      "Blood Pact"
+    );
+
+    expect(pact.needs).toBe("the Imp out near the tanks");
   });
 
   test("players who stand together are worth more together", () => {

@@ -3865,6 +3865,7 @@ export interface operations {
                                     provider: string;
                                     gains: string[];
                                     assumed: boolean;
+                                    needs: string | null;
                                 }[];
                                 members: {
                                     id: string;
@@ -3880,7 +3881,19 @@ export interface operations {
                                     provider: string;
                                     gains: number;
                                     assumed: boolean;
-                                    needs: string | null;
+                                }[];
+                                options: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: number;
+                                    needs: string;
+                                }[];
+                                duplicates: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    sameAs: string;
                                 }[];
                                 missing: {
                                     id: string;
@@ -4021,6 +4034,7 @@ export interface operations {
                                     provider: string;
                                     gains: string[];
                                     assumed: boolean;
+                                    needs: string | null;
                                 }[];
                                 members: {
                                     id: string;
@@ -4036,7 +4050,19 @@ export interface operations {
                                     provider: string;
                                     gains: number;
                                     assumed: boolean;
-                                    needs: string | null;
+                                }[];
+                                options: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: number;
+                                    needs: string;
+                                }[];
+                                duplicates: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    sameAs: string;
                                 }[];
                                 missing: {
                                     id: string;
@@ -4177,6 +4203,7 @@ export interface operations {
                                     provider: string;
                                     gains: string[];
                                     assumed: boolean;
+                                    needs: string | null;
                                 }[];
                                 members: {
                                     id: string;
@@ -4192,7 +4219,19 @@ export interface operations {
                                     provider: string;
                                     gains: number;
                                     assumed: boolean;
-                                    needs: string | null;
+                                }[];
+                                options: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: number;
+                                    needs: string;
+                                }[];
+                                duplicates: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    sameAs: string;
                                 }[];
                                 missing: {
                                     id: string;

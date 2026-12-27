@@ -56,6 +56,7 @@ function partyEffectOf(
       .filter((member) => (gains[member] ?? 0) > 0)
       .map((member) => idOf(model, member)),
     assumed: running.basis === "assumed",
+    needs: running.effect.needs,
   };
 }
 
@@ -136,7 +137,19 @@ export function raidSummaryOf(
       provider: idOf(model, entry.provider),
       gains: entry.gains,
       assumed: entry.basis === "assumed",
-      needs: entry.effect.needs,
+    })),
+    options: cover.options.map((option) => ({
+      id: option.effect.id,
+      name: option.effect.name,
+      provider: idOf(model, option.provider),
+      gains: option.gains,
+      needs: option.effect.needs ?? "",
+    })),
+    duplicates: cover.duplicates.map((duplicate) => ({
+      id: duplicate.effect.id,
+      name: duplicate.effect.name,
+      provider: idOf(model, duplicate.provider),
+      sameAs: duplicate.sameAs?.name ?? "",
     })),
     missing: cover.missing,
     assignments: assignmentsOf(model, runs),

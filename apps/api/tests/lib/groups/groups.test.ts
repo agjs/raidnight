@@ -141,6 +141,47 @@ describe("who sits with whom", () => {
     expect(healersIn.filter((count) => count === 0).length).toBeGreaterThan(0);
   });
 
+  test("Chain Heal does not pull a healing shaman to the melee", () => {
+    const playing = [
+      player("t1", "tank", "Warrior"),
+      player("m1", "melee", "Rogue"),
+      player("m2", "melee", "Rogue"),
+      player("m3", "melee", "Warrior"),
+      player("m4", "melee", "Warrior"),
+      player("r1", "ranged", "Mage"),
+      player("r2", "ranged", "Mage"),
+      player("h1", "healer", "Priest"),
+      player("h2", "healer", "Druid"),
+      player("h3", "healer", "Shaman"),
+    ];
+
+    expect(partyWith(playing, "h3").members).toEqual([
+      "r1",
+      "r2",
+      "h1",
+      "h2",
+      "h3",
+    ]);
+  });
+
+  test("where players stand only breaks ties: it never costs a party a buff", () => {
+    // five who stand at range and five at the boss, but the paladin's aura is worth more with the tank
+    const playing = [
+      player("t1", "tank", "Warrior"),
+      player("m1", "melee", "Rogue"),
+      player("m2", "melee", "Rogue"),
+      player("m3", "melee", "Rogue"),
+      player("m4", "melee", "Rogue"),
+      player("m5", "melee", "Rogue"),
+      player("r1", "ranged", "Hunter"),
+      player("r2", "ranged", "Hunter"),
+      player("r3", "ranged", "Hunter"),
+      player("h1", "healer", "Paladin"),
+    ];
+
+    expect(partyWith(playing, "h1").members).toContain("t1");
+  });
+
   test("without anything party-only, players who stand together sit together", () => {
     const playing = [
       player("t1", "tank", "Warrior"),

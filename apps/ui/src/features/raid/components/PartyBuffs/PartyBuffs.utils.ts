@@ -24,7 +24,10 @@ export function buffViewOf(
 
   return {
     id: effect.id,
-    name: effect.name,
+    // two Shadow priests in one party each run their own Vampiric Embrace
+    key: `${effect.id}-${effect.provider}`,
+    label: effect.needs === null ? effect.name : `${effect.name}${COPY.ifMark}`,
+    needs: effect.needs,
     provider: nameOf(effect.provider),
     // the provider alone gains: the buff is theirs
     gainers: isForAll

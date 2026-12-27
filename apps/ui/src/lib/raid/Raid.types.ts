@@ -69,13 +69,15 @@ export interface IPartyEffect {
   gains: string[];
   /** The talent behind it was not read from the game: it is usual for the spec. */
   assumed: boolean;
+  /** What the provider must have for it: it runs only if they do. */
+  needs: string | null;
 }
 
 /** One buff a player is asked to run, for the raid or for their party. */
 export interface IAssignedBuff {
   id: string;
   name: string;
-  /** What the player must do for it: "wolf pet". */
+  /** What the player must have for it: "the Imp out near the tanks". */
   needs: string | null;
   assumed: boolean;
 }
@@ -83,6 +85,10 @@ export interface IAssignedBuff {
 export interface IRaidBuffs {
   /** Per provider, in line-up order: what they run. */
   assignments: { playerId: string; buffs: IAssignedBuff[] }[];
+  /** Raid-wide buffs that depend on something the planner cannot see; not counted. */
+  options: { id: string; name: string; playerId: string; needs: string }[];
+  /** Raid-wide buffs that run but add nothing to one already listed. */
+  duplicates: { id: string; name: string; playerId: string; sameAs: string }[];
   /** Raid-wide buffs nobody in the line-up can run, each with the reason. */
   missing: { id: string; name: string; reason: string }[];
 }

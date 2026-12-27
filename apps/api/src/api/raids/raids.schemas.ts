@@ -76,7 +76,7 @@ const SeatView = t.Object({
 
 /*
  * The raid's side of the in-game groups of one boss: the raid-wide effects that are covered and by whom, the ones
- * nobody can run and why, what each provider is asked to run, and the talents that were assumed. Players are
+ * that depend on something the planner cannot see, the ones nobody can run and why, what each provider is asked to run, and the talents that were assumed. Players are
  * character ids.
  */
 const RaidBuffsView = t.Object({
@@ -87,7 +87,25 @@ const RaidBuffsView = t.Object({
       provider: t.String(),
       gains: Type.Integer(),
       assumed: t.Boolean(),
-      needs: NullableString,
+    })
+  ),
+  // possible if the provider has what the effect needs; never counted as covered
+  options: t.Array(
+    t.Object({
+      id: t.String(),
+      name: t.String(),
+      provider: t.String(),
+      gains: Type.Integer(),
+      needs: t.String(),
+    })
+  ),
+  // running, but the same as a covered effect: counted once
+  duplicates: t.Array(
+    t.Object({
+      id: t.String(),
+      name: t.String(),
+      provider: t.String(),
+      sameAs: t.String(),
     })
   ),
   missing: t.Array(
@@ -153,6 +171,8 @@ const BossView = t.Object({
           provider: t.String(),
           gains: t.Array(t.String()),
           assumed: t.Boolean(),
+          // what the provider must have for it: the effect runs only if they do
+          needs: NullableString,
         })
       ),
       members: t.Array(GroupMemberView),

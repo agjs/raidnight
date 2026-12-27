@@ -15,9 +15,13 @@ describe("buffText", () => {
   });
 
   test("a buff carries what it needs and the mark of an assumed talent", () => {
-    expect(buffText({ ...buff, needs: "wolf pet" })).toBe(
-      "Furious Howl (wolf pet)"
-    );
+    expect(
+      buffText({
+        ...buff,
+        name: "Blood Pact",
+        needs: "the Imp out near the tanks"
+      })
+    ).toBe("Blood Pact (needs the Imp out near the tanks)");
     expect(buffText({ ...buff, name: "Trueshot Aura", assumed: true })).toBe(
       "Trueshot Aura*"
     );

@@ -85,6 +85,31 @@ describe("the table of effects", () => {
     ).toEqual([]);
   });
 
+  test("what is said about two of the same in one party is marked as confirmed or as taken over from Classic", () => {
+    const evidenceOf = (id: string) =>
+      EFFECTS.find((effect) => effect.id === id)?.stacksEvidence;
+
+    expect(evidenceOf("dark-inspiration")).toBe("verified");
+    expect(evidenceOf("vampiric-embrace")).toBe("verified");
+
+    for (const id of [
+      "mana-spring-totem",
+      "devotion-aura",
+      "concentration-aura",
+      "blood-pact",
+    ]) {
+      expect(evidenceOf(id)).toBe("inferred");
+    }
+  });
+
+  test("every effect parties are built around says how far it reaches", () => {
+    expect(
+      EFFECTS.filter(
+        (effect) => effect.scoring === "party" && effect.radius === null
+      )
+    ).toEqual([]);
+  });
+
   test("the effects that depend on the boss are known but not counted", () => {
     expect(idsScored("situational")).toEqual([
       "aspect-of-the-wild",
@@ -103,6 +128,7 @@ describe("the table of effects", () => {
     ]);
     expect(idsScored("none")).toEqual([
       "aspect-of-the-pack",
+      "chain-heal",
       "paranoia",
       "prayer-of-mending",
       "shadow-weaving",

@@ -17,6 +17,11 @@ export function RaidBuffs(props: IRaidBuffsProps) {
       {buff.text}
     </p>
   ));
+  const asides = view.asides.map((aside) => (
+    <p className='m-0 text-dim' key={aside.id}>
+      {aside.text}
+    </p>
+  ));
   const providers = view.providers.map((provider) => (
     <div
       className='mb-1 grid break-inside-avoid grid-cols-[84px_minmax(0,1fr)] gap-x-3'
@@ -34,8 +39,9 @@ export function RaidBuffs(props: IRaidBuffsProps) {
       </Cap>
       {missing.length > 0 && <div className='mb-2.5'>{missing}</div>}
       <dl className='m-0 gap-x-8 min-[700px]:columns-2'>{providers}</dl>
+      {asides.length > 0 && <div className='mt-2.5'>{asides}</div>}
       {view.hasAssumed && (
-        <p className='mt-2.5 mb-0 text-[12.5px] text-dim'>{COPY.assumedNote}</p>
+        <p className='mt-1 mb-0 text-dim'>{COPY.assumedNote}</p>
       )}
     </section>
   );

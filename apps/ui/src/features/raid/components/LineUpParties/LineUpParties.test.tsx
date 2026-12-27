@@ -27,7 +27,8 @@ describe("LineUpParties", () => {
                 name: "Mana Spring Totem",
                 provider: "p1",
                 gains: ["p1"],
-                assumed: false
+                assumed: false,
+                needs: null
               }
             ]
           }

@@ -13,10 +13,22 @@ export function PartyBuffs(props: IPartyBuffsProps) {
   }
 
   const labels = buffs.map((buff) => (
-    <li key={buff.id}>
-      <Hint label={buff.name}>
-        <b>{buff.provider}</b>
-        {COPY.runsItFor}
+    <li key={buff.key}>
+      <Hint label={buff.label}>
+        {buff.needs === null ? (
+          <>
+            <b>{buff.provider}</b>
+            {COPY.runsItFor}
+          </>
+        ) : (
+          <>
+            {COPY.ifLead}
+            <b>{buff.provider}</b>
+            {COPY.has}
+            {buff.needs}
+            {COPY.itIsFor}
+          </>
+        )}
         {buff.gainers}.{buff.assumed && COPY.assumed}
       </Hint>
     </li>

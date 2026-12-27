@@ -90,7 +90,7 @@ export const MANA_CLASSES: readonly string[] = [
 ];
 
 /*
- * Healers whose mana comes back with Spirit: priests (Meditation) and druids (Reflection). They are the ones a
- * Shadow priest's Dark Inspiration is for. Paladins and shamans get their mana from Intellect and critical heals.
+ * Healers whose mana comes back with Spirit while they cast: priests (Meditation) and druids (Reflection). They are
+ * the ones a Shadow priest's Dark Inspiration is for. Shamans who heal gain about half as much, paladins little.
  */
 export const SPIRIT_HEALER_CLASSES: readonly string[] = ["Priest", "Druid"];

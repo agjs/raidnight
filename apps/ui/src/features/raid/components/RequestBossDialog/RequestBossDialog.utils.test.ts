@@ -10,7 +10,7 @@ function boss(name: string): IBoss {
     guideUrl: null,
     need: { tanks: 2, healers: 1, damage: 7 },
     parties: [],
-    buffs: { assignments: [], missing: [] },
+    buffs: { assignments: [], options: [], duplicates: [], missing: [] },
     changes: []
   };
 }

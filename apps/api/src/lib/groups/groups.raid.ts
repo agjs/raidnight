@@ -14,8 +14,21 @@ export interface ICover {
   gains: number;
 }
 
+// A raid-wide effect that is not counted: it depends on something the planner cannot see, or adds nothing.
+export interface ISpare {
+  effect: IEffect;
+  provider: number;
+  gains: number;
+  // the covered effect it adds nothing to
+  sameAs: IEffect | null;
+}
+
 export interface IRaidCover {
   covered: ICover[];
+  // possible if the provider has what the effect needs
+  options: ISpare[];
+  // running, but the same as an effect already covered
+  duplicates: ISpare[];
   missing: IMissingEffect[];
   // "player index|slot" of every slot a raid-wide effect uses: not free for a party effect
   taken: ReadonlySet<string>;
@@ -187,9 +200,20 @@ function missingLong(model: IModel): IMissingEffect[] {
   }));
 }
 
+const spareOf = (wanted: IWanted, sameAs: IEffect | null): ISpare[] =>
+  wanted.providers.slice(0, 1).map((provider) => ({
+    effect: wanted.effect,
+    provider: provider.index,
+    gains: wanted.gains,
+    sameAs,
+  }));
+
 /*
  * Which player runs which raid-wide effect. One player gives one effect per slot, so two Air totems need two
- * shamans. Effects nobody in the line-up gains from are left out.
+ * shamans. Effects nobody in the line-up gains from are left out. An effect that needs something the planner
+ * cannot see (a wolf that knows Furious Howl) is never covered, only offered. Of effects that do not add to each
+ * other (Windfury and Flametongue totems on the same melee, the two crit auras) the most valuable is covered and
+ * the others are not counted.
  */
 export function coverRaid(model: IModel): IRaidCover {
   const wanted = EFFECTS.filter((effect) => effect.scoring === "raid")
@@ -197,9 +221,28 @@ export function coverRaid(model: IModel): IRaidCover {
     .filter((entry) => entry.value > 0)
     .sort((left, right) => right.value - left.value);
   const holder = new Map<string, IWanted>();
-  const missing = wanted.filter(
-    (entry) => !place(entry, holder, new Set<string>())
-  );
+  const missing: IWanted[] = [];
+  const duplicates: ISpare[] = [];
+  const isHeld = (entry: IWanted): boolean =>
+    [...holder.values()].includes(entry);
+
+  for (const entry of wanted.filter((item) => item.effect.needs === null)) {
+    const same = wanted.find(
+      (other) =>
+        entry.effect.overlap !== null &&
+        other.effect.overlap === entry.effect.overlap &&
+        isHeld(other)
+    );
+
+    if (same !== undefined) {
+      duplicates.push(
+        ...(entry.effect.innate ? spareOf(entry, same.effect) : [])
+      );
+    } else if (!place(entry, holder, new Set<string>())) {
+      missing.push(entry);
+    }
+  }
+
   const covered = [...holder].map(([key, entry]): ICover => {
     const provider = Number(key.slice(0, key.indexOf("|")));
     const seated = model.players[provider];
@@ -220,6 +263,10 @@ export function coverRaid(model: IModel): IRaidCover {
         wanted.findIndex((entry) => entry.effect.id === left.effect.id) -
         wanted.findIndex((entry) => entry.effect.id === right.effect.id)
     ),
+    options: wanted
+      .filter((entry) => entry.effect.needs !== null)
+      .flatMap((entry) => spareOf(entry, null)),
+    duplicates,
     missing: [
       ...missing.map((entry) => ({
         id: entry.effect.id,

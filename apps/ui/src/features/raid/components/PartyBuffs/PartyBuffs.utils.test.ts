@@ -23,7 +23,8 @@ const effect = {
   name: "Mana Spring Totem",
   provider: "a",
   gains: ["a", "b"],
-  assumed: false
+  assumed: false,
+  needs: null
 };
 
 describe("party buffs", () => {
@@ -48,6 +49,20 @@ describe("party buffs", () => {
         players
       ).gainers
     ).toBe("the whole group");
+  });
+
+  test("a buff that depends on something says so in its label", () => {
+    const view = buffViewOf(
+      { ...effect, name: "Blood Pact", needs: "the Imp out near the tanks" },
+      ["a", "b", "c"],
+      players
+    );
+
+    expect(view.label).toBe("Blood Pact (if)");
+    expect(view.needs).toBe("the Imp out near the tanks");
+    expect(buffViewOf(effect, ["a", "b"], players).label).toBe(
+      "Mana Spring Totem"
+    );
   });
 
   test("a buff only its provider gains from names the provider", () => {

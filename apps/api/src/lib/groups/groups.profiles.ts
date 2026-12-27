@@ -38,11 +38,14 @@ export function profilesOf(player: IPlaying): Profile[] {
     player.cls !== undefined &&
     SPIRIT_HEALER_CLASSES.includes(player.cls);
 
+  const isShamanHealer = player.role === "healer" && player.cls === "Shaman";
+
   return [
     "everyone",
     roleProfile(player),
     ...(usesMana(player) ? (["mana-user"] as const) : []),
     ...(isSpiritHealer ? (["spirit-healer"] as const) : []),
+    ...(isShamanHealer ? (["shaman-healer"] as const) : []),
   ];
 }
 

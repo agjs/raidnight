@@ -46,7 +46,14 @@ const boss = {
   guide: null,
   needs: { tank: 2, healer: 8, damage: 30 },
   groups: [],
-  buffs: { covered: [], missing: [], assignments: [], assumptions: [] },
+  buffs: {
+    covered: [],
+    options: [],
+    duplicates: [],
+    missing: [],
+    assignments: [],
+    assumptions: []
+  },
   changes: []
 };
 

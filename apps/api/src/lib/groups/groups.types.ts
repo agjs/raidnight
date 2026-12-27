@@ -40,8 +40,8 @@ export type Reach = "party" | "target-party" | "raid" | "single" | "self";
 
 /*
  * What the party builder does with an effect.
- * party: arranges parties around it. raid: covers it once for the raid. cohesion: a heal on the target's party, which
- * is why players who take damage together sit together. situational: depends on the boss, known but not scored.
+ * party: arranges parties around it. raid: covers it once for the raid. cohesion: a heal around a chosen target, said to
+ * land on that target's party: a small reason to seat players who take damage together in one party. situational: depends on the boss, known but not scored.
  * long: a raid-wide buff cast before the pull. assigned: one target, chosen by the leader. none: no use in a raid.
  */
 export type Scoring =
@@ -55,10 +55,17 @@ export type Profile =
   | "caster-damage"
   | "healer"
   | "spirit-healer"
+  | "shaman-healer"
   | "mana-user"
   | "everyone";
 
 export type Uptime = "always" | "cooldown" | "proc";
+
+// "verified": the game client's data or Blizzard's notes say so. "inferred": unchanged from Classic, not tested.
+export type Evidence = "verified" | "inferred";
+
+// What a radius is measured from. A totem can be dropped between the camps; a caster or a pet stands in one.
+export type Anchor = "caster" | "totem" | "pet" | "target";
 
 // A talent an effect needs. `row` 4 means 15 points in `tree`. `typicalFor`: the specs assumed to take it.
 export interface ITalentNeed {
@@ -81,13 +88,19 @@ export interface IEffect {
   // one effect per slot and player at a time: a totem element, the paladin's aura, the druid's form, the pet
   slot: string | null;
   benefits: readonly Profile[];
-  // whether two of the same in one party add up
+  // whether two of the same in one party add up, and whether that was confirmed or is taken over from Classic
   stacks: boolean;
+  stacksEvidence: Evidence;
+  // how far it reaches in yards, and what that is measured from; null: no limit that matters
+  radius: number | null;
+  from: Anchor;
+  // effects with the same word here do not add to each other: the raid gets the value of one of them
+  overlap: string | null;
+  // runs by itself whenever the player plays the spec, like a druid's form aura
+  innate: boolean;
   uptime: Uptime;
   scoring: Scoring;
-  // counts less for party members who stand elsewhere than the provider (30 yards or less around the caster)
-  shortRange: boolean;
-  // something the player must do for it that the planner cannot see: "wolf pet"
+  // what the player must have for it, which the planner cannot see: "a wolf that knows it"
   needs: string | null;
   verified: boolean;
   gives: string;
@@ -111,6 +124,8 @@ export interface IPartyEffect {
   // the party members who gain from it
   gains: string[];
   assumed: boolean;
+  // what the provider must have for it; the effect runs only if they do
+  needs: string | null;
 }
 
 export interface IParty {
@@ -127,7 +142,6 @@ export interface IRaidEffect {
   // how many players in this line-up gain from it
   gains: number;
   assumed: boolean;
-  needs: string | null;
 }
 
 export interface IMissingEffect {
@@ -141,7 +155,7 @@ export interface IAssigned {
   id: string;
   name: string;
   reach: Reach;
-  // what the player must do for it that the planner cannot see: "wolf pet"
+  // what the player must have for it; they run it only if they do
   needs: string | null;
   // the talent behind it was not read from the game: it is usual for the spec
   assumed: boolean;
@@ -158,8 +172,28 @@ export interface IAssumption {
   talent: string;
 }
 
+// A raid-wide effect that depends on something the planner cannot see: "if Ashfall has a wolf that knows it".
+export interface IRaidOption {
+  id: string;
+  name: string;
+  provider: string;
+  gains: number;
+  needs: string;
+}
+
+// A raid-wide effect that runs but adds nothing to another that is covered: the same 3% crit twice.
+export interface IRaidDuplicate {
+  id: string;
+  name: string;
+  provider: string;
+  sameAs: string;
+}
+
 export interface IRaidSummary {
   covered: IRaidEffect[];
+  // possible, not counted
+  options: IRaidOption[];
+  duplicates: IRaidDuplicate[];
   missing: IMissingEffect[];
   assignments: IAssignment[];
   assumptions: IAssumption[];

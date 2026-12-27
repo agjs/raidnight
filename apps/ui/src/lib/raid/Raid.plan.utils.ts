@@ -65,6 +65,18 @@ export function toRaidPlan(
             assumed: e.assumed
           }))
         })),
+        options: b.buffs.options.map((o) => ({
+          id: o.id,
+          name: o.name,
+          playerId: o.provider,
+          needs: o.needs
+        })),
+        duplicates: b.buffs.duplicates.map((d) => ({
+          id: d.id,
+          name: d.name,
+          playerId: d.provider,
+          sameAs: d.sameAs
+        })),
         missing: b.buffs.missing
       },
       changes: b.changes.map((c) => ({

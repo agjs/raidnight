@@ -5,6 +5,7 @@ import { FORTY, player } from "../../helpers/groups";
 import { must } from "../../helpers/must";
 
 const WINDFURY = "windfury-totem";
+const LITERAL = "grace-of-air-totem";
 
 const raidOf = (playing: readonly IPlaying[]) => groupPlan(playing).raid;
 
@@ -19,21 +20,80 @@ const melee = [
 ];
 
 describe("raid-wide effects", () => {
-  test("a full raid covers every one of them", () => {
+  test("a full raid covers every one that adds something", () => {
     const { covered, missing } = raidOf(FORTY);
 
     expect(covered.map((effect) => effect.id).sort()).toEqual([
       "battle-shout",
-      "flametongue-totem",
-      "furious-howl",
-      "grace-of-air-totem",
+      LITERAL,
       "leader-of-the-pack",
-      "moonkin-aura",
       "strength-of-earth-totem",
       "trueshot-aura",
       WINDFURY,
     ]);
     expect(missing).toEqual([]);
+  });
+
+  test("the second crit aura runs but is counted once", () => {
+    expect(raidOf(FORTY).duplicates).toEqual([
+      {
+        id: "moonkin-aura",
+        name: "Moonkin Aura",
+        provider: "r-moonkin",
+        sameAs: "Leader of the Pack",
+      },
+    ]);
+    // alone, it is the one that is covered
+    expect(
+      providerOf(
+        [...melee.slice(0, 3), player("d", "ranged", "Druid")],
+        "moonkin-aura"
+      )
+    ).toBe("d");
+  });
+
+  test("Flametongue Totem is covered only where Windfury Totem is not", () => {
+    const shaman = player("s1", "healer", "Shaman");
+
+    expect(providerOf([...melee, shaman], "flametongue-totem")).toBeUndefined();
+    expect(
+      raidOf([...melee, shaman]).missing.map((effect) => effect.id)
+    ).not.toContain("flametongue-totem");
+    // more hunters than melee: the one Air totem is Grace of Air, and the melee player gets Flametongue
+    const hunters = [
+      player("m1", "melee", "Rogue"),
+      player("r1", "ranged", "Hunter"),
+      player("r2", "ranged", "Hunter"),
+      player("r3", "ranged", "Hunter"),
+      player("r4", "ranged", "Hunter"),
+      shaman,
+    ];
+
+    expect(providerOf(hunters, LITERAL)).toBe("s1");
+    expect(providerOf(hunters, "flametongue-totem")).toBe("s1");
+  });
+
+  test("Furious Howl is offered, never counted as covered", () => {
+    const { covered, options, missing, assignments } = raidOf([
+      ...melee,
+      player("r1", "ranged", "Hunter"),
+      player("r2", "ranged", "Hunter"),
+    ]);
+
+    expect(options).toEqual([
+      {
+        id: "furious-howl",
+        name: "Furious Howl",
+        provider: "r1",
+        gains: 4,
+        needs: "a wolf that knows it",
+      },
+    ]);
+    expect(covered.map((effect) => effect.id)).not.toContain("furious-howl");
+    expect(missing.map((effect) => effect.id)).not.toContain("furious-howl");
+    expect(
+      assignments.flatMap((entry) => entry.effects.map((effect) => effect.id))
+    ).not.toContain("furious-howl");
   });
 
   test("an effect counts the players of this line-up who gain from it", () => {
@@ -57,7 +117,7 @@ describe("raid-wide effects", () => {
     expect(providerOf(playing, WINDFURY)).toBe("s1");
     expect(providerOf(playing, "strength-of-earth-totem")).toBe("s1");
     expect(missing).toContainEqual({
-      id: "grace-of-air-totem",
+      id: LITERAL,
       name: "Grace of Air Totem",
       reason: "no shaman free for an Air totem",
     });
@@ -70,7 +130,7 @@ describe("raid-wide effects", () => {
       player("s1", "healer", "Shaman"),
     ];
 
-    expect(providerOf(playing, "grace-of-air-totem")).toBe("s1");
+    expect(providerOf(playing, LITERAL)).toBe("s1");
     expect(providerOf(playing, WINDFURY)).toBeUndefined();
     // nobody would gain from Windfury, so it is not reported as missing either
     expect(raidOf(playing).missing.map((effect) => effect.id)).not.toContain(
@@ -86,7 +146,7 @@ describe("raid-wide effects", () => {
     ];
 
     expect(providerOf(playing, WINDFURY)).toBe("s2");
-    expect(providerOf(playing, "grace-of-air-totem")).toBe("s1");
+    expect(providerOf(playing, LITERAL)).toBe("s1");
   });
 
   test("what is missing says why", () => {
@@ -101,10 +161,17 @@ describe("raid-wide effects", () => {
 
     expect(reasons[WINDFURY]).toBe("no shaman");
     expect(reasons["battle-shout"]).toBe("no warrior");
-    expect(reasons["moonkin-aura"]).toBe("no Balance druid");
     expect(reasons["arcane-brilliance"]).toBe("no mage");
-    // a bear tank is there
+    // a bear tank is there, and its crit aura is the same as the Moonkin's
     expect(reasons["leader-of-the-pack"]).toBeUndefined();
+    expect(reasons["moonkin-aura"]).toBeUndefined();
+    expect(
+      raidOf(playing.filter((entry) => entry.id !== "t1")).missing
+    ).toContainEqual({
+      id: "leader-of-the-pack",
+      name: "Leader of the Pack",
+      reason: "no Feral druid",
+    });
   });
 
   test("a hunter whose talents do not reach Trueshot Aura does not cover it", () => {
@@ -137,7 +204,6 @@ describe("raid-wide effects", () => {
     expect(assignment.effects.map((effect) => effect.name)).toEqual([
       "Windfury Totem",
       "Strength of Earth Totem",
-      "Flametongue Totem",
       "Mana Tide Totem",
       "Mana Spring Totem",
     ]);
@@ -161,16 +227,5 @@ describe("raid-wide effects", () => {
     expect(assumptions.map((entry) => entry.talent)).not.toContain(
       "Windfury Totem"
     );
-  });
-
-  test("Furious Howl says what it needs", () => {
-    const howl = must(
-      raidOf([...melee, player("r1", "ranged", "Hunter")]).covered.find(
-        (effect) => effect.id === "furious-howl"
-      ),
-      "Furious Howl"
-    );
-
-    expect(howl.needs).toBe("wolf pet");
   });
 });

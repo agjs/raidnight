@@ -2,7 +2,11 @@ import { type IModel } from "./groups.model";
 import { gainOf, type Zone } from "./groups.profiles";
 import { heldSlot, isPartyScored, isTaken } from "./groups.raid";
 import { type Basis, type IBrought, type IEffect } from "./groups.types";
-import { OUT_OF_REACH, PARTY_WEIGHTS } from "./groups.weights.constants";
+import {
+  NEAR_YARDS,
+  PARTY_WEIGHTS,
+  REACH_SHARE,
+} from "./groups.weights.constants";
 
 // What the value of a party is counted from, worked out once per line-up.
 export interface IPartyModel {
@@ -103,12 +107,17 @@ function runningOf(
   const { effect } = brought;
   const gains = partyModel.gains.get(effect.id) ?? [];
   const home = partyModel.zones[provider];
+  // what a member in the other camp counts for: less when the effect reaches 30 yards or less
+  const across =
+    effect.radius !== null && effect.radius <= NEAR_YARDS
+      ? REACH_SHARE[effect.from]
+      : 1;
   let value = 0;
 
   for (const member of members) {
-    const isNear = !effect.shortRange || partyModel.zones[member] === home;
+    const isNear = partyModel.zones[member] === home;
 
-    value += (gains[member] ?? 0) * (isNear ? 1 : OUT_OF_REACH);
+    value += (gains[member] ?? 0) * (isNear ? 1 : across);
   }
 
   return { effect, provider, basis: brought.basis, value };

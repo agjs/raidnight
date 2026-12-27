@@ -11,8 +11,8 @@ function renderToStaticMarkup(node: ReactNode): string {
 }
 
 const buff = {
-  id: "furious-howl",
-  name: "Furious Howl",
+  id: "battle-shout",
+  name: "Battle Shout",
   needs: null,
   assumed: false
 };
@@ -21,7 +21,10 @@ describe("RaidBuffs", () => {
   test("shows nothing when nobody runs anything and nothing is missing", () => {
     expect(
       renderToStaticMarkup(
-        <RaidBuffs buffs={{ assignments: [], missing: [] }} players={[]} />
+        <RaidBuffs
+          buffs={{ assignments: [], options: [], duplicates: [], missing: [] }}
+          players={[]}
+        />
       )
     ).toBe("");
   });
@@ -34,6 +37,22 @@ describe("RaidBuffs", () => {
             {
               playerId: "p1",
               buffs: [buff, { ...buff, name: "Trueshot Aura", assumed: true }]
+            }
+          ],
+          options: [
+            {
+              id: "furious-howl",
+              name: "Furious Howl",
+              playerId: "p1",
+              needs: "a wolf that knows it"
+            }
+          ],
+          duplicates: [
+            {
+              id: "moonkin-aura",
+              name: "Moonkin Aura",
+              playerId: "p1",
+              sameAs: "Leader of the Pack"
             }
           ],
           missing: [
@@ -60,7 +79,19 @@ describe("RaidBuffs", () => {
 
     expect(html).toContain("<p>No Windfury Totem: no shaman</p>");
     expect(html).toContain("<dt>Ashfall</dt>");
-    expect(html).toContain("<dd>Furious Howl, Trueshot Aura*</dd>");
+    expect(html).toContain("<dd>Battle Shout, Trueshot Aura*</dd>");
     expect(html).toContain("* Talent assumed from the spec");
+    expect(html).toContain(
+      "<p>Furious Howl: if Ashfall has a wolf that knows it</p>"
+    );
+    expect(html).toContain(
+      "<p>Moonkin Aura (Ashfall): the same as Leader of the Pack, counted once</p>"
+    );
+    expect(html).toContain(
+      "<p>Furious Howl: if Ashfall has a wolf that knows it</p>"
+    );
+    expect(html).toContain(
+      "<p>Moonkin Aura (Ashfall): the same as Leader of the Pack, counted once</p>"
+    );
   });
 });
