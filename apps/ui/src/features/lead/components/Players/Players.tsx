@@ -165,42 +165,52 @@ export function PlayersView({ view }: IPlayersViewProps) {
       {view.isEmpty ? (
         <p className='text-dim'>{COPY.noOne}</p>
       ) : (
-        <div className='overflow-x-auto'>
-          <Table variant='roster' size={view.lead ? "lead" : "md"}>
-            {/* set widths, so the columns stay where they are whichever group is shown */}
-            <colgroup>
-              <col className={cn(view.lead ? "w-[26%]" : "w-[40%]")} />
-              <col />
-              <col className={cn(view.lead ? "w-[10%]" : "w-[14%]")} />
+        <Table variant='roster' size={view.lead ? "lead" : "md"}>
+          {/* set widths, so the columns stay where they are whichever group is shown; a phone sizes them by what they hold */}
+          <colgroup>
+            <col
+              className={cn(
+                view.lead
+                  ? "w-[26%] max-[640px]:w-auto"
+                  : "w-[40%] max-[640px]:w-auto"
+              )}
+            />
+            <col />
+            <col
+              className={cn(
+                view.lead
+                  ? "w-[10%] max-[640px]:w-auto"
+                  : "w-[14%] max-[640px]:w-auto"
+              )}
+            />
+            {view.lead && (
+              <>
+                <col className='w-[10%] max-[640px]:w-auto' />
+                <col className='w-[10%] max-[640px]:w-auto' />
+                <col className='w-[10%] max-[640px]:w-auto' />
+                <col className='w-[15%] max-[640px]:w-auto' />
+              </>
+            )}
+          </colgroup>
+          <TableHead>
+            <TableRow>
+              <TableHeaderCell>{COPY.headPlayer}</TableHeaderCell>
+              <TableHeaderCell>{COPY.headPlays}</TableHeaderCell>
+              <TableHeaderCell num>{COPY.headGear}</TableHeaderCell>
               {view.lead && (
                 <>
-                  <col className='w-[10%]' />
-                  <col className='w-[10%]' />
-                  <col className='w-[10%]' />
-                  <col className='w-[15%]' />
+                  <TableHeaderCell num>{COPY.headAttended}</TableHeaderCell>
+                  <TableHeaderCell num>{COPY.headNoShows}</TableHeaderCell>
+                  <TableHeaderCell num>{COPY.headBenched}</TableHeaderCell>
+                  <TableHeaderCell>{COPY.headStanding}</TableHeaderCell>
                 </>
               )}
-            </colgroup>
-            <TableHead>
-              <TableRow>
-                <TableHeaderCell>{COPY.headPlayer}</TableHeaderCell>
-                <TableHeaderCell>{COPY.headPlays}</TableHeaderCell>
-                <TableHeaderCell num>{COPY.headGear}</TableHeaderCell>
-                {view.lead && (
-                  <>
-                    <TableHeaderCell num>{COPY.headAttended}</TableHeaderCell>
-                    <TableHeaderCell num>{COPY.headNoShows}</TableHeaderCell>
-                    <TableHeaderCell num>{COPY.headBenched}</TableHeaderCell>
-                    <TableHeaderCell>{COPY.headStanding}</TableHeaderCell>
-                  </>
-                )}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              <PlayersRowList rows={view.rows} lead={view.lead} />
-            </TableBody>
-          </Table>
-        </div>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <PlayersRowList rows={view.rows} lead={view.lead} />
+          </TableBody>
+        </Table>
       )}
       <RemovedMembers />
     </>

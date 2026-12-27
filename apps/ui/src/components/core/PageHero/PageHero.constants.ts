@@ -5,7 +5,7 @@
 export const HEADER_CLASS =
   "relative mx-0 mb-[30px] flex items-end [.start-wrap_&]:m-0 [.start-wrap_&]:mb-[22px]";
 export const HEADER_WITH_ART_CLASS =
-  "-mt-[18px] min-h-[360px] max-[720px]:min-h-[260px] min-[721px]:[.start-wrap_&]:min-h-[250px] max-[720px]:[.start-wrap_&]:min-h-[190px]";
+  "-mt-[18px] min-h-[360px] max-[720px]:min-h-[210px] min-[721px]:[.start-wrap_&]:min-h-[250px] max-[720px]:[.start-wrap_&]:min-h-[190px]";
 export const HEADER_BARE_CLASS = "mt-0 min-h-0";
 export const TEXT_CLASS =
   "relative px-0 pt-0 pb-[26px] [.start-wrap_&]:pb-[14px]";

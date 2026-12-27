@@ -1,6 +1,7 @@
 // The community's players, for everyone; leaders see each player's record, and the admin has the settings beside it. What each person sees follows their role (lib/permissions).
 import { Navigate } from "react-router-dom";
 
+import { Loading } from "@/components/core/Loading/index";
 import { PageHero } from "@/components/core/PageHero/index";
 import { Cap } from "@/components/ui/Cap/index";
 
@@ -43,6 +44,7 @@ export function LeadPageView({ view }: ILeadPageViewProps) {
       </PageHero>
       <div className='mb-9'>
         <SectionBody section={view.section} />
+        <Loading />
       </div>
     </>
   );

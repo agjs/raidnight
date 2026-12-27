@@ -1,6 +1,8 @@
 import { type prioritiesOf } from "../lead";
 import { type ICharacterRow, type IFacts, scoreFor } from "../raids";
 import { requireValue } from "../../lib/collections/require";
+import { gearRangeOf } from "../../lib/priorities/priorities";
+import { type IGearRange } from "../../lib/priorities/priorities.types";
 import { groupOf } from "../../lib/roles/roles";
 import { type Group } from "../../lib/roles/roles.types";
 import {
@@ -60,18 +62,27 @@ export function buildCandidates(
   characters: ICharacterRow[],
   context: ICandidateContext
 ): Candidate[] {
-  return characters
-    .filter(
-      (character) =>
-        character.id !== context.droppedId &&
-        !context.playingIds.has(character.id)
-    )
-    .map((character) => candidateFor(character, context));
+  const pool = characters.filter(
+    (character) =>
+      character.id !== context.droppedId &&
+      !context.playingIds.has(character.id)
+  );
+  // gear counts against the other candidates for the open place
+  const gearRange = gearRangeOf(
+    pool.flatMap((character) => {
+      const facts = context.facts.get(character.id);
+
+      return facts ? [facts] : [];
+    })
+  );
+
+  return pool.map((character) => candidateFor(character, context, gearRange));
 }
 
 function candidateFor(
   character: ICharacterRow,
-  context: ICandidateContext
+  context: ICandidateContext,
+  gearRange: IGearRange | null
 ): Candidate {
   const signup = context.answers.get(character.id);
   const answer = signup?.answer ?? null;
@@ -88,7 +99,7 @@ function candidateFor(
       answer,
       signup?.free ?? false
     ),
-    score: scoreFor(facts, false, context.weights).score,
+    score: scoreFor(facts, false, context.weights, gearRange).score,
     canPlay: canPlayGroup(character, context.openGroup),
     meetsMinimums: meetsMinimums(facts, context.minimums),
     answer,

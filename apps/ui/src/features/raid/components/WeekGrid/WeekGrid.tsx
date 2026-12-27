@@ -60,7 +60,7 @@ export function WeekGrid(props: IWeekGridProps) {
           className='grid grid-cols-[54px_repeat(7,minmax(0,1fr))] bg-page max-[760px]:w-max max-[760px]:grid-cols-[40px_repeat(7,104px)]'
           style={layout.gridStyle}
         >
-          <div className='z-[6] border-b border-rule bg-page' />
+          <div className='sticky left-0 z-[6] border-b border-rule bg-page' />
           {dayHeads}
           <div className='sticky left-0 z-[3] flex flex-col bg-page'>
             {timeLabels}

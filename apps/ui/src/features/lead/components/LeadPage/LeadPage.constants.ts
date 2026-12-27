@@ -18,6 +18,8 @@ export const MOVED_SECTIONS = ["times", "priorities", "attendance"];
 export const COPY = {
   fallbackCommunity: "Your community",
   onePlayer: "One player so far.",
+  // while the list is still on its way: no count yet, never a false zero
+  playersLoading: "Everyone who raids here.",
   playersPrefix: "Everyone who raids here:",
   playersSuffix: "players."
 } as const;

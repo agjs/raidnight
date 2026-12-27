@@ -1,6 +1,7 @@
 // The signed-out landing page: what the planner is for, and how to start.
 import { Link } from "react-router-dom";
 
+import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
 import { LANDING_COPY } from "@/features/landing/components/Landing/Landing.constants";
@@ -16,7 +17,7 @@ import type {
  * The raven at its left end fades in when the plaque is hovered or focused.
  */
 const PLAQUE =
-  "group @container relative -ml-2.5 inline-flex aspect-[1416/360] w-[372px] max-w-full items-center justify-center p-0 text-[18px] font-extrabold tracking-[-.01em] text-[#2a2114] no-underline [transition:transform_.12s,filter_.12s] before:absolute before:inset-0 before:bg-[url(/cta-plaque.jpg)] before:bg-[length:100%_100%] before:bg-center before:bg-no-repeat before:[clip-path:inset(11.5%_2.4%_11.5%_2.5%_round_999px)] before:[transition:filter_.15s] before:content-[''] after:pointer-events-none after:absolute after:inset-[11.5%_2.4%_11.5%_2.5%] after:rounded-[999px] after:shadow-[0_0_22px_rgba(224,168,74,.22)] after:[transition:box-shadow_.15s] after:content-[''] hover:before:[filter:brightness(1.06)] hover:after:shadow-[0_0_30px_rgba(224,168,74,.42)] focus-visible:rounded-[999px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass active:[transform:translateY(1px)]";
+  "group @container relative -ml-2.5 max-[900px]:ml-0 inline-flex aspect-[1416/360] w-[372px] max-w-full items-center justify-center p-0 text-[18px] font-extrabold tracking-[-.01em] text-[#2a2114] no-underline [transition:transform_.12s,filter_.12s] before:absolute before:inset-0 before:bg-[url(/cta-plaque.jpg)] before:bg-[length:100%_100%] before:bg-center before:bg-no-repeat before:[clip-path:inset(11.5%_2.4%_11.5%_2.5%_round_999px)] before:[transition:filter_.15s] before:content-[''] after:pointer-events-none after:absolute after:inset-[11.5%_2.4%_11.5%_2.5%] after:rounded-[999px] after:shadow-[0_0_22px_rgba(224,168,74,.22)] after:[transition:box-shadow_.15s] after:content-[''] hover:before:[filter:brightness(1.06)] hover:after:shadow-[0_0_30px_rgba(224,168,74,.42)] focus-visible:rounded-[999px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass active:[transform:translateY(1px)]";
 const PLAQUE_RAVEN =
   "absolute top-[16.7%] left-[2.97%] z-[1] h-[66.6%] w-[16.95%] [transform:scale(.97)] rounded-full bg-[url(/cta-raven-hover.jpg)] bg-cover bg-center opacity-0 [transition:opacity_.16s,transform_.16s] group-hover:[transform:scale(1)] group-hover:opacity-100 group-focus-visible:[transform:scale(1)] group-focus-visible:opacity-100";
 const PLAQUE_TEXT =
@@ -46,9 +47,9 @@ function SignInPlaque({ view }: { view: ILandingView }) {
 
 function StepCard({ step }: { step: ILandingStepView }) {
   return (
-    <div className='leading-[1.5] text-muted'>
+    <div className='leading-[1.5] text-muted max-[900px]:text-center'>
       <img
-        className='mt-0 mb-1.5 -ml-[18px] block aspect-[512/600] w-[168px] object-cover mix-blend-lighten'
+        className='mt-0 mb-1.5 -ml-[18px] block aspect-[512/600] w-[168px] object-cover mix-blend-lighten max-[900px]:mx-auto max-[900px]:w-[148px]'
         src={step.art}
         alt=''
       />
@@ -56,7 +57,9 @@ function StepCard({ step }: { step: ILandingStepView }) {
         {step.label}
       </div>
       <h3 className='mt-0 mb-1 text-[19px] tracking-[-.02em]'>{step.title}</h3>
-      <p className='mt-1 mb-0 text-muted'>{step.text}</p>
+      <p className='mx-auto mt-1 mb-0 max-w-[320px] text-muted min-[901px]:max-w-none'>
+        {step.text}
+      </p>
     </div>
   );
 }
@@ -88,8 +91,8 @@ function Landing() {
 
   return (
     <>
-      <section className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center gap-7 pt-[5vh] pb-14 max-[900px]:grid-cols-[1fr] max-[900px]:gap-4 max-[900px]:pt-2 max-[900px]:pb-10'>
-        <div>
+      <section className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center gap-7 pt-[5vh] pb-14 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:gap-4 max-[900px]:pt-2 max-[900px]:pb-10'>
+        <div className='max-[900px]:text-center'>
           <div className='mb-3.5 text-[11px] font-extrabold tracking-[.18em] text-brass uppercase'>
             {LANDING_COPY.eyebrow}
           </div>
@@ -100,10 +103,10 @@ function Landing() {
               {LANDING_COPY.headlineSecond}
             </span>
           </h1>
-          <p className='mt-0 mb-7 max-w-[560px] text-[17px] leading-[1.6] text-muted'>
+          <p className='mt-0 mb-7 max-w-[560px] text-[17px] leading-[1.6] text-muted max-[900px]:mx-auto max-[900px]:mb-6 max-[900px]:text-[16px]'>
             {LANDING_COPY.lead}
           </p>
-          <div className='flex flex-col items-start gap-1'>
+          <div className='flex flex-col items-start gap-1 max-[900px]:items-center'>
             <SignInPlaque view={view} />
             <p className='my-0 text-[13.5px] text-dim'>
               {LANDING_COPY.noAccount}
@@ -116,25 +119,31 @@ function Landing() {
           alt=''
         />
       </section>
-      <section className='mt-2 grid grid-cols-3 items-start gap-4 max-[1100px]:grid-cols-[1fr]'>
+      <section className='mt-2 grid grid-cols-3 items-start gap-4 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:gap-9'>
         {stepCards}
       </section>
-      <section className='my-[72px] grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-6 border-t border-hairline pt-14 max-[900px]:mt-12 max-[900px]:grid-cols-[1fr] max-[900px]:pt-10'>
+      <section className='my-[72px] grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-6 border-t border-hairline pt-14 max-[900px]:mt-12 max-[900px]:mb-8 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:gap-3 max-[900px]:pt-8'>
         <img className={CREED_ART} src='/landing-lan.jpg' alt='' />
         <div>
-          <div className='mb-3.5 text-[11px] font-extrabold tracking-[.18em] text-brass uppercase'>
+          <div className='mb-3.5 text-[11px] font-extrabold tracking-[.18em] text-brass uppercase max-[900px]:text-center'>
             {LANDING_COPY.creedEyebrow}
           </div>
-          <h2 className='mt-0 mb-[26px] text-[44px] leading-[1.05] tracking-[-.04em] max-[900px]:text-[32px]'>
+          <h2 className='mt-0 mb-[26px] text-[44px] leading-[1.05] tracking-[-.04em] max-[900px]:text-center max-[900px]:text-[32px]'>
             {LANDING_COPY.creedHeadlineFirst}
             <br />
             <span className='text-brass'>
               {LANDING_COPY.creedHeadlineSecond}
             </span>
           </h2>
-          <ul className='m-0 grid max-w-[520px] list-none gap-5 p-0'>
+          <ul className='m-0 grid max-w-[520px] list-none gap-5 p-0 max-[900px]:mx-auto'>
             {creedItems}
           </ul>
+          <p className='mx-0 mt-7 mb-0 text-[15.5px] max-[900px]:text-center'>
+            <LinkButton variant='link' to={LANDING_COPY.howPath}>
+              {LANDING_COPY.howLink}
+              <Icon name='open' size={14} />
+            </LinkButton>
+          </p>
         </div>
       </section>
     </>

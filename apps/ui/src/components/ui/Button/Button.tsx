@@ -4,6 +4,7 @@
  * text round it. `LinkButton` is the same set of looks on a link: `to` for a page of the app, `href` for any other.
  * A button shows for itself that its action is under way (a spinner, `aria-busy`, no second press): `usePress`
  * follows what the press started, so a screen passes no pending flag. A busy button looks and acts disabled.
+ * `ButtonPicture` is a button drawn in an illustration: the same looks, nothing to press or focus.
  */
 import { Link } from "react-router-dom";
 
@@ -18,6 +19,7 @@ import type {
   ButtonSize,
   ButtonVariant,
   IButtonLook,
+  IButtonPictureProps,
   IButtonProps,
   ILinkButtonProps,
   INavButtonProps
@@ -128,6 +130,22 @@ export function LinkButton({
       {spinner}
       {children}
     </a>
+  );
+}
+
+/** A button as an illustration shows it: its look only. It takes no pointer and no focus, and is hidden from readers. */
+export function ButtonPicture({
+  variant,
+  size,
+  children
+}: IButtonPictureProps) {
+  return (
+    <span
+      className={cn(lookOf({ variant, size }), "pointer-events-none")}
+      aria-hidden='true'
+    >
+      {children}
+    </span>
   );
 }
 

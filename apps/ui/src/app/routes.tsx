@@ -9,6 +9,8 @@ import { Join } from "@/features/auth/components/Join/index";
 import { SignIn } from "@/features/auth/components/SignIn/index";
 import { Communities } from "@/features/communities/components/Communities/index";
 import { CommunityPage } from "@/features/communities/components/CommunityPage/index";
+import { HOW_PATH } from "@/features/how-it-works/components/HowItWorks/HowItWorks.constants";
+import { HowItWorks } from "@/features/how-it-works/components/HowItWorks/index";
 import { LeadPage } from "@/features/lead/components/LeadPage/index";
 import { Organize } from "@/features/lead/components/Organize/index";
 import { SettingsPage } from "@/features/lead/components/SettingsPage/index";
@@ -22,6 +24,7 @@ import { CommunityGuard } from "@/app/router/CommunityGuard";
 import { InsideWhenPossible } from "@/app/router/InsideWhenPossible";
 import { NextRaid } from "@/app/router/NextRaid";
 import { OldLink } from "@/app/router/OldLink";
+import { OpenShell } from "@/app/router/OpenShell";
 import { OuterGuard } from "@/app/router/OuterGuard";
 import { RaidLink } from "@/app/router/RaidLink";
 import { Start } from "@/app/router/Start";
@@ -60,7 +63,7 @@ function communityRoutes(slug: string): RouteObject[] {
   ];
 }
 
-/** The pages outside any community: the start page, sign-in, invite links and the list of communities. */
+/** The pages outside any community: the start page, sign-in, invite links, how it works and the list of communities. */
 function outerRoutes(): RouteObject[] {
   return [
     {
@@ -73,6 +76,11 @@ function outerRoutes(): RouteObject[] {
             { path: "/signin", element: <SignIn /> },
             { path: "/join/:code", element: <Join /> }
           ]
+        },
+        {
+          // open to everyone, and never moved into a community: the link is the same for every reader
+          element: <OpenShell />,
+          children: [{ path: HOW_PATH, element: <HowItWorks /> }]
         },
         {
           element: <InsideWhenPossible />,

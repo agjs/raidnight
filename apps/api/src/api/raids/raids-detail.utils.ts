@@ -4,6 +4,7 @@ import { partyGroups } from "../../lib/groups/groups";
 import { factorValues, scoreOf } from "../../lib/priorities/priorities";
 import {
   type FactorKey,
+  type IGearRange,
   type Weights,
 } from "../../lib/priorities/priorities.types";
 import { type Slot } from "../../lib/lineup-edit/lineup-edit.types";
@@ -195,16 +196,20 @@ export function weightsOf(
 export function scoreFor(
   facts: IFacts,
   roleShort: boolean,
-  weights: Weights
+  weights: Weights,
+  gearRange: IGearRange | null
 ): { score: number; values: Record<FactorKey, number> } {
-  const values = factorValues({
-    benched: facts.benched,
-    attended: facts.attended,
-    of: facts.of,
-    gear: facts.gear,
-    roleShort,
-    logs: facts.logs,
-  });
+  const values = factorValues(
+    {
+      benched: facts.benched,
+      attended: facts.attended,
+      of: facts.of,
+      gear: facts.gear,
+      roleShort,
+      logs: facts.logs,
+    },
+    gearRange
+  );
 
   return { score: scoreOf(values, weights), values };
 }

@@ -1,3 +1,5 @@
+import { Loading } from "@/components/core/Loading/index";
+
 import { Awards } from "@/features/raid/components/Awards/index";
 import { LineUp } from "@/features/raid/components/LineUp/index";
 import { LootTab } from "@/features/raid/components/LootTab/index";
@@ -32,6 +34,7 @@ export function RaidColumns(props: IRaidColumnsProps) {
             editRole={props.editRole}
           />
         )}
+        <Loading />
       </div>
       <RaidSide
         tab={view.sideTab}

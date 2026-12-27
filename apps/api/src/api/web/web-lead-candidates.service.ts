@@ -6,7 +6,7 @@ import {
   signupsFor,
   type RaidRow,
 } from "../raids";
-import { factorValues } from "../../lib/priorities/priorities";
+import { factorValues, gearRangeOf } from "../../lib/priorities/priorities";
 import { requireValue } from "../../lib/collections/require";
 import { groupOf } from "../../lib/roles/roles";
 import { type Group, type Needs } from "../../lib/roles/roles.types";
@@ -36,23 +36,29 @@ export async function candidatesOf(communityId: string, raid: RaidRow) {
     counted.map((signup) => groupOf(signup.character.mainRole))
   );
 
+  const factsOf = (characterId: string) =>
+    requireValue(facts.get(characterId), "facts of a player");
+  const gearRange = gearRangeOf(
+    counted.map((signup) => factsOf(signup.character.id))
+  );
+
   return counted.map((signup) => {
-    const playerFacts = requireValue(
-      facts.get(signup.character.id),
-      "facts of a player"
-    );
+    const playerFacts = factsOf(signup.character.id);
     const group = groupOf(signup.character.mainRole);
 
     return {
       name: signup.character.firstName,
-      factors: factorValues({
-        benched: playerFacts.benched,
-        attended: playerFacts.attended,
-        of: playerFacts.of,
-        gear: playerFacts.gear,
-        logs: playerFacts.logs,
-        roleShort: countByGroup[group] < needs[group],
-      }),
+      factors: factorValues(
+        {
+          benched: playerFacts.benched,
+          attended: playerFacts.attended,
+          of: playerFacts.of,
+          gear: playerFacts.gear,
+          logs: playerFacts.logs,
+          roleShort: countByGroup[group] < needs[group],
+        },
+        gearRange
+      ),
     };
   });
 }

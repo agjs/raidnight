@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import type { VariantProps } from "class-variance-authority";
 
@@ -39,6 +39,13 @@ export type IButtonProps = ButtonAttributes &
     /** The colour from the game's data (an item's quality) a `tip` name is written in. */
     colour?: string;
   };
+
+/** A button in an illustration: one of the filled or outlined looks, and its words. */
+export interface IButtonPictureProps {
+  variant?: Extract<ButtonVariant, "primary" | "steel" | "quiet">;
+  size?: Extract<ButtonSize, "md" | "small">;
+  children: ReactNode;
+}
 
 export type ILinkButtonProps = LinkAttributes & IButtonLook & LinkTarget;
 

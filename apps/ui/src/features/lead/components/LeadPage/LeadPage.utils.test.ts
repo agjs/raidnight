@@ -41,6 +41,10 @@ describe("describeSectionLine", () => {
     );
   });
 
+  test("gives no count while the list is loading", () => {
+    expect(describeSectionLine("players", undefined)).toBe(COPY.playersLoading);
+  });
+
   test("uses the fixed line elsewhere", () => {
     expect(describeSectionLine("rules", 4)).toBe(SECTION_HEADINGS.rules.line);
   });

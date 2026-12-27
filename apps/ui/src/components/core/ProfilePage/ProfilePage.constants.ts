@@ -13,7 +13,7 @@ export const COPY = {
   attendedOf: "attended",
   noneYet: "None yet",
   gearScore: "Gear score",
-  gearScoreTitle: "Every worn item's stats and enchants, weighed for this spec",
+  gearScoreTitle: "The gear score the game's addons show",
   talents: "Talents",
   playingNow: "Playing now",
   secondSpec: "Second spec",

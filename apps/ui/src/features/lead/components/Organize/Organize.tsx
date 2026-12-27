@@ -7,6 +7,7 @@
  */
 import { Navigate } from "react-router-dom";
 
+import { Loading } from "@/components/core/Loading/index";
 import { PageHero } from "@/components/core/PageHero/index";
 import { StartRaidButton } from "@/components/core/StartRaidButton/index";
 import { Cap } from "@/components/ui/Cap/index";
@@ -54,7 +55,10 @@ export function OrganizeView({ view }: IOrganizeViewProps) {
           {ORGANIZE_COPY.noRaidBody}
         </Empty>
       ) : (
-        <OrganizeRaidOne key={view.chosen.raidId} raid={view.chosen} />
+        <div>
+          <OrganizeRaidOne key={view.chosen.raidId} raid={view.chosen} />
+          <Loading />
+        </div>
       )}
       <CancelledRaids />
     </>

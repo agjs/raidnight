@@ -3,6 +3,7 @@ import { DEFAULT_MINIMUMS, FACTORS, NO_DATA_YET } from "./priorities.constants";
 import {
   type FactorKey,
   type IFactorFacts,
+  type IGearRange,
   type Weights,
 } from "./priorities.types";
 
@@ -72,25 +73,41 @@ export const BUILTIN_PRESETS = [
   },
 ] as const;
 
-const GEAR_SCORE_FLOOR = 2100;
-const GEAR_SCORE_RANGE = 700;
+/** The lowest and highest known gear score among the players being compared; null when nobody's is known. */
+export function gearRangeOf(
+  pool: Iterable<{ gear: number | null }>
+): IGearRange | null {
+  const known = [...pool].flatMap(({ gear }) => (gear === null ? [] : [gear]));
 
-export function factorValues(facts: IFactorFacts): Record<FactorKey, number> {
+  return known.length === 0
+    ? null
+    : { lowest: Math.min(...known), highest: Math.max(...known) };
+}
+
+export function factorValues(
+  facts: IFactorFacts,
+  gearRange: IGearRange | null
+): Record<FactorKey, number> {
   return {
     waited: Math.min(1, facts.benched / 3),
     role_need: facts.roleShort ? 1 : 0.5,
     attendance: facts.of > 0 ? facts.attended / facts.of : 0,
-    gear: gearValue(facts.gear),
+    gear: gearValue(facts.gear, gearRange),
     logs: clamp01(facts.logs ?? 0),
     prepared: 0,
     crafted: 0,
   };
 }
 
-function gearValue(gear: number | null): number {
-  return gear === null
-    ? 0
-    : clamp01((gear - GEAR_SCORE_FLOOR) / GEAR_SCORE_RANGE);
+// Gear counts against the others: the lowest known score is 0, the highest 1. Unknown gear is 0; all equal is 1.
+function gearValue(gear: number | null, range: IGearRange | null): number {
+  if (gear === null || range === null) {
+    return 0;
+  }
+
+  return range.highest === range.lowest
+    ? 1
+    : clamp01((gear - range.lowest) / (range.highest - range.lowest));
 }
 
 function clamp01(value: number): number {

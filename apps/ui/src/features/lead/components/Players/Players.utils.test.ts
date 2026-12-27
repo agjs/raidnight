@@ -143,15 +143,6 @@ describe("filterLabel", () => {
   });
 });
 
-describe("gearTextOf", () => {
-  test("prefers gear, then score, then a dash", () => {
-    expect(gearTextOf(1234, 9)).toBe("1,234");
-    expect(gearTextOf(0, 2000)).toBe("2,000");
-    expect(gearTextOf(undefined, null)).toBe(COPY.none);
-    expect(gearTextOf(0, 0)).toBe(COPY.none);
-  });
-});
-
 describe("roleLineOf and playsTextOf", () => {
   test("join the parts that exist", () => {
     expect(roleLineOf("Tank", "Arms")).toBe(`Tank${COPY.offSpec}Arms`);
@@ -210,5 +201,14 @@ describe("toRowView", () => {
       avatarUrl: null
     });
     expect(recorded?.onOpen).toBe(onOpen);
+  });
+});
+
+describe("gearTextOf", () => {
+  test("prefers gear, then score, then a dash", () => {
+    expect(gearTextOf(1234, 9)).toBe("1,234");
+    expect(gearTextOf(0, 2000)).toBe("2,000");
+    expect(gearTextOf(undefined, null)).toBe(COPY.none);
+    expect(gearTextOf(0, 0)).toBe(COPY.none);
   });
 });

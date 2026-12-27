@@ -22,6 +22,11 @@ export const COPY = {
   stopThem: "Stop them",
   botWillNot: "The bot will not write to you.",
   botWritesAgain: "The bot writes to you again.",
+  howTitle: "How Raid Night works",
+  howHint: "One raid week, start to finish.",
+  howRead: "Read it",
+  // outside any community, so it is a page load and the same link for everyone
+  howPath: "/how-it-works",
   accountHeading: "Account",
   leavingHint:
     "Leaving takes you out of its upcoming raids. You can come back with an invite link.",

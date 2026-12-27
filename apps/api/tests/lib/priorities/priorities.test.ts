@@ -3,6 +3,7 @@ import {
   BUILTIN_PRESETS,
   checkWeights,
   factorValues,
+  gearRangeOf,
   scoreOf,
 } from "../../../src/lib/priorities/priorities";
 
@@ -10,38 +11,67 @@ const base = { benched: 0, attended: 0, of: 0, gear: null, roleShort: false };
 
 describe("factor values", () => {
   test("waiting counts up to three benchings", () => {
-    expect(factorValues({ ...base, benched: 0 }).waited).toBe(0);
-    expect(factorValues({ ...base, benched: 2 }).waited).toBeCloseTo(2 / 3);
-    expect(factorValues({ ...base, benched: 9 }).waited).toBe(1);
+    expect(factorValues({ ...base, benched: 0 }, null).waited).toBe(0);
+    expect(factorValues({ ...base, benched: 2 }, null).waited).toBeCloseTo(
+      2 / 3
+    );
+    expect(factorValues({ ...base, benched: 9 }, null).waited).toBe(1);
   });
 
   test("attendance is attended over recorded raids, zero when none recorded", () => {
-    expect(factorValues({ ...base, attended: 6, of: 10 }).attendance).toBe(0.6);
-    expect(factorValues({ ...base, of: 0 }).attendance).toBe(0);
+    expect(
+      factorValues({ ...base, attended: 6, of: 10 }, null).attendance
+    ).toBe(0.6);
+    expect(factorValues({ ...base, of: 0 }, null).attendance).toBe(0);
   });
 
-  test("gear is scaled from 2100 to 2800 and clamped", () => {
-    expect(factorValues({ ...base, gear: 2100 }).gear).toBe(0);
-    expect(factorValues({ ...base, gear: 2450 }).gear).toBe(0.5);
-    expect(factorValues({ ...base, gear: 5000 }).gear).toBe(1);
-    expect(factorValues({ ...base, gear: 1000 }).gear).toBe(0);
-    expect(factorValues({ ...base, gear: null }).gear).toBe(0);
+  test("gear counts against the pool: the lowest known is 0, the highest 1", () => {
+    const range = { lowest: 800, highest: 1200 };
+
+    expect(factorValues({ ...base, gear: 800 }, range).gear).toBe(0);
+    expect(factorValues({ ...base, gear: 1000 }, range).gear).toBe(0.5);
+    expect(factorValues({ ...base, gear: 1200 }, range).gear).toBe(1);
+    expect(factorValues({ ...base, gear: 5000 }, range).gear).toBe(1);
+    expect(factorValues({ ...base, gear: 100 }, range).gear).toBe(0);
+  });
+
+  test("unknown gear is 0; when all known gear is equal, those who have gear get 1", () => {
+    const equal = { lowest: 900, highest: 900 };
+
+    expect(factorValues({ ...base, gear: null }, equal).gear).toBe(0);
+    expect(factorValues({ ...base, gear: 900 }, equal).gear).toBe(1);
+    expect(factorValues({ ...base, gear: null }, null).gear).toBe(0);
+    expect(factorValues({ ...base, gear: 900 }, null).gear).toBe(0);
+  });
+
+  test("the range of a pool is its lowest and highest known gear", () => {
+    expect(gearRangeOf([{ gear: 950 }, { gear: null }, { gear: 700 }])).toEqual(
+      { lowest: 700, highest: 950 }
+    );
+    expect(gearRangeOf([{ gear: 950 }])).toEqual({ lowest: 950, highest: 950 });
+    expect(gearRangeOf([{ gear: null }])).toBeNull();
+    expect(gearRangeOf([])).toBeNull();
   });
 
   test("a short role counts for more than a neutral one", () => {
-    expect(factorValues({ ...base, roleShort: true }).role_need).toBe(1);
-    expect(factorValues({ ...base, roleShort: false }).role_need).toBe(0.5);
+    expect(factorValues({ ...base, roleShort: true }, null).role_need).toBe(1);
+    expect(factorValues({ ...base, roleShort: false }, null).role_need).toBe(
+      0.5
+    );
   });
 
   test("logs, prepared and crafted have no data yet and count for nothing", () => {
-    const v = factorValues({
-      ...base,
-      benched: 3,
-      attended: 5,
-      of: 5,
-      gear: 3000,
-      roleShort: true,
-    });
+    const v = factorValues(
+      {
+        ...base,
+        benched: 3,
+        attended: 5,
+        of: 5,
+        gear: 3000,
+        roleShort: true,
+      },
+      null
+    );
 
     expect([v.logs, v.prepared, v.crafted]).toEqual([0, 0, 0]);
   });
@@ -49,13 +79,16 @@ describe("factor values", () => {
 
 describe("scoring and presets", () => {
   test("score is the weighted sum", () => {
-    const v = factorValues({
-      ...base,
-      benched: 3,
-      attended: 10,
-      of: 10,
-      roleShort: true,
-    });
+    const v = factorValues(
+      {
+        ...base,
+        benched: 3,
+        attended: 10,
+        of: 10,
+        roleShort: true,
+      },
+      null
+    );
 
     expect(scoreOf(v, { waited: 5, attendance: 2 })).toBe(7);
     expect(scoreOf(v, {})).toBe(0);
@@ -119,14 +152,17 @@ describe("factors with no data yet", () => {
   });
 
   test("the server ignores their weights when it scores and when it checks what it is given", () => {
-    const values = factorValues({
-      benched: 3,
-      attended: 1,
-      of: 1,
-      gear: 2800,
-      roleShort: true,
-      logs: 0,
-    });
+    const values = factorValues(
+      {
+        benched: 3,
+        attended: 1,
+        of: 1,
+        gear: 2800,
+        roleShort: true,
+        logs: 0,
+      },
+      null
+    );
     const withPrepared = scoreOf(
       { ...values, prepared: 1, crafted: 1 },
       { waited: 2, prepared: 10, crafted: 10 }

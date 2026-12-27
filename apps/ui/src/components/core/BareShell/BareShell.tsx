@@ -1,8 +1,9 @@
 // The logo-only frame for the landing, sign-in and setup pages.
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import { SHELL_CLASS } from "@/components/core/AppShell/AppShell.constants";
 import { useLogoLink } from "@/components/core/BareShell/BareShell.hooks";
+import { Screen } from "@/components/core/Loading/index";
 import { RaidNightWords } from "@/components/core/RaidNightWords/RaidNightWords";
 
 export function BareShell() {
@@ -19,9 +20,7 @@ export function BareShell() {
           <RaidNightWords />
         </NavLink>
       </header>
-      <main id='screen' className={SHELL_CLASS.screen}>
-        <Outlet />
-      </main>
+      <Screen />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 // A player's profile as the rest of the community sees it. Your own shows the way to edit it.
 import { ArmoryLink } from "@/components/core/ArmoryLink/index";
+import { Loading } from "@/components/core/Loading/index";
 import { Lost } from "@/components/core/Lost/index";
 import { ProfileBody } from "@/components/core/ProfileBody/index";
 import { ProfileHead } from "@/components/core/ProfileHead/index";
@@ -55,7 +56,12 @@ function FoundPlayer({ view }: { view: IPlayerFoundView }) {
         tools={<ProfileTools view={view} />}
       />
       <ProfileBody profile={view.profile} community={view.communityName} full />
-      {view.canLead && <LeaderPanel characterId={view.profile.characterId} />}
+      {view.canLead && (
+        <div>
+          <LeaderPanel characterId={view.profile.characterId} />
+          <Loading />
+        </div>
+      )}
     </div>
   );
 }

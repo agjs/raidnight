@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
+import { recomputeGearScores } from "./api/battlenet";
 import { startBot } from "./bot/core/start";
 import { app } from "./config/app";
 import { env } from "./config/env";
 import { logger } from "./config/logger";
 import { hasText } from "./clients/http/values.utils";
 import { getErrorMessage } from "./lib/errors";
+import { withPageMeta } from "./lib/page-meta/page-meta";
 import { ensureIntegrationSweeps } from "./queues/integration-sweeps";
 import { startRunner } from "./queues/runner";
 import { ensureWeeklyChecks } from "./queues/weekly";
@@ -28,8 +30,17 @@ function isServableFile(file: string): boolean {
   return isWebFilePath(file) && existsSync(file);
 }
 
+/** The web app's page for an address, with the link preview of that page written into its head. */
+async function pageResponse(pathname: string): Promise<Response> {
+  const html = await Bun.file(resolve(WEB_DIST, "index.html")).text();
+
+  return new Response(withPageMeta(html, pathname, env.PUBLIC_URL), {
+    headers: { "content-type": "text/html;charset=utf-8" },
+  });
+}
+
 /** A file from the built web app; anything else that is not /api gets index.html, for client routing. */
-function webResponse(request: Request): Response {
+async function webResponse(request: Request): Promise<Response> {
   const { pathname } = new URL(request.url);
 
   if (pathname.startsWith(API_PREFIX)) {
@@ -38,9 +49,9 @@ function webResponse(request: Request): Response {
 
   const file = resolve(WEB_DIST, decodeURIComponent(pathname.slice(1)));
 
-  return new Response(
-    Bun.file(isServableFile(file) ? file : resolve(WEB_DIST, "index.html"))
-  );
+  return isServableFile(file)
+    ? new Response(Bun.file(file))
+    : pageResponse(pathname);
 }
 
 function serveWebApp(): void {
@@ -53,6 +64,13 @@ function serveWebApp(): void {
 
 function startScheduledJobs(): void {
   startRunner();
+  // scores stored by an earlier formula are worked out again from the gear we already hold
+  recomputeGearScores().catch((err: unknown) => {
+    logger.error("gear score recompute failed", {
+      event: "gear_scores.recompute_failed",
+      error: getErrorMessage(err),
+    });
+  });
   ensureWeeklyChecks().catch((err: unknown) => {
     logger.error("weekly checks failed", {
       event: "weekly_checks.failed",

@@ -9,7 +9,6 @@ import type {
 } from "@/features/lead/components/Players/Players.types";
 import {
   filterLabel,
-  gearTextOf,
   pinTextOf,
   roleLineOf
 } from "@/features/lead/components/Players/Players.utils";
@@ -120,11 +119,6 @@ describe("PlayersView", () => {
 });
 
 describe("Players helpers", () => {
-  test("gear falls back to the game score when the record has none", () => {
-    expect(gearTextOf(0, 4321)).toBe("4,321");
-    expect(gearTextOf(undefined, null)).toBe("–");
-  });
-
   test("names the off-spec only when there is one", () => {
     expect(roleLineOf("Healer", "")).toBe("Healer");
     expect(roleLineOf("Healer", "Holy Paladin")).toBe(

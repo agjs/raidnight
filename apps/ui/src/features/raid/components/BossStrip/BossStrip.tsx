@@ -41,7 +41,7 @@ export function BossStrip(props: IBossStripProps) {
   ));
 
   return (
-    <div className='flex flex-wrap gap-x-[30px] gap-y-1.5 before:mb-2 before:ml-2.5 before:text-[11px] before:font-extrabold before:tracking-[.14em] before:text-brass before:uppercase max-[700px]:flex-nowrap max-[700px]:overflow-x-auto max-[700px]:pb-1.5 min-[1000px]:flex-col min-[1000px]:flex-nowrap min-[1000px]:gap-0.5 min-[1000px]:before:content-["Bosses"]'>
+    <div className='flex flex-wrap gap-x-[30px] gap-y-1.5 before:mb-2 before:ml-2.5 before:hidden before:text-[11px] before:font-extrabold before:tracking-[.14em] before:text-brass before:uppercase max-[700px]:flex-nowrap max-[700px]:overflow-x-auto max-[700px]:pb-1.5 min-[1000px]:flex-col min-[1000px]:flex-nowrap min-[1000px]:gap-0.5 min-[1000px]:before:block min-[1000px]:before:content-["Bosses"]'>
       {buttons}
     </div>
   );

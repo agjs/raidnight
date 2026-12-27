@@ -69,7 +69,10 @@ export const STEP_CLASS = {
   rowName: "block text-[17px]",
   rowSurname: "text-fg",
   rowDetail: "block mt-0.5 text-[13px] text-muted",
-  picked: "flex items-center gap-[14px] pb-[18px] border-b border-hairline",
+  picked:
+    "flex items-center gap-[14px] pb-[18px] border-b border-hairline max-[640px]:flex-wrap",
+  // on a phone the name keeps most of the row, so the buttons go under it
+  pickedText: "min-w-0 flex-1 max-[640px]:min-w-[60%]",
   pickedName: "block text-[22px] tracking-[-.02em]",
   pickedDetail: "block mt-0.5 text-[13.5px] text-muted",
   verified:

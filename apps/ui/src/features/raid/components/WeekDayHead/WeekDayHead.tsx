@@ -10,6 +10,7 @@ import { useWeekDayAway } from "@/features/raid/components/WeekDayHead/WeekDayHe
 import type { IWeekDayHeadProps } from "@/features/raid/components/WeekDayHead/WeekDayHead.types";
 import { COPY } from "@/features/raid/components/WeekGrid/WeekGrid.constants";
 
+// `wk-day`, `today` and `focus` stay as hooks: a week that scrolls sideways opens on that day (WeekGrid.hooks).
 const DAY =
   "relative z-[4] flex flex-col items-center gap-1 border-b border-l border-rule px-1 pt-3 pb-2.5";
 const WEEKDAY =
@@ -38,7 +39,14 @@ export function WeekDayHead({ day }: IWeekDayHeadProps) {
   const toggleAway = useWeekDayAway(day);
 
   return (
-    <div className={cn(DAY, !day.isToday && "bg-page")}>
+    <div
+      className={cn(
+        "wk-day",
+        DAY,
+        day.isToday ? "today" : "bg-page",
+        day.isFocus && "focus"
+      )}
+    >
       <span className={cn(WEEKDAY, toneClass(day.isToday, day.isPast, "name"))}>
         {day.weekdayText}
       </span>

@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 export const whoVariants = cva("min-w-0 items-center", {
   variants: {
     inTable: {
-      true: "inline-flex gap-2.5 align-middle",
+      true: "inline-flex max-w-full gap-2.5 align-middle",
       false: "flex gap-3"
     },
     grow: {
@@ -14,6 +14,9 @@ export const whoVariants = cva("min-w-0 items-center", {
   },
   defaultVariants: { inTable: false, grow: false }
 });
+
+/** The words beside the picture: they give way before the picture does. */
+export const whoTextVariants = cva("min-w-0");
 
 /** The name: bold, and a link inside it underlines under the pointer. */
 export const whoNameVariants = cva(

@@ -26,6 +26,7 @@ import { requireFirst, requireValue } from "../../lib/collections/require";
 import { storedRosterFrom } from "../../lib/explain/explain";
 import { partyGroups } from "../../lib/groups/groups";
 import { byId } from "../../lib/ids/ids";
+import { gearRangeOf } from "../../lib/priorities/priorities";
 import { nowMs } from "../../lib/time/now";
 import { groupOf } from "../../lib/roles/roles";
 import { type Group, type Role } from "../../lib/roles/roles.types";
@@ -228,13 +229,18 @@ export async function runRoster(
     .orderBy(asc(schema.bosses.position), asc(schema.bossDrops.itemId));
   const indexesByItem = bossIndexesByItem(drops);
 
+  const gearRange = gearRangeOf(
+    counted.map((signup) => factsOf(facts, signup.character.id))
+  );
+
   const players: IPlayerIn[] = counted.map((signup) => {
     const character = signup.character;
     const playerFacts = factsOf(facts, character.id);
     const { score } = scoreFor(
       playerFacts,
       short(groupOf(character.mainRole)),
-      weights
+      weights,
+      gearRange
     );
 
     return {

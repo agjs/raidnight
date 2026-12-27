@@ -74,7 +74,7 @@ export const characters = pgTable(
     spec: text("spec").notNull(),
     // optional second spec of the same class; its role is derived from it
     secondSpec: text("second_spec"),
-    // computed by us from equipped items once the profile source exists; null until then
+    // the gear score the game's addons show, worked out from the worn items (lib/gear); null until they are read
     gearScore: integer("gear_score"),
     // when Blizzard last confirmed this character is on its owner's Battle.net account; null: typed in, not proven
     verifiedAt: timestamp("verified_at", { mode: "date", withTimezone: true }),

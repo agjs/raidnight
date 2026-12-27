@@ -128,6 +128,15 @@ function equipmentOutcomeOf(raw: unknown): IEquipmentOutcome {
   };
 }
 
+/** An item's level from the game data's answer for one item; null when it gives none. */
+export function parseItemLevel(json: unknown): number | null {
+  const level = fieldAt(json, "level");
+
+  return typeof level === "number" && Number.isFinite(level) && level > 0
+    ? level
+    : null;
+}
+
 // The equipped items in the response. Items without an id or slot type are counted in `skipped`.
 export function parseEquipment(json: unknown): {
   items: IEquippedRow[];

@@ -27,7 +27,10 @@ import {
   tabClassName,
   tabHref
 } from "@/components/core/AppShell/AppShell.utils";
-import { useHudAccount } from "@/components/core/AppTopBar/AppTopBar.hooks";
+import {
+  useHudAccount,
+  useOpenTabInView
+} from "@/components/core/AppTopBar/AppTopBar.hooks";
 import type {
   IHudTabProps,
   ILeadTabsProps
@@ -149,6 +152,7 @@ function MeLink({ link }: { link: IMeLinkProps }) {
 
 export function Hud({ home, inside }: IHudProps) {
   const { session, character } = useHudAccount();
+  const pagesRef = useOpenTabInView();
   const sectionTabs = (home === null ? [] : SECTIONS).map((section) => (
     <HudTab
       key={section.to}
@@ -165,18 +169,20 @@ export function Hud({ home, inside }: IHudProps) {
   return (
     <header className={SHELL_CLASS.hud}>
       <HudLogo home={home} inside={inside} />
-      <nav className={SHELL_CLASS.tabs} aria-label={SHELL_COPY.sections}>
-        {sectionTabs}
-        {/* with no community yet the list of communities is the only place to go */}
-        {home === null && (
-          <NavLink to={SHELL_PATHS.communities} className={tabClassName}>
-            <Icon name={SHELL_ICONS.communities} />
-            {SHELL_COPY.communities}
-          </NavLink>
-        )}
-      </nav>
-      {/* a leader's own tool, set apart from the pages everyone has */}
-      {leadHome !== null && <LeadTabs home={leadHome} inside={inside} />}
+      <div className={SHELL_CLASS.pages} ref={pagesRef}>
+        <nav className={SHELL_CLASS.tabs} aria-label={SHELL_COPY.sections}>
+          {sectionTabs}
+          {/* with no community yet the list of communities is the only place to go */}
+          {home === null && (
+            <NavLink to={SHELL_PATHS.communities} className={tabClassName}>
+              <Icon name={SHELL_ICONS.communities} />
+              {SHELL_COPY.communities}
+            </NavLink>
+          )}
+        </nav>
+        {/* a leader's own tool, set apart from the pages everyone has */}
+        {leadHome !== null && <LeadTabs home={leadHome} inside={inside} />}
+      </div>
       {home !== null && (
         <CommunityMenu
           current={home}

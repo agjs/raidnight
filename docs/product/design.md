@@ -61,6 +61,7 @@ night's record: [docs/addon/what-it-does.md](../addon/what-it-does.md).
 - Characters are identified by a first name and surname within a region, and by a faction. A community is one faction.
 - Raids reset weekly. The planner does not offer a second run of the same raid to a character in the same reset week
   unless a leader allows it.
-- Gear score is computed from equipped items per spec, using per-spec stat weights.
+- Gear score uses the GearScoreLite formula the game's gear score addons use: each worn item's level, quality and
+  slot. It is stored only when every worn item's level is known.
 
 For what the app needs to run, see [development/running-the-app.md](../development/running-the-app.md).

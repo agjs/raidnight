@@ -17,7 +17,7 @@ export function useLootListRow({
 }: ILootListRowProps): ILootListRowView {
   return {
     className: cn(
-      "relative flex min-h-[60px] w-full items-center gap-3 border-b border-hairline px-1 py-3 text-left text-fg-soft last:border-b-0",
+      "relative flex min-h-[60px] w-full items-center gap-3 border-b border-hairline px-1 py-3 text-left text-fg-soft last:border-b-0 max-[700px]:flex-col max-[700px]:items-stretch max-[700px]:gap-2.5",
       !row.canEquip && "opacity-55"
     ),
     searchName: row.item.name.toLowerCase(),

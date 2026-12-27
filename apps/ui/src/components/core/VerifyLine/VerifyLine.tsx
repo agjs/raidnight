@@ -19,7 +19,7 @@ export function VerifyLine() {
 
   return (
     <aside
-      className='-mt-7 mb-7 flex w-full max-w-[1280px] items-center justify-between gap-x-7 gap-y-3 border-b border-rule py-3 max-[801px]:-mt-4 max-[801px]:mb-4 max-[801px]:flex-wrap max-[801px]:pt-0 [&>button]:flex-none'
+      className='-mt-7 mb-7 flex w-full max-w-[1280px] items-center justify-between gap-x-7 gap-y-3 border-b border-rule py-3 max-[801px]:-mt-4 max-[801px]:mb-7 max-[801px]:flex-wrap max-[801px]:pt-0 [&>button]:flex-none'
       aria-label={SHELL_COPY.verifyLabel}
     >
       <p className='m-0 flex flex-wrap items-center gap-x-[22px] gap-y-1.5 text-[14px] text-fg-soft'>

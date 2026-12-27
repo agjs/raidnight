@@ -20,7 +20,7 @@ export function useLeadPage(): ILeadPageView {
   const { data: session } = useSession();
   const { data: players } = usePlayers();
   const current = resolveSection(section);
-  const playerCount = players?.length ?? 0;
+  const playerCount = players?.length;
 
   return {
     isLoaded: session !== undefined,

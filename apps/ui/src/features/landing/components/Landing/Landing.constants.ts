@@ -8,7 +8,9 @@ export const LANDING_COPY = {
   creedEyebrow: "How it works",
   creedHeadlineFirst: "A community,",
   creedHeadlineSecond: "not a second job.",
-  stepLabel: "Step"
+  stepLabel: "Step",
+  howLink: "Read how it all works",
+  howPath: "/how-it-works"
 } as const;
 
 export const LANDING_STEPS = [
