@@ -81,10 +81,17 @@ describe("a drop offers the spot on", () => {
   test("Quill drops out of Barrow Deeps: the drop is recorded, the first candidate is offered, and when that offer runs out the next one is", async () => {
     const raidId = barrow;
 
-    // a confirm reopens the line-up; this drop starts from a raid that is not settled yet
+    /*
+     * A confirm reopens the line-up; this drop starts from a raid that is not settled yet. The start is put three
+     * days ahead: inside an hour of it three players are asked at once, and the sample raid would be that close
+     * whenever the suite runs just before it.
+     */
     await db()
       .update(schema.scheduledRaids)
-      .set({ settledAt: null })
+      .set({
+        settledAt: null,
+        startsAt: new Date(Date.now() + 3 * 24 * 3600_000),
+      })
       .where(eq(schema.scheduledRaids.id, raidId));
 
     // the leader settles the line-up: from here places are kept, so a drop is replaced by an offer

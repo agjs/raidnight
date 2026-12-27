@@ -149,8 +149,13 @@ async function countOutbox(kind: string): Promise<number> {
   return rows.length;
 }
 
+// oldest first (ids rise with time), so the notices a step added are the ones past an earlier count
 async function outboxOfKind(kind: string) {
-  return db().select().from(schema.outbox).where(eq(schema.outbox.kind, kind));
+  return db()
+    .select()
+    .from(schema.outbox)
+    .where(eq(schema.outbox.kind, kind))
+    .orderBy(schema.outbox.id);
 }
 
 const RESTORED = "raid-restored";
