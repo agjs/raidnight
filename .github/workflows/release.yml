@@ -15,6 +15,7 @@ on:
       - "package.json"
       - "bun.lock"
       - "bunfig.toml"
+      - ".github/workflows/release.yml"
 
 permissions: {}
 
@@ -97,10 +98,14 @@ jobs:
       DEPLOY_REPOSITORY: ${{ vars.DEPLOY_REPOSITORY }}
       DEPLOY_FILE: ${{ vars.DEPLOY_FILE }}
     steps:
-      - name: Tag the commit
+      # The GitHub release creates the tag. Skipped when it exists, so a run that failed later can be run again.
+      - name: GitHub release and the tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f "ref=refs/tags/v${VERSION}" -f "sha=${GITHUB_SHA}" --silent
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "v${VERSION}" > /dev/null 2>&1 ||
+            gh release create "v${VERSION}" --target "$GITHUB_SHA" --title "Raid Night ${VERSION}" --generate-notes
       - name: Point the deploy files at the new image
         if: ${{ vars.DEPLOY_REPOSITORY != '' }}
         env:
