@@ -18,16 +18,8 @@ export interface IPlayersEntry {
   roleName: string;
 }
 
-export interface IPlayersAttendanceView {
-  attended: number;
-  of: number;
-}
-
-/** The four leader-only columns of a row: a player's record. */
+/** The leader-only column of a row: a player's standing. */
 export interface IPlayersRecordView {
-  attendance: IPlayersAttendanceView | null;
-  noShows: number;
-  benched: number;
   standing: MemberStanding;
   tone: MarkTone;
   pinText: string | null;
@@ -44,7 +36,6 @@ export interface IPlayersRowView {
   avatarUrl: string | null;
   playsText: string;
   roleLine: string;
-  gearText: string;
   record: IPlayersRecordView | null;
   onOpen: () => void;
 }

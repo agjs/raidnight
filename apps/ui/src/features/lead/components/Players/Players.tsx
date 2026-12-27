@@ -44,30 +44,16 @@ const WHO_REAL = "block text-[12px] text-dim";
 
 function PlayersRecordCells({ row }: { row: IPlayersRowView }) {
   if (row.record === null) {
-    return <TableCell colSpan={4} />;
+    return <TableCell />;
   }
 
   return (
-    <>
-      <TableCell num>
-        {row.record.attendance === null ? (
-          COPY.none
-        ) : (
-          <>
-            {row.record.attendance.attended}{" "}
-            <span className='text-dim'>/ {row.record.attendance.of}</span>
-          </>
-        )}
-      </TableCell>
-      <TableCell num>{row.record.noShows}</TableCell>
-      <TableCell num>{row.record.benched}</TableCell>
-      <TableCell>
-        <Mark tone={row.record.tone}>{row.record.standing}</Mark>
-        {row.record.pinText !== null && (
-          <TableNote>{row.record.pinText}</TableNote>
-        )}
-      </TableCell>
-    </>
+    <TableCell>
+      <Mark tone={row.record.tone}>{row.record.standing}</Mark>
+      {row.record.pinText !== null && (
+        <TableNote>{row.record.pinText}</TableNote>
+      )}
+    </TableCell>
   );
 }
 
@@ -106,7 +92,6 @@ function PlayersRow({ row, lead }: { row: IPlayersRowView; lead: boolean }) {
         {row.playsText}
         <small className={ROSTER_ROLE}>{row.roleLine}</small>
       </TableCell>
-      <TableCell num>{row.gearText}</TableCell>
       {lead && <PlayersRecordCells row={row} />}
     </TableRow>
   );
@@ -171,39 +156,19 @@ export function PlayersView({ view }: IPlayersViewProps) {
             <col
               className={cn(
                 view.lead
-                  ? "w-[26%] max-[640px]:w-auto"
+                  ? "w-[38%] max-[640px]:w-auto"
                   : "w-[40%] max-[640px]:w-auto"
               )}
             />
             <col />
-            <col
-              className={cn(
-                view.lead
-                  ? "w-[10%] max-[640px]:w-auto"
-                  : "w-[14%] max-[640px]:w-auto"
-              )}
-            />
-            {view.lead && (
-              <>
-                <col className='w-[10%] max-[640px]:w-auto' />
-                <col className='w-[10%] max-[640px]:w-auto' />
-                <col className='w-[10%] max-[640px]:w-auto' />
-                <col className='w-[15%] max-[640px]:w-auto' />
-              </>
-            )}
+            {view.lead && <col className='w-[24%] max-[640px]:w-auto' />}
           </colgroup>
           <TableHead>
             <TableRow>
               <TableHeaderCell>{COPY.headPlayer}</TableHeaderCell>
               <TableHeaderCell>{COPY.headPlays}</TableHeaderCell>
-              <TableHeaderCell num>{COPY.headGear}</TableHeaderCell>
               {view.lead && (
-                <>
-                  <TableHeaderCell num>{COPY.headAttended}</TableHeaderCell>
-                  <TableHeaderCell num>{COPY.headNoShows}</TableHeaderCell>
-                  <TableHeaderCell num>{COPY.headBenched}</TableHeaderCell>
-                  <TableHeaderCell>{COPY.headStanding}</TableHeaderCell>
-                </>
+                <TableHeaderCell>{COPY.headStanding}</TableHeaderCell>
               )}
             </TableRow>
           </TableHead>
