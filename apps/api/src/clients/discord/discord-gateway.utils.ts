@@ -11,7 +11,17 @@ const MAX_HEARTBEAT_MS = 120_000;
 export function heartbeatIntervalMs(hello: unknown): number {
   const asked = Number(fieldOf(hello, "heartbeat_interval"));
 
-  return Number.isFinite(asked)
-    ? Math.min(Math.max(asked, MIN_HEARTBEAT_MS), MAX_HEARTBEAT_MS)
-    : DEFAULT_HEARTBEAT_MS;
+  if (!Number.isFinite(asked)) {
+    return DEFAULT_HEARTBEAT_MS;
+  }
+
+  if (asked < MIN_HEARTBEAT_MS) {
+    return MIN_HEARTBEAT_MS;
+  }
+
+  if (asked > MAX_HEARTBEAT_MS) {
+    return MAX_HEARTBEAT_MS;
+  }
+
+  return asked;
 }
