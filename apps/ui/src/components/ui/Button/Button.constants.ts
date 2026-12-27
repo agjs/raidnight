@@ -1,6 +1,9 @@
 import { cva } from "class-variance-authority";
 
-import { SPINNER_IN_PLACE } from "@/components/ui/Spinner/index";
+import {
+  SPINNER_IN_PLACE,
+  SPINNER_OVER_VEIL
+} from "@/components/ui/Spinner/index";
 
 // What the filled and outlined buttons share (the old `.btn`). No outer margin.
 const BOX =
@@ -9,9 +12,9 @@ const BOX =
 /*
  * A button whose press is still being carried out. It is disabled, so it takes the variant's own disabled look, and
  * it takes no pointer, so nothing answers a hover. It keeps its width. A link cannot be disabled, so it is dimmed
- * the way a disabled button is.
+ * the way a disabled button is. A spinner told to stay at full strength stands over a veil (`SPINNER_OVER_VEIL`).
  */
-const BUSY = `pointer-events-none cursor-default aria-disabled:opacity-40 ${SPINNER_IN_PLACE}`;
+const BUSY = `pointer-events-none cursor-default aria-disabled:opacity-40 ${SPINNER_IN_PLACE} ${SPINNER_OVER_VEIL}`;
 
 /**
  * Every look a button has. Ivory `primary` is the main action, `steel` the secondary, `quiet` reads as text until

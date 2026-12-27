@@ -119,6 +119,156 @@
   }
 }
 
+/*
+ * The candidate spinners (components/ui/Spinner). Lengths are in the drawing's own units: its box is 24 by 24.
+ * Each loop ends on the picture it began with.
+ */
+@keyframes spinner-turn-back {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* The shadow crosses the moon from one side to the other: full, waning, new, waxing, full. */
+@keyframes spinner-moon {
+  from {
+    transform: translateX(20px);
+  }
+  to {
+    transform: translateX(-20px);
+  }
+}
+
+/* The glass stands while the sand runs, then turns over: upside down it is the picture it began with. */
+@keyframes spinner-glass {
+  0%,
+  62% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes spinner-sand-out {
+  0% {
+    transform: scale(1);
+  }
+  60%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes spinner-sand-in {
+  0% {
+    transform: scale(0);
+  }
+  60%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes spinner-flame {
+  0%,
+  100% {
+    transform: scale(0.78);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* The ready check: each place lights up at its own moment and all five go out together. */
+@keyframes spinner-pip-1 {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  8%,
+  82% {
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-pip-2 {
+  0%,
+  16%,
+  100% {
+    opacity: 0.3;
+  }
+  24%,
+  82% {
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-pip-3 {
+  0%,
+  32%,
+  100% {
+    opacity: 0.3;
+  }
+  40%,
+  82% {
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-pip-4 {
+  0%,
+  48%,
+  100% {
+    opacity: 0.3;
+  }
+  56%,
+  82% {
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-pip-5 {
+  0%,
+  64%,
+  100% {
+    opacity: 0.3;
+  }
+  72%,
+  82% {
+    opacity: 1;
+  }
+}
+
+/* The cast bar fills (its line is 14 long), holds, and fades before the next cast. */
+@keyframes spinner-cast {
+  0% {
+    stroke-dashoffset: 14;
+    opacity: 1;
+  }
+  70%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
 @keyframes drawer-in {
   from {
     transform: translateX(32px);
