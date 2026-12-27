@@ -361,6 +361,17 @@ export const SlowAction: IStory = {
   render: () => <PressBoard kind='slow' />
 };
 
+/** The loading state, held: the story presses every control as it opens and the action never ends. */
+export const Loading: IStory = {
+  name: "Pending: loading, held",
+  render: () => <PressBoard kind='stuck' />,
+  play: async ({ canvas, userEvent }) => {
+    for (const control of canvas.queryAllByRole("button")) {
+      await userEvent.click(control);
+    }
+  }
+};
+
 /** Done at once: no spinner shows. */
 export const InstantAction: IStory = {
   name: "Pending: done at once",

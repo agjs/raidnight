@@ -4,3 +4,8 @@ export function waitFor(ms: number): Promise<void> {
     setTimeout(resolve, ms);
   });
 }
+
+/** A promise that is never kept: a request that stays under way. */
+export function waitForever(): Promise<void> {
+  return new Promise(() => undefined);
+}

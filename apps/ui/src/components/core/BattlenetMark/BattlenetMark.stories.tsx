@@ -121,6 +121,22 @@ export const BigButton: IStory = {
   )
 };
 
+/**
+ * The loading state, held: the story presses both buttons as it opens and the action never ends. This is what a
+ * player sees between the press and Battle.net's page.
+ */
+export const Loading: IStory = {
+  name: "Both buttons, loading",
+  render: () => <Both kind='stuck' />,
+  play: async ({ canvas, userEvent }) => {
+    for (const button of canvas.getAllByRole("button", {
+      name: /Battle\.net/
+    })) {
+      await userEvent.click(button);
+    }
+  }
+};
+
 /** The action fails after two seconds: both buttons come back as they were. */
 export const Failing: IStory = {
   name: "Both buttons, the action fails",

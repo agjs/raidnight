@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { PRESS_DEMO_COPY, SLOW_MS } from "@/lib/stories/PressDemo.constants";
 import type { PressDemoKind } from "@/lib/stories/PressDemo.types";
-import { waitFor } from "@/lib/stories/PressDemo.wait";
+import { waitFor, waitForever } from "@/lib/stories/PressDemo.wait";
 
 async function failSlowly(): Promise<void> {
   await waitFor(SLOW_MS);
@@ -21,6 +21,10 @@ function requestOf(kind: PressDemoKind): Promise<void> {
 
   if (kind === "fails") {
     return failSlowly();
+  }
+
+  if (kind === "stuck") {
+    return waitForever();
   }
 
   return waitFor(SLOW_MS);
