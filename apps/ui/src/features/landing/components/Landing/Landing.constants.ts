@@ -5,6 +5,8 @@ export const LANDING_COPY = {
   lead: "Jobs, kids, partners. Life changed, and a fixed raid schedule no longer fits. Say when you're free and keep killing raid bosses, around the life you have.",
   signInWithDiscord: "Sign in with Discord",
   noAccount: "No new account, no password. We only see your Discord name.",
+  // Discord refuses to sign in an account whose email is not verified, with a message that names no reason
+  verifyFirst: "Discord asks for a verified email on your account first.",
   creedEyebrow: "How it works",
   creedHeadlineFirst: "A community,",
   creedHeadlineSecond: "not a second job.",
