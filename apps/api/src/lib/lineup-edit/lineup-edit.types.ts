@@ -1,3 +1,4 @@
+import { type IGroupCharacter } from "../groups/groups.types";
 import { type Role } from "../roles/roles.types";
 
 export type Slot = Role | "out";
@@ -22,13 +23,13 @@ export interface IEditPlayer {
 }
 
 /*
- * classes: player id to class, so that groups can seat players by what they bring to a party. Optional: without it
- * groups are made from roles alone.
+ * characters: player id to class, specs and talents, so that groups can seat players by what they bring to a party.
+ * Optional: without it groups are made from roles alone.
  */
 export interface IState {
   lineup: Lineup;
   partyPins: PartyPins;
-  classes?: ReadonlyMap<string, string>;
+  characters?: ReadonlyMap<string, IGroupCharacter>;
 }
 
 export type Action =

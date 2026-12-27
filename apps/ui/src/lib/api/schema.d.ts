@@ -3859,6 +3859,13 @@ export interface operations {
                             groups: {
                                 number: number;
                                 reason: string;
+                                effects: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: string[];
+                                    assumed: boolean;
+                                }[];
                                 members: {
                                     id: string;
                                     name: string;
@@ -3866,6 +3873,35 @@ export interface operations {
                                     role: "tank" | "healer" | "melee" | "ranged";
                                 }[];
                             }[];
+                            buffs: {
+                                covered: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: number;
+                                    assumed: boolean;
+                                    needs: string | null;
+                                }[];
+                                missing: {
+                                    id: string;
+                                    name: string;
+                                    reason: string;
+                                }[];
+                                assignments: {
+                                    player: string;
+                                    effects: {
+                                        id: string;
+                                        name: string;
+                                        reach: string;
+                                        needs: string | null;
+                                        assumed: boolean;
+                                    }[];
+                                }[];
+                                assumptions: {
+                                    player: string;
+                                    talent: string;
+                                }[];
+                            };
                             changes: {
                                 id: string;
                                 name: string;
@@ -3979,6 +4015,13 @@ export interface operations {
                             groups: {
                                 number: number;
                                 reason: string;
+                                effects: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: string[];
+                                    assumed: boolean;
+                                }[];
                                 members: {
                                     id: string;
                                     name: string;
@@ -3986,6 +4029,35 @@ export interface operations {
                                     role: "tank" | "healer" | "melee" | "ranged";
                                 }[];
                             }[];
+                            buffs: {
+                                covered: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: number;
+                                    assumed: boolean;
+                                    needs: string | null;
+                                }[];
+                                missing: {
+                                    id: string;
+                                    name: string;
+                                    reason: string;
+                                }[];
+                                assignments: {
+                                    player: string;
+                                    effects: {
+                                        id: string;
+                                        name: string;
+                                        reach: string;
+                                        needs: string | null;
+                                        assumed: boolean;
+                                    }[];
+                                }[];
+                                assumptions: {
+                                    player: string;
+                                    talent: string;
+                                }[];
+                            };
                             changes: {
                                 id: string;
                                 name: string;
@@ -4099,6 +4171,13 @@ export interface operations {
                             groups: {
                                 number: number;
                                 reason: string;
+                                effects: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: string[];
+                                    assumed: boolean;
+                                }[];
                                 members: {
                                     id: string;
                                     name: string;
@@ -4106,6 +4185,35 @@ export interface operations {
                                     role: "tank" | "healer" | "melee" | "ranged";
                                 }[];
                             }[];
+                            buffs: {
+                                covered: {
+                                    id: string;
+                                    name: string;
+                                    provider: string;
+                                    gains: number;
+                                    assumed: boolean;
+                                    needs: string | null;
+                                }[];
+                                missing: {
+                                    id: string;
+                                    name: string;
+                                    reason: string;
+                                }[];
+                                assignments: {
+                                    player: string;
+                                    effects: {
+                                        id: string;
+                                        name: string;
+                                        reach: string;
+                                        needs: string | null;
+                                        assumed: boolean;
+                                    }[];
+                                }[];
+                                assumptions: {
+                                    player: string;
+                                    talent: string;
+                                }[];
+                            };
                             changes: {
                                 id: string;
                                 name: string;

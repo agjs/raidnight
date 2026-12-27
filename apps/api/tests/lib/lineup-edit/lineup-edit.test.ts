@@ -360,3 +360,73 @@ describe("group moves never shuffle other players", () => {
     expect(partiesOf(state)).toHaveLength(2);
   });
 });
+
+describe("groups built from what the characters bring", () => {
+  const character = (
+    cls: string,
+    mainRole: IEditPlayer["main"],
+    spec: string
+  ) => ({
+    cls,
+    mainRole,
+    spec,
+    secondRole: null,
+    secondSpec: null,
+    talents: null,
+  });
+  const characters = new Map([
+    ["t1", character("Warrior", "tank", "protection")],
+    ["m1", character("Rogue", "melee", "combat")],
+    ["m2", character("Rogue", "melee", "combat")],
+    ["m3", character("Warrior", "melee", "fury")],
+    ["m4", character("Paladin", "melee", "retribution")],
+    ["r1", character("Mage", "ranged", "fire")],
+    ["r2", character("Priest", "ranged", "shadow")],
+    ["h1", character("Priest", "healer", "holy")],
+    ["h2", character("Druid", "healer", "restoration")],
+    ["h3", character("Shaman", "healer", "restoration")],
+  ]);
+  const lineup = Object.fromEntries(
+    [...characters].map(([id, entry]) => [id, entry.mainRole] as const)
+  );
+  const state = (): IState => withPins(lineup, new Map(), characters);
+  const groupOf = (from: IState, id: string) =>
+    must(
+      partiesOf(from).find((party) => party.members.includes(id)),
+      `the group of ${id}`
+    );
+
+  test("the shaman and the Shadow priest sit with the healers, the paladin with the tank", () => {
+    expect(groupOf(state(), "h3").members.sort()).toEqual([
+      "h1",
+      "h2",
+      "h3",
+      "r1",
+      "r2",
+    ]);
+    expect(groupOf(state(), "t1").reason).toContain("Devotion Aura");
+  });
+
+  test("a leader's swap moves only the two players, and each group's buffs follow who is in it now", () => {
+    const editPlayers = new Map(
+      [...characters].map(([id, entry]) => [
+        id,
+        P(id, id, entry.cls, entry.mainRole),
+      ])
+    );
+    const before = state();
+    const tanksGroup = groupOf(before, "t1").number;
+    const after = act(before, editPlayers, "h3", {
+      kind: "group",
+      party: tanksGroup,
+      swapWith: "m1",
+    });
+
+    expect(changedIds(before, after).sort()).toEqual(["h3", "m1"]);
+    expect(groupOf(after, "h3").number).toBe(tanksGroup);
+    expect(groupOf(before, "h1").reason).toContain("Mana Spring Totem");
+    // the healers lost their shaman, and the shaman's totem now stands with the paladin
+    expect(groupOf(after, "h1").reason).not.toContain("Mana Spring Totem");
+    expect(groupOf(after, "h3").reason).toContain("Mana Spring Totem");
+  });
+});

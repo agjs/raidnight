@@ -1,235 +1,292 @@
 import { describe, expect, test } from "bun:test";
-import { requireAt } from "../../../src/lib/collections/require";
-import { partyGroups } from "../../../src/lib/groups/groups";
+import { groupPlan, partyGroups } from "../../../src/lib/groups/groups";
+import { type IPlaying } from "../../../src/lib/groups/groups.types";
+import {
+  FORTY,
+  player,
+  scoreOfSeating,
+  TWENTY,
+  TWENTY_FIVE,
+} from "../../helpers/groups";
+import { lanePlacement } from "../../helpers/lane-placement";
 import { must } from "../../helpers/must";
 
-describe("in-game parties", () => {
-  test("ten players make two parties of five, one healer in each", () => {
-    const playing = [
-      { id: "1", role: "tank" as const },
-      { id: "2", role: "tank" as const },
-      { id: "3", role: "healer" as const },
-      { id: "4", role: "healer" as const },
-      { id: "5", role: "melee" as const },
-      { id: "6", role: "melee" as const },
-      { id: "7", role: "melee" as const },
-      { id: "8", role: "ranged" as const },
-      { id: "9", role: "ranged" as const },
-      { id: "10", role: "ranged" as const },
-    ];
-    const parties = partyGroups(playing);
+const EPSILON = 1e-9;
+const SHAMAN = "h-shaman-1";
 
-    expect(parties).toHaveLength(2);
-    expect(parties.map((p) => p.members.length)).toEqual([5, 5]);
-
-    for (const party of parties) {
-      const healers = party.members.filter((id) => id === "3" || id === "4");
-
-      expect(healers).toHaveLength(1);
-    }
-
-    expect(must(parties[0], "parties[0]").reason).toContain("tank");
-  });
-
-  test("every player is in exactly one party", () => {
-    const roleCycle = ["tank", "healer", "melee", "ranged"] as const;
-    const playing = Array.from({ length: 13 }, (_, i) => ({
-      id: String(i + 1),
-      role: requireAt(roleCycle, i % 4, "a role"),
-    }));
-    const all = partyGroups(playing)
-      .flatMap((p) => p.members)
-      .sort();
-
-    expect(all).toEqual(playing.map((p) => p.id).sort());
-  });
-
-  test("nobody playing means no parties", () => {
-    expect(partyGroups([])).toEqual([]);
-  });
-
-  test("a leader's group choice is kept, and the others fill the rest", () => {
-    const playing = [
-      { id: "1", role: "tank" as const },
-      { id: "2", role: "healer" as const },
-      { id: "3", role: "healer" as const },
-      { id: "4", role: "melee" as const },
-      { id: "5", role: "melee" as const },
-      { id: "6", role: "ranged" as const },
-      { id: "7", role: "ranged" as const },
-      { id: "8", role: "ranged" as const },
-      { id: "9", role: "ranged" as const },
-      { id: "10", role: "ranged" as const },
-    ];
-    const parties = partyGroups(playing, new Map([["5", 2]]));
-
-    expect(parties.find((p) => p.members.includes("5"))?.number).toBe(2);
-    expect(parties.flatMap((p) => p.members).sort()).toEqual(
-      playing.map((p) => p.id).sort()
-    );
-  });
-
-  test("a pinned group that does not exist is ignored", () => {
-    const playing = [
-      { id: "1", role: "tank" as const },
-      { id: "2", role: "healer" as const },
-    ];
-    const parties = partyGroups(playing, new Map([["2", 4]]));
-
-    expect(parties).toHaveLength(1);
-    expect(must(parties[0], "parties[0]").members.sort()).toEqual(
-      [1, 2].map(String)
-    );
-  });
-});
-
-test("a group lists its members in the same order whether they were placed or pinned there", () => {
-  const playing = [
-    { id: "a", role: "tank" as const },
-    { id: "b", role: "healer" as const },
-    { id: "c", role: "melee" as const },
-    { id: "d", role: "ranged" as const },
-    { id: "e", role: "healer" as const },
-    { id: "f", role: "melee" as const },
-  ];
-  const placed = partyGroups(playing);
-  const pinned = partyGroups(
-    playing,
-    new Map(placed.flatMap((g) => g.members.map((id) => [id, g.number])))
+const partyWith = (playing: readonly IPlaying[], id: string) =>
+  must(
+    partyGroups(playing).find((party) => party.members.includes(id)),
+    `the party of ${id}`
   );
 
-  expect(pinned.map((g) => g.members)).toEqual(placed.map((g) => g.members));
+const effectNames = (playing: readonly IPlaying[], id: string): string[] =>
+  partyWith(playing, id).effects.map((effect) => effect.name);
+
+describe("in-game parties", () => {
+  test("ten players make two full parties", () => {
+    const parties = partyGroups(TWENTY.slice(0, 10));
+
+    expect(parties.map((party) => party.members.length)).toEqual([5, 5]);
+    expect(parties.map((party) => party.number)).toEqual([1, 2]);
+  });
+
+  test("every player is in exactly one party, and a party is full before the next starts", () => {
+    const thirteen = FORTY.slice(0, 13);
+    const parties = partyGroups(thirteen);
+
+    expect(parties.map((party) => party.members.length)).toEqual([5, 5, 3]);
+    expect(parties.flatMap((party) => party.members).sort()).toEqual(
+      thirteen.map((entry) => entry.id).sort()
+    );
+  });
+
+  test("nobody playing means no parties and nothing covered", () => {
+    const plan = groupPlan([]);
+
+    expect(plan.parties).toEqual([]);
+    expect(plan.raid.covered).toEqual([]);
+    expect(plan.score).toBe(0);
+  });
+
+  test("players without a class are seated by role alone and bring nothing", () => {
+    const playing: IPlaying[] = [
+      { id: "1", role: "tank" },
+      { id: "2", role: "healer" },
+      { id: "3", role: "melee" },
+      { id: "4", role: "ranged" },
+      { id: "5", role: "melee" },
+      { id: "6", role: "ranged" },
+    ];
+    const plan = groupPlan(playing);
+
+    expect(plan.parties.map((party) => party.members.length)).toEqual([5, 1]);
+    expect(plan.parties.flatMap((party) => party.effects)).toEqual([]);
+    expect(must(plan.parties[0], "the first party").reason).toContain("tank");
+  });
+
+  test("the same players give the same parties, in any order", () => {
+    expect(partyGroups([...FORTY].reverse())).toEqual(partyGroups(FORTY));
+  });
+
+  test("members are listed tanks first, then melee, ranged and healers", () => {
+    for (const party of partyGroups(FORTY)) {
+      const letters = party.members.map((id) => id.charAt(0));
+
+      expect(letters).toEqual(
+        [...letters].sort(
+          (left, right) => "tmrh".indexOf(left) - "tmrh".indexOf(right)
+        )
+      );
+    }
+  });
+
+  test("the tanks sit in the first party", () => {
+    expect(must(partyGroups(FORTY)[0], "the first party").members).toContain(
+      "t-bear"
+    );
+  });
 });
 
-describe("groups by what a class brings to its party", () => {
-  const p = (
-    id: string,
-    role: "tank" | "healer" | "melee" | "ranged",
-    cls: string
-  ) => ({ id, role, cls });
-  // 20 players: 2 tanks, 4 healers, 7 melee (2 enhancement shamans), 2 hunters, 5 casters (1 moonkin)
-  const raid = [
-    p("t1", "tank", "Warrior"),
-    p("t2", "tank", "Druid"),
-    p("h1", "healer", "Priest"),
-    p("h2", "healer", "Paladin"),
-    p("h3", "healer", "Shaman"),
-    p("h4", "healer", "Druid"),
-    p("m1", "melee", "Rogue"),
-    p("m2", "melee", "Rogue"),
-    p("m3", "melee", "Warrior"),
-    p("m4", "melee", "Shaman"),
-    p("m5", "melee", "Shaman"),
-    p("m6", "melee", "Rogue"),
-    p("m7", "melee", "Paladin"),
-    p("r1", "ranged", "Hunter"),
-    p("r2", "ranged", "Hunter"),
-    p("c1", "ranged", "Mage"),
-    p("c2", "ranged", "Mage"),
-    p("c3", "ranged", "Warlock"),
-    p("c4", "ranged", "Druid"),
-    p("c5", "ranged", "Priest"),
-  ];
-  const parties = partyGroups(raid);
-  const partyOf = (id: string) =>
-    must(
-      parties.find((g) => g.members.includes(id)),
-      `the party of ${id}`
+describe("who sits with whom", () => {
+  test("a healing shaman sits with healers and runs the mana totems for them", () => {
+    const party = partyWith(FORTY, SHAMAN);
+    const totem = must(
+      party.effects.find((effect) => effect.id === "mana-spring-totem"),
+      "Mana Spring in the shaman's party"
     );
 
-  test("everyone is seated once, five to a party, one healer in each", () => {
-    expect(parties.flatMap((g) => g.members).sort()).toEqual(
-      raid.map((x) => x.id).sort()
-    );
-    expect(parties.map((g) => g.members.length)).toEqual([5, 5, 5, 5]);
-
-    for (const g of parties) {
-      expect(g.members.filter((id) => id.startsWith("h"))).toHaveLength(1);
-    }
+    expect(totem.provider).toBe(SHAMAN);
+    expect(
+      party.members.filter((id) => id.startsWith("h-")).length
+    ).toBeGreaterThanOrEqual(3);
+    expect(effectNames(FORTY, SHAMAN)).toContain("Mana Tide Totem");
   });
 
-  test("two shamans with Windfury sit in two different parties, each with melee", () => {
-    expect(partyOf("m4").number).not.toBe(partyOf("m5").number);
-
-    for (const id of ["m4", "m5"]) {
-      const mates = partyOf(id).members.filter(
-        (m) => m !== id && (m.startsWith("m") || m.startsWith("t"))
+  test("a Shadow priest sits with the healers whose mana comes from Spirit", () => {
+    for (const id of ["r-shadow-1", "r-shadow-2"]) {
+      const inspiration = must(
+        partyWith(FORTY, id).effects.find(
+          (effect) => effect.id === "dark-inspiration"
+        ),
+        `Dark Inspiration in the party of ${id}`
+      );
+      const spiritHealers = inspiration.gains.filter(
+        (gainer) =>
+          gainer.startsWith("h-priest") || gainer.startsWith("h-druid")
       );
 
-      expect(mates.length).toBeGreaterThanOrEqual(2);
+      expect(spiritHealers.length).toBeGreaterThanOrEqual(2);
     }
   });
 
-  test("casters sit together, and the shaman healer sits with them", () => {
-    // four places beside the healer: four of the five casters fill one party, the moonkin among them
+  test("the tanks get Devotion Aura and the Imp's Blood Pact", () => {
+    const names = effectNames(FORTY, "t-warrior-1");
+
+    expect(names).toContain("Devotion Aura");
+    expect(names).toContain("Blood Pact");
     expect(
-      partyOf("c4").members.filter((id) => id.startsWith("c"))
+      partyWith(FORTY, "t-warrior-1").members.filter((id) =>
+        id.startsWith("t-")
+      )
     ).toHaveLength(4);
-    expect(partyOf("h3").number).toBe(partyOf("c4").number);
   });
 
-  test("the reason names what the party gets", () => {
-    expect(partyOf("m4").reason).toContain("Windfury Totem");
-    expect(partyOf("c4").reason).toContain("Moonkin Aura");
-  });
-
-  test("the same players always give the same parties, in any order", () => {
-    const again = partyGroups([...raid].reverse());
-
-    expect(again).toEqual(parties);
-  });
-
-  test("a leader's choice still wins over the suggestion", () => {
-    const pinned = partyGroups(raid, new Map([["m4", 4]]));
-
-    expect(pinned.find((g) => g.members.includes("m4"))?.number).toBe(4);
-    expect(pinned.every((g) => g.members.length <= 5)).toBe(true);
-    expect(pinned.flatMap((g) => g.members).sort()).toEqual(
-      raid.map((x) => x.id).sort()
+  test("healers are no longer spread one to a party", () => {
+    const healersIn = partyGroups(FORTY).map(
+      (party) => party.members.filter((id) => id.startsWith("h-")).length
     );
+
+    expect(Math.max(...healersIn)).toBeGreaterThanOrEqual(3);
+    expect(healersIn.filter((count) => count === 0).length).toBeGreaterThan(0);
   });
 
-  test("forty players fill eight parties of five", () => {
-    const forty = Array.from({ length: 40 }, (_, i) =>
-      p(
-        `p${String(i).padStart(2, "0")}`,
-        must(
-          (
-            [
-              "tank",
-              "healer",
-              "melee",
-              "ranged",
-              "melee",
-              "ranged",
-              "healer",
-              "melee",
-            ] as const
-          )[i % 8],
-          '(\n          [\n            "tank",\n            "healer",\n            "melee",\n            "ranged",\n            "melee",\n            "ranged",\n            "healer",\n            "melee",\n          ] as const\n        )[i % 8]'
-        ),
-        must(
-          [
-            "Warrior",
-            "Shaman",
-            "Rogue",
-            "Mage",
-            "Shaman",
-            "Hunter",
-            "Priest",
-            "Druid",
-          ][i % 8],
-          '[\n          "Warrior",\n          "Shaman",\n          "Rogue",\n          "Mage",\n          "Shaman",\n          "Hunter",\n          "Priest",\n          "Druid",\n        ][i % 8]'
+  test("without anything party-only, players who stand together sit together", () => {
+    const playing = [
+      player("t1", "tank", "Warrior"),
+      player("m1", "melee", "Rogue"),
+      player("m2", "melee", "Rogue"),
+      player("m3", "melee", "Warrior"),
+      player("m4", "melee", "Warrior"),
+      player("r1", "ranged", "Mage"),
+      player("r2", "ranged", "Mage"),
+      player("r3", "ranged", "Mage"),
+      player("r4", "ranged", "Hunter"),
+      player("h1", "healer", "Priest"),
+    ];
+
+    expect(partyGroups(playing).map((party) => party.members)).toEqual([
+      ["t1", "m1", "m2", "m3", "m4"],
+      ["r1", "r2", "r3", "r4", "h1"],
+    ]);
+  });
+
+  test("the reason says who is in the party and what it gets", () => {
+    const { reason } = partyWith(FORTY, "t-warrior-1");
+
+    expect(reason).toContain("4 tanks");
+    expect(reason).toContain("Devotion Aura");
+  });
+});
+
+describe("a leader's pins", () => {
+  test("a pinned player stays in their party and the rest is seated around them", () => {
+    const pinned = partyGroups(FORTY, new Map([[SHAMAN, 2]]));
+    const party = must(pinned[1], "party 2");
+
+    expect(party.members).toContain(SHAMAN);
+    expect(pinned.every((group) => group.members.length === 5)).toBe(true);
+    // the healers follow the shaman's mana totems into party 2
+    expect(
+      party.members.filter((id) => id.startsWith("h-")).length
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  test("a pin to a party that does not exist is ignored", () => {
+    const parties = partyGroups(
+      [player("1", "tank", "Warrior"), player("2", "healer", "Priest")],
+      new Map([["2", 4]])
+    );
+
+    expect(parties).toHaveLength(1);
+    expect(must(parties[0], "the party").members).toEqual(["1", "2"]);
+  });
+
+  test("a party a leader chose stays a party when it has few players", () => {
+    const parties = partyGroups(TWENTY.slice(0, 6), new Map(), 3);
+
+    expect(parties.map((party) => party.members.length)).toEqual([5, 1, 0]);
+  });
+
+  test("pins that overfill a party are kept: the leader is told elsewhere", () => {
+    const six = TWENTY.slice(0, 6);
+    const parties = partyGroups(
+      six,
+      new Map(six.map((entry) => [entry.id, 1])),
+      2
+    );
+
+    expect(parties.map((party) => party.members.length)).toEqual([6, 0]);
+  });
+
+  test("pinning everyone where they are changes nothing", () => {
+    const placed = groupPlan(FORTY);
+    const again = groupPlan(
+      FORTY,
+      new Map(
+        placed.parties.flatMap((party) =>
+          party.members.map((id) => [id, party.number] as const)
         )
       )
     );
-    const eight = partyGroups(forty);
 
-    expect(eight.map((g) => g.members.length)).toEqual([
-      5, 5, 5, 5, 5, 5, 5, 5,
-    ]);
-    expect(eight.flatMap((g) => g.members).sort()).toEqual(
-      forty.map((x) => x.id).sort()
-    );
+    expect(again.parties).toEqual(placed.parties);
+    expect(again.raid).toEqual(placed.raid);
+  });
+});
+
+describe("the seating is as good as it can be made", () => {
+  const raids = [
+    { name: "twenty", playing: TWENTY },
+    { name: "twenty-five", playing: TWENTY_FIVE },
+    { name: "forty", playing: FORTY },
+  ];
+
+  for (const { name, playing } of raids) {
+    const plan = groupPlan(playing);
+    const seating = plan.parties.map((party) => party.members);
+
+    test(`${name}: worth more than the seating by lanes it replaced`, () => {
+      const before = scoreOfSeating(playing, lanePlacement(playing));
+
+      expect(plan.score).toBeGreaterThan(before);
+    });
+
+    test(`${name}: no swap of two players makes it better`, () => {
+      const ids = playing.map((entry) => entry.id);
+      const partyOf = (id: string) =>
+        seating.findIndex((members) => members.includes(id));
+
+      for (const [position, first] of ids.entries()) {
+        for (const second of ids.slice(position + 1)) {
+          if (partyOf(first) === partyOf(second)) {
+            continue;
+          }
+
+          const swapped = seating.map((members) =>
+            members.map((id) => {
+              if (id === first) {
+                return second;
+              }
+
+              return id === second ? first : id;
+            })
+          );
+
+          expect(scoreOfSeating(playing, swapped)).toBeLessThanOrEqual(
+            plan.score + EPSILON
+          );
+        }
+      }
+    });
+  }
+
+  test("forty players are seated in well under 50 ms", () => {
+    const times = Array.from({ length: 5 }, (_unused, run) => {
+      // new ids each run, so that no plan worked out before is reused
+      const playing = FORTY.map((entry) => ({
+        ...entry,
+        id: `${entry.id}-${run}`,
+      }));
+      const start = performance.now();
+
+      groupPlan(playing);
+
+      return performance.now() - start;
+    });
+
+    expect(
+      must(times.sort((left, right) => left - right)[2], "the median")
+    ).toBeLessThan(50);
   });
 });

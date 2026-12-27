@@ -2,6 +2,7 @@ import type { IRaidLoot } from "@/lib/loot/loot.types";
 import type {
   ILineUpChange,
   IParty,
+  IRaidBuffs,
   IRaidPlan,
   IReserveState,
   IRosterPlayer
@@ -34,6 +35,7 @@ export interface ILineUpView {
   changes: ILineUpChange[] | null;
   showParties: boolean;
   parties: IParty[];
+  buffs: IRaidBuffs;
   players: IRosterPlayer[];
   bossIndex: number;
   roleGroups: ILineUpRoleGroup[];

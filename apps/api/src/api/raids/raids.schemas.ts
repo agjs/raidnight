@@ -74,6 +74,42 @@ const SeatView = t.Object({
   pinned: t.Boolean(),
 });
 
+/*
+ * The raid's side of the in-game groups of one boss: the raid-wide effects that are covered and by whom, the ones
+ * nobody can run and why, what each provider is asked to run, and the talents that were assumed. Players are
+ * character ids.
+ */
+const RaidBuffsView = t.Object({
+  covered: t.Array(
+    t.Object({
+      id: t.String(),
+      name: t.String(),
+      provider: t.String(),
+      gains: Type.Integer(),
+      assumed: t.Boolean(),
+      needs: NullableString,
+    })
+  ),
+  missing: t.Array(
+    t.Object({ id: t.String(), name: t.String(), reason: t.String() })
+  ),
+  assignments: t.Array(
+    t.Object({
+      player: t.String(),
+      effects: t.Array(
+        t.Object({
+          id: t.String(),
+          name: t.String(),
+          reach: t.String(),
+          needs: NullableString,
+          assumed: t.Boolean(),
+        })
+      ),
+    })
+  ),
+  assumptions: t.Array(t.Object({ player: t.String(), talent: t.String() })),
+});
+
 const GroupMemberView = t.Object({
   id: t.String(),
   name: t.String(),
@@ -109,9 +145,20 @@ const BossView = t.Object({
     t.Object({
       number: Type.Integer(),
       reason: t.String(),
+      // the party-only effects that run in this group: who runs each, and which members gain from it
+      effects: t.Array(
+        t.Object({
+          id: t.String(),
+          name: t.String(),
+          provider: t.String(),
+          gains: t.Array(t.String()),
+          assumed: t.Boolean(),
+        })
+      ),
       members: t.Array(GroupMemberView),
     })
   ),
+  buffs: RaidBuffsView,
   changes: t.Array(ChangeView),
 });
 

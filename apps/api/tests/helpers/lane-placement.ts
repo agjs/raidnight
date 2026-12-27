@@ -1,15 +1,57 @@
-import { requireAt } from "../collections/require";
-import { byId } from "../ids/ids";
-import { isCaster, partyBuff } from "./groups.buffs";
-import { ORDER, SIZE } from "./groups.constants";
-import { type IPlaying } from "./groups.types";
+import { requireAt } from "../../src/lib/collections/require";
+import { ORDER, SIZE } from "../../src/lib/groups/groups.constants";
+import { type IPlaying } from "../../src/lib/groups/groups.types";
+import { byId } from "../../src/lib/ids/ids";
+import { type Role } from "../../src/lib/roles/roles.types";
+
+/*
+ * What a class brings to its own party of five, by the role it plays. As the old rules had it, from Classic: most of it is not true in Forever. A player whose class is not known brings nothing and is placed by role alone.
+ */
+const BRINGS: Record<string, Partial<Record<Role, string>>> = {
+  Shaman: {
+    melee: "Windfury Totem",
+    ranged: "caster totems",
+    healer: "Mana Tide Totem",
+  },
+  Warrior: { tank: "Battle Shout", melee: "Battle Shout" },
+  Druid: {
+    tank: "Leader of the Pack",
+    melee: "Leader of the Pack",
+    ranged: "Moonkin Aura",
+  },
+  Hunter: { ranged: "Trueshot Aura" },
+};
+
+function partyBuff(player: IPlaying): string | null {
+  const brings =
+    player.cls === undefined ? undefined : BRINGS[player.cls]?.[player.role];
+
+  return brings ?? null;
+}
+
+// tanks, melee, hunters, casters
+function laneOf(player: IPlaying): number {
+  if (player.role === "tank") {
+    return 0;
+  }
+
+  if (player.role === "melee") {
+    return 1;
+  }
+
+  return player.cls === "Hunter" ? 2 : 3;
+}
+
+function isCaster(player: IPlaying): boolean {
+  return player.role === "ranged" && player.cls !== "Hunter";
+}
 
 /*
  * The steps that seat players in parties. Each step reads the parties as the earlier steps left them, so the order
  * of the calls in groups.ts is part of the result.
  */
 
-export function byRoleThenId(left: IPlaying, right: IPlaying): number {
+function byRoleThenId(left: IPlaying, right: IPlaying): number {
   const roleDifference = ORDER[left.role] - ORDER[right.role];
 
   return roleDifference === 0 ? byId(left.id, right.id) : roleDifference;
@@ -43,7 +85,7 @@ function hasBuff(parties: IPlaying[][], index: number, buff: string): boolean {
 }
 
 // Pinned players go to their party first. A pin the party count does not allow is never reached here.
-export function placePinned(
+function placePinned(
   players: IPlaying[],
   partyOf: (player: IPlaying) => number | null,
   parties: IPlaying[][]
@@ -58,10 +100,7 @@ export function placePinned(
 }
 
 // Each free healer takes a seat in the party with the fewest healers (counting seats) that still has room.
-export function seatHealers(
-  parties: IPlaying[][],
-  healers: IPlaying[]
-): number[] {
+function seatHealers(parties: IPlaying[][], healers: IPlaying[]): number[] {
   const healersIn = parties.map(
     (members) => members.filter((player) => player.role === "healer").length
   );
@@ -120,7 +159,7 @@ function laneSlots(
  * The players of one lane. Those who bring a party effect go to the party with the most places that lacks it;
  * the rest fill the places still open.
  */
-export function placeLane(
+function placeLane(
   members: IPlaying[],
   parties: IPlaying[][],
   seats: number[]
@@ -162,7 +201,7 @@ export function placeLane(
 }
 
 // Healers into their seats. A healer who brings a party effect sits where it is missing and where there are most casters.
-export function sitHealers(
+function sitHealers(
   healers: IPlaying[],
   parties: IPlaying[][],
   seats: number[]
@@ -205,4 +244,53 @@ export function sitHealers(
       seatOrder(() => false)
     );
   }
+}
+
+const LANES = [0, 1, 2, 3];
+
+/*
+ * The seating the party builder replaced, kept as the baseline its tests compare against: one healer per party,
+ * the others by lane (tanks, melee, hunters, casters), spread by what the old table said each class brings.
+ * Returns the member ids of each party.
+ */
+export function lanePlacement(
+  playing: readonly IPlaying[],
+  pinned: ReadonlyMap<string, number> = new Map(),
+  minParties = 0
+): string[][] {
+  if (playing.length === 0) {
+    return [];
+  }
+
+  const count = Math.max(Math.ceil(playing.length / SIZE), minParties);
+  const sorted = [...playing].sort(byRoleThenId);
+  const parties: IPlaying[][] = Array.from({ length: count }, () => []);
+
+  const pinnedPartyOf = (player: IPlaying): number | null => {
+    const number = pinned.get(player.id);
+
+    return number !== undefined && number >= 1 && number <= count
+      ? number - 1
+      : null;
+  };
+
+  placePinned(sorted, pinnedPartyOf, parties);
+
+  const free = sorted.filter((player) => pinnedPartyOf(player) === null);
+  const healers = free.filter((player) => player.role === "healer");
+  const others = free.filter((player) => player.role !== "healer");
+
+  const seats = seatHealers(parties, healers);
+
+  for (const lane of LANES) {
+    placeLane(
+      others.filter((player) => laneOf(player) === lane),
+      parties,
+      seats
+    );
+  }
+
+  sitHealers(healers, parties, seats);
+
+  return parties.map((members) => members.map((member) => member.id));
 }

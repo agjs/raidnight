@@ -47,15 +47,44 @@ export interface IBoss {
   need: { tanks: number; healers: number; damage: number };
   /** In-game parties of five for this boss, from the line-up. */
   parties: IParty[];
+  /** The raid's side of the parties: who runs which totem, aura or pet, and what nobody can run. */
+  buffs: IRaidBuffs;
   /** What changes for players from the boss before. Empty for the first boss. */
   changes: ILineUpChange[];
 }
 
-/** One in-game party: the ids of the players in it, and why it is built that way. */
+/** One in-game party: the ids of the players in it, why it is built that way, and the buffs that run in it. */
 export interface IParty {
   number: number;
   reason: string;
   members: string[];
+  effects: IPartyEffect[];
+}
+
+/** A party-only buff as it runs in one party: who runs it and which members gain. Players are ids. */
+export interface IPartyEffect {
+  id: string;
+  name: string;
+  provider: string;
+  gains: string[];
+  /** The talent behind it was not read from the game: it is usual for the spec. */
+  assumed: boolean;
+}
+
+/** One buff a player is asked to run, for the raid or for their party. */
+export interface IAssignedBuff {
+  id: string;
+  name: string;
+  /** What the player must do for it: "wolf pet". */
+  needs: string | null;
+  assumed: boolean;
+}
+
+export interface IRaidBuffs {
+  /** Per provider, in line-up order: what they run. */
+  assignments: { playerId: string; buffs: IAssignedBuff[] }[];
+  /** Raid-wide buffs nobody in the line-up can run, each with the reason. */
+  missing: { id: string; name: string; reason: string }[];
 }
 
 export interface ILineUpChange {

@@ -25,6 +25,8 @@ import * as schema from "../../clients/postgres/schema";
 import { requireFirst, requireValue } from "../../lib/collections/require";
 import { storedRosterFrom } from "../../lib/explain/explain";
 import { partyGroups } from "../../lib/groups/groups";
+import { playingAs } from "../../lib/groups/groups.kit";
+import { type IGroupCharacter } from "../../lib/groups/groups.types";
 import { byId } from "../../lib/ids/ids";
 import { gearRangeOf } from "../../lib/priorities/priorities";
 import { nowMs } from "../../lib/time/now";
@@ -101,10 +103,10 @@ function longestWaitingPinned(
 // The in-game party number of every player on one boss, from the planner's lineup.
 function partyNumbersOf(
   lineup: Record<string, string>,
-  classById: ReadonlyMap<string, string>
+  characters: ReadonlyMap<string, IGroupCharacter>
 ): Map<string, number> {
   const playing = Object.entries(lineup).flatMap(([id, slot]) =>
-    isRole(slot) ? [{ id, role: slot, cls: classById.get(id) }] : []
+    isRole(slot) ? [playingAs(id, slot, characters.get(id))] : []
   );
   const parties = new Map<string, number>();
 
@@ -123,7 +125,7 @@ function rosterWriteFor(input: {
   bosses: readonly { id: number; position: number }[];
   counted: readonly ISignup[];
   result: ReturnType<typeof planRoster>;
-  classById: ReadonlyMap<string, string>;
+  characters: ReadonlyMap<string, IGroupCharacter>;
   record: ReturnType<typeof storedRosterFrom>;
 }): IRosterWrite {
   const planRowsForRun = input.bosses.flatMap((boss) => {
@@ -133,7 +135,7 @@ function rosterWriteFor(input: {
       ),
       "boss plan"
     );
-    const parties = partyNumbersOf(plan.lineup, input.classById);
+    const parties = partyNumbersOf(plan.lineup, input.characters);
 
     return input.counted.map((signup) => ({
       raidId: input.raidId,
@@ -272,7 +274,7 @@ export async function runRoster(
       },
     })),
   });
-  const classById = new Map(chars.map((char) => [char.id, char.cls]));
+  const characters = new Map(chars.map((char) => [char.id, char]));
   const record = storedRosterFrom({
     size: def.size,
     overflowPct: Math.round(overflow * 100),
@@ -305,7 +307,7 @@ export async function runRoster(
     bosses,
     counted,
     result,
-    classById,
+    characters,
     record,
   });
   const benchedSet = new Set(result.benched);
