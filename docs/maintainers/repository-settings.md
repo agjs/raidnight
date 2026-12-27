@@ -37,16 +37,16 @@ Settings, then **Rules**, then **Rulesets**, then **New branch ruleset**.
    - **Decide:** require signed commits.
 8. **Ruleset `tags`**, target: tags, patterns `v*.*.*` and `addon-v*.*.*`.
    - Restrict updates and deletions; block force pushes.
-   - Restrict creations to the maintainer for `addon-v*.*.*` only. `v*.*.*` tags are created by the `release`
-     workflow, which runs only on `main`.
+   - Creation stays open: the tags are created by the `release` and `addon-release` workflows, which publish only
+     from `main`.
 
 ## Environments
 
 Settings, then **Environments**.
 
 9. **Create the environment `publish`**.
-   - Deployment branches and tags: **selected tags** only, `addon-v*.*.*`.
-   - Required reviewers: the maintainer. Tick **Prevent self-review** only if a second reviewer exists; otherwise leave it off, or the maintainer cannot approve their own release.
+   - Deployment branches and tags: **selected branches** only, `main`.
+   - No required reviewers: merging the pull request is the approval.
 10. **In the `publish` environment, add the environment secret `CF_API_KEY`** (CurseForge) and the environment variable
     `CURSEFORGE_PROJECT_ID`. Delete any repository-level copies of these. They are needed only for the addon release.
 

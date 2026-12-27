@@ -55,7 +55,7 @@ describe small parts of it and would mislead someone browsing those lists.
 8. **Rehearse.** On GitHub, Actions, addon-release, Run workflow, with dry run on. The `rehearsal` job asks CurseForge
    for its game versions with the token and prints the metadata it would send. It uploads nothing. If it reports that
    CurseForge lists none of the game versions, see below.
-9. **Release.** Push the tag `addon-v<version>`. The workflow publishes the GitHub release and uploads the same zip to
+9. **Release.** Merge a pull request that raises the addon's version. The workflow tags the commit, publishes the GitHub release and uploads the same zip to
    CurseForge. The first file is reviewed by CurseForge before players can download it.
 
 ## Game versions
