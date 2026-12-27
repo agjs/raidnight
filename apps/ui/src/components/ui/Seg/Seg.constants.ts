@@ -18,7 +18,7 @@ const BUSY = `${SPINNER_WAITING} ${SPINNER_IN_PLACE}`;
 
 /** One option of a switch (the old `.seg button`); `on` is the chosen one, `small` the old `.seg.small`. */
 export const segButtonVariants = cva(
-  "inline-flex min-h-9 cursor-pointer items-center gap-[7px] rounded-[7px] border-0 font-semibold",
+  "inline-flex min-h-9 cursor-pointer items-center gap-[7px] rounded-[7px] border-0 font-semibold max-[640px]:min-h-10",
   {
     variants: {
       on: {
@@ -39,7 +39,7 @@ export const segButtonVariants = cva(
 
 /** One choice of a few short ones, as a pill on its own. The chosen one is brass and stays brass under the pointer. */
 export const chipVariants = cva(
-  "min-h-9 cursor-pointer rounded-full border px-3.5 py-0 [font-family:inherit] text-[13.5px] [line-height:inherit] font-bold disabled:cursor-default disabled:opacity-40",
+  "min-h-9 cursor-pointer rounded-full border px-3.5 py-0 [font-family:inherit] text-[13.5px] [line-height:inherit] font-bold disabled:cursor-default disabled:opacity-40 max-[640px]:min-h-10",
   {
     variants: {
       on: {

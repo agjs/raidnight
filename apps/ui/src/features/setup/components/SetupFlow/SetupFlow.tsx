@@ -18,7 +18,7 @@ import { TimesStep } from "@/features/setup/components/TimesStep/index";
 
 export function SetupFlowView({ view }: ISetupFlowViewProps) {
   return (
-    <div className='mx-auto mt-[4vh] max-w-[880px] text-left'>
+    <div className='mx-auto mt-[4vh] max-w-[880px] text-left max-[720px]:mt-0'>
       <PageHero art={view.art}>
         <Cap gap='sm'>{view.eyebrow}</Cap>
         <h1>{view.title}</h1>

@@ -108,6 +108,7 @@ export function filterLabel(filter: TStandingFilter): string {
   return filter;
 }
 
+// The gear score the game's addons show; a dash until every worn item's level is known.
 export function gearTextOf(
   gear: number | undefined,
   score: number | null | undefined

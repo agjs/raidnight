@@ -55,7 +55,7 @@ export interface IGameView {
   /** Recipes sorted into raid supplies; `recipes` counts everything the character knows. */
   supplies: ISupplyView[];
   recipes: number;
-  /** Gear score for the main spec, worked out from what the game says the character wears. */
+  /** Gear score as the game's addons count it, worked out from what the game says the character wears. */
   score: number | null;
   readAt: string | null;
 }

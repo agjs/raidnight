@@ -3,7 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { cn } from "@/lib/classnames/cn";
 
-import { Button, LinkButton } from "@/components/ui/Button/Button";
+import {
+  Button,
+  ButtonPicture,
+  LinkButton
+} from "@/components/ui/Button/Button";
 import { buttonVariants } from "@/components/ui/Button/Button.constants";
 
 describe("Button", () => {
@@ -89,5 +93,22 @@ describe("LinkButton", () => {
     expect(html).toContain('href="/api/auth/discord/login"');
     expect(html).not.toContain("aria-busy=");
     expect(html).not.toContain("pointer-events-none");
+  });
+});
+
+describe("ButtonPicture", () => {
+  test("has a button's look but is nothing to press, focus or read", () => {
+    const html = renderToStaticMarkup(
+      <ButtonPicture variant='steel' size='small'>
+        Pass
+      </ButtonPicture>
+    );
+
+    expect(html).toStartWith("<span");
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain("pointer-events-none");
+    expect(html).toContain("border-rule-strong");
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("tabindex");
   });
 });

@@ -45,7 +45,7 @@ export function LineUpMenu(props: ILineUpMenuProps) {
   return (
     <div
       ref={view.boxRef}
-      className='absolute top-[calc(100%+6px)] left-0 z-40 max-h-[min(440px,62vh)] w-[320px] max-w-[92vw] scroll-m-4 overflow-y-auto overscroll-contain'
+      className='absolute top-[calc(100%+6px)] left-0 z-40 max-h-[min(440px,62vh)] w-[320px] max-w-[92vw] scroll-m-4 overflow-y-auto overscroll-contain max-[700px]:fixed max-[700px]:inset-x-2 max-[700px]:top-auto max-[700px]:bottom-2 max-[700px]:w-auto max-[700px]:max-w-none'
     >
       <Menu floating role='menu' aria-label={view.ariaLabel}>
         <div className='flex items-start gap-2.5 pb-1.5 pl-1'>

@@ -15,8 +15,9 @@ const out: ISession = { ...base, signedIn: false, setupDone: false };
 const inNew: ISession = { ...base, signedIn: true, setupDone: false };
 const inDone: ISession = { ...base, signedIn: true, setupDone: true };
 
-test("outside a community, signed out: only the start page, sign-in and invite links", () => {
+test("outside a community, signed out: only the start page, sign-in, how it works and invite links", () => {
   expect(outerRedirect(out, "/")).toBeNull();
+  expect(outerRedirect(out, "/how-it-works")).toBeNull();
   expect(outerRedirect(out, "/signin")).toBeNull();
   expect(outerRedirect(out, "/join/abc123")).toBeNull();
   expect(outerRedirect(out, "/communities")).toBe("/");
@@ -26,6 +27,7 @@ test("outside a community, signed out: only the start page, sign-in and invite l
 test("outside a community, signed in: everything but the sign-in page", () => {
   expect(outerRedirect(inDone, "/signin")).toBe("/");
   expect(outerRedirect(inDone, "/communities")).toBeNull();
+  expect(outerRedirect(inDone, "/how-it-works")).toBeNull();
   expect(outerRedirect(inDone, "/join/abc123")).toBeNull();
 });
 

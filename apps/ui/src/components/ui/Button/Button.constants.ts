@@ -26,7 +26,7 @@ const BUSY_BOX =
  * hovered, `danger` is a quiet action that removes something. `bnet` goes to Battle.net. `ghost` is a bare icon
  * button, and `on` is its pressed look. `link` is text that acts, brass and underlined, in the size of the text
  * round it; `subtle` is the muted one; `tip` is a name that opens a tooltip.
- * Width follows the label unless `wide`. A button takes no class of its own: its parent places it.
+ * On a phone every button is at least a thumb tall. Width follows the label unless `wide`. A button takes no class of its own: its parent places it.
  */
 export const buttonVariants = cva("", {
   variants: {
@@ -46,10 +46,10 @@ export const buttonVariants = cva("", {
       link: "inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-left [font-family:inherit] [font-size:inherit] [line-height:inherit] [font-weight:inherit] text-brass underline underline-offset-[3px] hover:text-fg"
     },
     size: {
-      md: "min-h-[38px] px-3.5 text-[14px]",
-      small: "min-h-8 px-[11px] text-[13px]",
+      md: "min-h-[38px] px-3.5 text-[14px] max-[640px]:min-h-10",
+      small: "min-h-8 px-[11px] text-[13px] max-[640px]:min-h-10",
       step: "min-h-[30px] w-12 flex-none rounded-[8px] p-0 text-[16px]",
-      icon: "size-[34px] [&_.ico]:size-[17px]",
+      icon: "size-[34px] max-[640px]:size-10 [&_.ico]:size-[17px]",
       // the one big suggested way on a page: an icon, the words, an arrow at the end
       hero: "min-h-[68px] w-full gap-[14px] rounded-[14px] px-[22px] text-left text-[19px] tracking-[-.01em] [&>.ico]:size-[18px] [&>.ico]:opacity-70 [&>span]:flex-1 [&>svg:first-child:not(.spinner)]:text-[#0b6fd6]",
       text: ""
@@ -97,8 +97,8 @@ export const navButtonVariants = cva(
   {
     variants: {
       size: {
-        md: "h-9 w-9",
-        small: "h-[34px] w-[34px]"
+        md: "h-9 w-9 max-[640px]:size-10",
+        small: "h-[34px] w-[34px] max-[640px]:size-10"
       }
     },
     defaultVariants: { size: "md" }

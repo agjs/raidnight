@@ -2,10 +2,11 @@ import { cva } from "class-variance-authority";
 
 /**
  * The old `.tog`: a row of text tabs over a rule. `bar` is the row inside a raid bar, which draws the rule itself.
- * On a phone the row scrolls sideways instead of wrapping.
+ * On a phone the row scrolls sideways instead of wrapping, and fades out at its right edge so a tab past it is not
+ * mistaken for the end of the row.
  */
 export const tabsVariants = cva(
-  "flex [scrollbar-width:none] flex-wrap max-[640px]:flex-nowrap max-[640px]:overflow-x-auto [&::-webkit-scrollbar]:hidden",
+  "flex [scrollbar-width:none] flex-wrap max-[640px]:flex-nowrap max-[640px]:gap-5 max-[640px]:overflow-x-auto max-[640px]:overflow-y-hidden max-[640px]:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] max-[640px]:pr-6 [&::-webkit-scrollbar]:hidden",
   {
     variants: {
       bar: {

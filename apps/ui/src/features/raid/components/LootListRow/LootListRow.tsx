@@ -46,7 +46,7 @@ export function LootListRow(props: ILootListRowProps) {
           holdable={holdable}
         />
       </div>
-      <div className='ctx-list flex flex-none flex-wrap justify-end gap-2'>
+      <div className='ctx-list flex flex-none flex-wrap justify-end gap-2 max-[700px]:justify-start'>
         <ItemActions {...props} />
       </div>
     </div>

@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon/index";
 import { Search, SearchInput } from "@/components/ui/Search/index";
 import { SetRow } from "@/components/ui/SetRow/index";
 import { Sub } from "@/components/ui/Sub/index";
+import { Cluster } from "@/components/ui/Toolbar/index";
 
 import {
   COPY,
@@ -22,24 +23,26 @@ function SettingsAddStaffRows({ rows, isPending }: ISettingsAddStaffRowsProps) {
   return rows.map((row) => (
     <SetRow key={row.userId}>
       <SettingsStaffPerson person={row.person} />
-      <Button
-        variant='steel'
-        size='small'
-        disabled={isPending}
-        onClick={row.onHelper}
-      >
-        <Icon name='layers' />
-        {COPY.helper}
-      </Button>
-      <Button
-        variant='steel'
-        size='small'
-        disabled={isPending}
-        onClick={row.onLeader}
-      >
-        <Icon name='crown' />
-        {COPY.leader}
-      </Button>
+      <Cluster>
+        <Button
+          variant='steel'
+          size='small'
+          disabled={isPending}
+          onClick={row.onHelper}
+        >
+          <Icon name='layers' />
+          {COPY.helper}
+        </Button>
+        <Button
+          variant='steel'
+          size='small'
+          disabled={isPending}
+          onClick={row.onLeader}
+        >
+          <Icon name='crown' />
+          {COPY.leader}
+        </Button>
+      </Cluster>
     </SetRow>
   ));
 }

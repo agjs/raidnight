@@ -4,9 +4,12 @@
  */
 import type { ISession } from "@/lib/session/Session.types";
 
-/** Pages outside any community: the start page, sign-in, invite links, the list of communities. */
+/** The pages a visitor who is not signed in may read. */
+const OPEN_PATHS = new Set(["/", "/signin", "/how-it-works"]);
+
+/** Pages outside any community: the start page, sign-in, invite links, how it works, the list of communities. */
 export function outerRedirect(session: ISession, path: string): string | null {
-  const open = path === "/" || path === "/signin" || path.startsWith("/join/");
+  const open = OPEN_PATHS.has(path) || path.startsWith("/join/");
 
   if (!session.signedIn) {
     return open ? null : "/";

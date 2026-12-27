@@ -53,13 +53,16 @@ function scoreBefore(histories: IHistories, name: string): number {
   const history = historyOf(histories, name);
 
   return scoreOf(
-    factorValues({
-      benched: history.benched,
-      attended: history.attended,
-      of: history.of,
-      gear: null,
-      roleShort: false,
-    }),
+    factorValues(
+      {
+        benched: history.benched,
+        attended: history.attended,
+        of: history.of,
+        gear: null,
+        roleShort: false,
+      },
+      null
+    ),
     balancedWeights
   );
 }

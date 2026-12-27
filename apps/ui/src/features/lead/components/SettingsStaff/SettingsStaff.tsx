@@ -27,7 +27,7 @@ export function SettingsStaffView({ view }: ISettingsStaffViewProps) {
 
   return (
     <Card gap='md'>
-      <div className='mb-3 flex items-center justify-between gap-3'>
+      <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
         <Cap as='h3'>{COPY.title}</Cap>
         {view.isAdmin && (
           <Button variant='steel' size='small' onClick={view.onOpenAdd}>

@@ -18,7 +18,8 @@ import { LeaveCommunity } from "@/features/you/components/LeaveCommunity/index";
 
 const ROW =
   "flex items-center gap-3.5 py-3.5 px-0 border-b border-hairline max-[640px]:flex-wrap [&>button]:flex-none [&>a]:flex-none";
-const ROW_GROW = "min-w-0 flex-1";
+// on a phone the words keep most of the row, so the button goes under them
+const ROW_GROW = "min-w-0 flex-1 max-[640px]:min-w-[70%]";
 const ROW_B = "block text-[15.5px] font-bold text-fg";
 const ROW_SMALL = "block mt-0.5 text-[13.5px] leading-[1.45] text-muted";
 
@@ -108,6 +109,16 @@ export function AccountView({ view }: { view: IAccountView }) {
             </Button>
           </div>
         )}
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{COPY.howTitle}</b>
+            <small className={ROW_SMALL}>{COPY.howHint}</small>
+          </span>
+          <LinkButton variant='steel' size='small' href={COPY.howPath}>
+            <Icon name='open' />
+            {COPY.howRead}
+          </LinkButton>
+        </div>
 
         <Cap as='h3' gap='xs' lead='always'>
           {COPY.accountHeading}

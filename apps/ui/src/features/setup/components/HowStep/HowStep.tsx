@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from "react";
 
+import { DiscordMessage } from "@/components/core/DiscordMessage/index";
 import { Cap } from "@/components/ui/Cap/index";
 import { Frame } from "@/components/ui/Frame/index";
 import { Icon, type IconName } from "@/components/ui/Icon/index";
@@ -12,7 +13,8 @@ import { Icon, type IconName } from "@/components/ui/Icon/index";
 import {
   BUTTONS,
   COPY,
-  EXAMPLE_DAY_LINE
+  EXAMPLE_DAY_LINE,
+  PRIMARY
 } from "@/features/setup/components/HowStep/HowStep.constants";
 import { useHowStep } from "@/features/setup/components/HowStep/HowStep.hooks";
 import type {
@@ -46,22 +48,6 @@ const CMD_T = "font-bold text-brass tabular-nums";
 const CMD_D = "m-0 text-fg-soft";
 const SITE =
   "flex gap-2 m-0 mt-[18px] pt-3.5 border-t border-hairline text-[13.5px] leading-[1.45] text-muted [&_.ico]:flex-none [&_.ico]:w-3.5 [&_.ico]:h-3.5 [&_.ico]:mt-[3px] [&_.ico]:text-brass";
-const DM =
-  "flex gap-3 py-4 px-[18px] bg-panel rounded-[14px] [box-shadow:inset_0_0_0_1px_var(--color-hairline)] [font-family:inherit] opacity-[.96] cursor-default select-none";
-const DM_IMG = "flex-none w-9 h-9 rounded-full";
-const DM_BODY = "flex-1 min-w-0";
-const DM_WHO = "flex items-center gap-[7px]";
-const DM_WHO_B = "text-[14.5px] text-fg";
-const DM_WHO_SPAN =
-  "p-0 text-[12px] font-medium tracking-normal text-dim bg-transparent";
-const DM_WHO_EM =
-  "ml-auto py-0.5 px-2 not-italic text-[10px] font-extrabold tracking-[.12em] uppercase text-brass border border-[rgba(213,185,122,.45)] rounded-full";
-const DM_TEXT = "m-0 mt-[3px] text-[14.5px] leading-[1.5] text-fg-soft";
-const DM_BTNS =
-  "flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-3 pt-2.5 border-t border-dashed border-hairline";
-const DM_BTNS_SMALL = "basis-full text-[12px] text-dim";
-const DM_BTN =
-  "py-1 px-[11px] text-[12.5px] font-semibold text-muted bg-transparent rounded-full [box-shadow:inset_0_0_0_1px_var(--color-hairline)]";
 
 export function HowStepView({ view }: IHowStepViewProps) {
   return (
@@ -74,7 +60,7 @@ export function HowStepView({ view }: IHowStepViewProps) {
       <div className={COLS}>
         <ol className={LINE}>
           <Moment icon='calendar' when={COPY.weeklyWhen} what={COPY.weeklyWhat}>
-            <Dm buttons={BUTTONS.weekly}>
+            <DiscordMessage buttons={BUTTONS.weekly} primary={PRIMARY.weekly}>
               {COPY.weeklyIntro}
               <br />
               {view.hasDayLines ? (
@@ -92,37 +78,37 @@ export function HowStepView({ view }: IHowStepViewProps) {
               )}
               <br />
               {COPY.weeklyQuestion}
-            </Dm>
+            </DiscordMessage>
           </Moment>
           <Moment icon='raid' when={COPY.raidWhen} what={COPY.raidWhat}>
-            <Dm buttons={BUTTONS.raid}>
+            <DiscordMessage buttons={BUTTONS.raid} primary={PRIMARY.raid}>
               <b>{COPY.raidName}</b> {COPY.raidConfirmed}{" "}
               <b>
                 {view.firstDay} {COPY.at} {COPY.raidTime}
               </b>
               .<br />
               {COPY.raidFitIntro}
-            </Dm>
+            </DiscordMessage>
           </Moment>
           <Moment icon='loot' when={COPY.signedWhen} what={COPY.signedWhat}>
-            <Dm buttons={BUTTONS.signed}>
+            <DiscordMessage buttons={BUTTONS.signed}>
               {COPY.signedIntro} <b>{COPY.raidName}</b>. {COPY.signedTold}{" "}
               {view.placesTold} {COPY.signedTellTail}
               <br />
               {COPY.reservesOpen}
-            </Dm>
+            </DiscordMessage>
           </Moment>
           <Moment icon='users' when={COPY.lineupWhen} what={COPY.lineupWhat}>
-            <Dm buttons={BUTTONS.lineup}>
+            <DiscordMessage buttons={BUTTONS.lineup}>
               {COPY.lineupIntro} <b>{COPY.raidName}</b>.<br />
               {COPY.lineupRole} <b>{view.roleLabel}</b>
               {COPY.lineupBosses}
-            </Dm>
+            </DiscordMessage>
           </Moment>
           <Moment icon='out' when={COPY.outWhen} what={COPY.outWhat}>
-            <Dm buttons={BUTTONS.out}>
+            <DiscordMessage buttons={BUTTONS.out}>
               {COPY.outIntro} <b>{COPY.raidName}</b>. {COPY.outKept}
-            </Dm>
+            </DiscordMessage>
           </Moment>
         </ol>
         <HowAside view={view} />
@@ -201,39 +187,6 @@ function Moment({
         {children}
       </div>
     </li>
-  );
-}
-
-/** One message from the bot as it looks in a Discord DM: name, words, buttons. A picture, not a control. */
-function Dm({
-  children,
-  buttons
-}: {
-  children: ReactNode;
-  buttons: readonly string[];
-}) {
-  const buttonsItems = buttons.map((button) => (
-    <span className={DM_BTN} key={button}>
-      {button}
-    </span>
-  ));
-
-  return (
-    <div className={DM} aria-label={COPY.examplesLabel}>
-      <img className={DM_IMG} src='/sigil.png' alt='' />
-      <div className={DM_BODY}>
-        <div className={DM_WHO}>
-          <b className={DM_WHO_B}>{COPY.dmWho}</b>
-          <span className={DM_WHO_SPAN}>{COPY.dmWhere}</span>
-          <em className={DM_WHO_EM}>{COPY.dmExample}</em>
-        </div>
-        <p className={DM_TEXT}>{children}</p>
-        <div className={DM_BTNS} aria-hidden='true'>
-          <small className={DM_BTNS_SMALL}>{COPY.dmButtonsLabel}</small>
-          {buttonsItems}
-        </div>
-      </div>
-    </div>
   );
 }
 

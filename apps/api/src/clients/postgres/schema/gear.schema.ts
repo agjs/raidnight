@@ -42,7 +42,7 @@ export const bisEntries = pgTable(
 
 /*
  * Equipped items per character, one per slot. Filled once a source for worn gear exists; until then a
- * character's stored gear_score stands. The score is computed by domain/gear.ts for the character's spec.
+ * character's stored gear_score stands.
  */
 export const characterItems = pgTable(
   "character_items",
@@ -136,7 +136,7 @@ export const characterEquipment = pgTable(
     quality: text("quality"),
     enchant: text("enchant"),
     icon: text("icon"),
-    // the item's numbers in our stat names, and its kind ("Leather", "Mace"): what the gear score is worked out from
+    // the item's numbers in our stat names, and its kind ("Leather", "Mace"): what loot suggestions compare with
     stats: jsonb("stats").$type<Record<string, number>>(),
     itemType: text("item_type"),
     // the lines of the item's tooltip, in Blizzard's words

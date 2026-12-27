@@ -1,11 +1,10 @@
-import { and, eq, gte, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
 import type { ICharacterRow, IFacts } from "./raids-detail.types";
 import { SIX_WEEKS_MS } from "./raids-detail.utils";
 import { DEFAULT_CORE_RATIO, NEW_PLAYER_RAIDS } from "./raids-facts.constants";
 import { getSetting } from "./raids-settings.service";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
-import { gearScoreOf, wornItem } from "../../lib/gear/gear";
 import { logsFactor } from "../../lib/wcl/wcl-map";
 
 // A character's record in one community: only that community's raids count.
@@ -43,7 +42,6 @@ export async function factsFor(
     });
   }
 
-  await applyGear(chars, out);
   const windowRaids = await applyRoster(communityId, ids, since, out);
 
   await applyAttendance(ids, here, windowRaids, out);
@@ -61,70 +59,6 @@ async function raidIdsOf(communityId: string): Promise<Set<string>> {
     .where(eq(schema.scheduledRaids.communityId, communityId));
 
   return new Set(rows.map((entryRow) => entryRow.id));
-}
-
-// Gear: what the game says the character wears, with its real numbers, beats our own table: it covers every item.
-async function applyGear(
-  chars: ICharacterRow[],
-  out: Map<string, IFacts>
-): Promise<void> {
-  const ids = chars.map((char) => char.id);
-  const equipped = await db()
-    .select({
-      characterId: schema.characterItems.characterId,
-      slot: schema.characterItems.slot,
-      type: schema.items.type,
-      stats: schema.items.stats,
-    })
-    .from(schema.characterItems)
-    .innerJoin(schema.items, eq(schema.items.id, schema.characterItems.itemId))
-    .where(inArray(schema.characterItems.characterId, ids));
-  const worn = await db()
-    .select({
-      characterId: schema.characterEquipment.characterId,
-      slot: schema.characterEquipment.slot,
-      itemType: schema.characterEquipment.itemType,
-      stats: schema.characterEquipment.stats,
-      enchant: schema.characterEquipment.enchant,
-    })
-    .from(schema.characterEquipment)
-    .where(
-      and(
-        inArray(schema.characterEquipment.characterId, ids),
-        isNotNull(schema.characterEquipment.stats)
-      )
-    );
-
-  for (const char of chars) {
-    const read = worn
-      .filter((wornRow) => wornRow.characterId === char.id)
-      .map((wornRow) => wornItem({ ...wornRow, stats: wornRow.stats ?? {} }));
-    const items =
-      read.length > 0
-        ? read
-        : equipped.filter(
-            (equippedItem) => equippedItem.characterId === char.id
-          );
-
-    if (items.length === 0) {
-      continue;
-    }
-
-    const [row] = await db()
-      .select({ weights: schema.statWeights.weights })
-      .from(schema.statWeights)
-      .where(
-        and(
-          eq(schema.statWeights.class, char.cls.toLowerCase()),
-          eq(schema.statWeights.spec, char.spec)
-        )
-      );
-    const facts = out.get(char.id);
-
-    if (row && facts) {
-      facts.gear = gearScoreOf(items, row.weights).score;
-    }
-  }
 }
 
 /*

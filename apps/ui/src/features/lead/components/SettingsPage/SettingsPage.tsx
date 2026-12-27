@@ -1,6 +1,7 @@
 // The community's settings, for its admins: its name and page, the invite link, leaders and helpers, and the raid rules.
 import { Navigate } from "react-router-dom";
 
+import { Loading } from "@/components/core/Loading/index";
 import { PageHero } from "@/components/core/PageHero/index";
 import { Cap } from "@/components/ui/Cap/index";
 
@@ -27,6 +28,7 @@ export function SettingsPageView({ view }: ISettingsPageViewProps) {
       </PageHero>
       <div className='mb-9'>
         <Settings />
+        <Loading />
       </div>
     </>
   );

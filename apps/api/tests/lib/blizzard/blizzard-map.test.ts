@@ -7,6 +7,7 @@ import {
   parseEquipment,
   parseProfessions,
   tooltipOf,
+  parseItemLevel,
 } from "../../../src/lib/blizzard/blizzard-map";
 
 const equipment = {
@@ -94,6 +95,16 @@ describe("equipment mapping", () => {
       "Unknown Amulet",
       "Ring",
     ]);
+  });
+});
+
+describe("item level", () => {
+  test("is the level of the item's own answer; anything else is none", () => {
+    expect(parseItemLevel({ id: 1, level: 30 })).toBe(30);
+    expect(parseItemLevel({ id: 1, level: { value: 30 } })).toBeNull();
+    expect(parseItemLevel({ id: 1, level: 0 })).toBeNull();
+    expect(parseItemLevel({ id: 1 })).toBeNull();
+    expect(parseItemLevel(null)).toBeNull();
   });
 });
 

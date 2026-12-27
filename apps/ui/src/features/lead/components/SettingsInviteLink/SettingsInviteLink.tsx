@@ -9,6 +9,7 @@ import {
   SetRow,
   SetText
 } from "@/components/ui/SetRow/index";
+import { Cluster } from "@/components/ui/Toolbar/index";
 
 import { COPY } from "@/features/lead/components/SettingsInviteLink/SettingsInviteLink.constants";
 import { useSettingsInviteLink } from "@/features/lead/components/SettingsInviteLink/SettingsInviteLink.hooks";
@@ -31,14 +32,16 @@ export function SettingsInviteLinkView({ view }: ISettingsInviteLinkViewProps) {
           <SetHint>{COPY.joinNote}</SetHint>
           <SetHint>{view.expiryText}</SetHint>
         </SetText>
-        <Button variant='quiet' size='small' onClick={view.onOpenReplace}>
-          <Icon name='undo' />
-          {COPY.replace}
-        </Button>
-        <Button variant='steel' size='small' onClick={view.onCopy}>
-          <Icon name='copy' />
-          {COPY.copy}
-        </Button>
+        <Cluster>
+          <Button variant='quiet' size='small' onClick={view.onOpenReplace}>
+            <Icon name='undo' />
+            {COPY.replace}
+          </Button>
+          <Button variant='steel' size='small' onClick={view.onCopy}>
+            <Icon name='copy' />
+            {COPY.copy}
+          </Button>
+        </Cluster>
       </SetRow>
       {view.replaceDialog !== undefined && (
         <SettingsReplaceInvite view={view.replaceDialog} />

@@ -11,7 +11,7 @@ export const inputVariants = cva("", {
     variant: {
       text: "min-h-[42px] max-w-[360px] rounded-app border border-rule-strong bg-page px-3 text-[15px] font-medium text-fg",
       number:
-        "min-h-9 w-[68px] rounded-[8px] border border-rule bg-page px-2.5 text-right text-[14px] leading-[inherit] font-semibold text-fg tabular-nums [-moz-appearance:textfield] focus:border-brass focus:outline-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
+        "min-h-9 w-[68px] rounded-[8px] border border-rule bg-page px-2.5 text-right text-[14px] leading-[inherit] font-semibold text-fg tabular-nums [-moz-appearance:textfield] focus:border-brass focus:outline-none max-[640px]:min-h-10 [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
     }
   },
   defaultVariants: { variant: "text" }

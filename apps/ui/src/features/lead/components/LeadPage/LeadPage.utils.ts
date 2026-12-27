@@ -33,10 +33,14 @@ export function redirectTarget(
 
 export function describeSectionLine(
   section: LeadSectionId,
-  playerCount: number
+  playerCount: number | undefined
 ): string {
   if (section !== "players") {
     return SECTION_HEADINGS[section].line;
+  }
+
+  if (playerCount === undefined) {
+    return COPY.playersLoading;
   }
 
   if (playerCount === 1) {

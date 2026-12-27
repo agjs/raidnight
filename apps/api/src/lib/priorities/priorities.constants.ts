@@ -21,7 +21,7 @@ export const FACTORS = [
   {
     key: "gear",
     label: "Geared for their spec",
-    about: "Gear score for the spec they will play.",
+    about: "Gear score, compared with the others.",
   },
   {
     key: "logs",

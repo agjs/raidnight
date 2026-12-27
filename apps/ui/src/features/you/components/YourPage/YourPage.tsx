@@ -5,6 +5,7 @@
 import { Navigate } from "react-router-dom";
 
 import { ArmoryLink } from "@/components/core/ArmoryLink/index";
+import { Loading } from "@/components/core/Loading/index";
 import { ProfileBody } from "@/components/core/ProfileBody/index";
 import { ProfileHead } from "@/components/core/ProfileHead/index";
 import { LinkButton } from "@/components/ui/Button/index";
@@ -47,7 +48,12 @@ export function YourPageView({ view }: IYourPageViewProps) {
       />
       <Tabs aria-label={COPY.navLabel}>{tabsItems}</Tabs>
       {view.part === "profile" && <ProfilePart view={view} />}
-      {view.part === "raids" && <YourRaids />}
+      {view.part === "raids" && (
+        <div>
+          <YourRaids />
+          <Loading />
+        </div>
+      )}
       {view.part === "account" && <Account community={view.community} />}
     </div>
   );

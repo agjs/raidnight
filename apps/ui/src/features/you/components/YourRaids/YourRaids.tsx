@@ -59,18 +59,16 @@ export function YourRaidsView({ view }: { view: IYourRaidsView }) {
           <Cap as='h3' gap='md' lead='section'>
             {COPY.pastRaids}
           </Cap>
-          <div className='overflow-x-auto'>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableHeaderCell>{COPY.dateHeading}</TableHeaderCell>
-                  <TableHeaderCell>{COPY.raidHeading}</TableHeaderCell>
-                  <TableHeaderCell>{COPY.outcomeHeading}</TableHeaderCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>{pastRowsItems}</TableBody>
-            </Table>
-          </div>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeaderCell>{COPY.dateHeading}</TableHeaderCell>
+                <TableHeaderCell>{COPY.raidHeading}</TableHeaderCell>
+                <TableHeaderCell>{COPY.outcomeHeading}</TableHeaderCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>{pastRowsItems}</TableBody>
+          </Table>
         </>
       )}
       {view.hasDecisions && (

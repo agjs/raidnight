@@ -68,12 +68,7 @@ export const COPY = {
     "can't make Sunday",
     "free Friday from 20 to 23",
     "when is the next raid?"
-  ],
-  examplesLabel: "Example of a Discord message from Raid Night",
-  dmWho: "Raid Night",
-  dmWhere: "in your Discord messages",
-  dmExample: "Example",
-  dmButtonsLabel: "Buttons under the message in Discord:"
+  ]
 } as const;
 
 export const BUTTONS = {
@@ -82,6 +77,12 @@ export const BUTTONS = {
   signed: ["Can't make it", "Pick my reserves", "Open the raid"],
   lineup: ["Can't make it", "Open the raid"],
   out: ["Put me back in", "Open the raid"]
+} as const;
+
+/** The button Discord shows as the main answer, as the bot sends it. */
+export const PRIMARY = {
+  weekly: "Nothing changed",
+  raid: "I can make it"
 } as const;
 
 export const COMMANDS = [

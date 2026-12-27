@@ -19,7 +19,7 @@ export function CharacterStepPicked({ picked }: ICharacterStepPickedProps) {
     <>
       <div className={STEP_CLASS.picked}>
         <ClassIcon cls={picked.cls} size={48} />
-        <span className={STEP_CLASS.grow}>
+        <span className={STEP_CLASS.pickedText}>
           <b className={STEP_CLASS.pickedName}>
             <span style={picked.nameStyle}>{picked.firstName}</span>{" "}
             {picked.surname}

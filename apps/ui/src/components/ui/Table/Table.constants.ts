@@ -1,16 +1,42 @@
 import { cva } from "class-variance-authority";
 
+// On a phone a roster scrolls sideways under its first column, which stays put so each row keeps its name.
+const NAME_STAYS =
+  "max-[640px]:[&_td]:whitespace-nowrap max-[640px]:[&_td:first-child]:sticky max-[640px]:[&_td:first-child]:left-0 max-[640px]:[&_td:first-child]:z-[1] max-[640px]:[&_td:first-child]:max-w-[42vw] max-[640px]:[&_td]:px-2 max-[640px]:[&_th]:px-2 max-[640px]:[&_td:first-child]:bg-page max-[640px]:[&_th:first-child]:sticky max-[640px]:[&_th:first-child]:left-0 max-[640px]:[&_th:first-child]:z-[1] max-[640px]:[&_th:first-child]:bg-page";
+
+/*
+ * On a phone the outer cells run to the edge and a heading keeps to one line; a table still too wide for the
+ * screen scrolls sideways in its frame.
+ */
 const CELLS =
-  "[&_td]:border-b [&_td]:border-hairline [&_td]:px-2.5 [&_td]:py-[11px] [&_td]:align-middle [&_td]:text-fg-soft [&_th]:border-b [&_th]:border-rule [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-extrabold [&_th]:tracking-[.16em] [&_th]:text-dim [&_th]:uppercase [&_tr:last-child_td]:border-b-0";
+  "[&_td]:border-b [&_td]:border-hairline [&_td]:px-2.5 [&_td]:py-[11px] [&_td]:align-middle [&_td]:text-fg-soft [&_th]:border-b [&_th]:border-rule [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-extrabold [&_th]:tracking-[.16em] [&_th]:text-dim [&_th]:uppercase max-[640px]:[&_td:first-child]:pl-0 max-[640px]:[&_td:last-child]:pr-0 max-[640px]:[&_th:first-child]:pl-0 max-[640px]:[&_th:last-child]:pr-0 max-[640px]:[&_th]:whitespace-nowrap [&_tr:last-child_td]:border-b-0";
 
 /**
  * Every table: small-caps headers and hairlines between rows. `roster` is a table of people whose rows open;
- * `plain` is the list. `size='lead'` is the large text of a table that is nearly empty.
+ * `plain` is the list. `size='lead'` is the large text of a table that is nearly empty. A table sits in a frame
+ * of its own that scrolls sideways: on a phone no heading is cut and a roster keeps each cell on one line.
  */
+/**
+ * The frame round a table. `more` is one whose table runs on past its right edge: the page's own colour is laid over
+ * that edge, so the table fades out there. (A mask would do the same but stops the class icons blending in.)
+ */
+export const tableFrameVariants = cva("relative", {
+  variants: {
+    more: {
+      true: "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-12 after:bg-linear-to-l after:from-page after:to-transparent after:content-['']",
+      false: ""
+    }
+  },
+  defaultVariants: { more: false }
+});
+
+/** What the table scrolls sideways in. */
+export const tableScrollVariants = cva("overflow-x-auto");
+
 export const tableVariants = cva("w-full border-collapse", {
   variants: {
     variant: {
-      roster: `table-fixed max-[900px]:table-auto [&_tbody_tr]:cursor-pointer [&_tbody_tr:focus-visible_td]:bg-panel [&_tbody_tr:hover_td]:bg-panel [&_td]:overflow-hidden [&_td]:text-ellipsis ${CELLS}`,
+      roster: `table-fixed max-[900px]:table-auto ${NAME_STAYS} [&_tbody_tr]:cursor-pointer [&_tbody_tr:focus-visible_td]:bg-panel [&_tbody_tr:hover_td]:bg-panel [&_td]:overflow-hidden [&_td]:text-ellipsis ${CELLS}`,
       plain: CELLS
     },
     size: {
