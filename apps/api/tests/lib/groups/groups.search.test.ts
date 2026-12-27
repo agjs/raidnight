@@ -52,15 +52,19 @@ describe("the search finds the best seating", () => {
     }
   });
 
-  test("fifteen players: equal to the best of all 126,126 seatings, on 60 random raids", () => {
-    for (let seed = 1; seed <= 60; seed += 1) {
-      const playing = randomRaid(15, seed * 7919, `c${seed}-`);
+  test(
+    "fifteen players: equal to the best of all 126,126 seatings, on 60 random raids",
+    () => {
+      for (let seed = 1; seed <= 60; seed += 1) {
+        const playing = randomRaid(15, seed * 7919, `c${seed}-`);
 
-      expect(
-        Math.abs(groupPlan(playing).score - bestScore(playing))
-      ).toBeLessThan(EPSILON);
-    }
-  });
+        expect(
+          Math.abs(groupPlan(playing).score - bestScore(playing))
+        ).toBeLessThan(EPSILON);
+      }
+    },
+    SLOW_TEST_MS
+  );
 
   test(
     "twenty players: equal to the best of all 488 million seatings, on 2 random raids",
