@@ -6,7 +6,10 @@ import {
   buildJoinSteps,
   communityNameOf,
   invalidHeading,
-  memberLine
+  invitationCap,
+  joinLanding,
+  memberLine,
+  memberRaidPath
 } from "@/features/auth/components/Join/Join.utils";
 
 describe("memberLine", () => {
@@ -60,5 +63,46 @@ describe("communityNameOf", () => {
   test("falls back when the name is not known", () => {
     expect(communityNameOf("Nightfall")).toBe("Nightfall");
     expect(communityNameOf(undefined)).toBe(JOIN_COPY.fallbackName);
+  });
+});
+
+describe("a raid invite", () => {
+  const RAID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+  const invite = (slug: string) => ({
+    valid: true,
+    community: { name: "Owls", slug }
+  });
+
+  test("says there is a raid behind it", () => {
+    expect(invitationCap(null)).toBe(JOIN_COPY.youAreInvited);
+    expect(invitationCap(RAID)).toBe(JOIN_COPY.youAreInvitedToRaid);
+  });
+
+  test("joining lands on the raid only when it is a raid of the community joined", () => {
+    expect(joinLanding("owls", RAID, "owls")).toBe(`/c/owls/raid/${RAID}`);
+    expect(joinLanding("owls", RAID, "ravens")).toBe("/c/owls/calendar");
+    expect(joinLanding("owls", RAID, null)).toBe("/c/owls/calendar");
+    expect(joinLanding("owls", null, null)).toBe("/c/owls/calendar");
+  });
+
+  test("a player already in the raid's community goes straight to the raid", () => {
+    expect(memberRaidPath(RAID, "owls", invite("owls"))).toBe(
+      `/c/owls/raid/${RAID}`
+    );
+    // the code was replaced since: the raid still opens for its members
+    expect(memberRaidPath(RAID, "owls", { valid: false })).toBe(
+      `/c/owls/raid/${RAID}`
+    );
+    expect(memberRaidPath(RAID, "owls", undefined)).toBe(
+      `/c/owls/raid/${RAID}`
+    );
+  });
+
+  test("everyone else sees the invitation", () => {
+    expect(memberRaidPath(RAID, null, invite("owls"))).toBeNull();
+    expect(memberRaidPath(RAID, undefined, invite("owls"))).toBeNull();
+    expect(memberRaidPath(null, "owls", invite("owls"))).toBeNull();
+    // a working invite for another community than the raid's
+    expect(memberRaidPath(RAID, "ravens", invite("owls"))).toBeNull();
   });
 });

@@ -10,7 +10,11 @@ import {
   OkResponse,
   SessionResponse,
 } from "./auth.schemas";
-import { devUserOf, signInWithDiscord } from "./auth.service";
+import {
+  devUserOf,
+  landingAfterSignIn,
+  signInWithDiscord,
+} from "./auth.service";
 import {
   hasText,
   oauthStateCookieOf,
@@ -122,12 +126,13 @@ export const sessionRoutes = new Elysia({
       }
 
       const state = crypto.randomUUID();
-      // the invite code travels with the sign-in, like the time zone; it is checked again at the callback
-      const cookie = oauthStateCookieOf(
+      // the invite code and the raid travel with the sign-in, like the time zone; both are checked again at the callback
+      const cookie = oauthStateCookieOf({
         state,
-        query.tz ?? "UTC",
-        query.invite ?? ""
-      );
+        timeZone: query.tz ?? "UTC",
+        invite: query.invite ?? "",
+        raid: query.raid ?? "",
+      });
 
       return redirectTo(discordAuthorizeUrl(state), cookie);
     },
@@ -162,11 +167,8 @@ export const sessionRoutes = new Elysia({
       );
       const session = await createSession(admitted.userId);
 
-      // an invite link lands in its community; otherwise the start page shows the person's communities
       return redirectTo(
-        hasText(admitted.joinedSlug)
-          ? `/c/${encodeURIComponent(admitted.joinedSlug)}`
-          : "/",
+        await landingAfterSignIn(admitted, savedState.raidId),
         sessionCookieFor(session.token, session.maxAge)
       );
     },

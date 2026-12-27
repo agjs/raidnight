@@ -27,6 +27,8 @@ export const MethodsResponse = t.Object({ discord: t.Boolean() });
 export const LoginQuery = t.Object({
   tz: t.Optional(t.String()),
   invite: t.Optional(t.String({ maxLength: 64 })),
+  // the raid the person was opening; anything that is not a raid id is dropped, never refused
+  raid: t.Optional(t.String({ maxLength: 64 })),
 });
 
 export const CallbackQuery = t.Object({

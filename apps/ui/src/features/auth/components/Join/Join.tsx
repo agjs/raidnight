@@ -91,7 +91,7 @@ function ValidInvite({ view }: { view: IJoinInviteView }) {
   return (
     <div className='mx-auto mt-0 mb-0 max-w-[1040px]'>
       <PageHero art='communities-camps' wide>
-        <Cap gap='sm'>{JOIN_COPY.youAreInvited}</Cap>
+        <Cap gap='sm'>{view.cap}</Cap>
         <h1 className='flex items-center gap-3.5'>
           <Crest crest={view.crest} size={52} />
           {JOIN_COPY.join} {view.name}

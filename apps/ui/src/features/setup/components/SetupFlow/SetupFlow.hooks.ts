@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { useSaveCharacterMutation } from "@/lib/character/Character.mutations";
 import type { ICharacter } from "@/lib/character/Character.types";
+import { raidIdOf, raidOr } from "@/lib/raid/entry";
 
 import { useToast } from "@/components/ui/Toast/index";
 
@@ -39,7 +40,10 @@ export function useSetupProgress(initial: ICharacter) {
   return { step, setStep, draft, setDraft, characterReady, setCharacterReady };
 }
 
-/** Continue and Finish: saving the character on the first step, then the calendar at the end. */
+/**
+ * Continue and Finish: saving the character on the first step, then the calendar at the end, or the raid the
+ * player was on their way to when a raid link brought them here.
+ */
 export function useSetupActions(
   step: number,
   setStep: (update: (current: number) => number) => void,
@@ -47,6 +51,7 @@ export function useSetupActions(
   adding: boolean
 ) {
   const navigate = useNavigate();
+  const raidId = raidIdOf(useParams().raidId);
   const toast = useToast();
   const saveCharacter = useSaveCharacterMutation();
   const finishSetup = useFinishSetupMutation();
@@ -87,12 +92,12 @@ export function useSetupActions(
   const finish = () => {
     finishSetup.mutate(undefined, {
       onSuccess: () => {
-        void navigate("/calendar");
+        void navigate(raidOr(raidId, "/calendar"));
       }
     });
   };
 
-  return { goForward, goBack, finish };
+  return { goForward, goBack, finish, toRaid: raidId !== null };
 }
 
 /** The view of the whole flow: the heading, the step's body, and the bar under it. */
@@ -171,6 +176,6 @@ function navFor(
     forward:
       step < 3
         ? { kind: "continue", onClick: actions.goForward }
-        : { kind: "finish", onClick: actions.finish }
+        : { kind: "finish", toRaid: actions.toRaid, onClick: actions.finish }
   };
 }

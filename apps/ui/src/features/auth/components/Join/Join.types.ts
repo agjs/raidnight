@@ -14,6 +14,8 @@ export interface IJoinInvalidView {
 
 export interface IJoinInviteView {
   kind: "invite";
+  /** The line over the heading. */
+  cap: string;
   name: string;
   crest: string | undefined;
   memberLine: string;

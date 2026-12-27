@@ -38,7 +38,7 @@ function SignInPlaque({ view }: { view: ILandingView }) {
   }
 
   return (
-    <Link className={PLAQUE} to='/signin'>
+    <Link className={PLAQUE} to={view.signInPath}>
       <i className={PLAQUE_RAVEN} aria-hidden='true' />
       <span className={PLAQUE_TEXT}>{LANDING_COPY.signInWithDiscord}</span>
     </Link>

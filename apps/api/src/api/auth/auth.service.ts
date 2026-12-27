@@ -1,10 +1,12 @@
 import { eq } from "drizzle-orm";
+import { slugOfRaidFor } from "../communities";
 import { admitDiscordIdentity } from "../membership";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { env } from "../../config/env";
 import { ApiErrors } from "../../lib/errors";
 import { DISCORD_ME_URL, DISCORD_TOKEN_URL } from "./auth.constants";
+import { hasText } from "./auth.utils";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -81,6 +83,32 @@ export async function signInWithDiscord(
     timeZone,
     invite,
   });
+}
+
+/*
+ * Where a sign-in ends. An invite link lands in its community and a raid link on its raid; the raid is opened
+ * only for a member of its community, and with an invite only when it is a raid of the community just joined.
+ * Everything else is the start page, which shows the person's communities.
+ */
+export async function landingAfterSignIn(
+  admitted: { userId: string; joinedSlug: string | null },
+  raidId: string | null
+): Promise<string> {
+  const { userId, joinedSlug } = admitted;
+  const home = hasText(joinedSlug)
+    ? `/c/${encodeURIComponent(joinedSlug)}`
+    : "/";
+
+  if (raidId === null) {
+    return home;
+  }
+
+  const raidSlug = await slugOfRaidFor(userId, raidId);
+  const elsewhere = hasText(joinedSlug) && raidSlug !== joinedSlug;
+
+  return raidSlug === null || elsewhere
+    ? home
+    : `/c/${encodeURIComponent(raidSlug)}/raid/${encodeURIComponent(raidId)}`;
 }
 
 export async function devUserOf(userId: string) {

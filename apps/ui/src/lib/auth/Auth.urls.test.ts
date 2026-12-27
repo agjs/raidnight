@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { discordLoginUrl, joinLoginUrl } from "@/lib/auth/Auth.urls";
+import {
+  discordLoginUrl,
+  joinLoginUrl,
+  signInPath
+} from "@/lib/auth/Auth.urls";
+
+const RAID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
 
 describe("login addresses", () => {
   test("sends the reader's time zone to Discord sign-in", () => {
@@ -15,5 +21,17 @@ describe("login addresses", () => {
     const url = new URL(joinLoginUrl("a b&c"), "http://x");
 
     expect(url.searchParams.get("invite")).toBe("a b&c");
+    expect(url.searchParams.has("raid")).toBe(false);
+  });
+
+  test("carries the raid of a raid link, with and without an invite", () => {
+    const plain = new URL(discordLoginUrl(RAID), "http://x");
+    const invited = new URL(joinLoginUrl("abc", RAID), "http://x");
+
+    expect(plain.searchParams.get("raid")).toBe(RAID);
+    expect(invited.searchParams.get("raid")).toBe(RAID);
+    expect(invited.searchParams.get("invite")).toBe("abc");
+    expect(signInPath(RAID)).toBe(`/signin?raid=${RAID}`);
+    expect(signInPath(null)).toBe("/signin");
   });
 });

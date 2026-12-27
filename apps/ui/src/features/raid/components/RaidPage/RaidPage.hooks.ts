@@ -11,6 +11,7 @@ import {
 import type { IRaidRef } from "@/lib/raid/Raid.types";
 import { useCharacter, useSession } from "@/lib/session/Session.queries";
 
+import { useCopyInvite } from "@/components/core/CopyInvite/CopyInvite.hooks";
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
@@ -132,6 +133,7 @@ export function useRaidPage(): IRaidPageView | null {
   const navigation = useRaidNavigation(raidId, tab, raids ?? []);
   const answer = useRaidAnswer(raidId);
   const dialogs = useRaidDialogs();
+  const invite = useCopyInvite(raidId);
 
   if (!session || !character || !plan || !reserves || !raids) {
     return null;
@@ -144,6 +146,7 @@ export function useRaidPage(): IRaidPageView | null {
     ...answer,
     ...dialogs,
     raidId,
+    onCopyInvite: invite.visible ? invite.copy : null,
     tab,
     can,
     plan,

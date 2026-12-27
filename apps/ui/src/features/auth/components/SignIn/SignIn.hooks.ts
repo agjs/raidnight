@@ -1,8 +1,9 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useDevUsers } from "@/lib/auth/Auth.queries";
 import { discordLoginUrl } from "@/lib/auth/Auth.urls";
+import { raidIdOf, raidOr } from "@/lib/raid/entry";
 
 import { useDevSignInMutation } from "@/features/auth/Auth.mutations";
 import { useAuthMethods } from "@/features/auth/Auth.queries";
@@ -18,6 +19,9 @@ import {
  */
 export function useSignInPage(): ISignInView | null {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // a raid link that needed a sign-in first: the raid is where signing in ends
+  const raidId = raidIdOf(params.get("raid"));
   const devSignIn = useDevSignInMutation();
   const { data: devUsers, isSuccess } = useDevUsers();
   const { data: methods } = useAuthMethods();
@@ -28,9 +32,9 @@ export function useSignInPage(): ISignInView | null {
   useEffect(() => {
     // replace, so Back from Discord returns to the front page and not to a page that sends you forward again
     if (straightToDiscord) {
-      window.location.replace(discordLoginUrl());
+      window.location.replace(discordLoginUrl(raidId));
     }
-  }, [straightToDiscord]);
+  }, [straightToDiscord, raidId]);
 
   if (!isSuccess) {
     return null;
@@ -40,7 +44,7 @@ export function useSignInPage(): ISignInView | null {
     return {
       kind: "devUsers",
       hasDiscord: discord,
-      discordUrl: discordLoginUrl(),
+      discordUrl: discordLoginUrl(raidId),
       isPicking: devSignIn.isPending,
       users: devUsers.map((user) => ({
         id: user.id,
@@ -49,7 +53,7 @@ export function useSignInPage(): ISignInView | null {
         onPick: () => {
           devSignIn.mutate([user.id], {
             onSuccess: () => {
-              void navigate("/");
+              void navigate(raidOr(raidId, "/"));
             }
           });
         }

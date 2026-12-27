@@ -1,35 +1,72 @@
-import { useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import { joinLoginUrl } from "@/lib/auth/Auth.urls";
-import { communityPath, go } from "@/lib/community/community";
+import { go } from "@/lib/community/community";
+import { raidIdOf } from "@/lib/raid/entry";
 import { useSession } from "@/lib/session/Session.queries";
 
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useJoinByInviteMutation } from "@/features/auth/Auth.mutations";
-import { useJoin } from "@/features/auth/Auth.queries";
+import { useJoin, useRaidHome } from "@/features/auth/Auth.queries";
+import { fetchRaidHome } from "@/features/auth/Auth.raid.queries";
 import type { IJoinPageView } from "@/features/auth/components/Join/Join.types";
 import {
   aboutText,
   buildJoinSteps,
   communityNameOf,
   invalidHeading,
-  memberLine
+  invitationCap,
+  joinLanding,
+  memberLine,
+  memberRaidPath
 } from "@/features/auth/components/Join/Join.utils";
+
+/**
+ * A raid invite opened by someone already in the raid's community: the address of the raid, which the page goes
+ * straight to. `checking` is true until that is known, so the invitation does not flash first.
+ */
+function useMemberRaid(
+  raidId: string | null,
+  signedIn: boolean,
+  invite: ReturnType<typeof useJoin>,
+  idle: boolean
+) {
+  const home = useRaidHome(raidId, signedIn);
+  const asked = signedIn && raidId !== null;
+  const settled = invite.isSuccess || invite.isError;
+  const path =
+    asked && settled && idle
+      ? memberRaidPath(raidId, home.data, invite.data)
+      : null;
+
+  useEffect(() => {
+    if (path !== null) {
+      go(path);
+    }
+  }, [path]);
+
+  return { checking: (asked && home.isPending) || path !== null };
+}
 
 /** The invite page's view: a link that no longer works, or the invitation itself. Null while loading. */
 export function useJoinPage(): IJoinPageView | null {
   const { code = "" } = useParams();
-  const { data, isSuccess, isError } = useJoin(code);
+  const [params] = useSearchParams();
+  // a raid invite: the community's invite with the raid to land on
+  const raidId = raidIdOf(params.get("raid"));
+  const invite = useJoin(code);
+  const { data, isSuccess, isError } = invite;
   const { data: session } = useSession();
   const join = useJoinByInviteMutation();
   const toast = useToast();
+  const signedIn = session?.signedIn === true;
+  const memberRaid = useMemberRaid(raidId, signedIn, invite, join.isIdle);
 
-  if (!session) {
+  if (!session || memberRaid.checking) {
     return null;
   }
-
-  const signedIn = session.signedIn;
 
   if (!isSuccess) {
     // still loading when neither flag is set; otherwise the check itself failed
@@ -54,7 +91,10 @@ export function useJoinPage(): IJoinPageView | null {
   const onJoin = () => {
     join.mutate([code], {
       onSuccess: ({ slug }) => {
-        go(communityPath(slug));
+        // now a member, so the raid says where it is: only a raid of this community is opened
+        void fetchRaidHome(raidId).then((raidHome) => {
+          go(joinLanding(slug, raidId, raidHome));
+        });
       },
       onError: (err) => {
         toast(err.message);
@@ -64,12 +104,13 @@ export function useJoinPage(): IJoinPageView | null {
 
   return {
     kind: "invite",
+    cap: invitationCap(raidId),
     name: communityNameOf(community?.name),
     crest: community?.crest ?? undefined,
     memberLine: memberLine(community?.members ?? 0),
     aboutText: aboutText(community?.about),
     signedIn,
-    loginUrl: joinLoginUrl(code),
+    loginUrl: joinLoginUrl(code, raidId),
     isJoining: join.isPending,
     onJoin,
     steps: buildJoinSteps(signedIn, known)

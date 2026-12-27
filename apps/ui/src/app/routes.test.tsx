@@ -14,6 +14,7 @@ function paths(routes: RouteObject[]): string[] {
 test("a community answers exactly its own addresses", () => {
   expect(paths(appRoutes("oak"))).toEqual([
     "/welcome",
+    "/welcome/raid/:raidId",
     "/calendar",
     "/raid",
     "/raid/:raidId",

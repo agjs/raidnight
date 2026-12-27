@@ -1,8 +1,10 @@
+import { COPY } from "@/features/setup/components/SetupNav/SetupNav.constants";
 import type { ISetupNavProps } from "@/features/setup/components/SetupNav/SetupNav.types";
 
 export interface ISetupNavModel {
   hasBack: boolean;
   isContinue: boolean;
+  finishLabel: string;
 }
 
 /**
@@ -11,6 +13,10 @@ export interface ISetupNavModel {
 export function useSetupNav({ view }: ISetupNavProps): ISetupNavModel {
   return {
     hasBack: view.onBack !== null,
-    isContinue: view.forward.kind === "continue"
+    isContinue: view.forward.kind === "continue",
+    finishLabel:
+      view.forward.kind === "finish" && view.forward.toRaid
+        ? COPY.finishRaid
+        : COPY.finish
   };
 }

@@ -1945,6 +1945,7 @@ export interface operations {
             query?: {
                 tz?: string;
                 invite?: string;
+                raid?: string;
             };
             header?: never;
             path?: never;

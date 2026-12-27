@@ -32,10 +32,27 @@ describe("SetupNav", () => {
   test("the last step offers the calendar", () => {
     const html = renderToStaticMarkup(
       <SetupNav
-        view={{ onBack: NOOP, forward: { kind: "finish", onClick: NOOP } }}
+        view={{
+          onBack: NOOP,
+          forward: { kind: "finish", toRaid: false, onClick: NOOP }
+        }}
       />
     );
 
     expect(html).toContain("Open my calendar");
+  });
+
+  test("the last step offers the raid when a raid link brought the player here", () => {
+    const html = renderToStaticMarkup(
+      <SetupNav
+        view={{
+          onBack: NOOP,
+          forward: { kind: "finish", toRaid: true, onClick: NOOP }
+        }}
+      />
+    );
+
+    expect(html).toContain("Open the raid");
+    expect(html).not.toContain("Open my calendar");
   });
 });

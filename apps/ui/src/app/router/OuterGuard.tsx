@@ -1,6 +1,11 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  useLocation,
+  useSearchParams
+} from "react-router-dom";
 
-import { outerRedirect } from "@/lib/raid/entry";
+import { outerRedirect, raidIdOf } from "@/lib/raid/entry";
 import { useSession } from "@/lib/session/Session.queries";
 
 import { isRedirectTarget } from "@/app/router/routes.utils";
@@ -9,12 +14,13 @@ import { isRedirectTarget } from "@/app/router/routes.utils";
 export function OuterGuard() {
   const { data: session } = useSession();
   const { pathname } = useLocation();
+  const [params] = useSearchParams();
 
   if (!session) {
     return null;
   }
 
-  const target = outerRedirect(session, pathname);
+  const target = outerRedirect(session, pathname, raidIdOf(params.get("raid")));
 
   if (isRedirectTarget(target)) {
     return <Navigate to={target} replace />;

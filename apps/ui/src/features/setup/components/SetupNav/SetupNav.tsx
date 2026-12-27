@@ -33,7 +33,7 @@ export function SetupNav(props: ISetupNavProps) {
       ) : (
         <Button onClick={view.forward.onClick}>
           <Icon name='calendar' />
-          {COPY.finish}
+          {model.finishLabel}
         </Button>
       )}
     </div>
