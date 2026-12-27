@@ -1,5 +1,4 @@
 export const COPY = {
-  title: "Rules",
   lastChanged: "Last changed",
   edit: "Edit",
   cancel: "Cancel",
