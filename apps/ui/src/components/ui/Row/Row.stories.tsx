@@ -357,13 +357,13 @@ function PressBoard({ kind }: ICaseProps) {
 
 /** Press a row: a mutation of two seconds. The spinner sits at its end, the row is dimmed and takes no second press. */
 export const SlowAction: IStory = {
-  name: "Pending: a slow mutation",
+  name: "Try it: press (takes 2 s)",
   render: () => <PressBoard kind='slow' />
 };
 
 /** The loading state, held: the story presses every control as it opens and the action never ends. */
 export const Loading: IStory = {
-  name: "Pending: loading, held",
+  name: "Loading",
   render: () => <PressBoard kind='stuck' />,
   play: async ({ canvas, userEvent }) => {
     for (const control of canvas.queryAllByRole("button")) {
@@ -374,18 +374,18 @@ export const Loading: IStory = {
 
 /** Done at once: no spinner shows. */
 export const InstantAction: IStory = {
-  name: "Pending: done at once",
+  name: "Try it: done at once, no spinner",
   render: () => <PressBoard kind='instant' />
 };
 
 /** The mutation fails after two seconds: the row comes back and can be pressed again. */
 export const FailingAction: IStory = {
-  name: "Pending: a mutation that fails",
+  name: "Try it: the action fails",
   render: () => <PressBoard kind='fails' />
 };
 
 /** No mutation: the handler returns a promise, and the row follows that. */
 export const PromiseAction: IStory = {
-  name: "Pending: a promise, no mutation",
+  name: "Try it: a plain promise",
   render: () => <PressBoard kind='promise' />
 };

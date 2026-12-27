@@ -97,13 +97,13 @@ function Both({ kind }: ICaseProps) {
  * mark was, the words stay, and the button is disabled, so the trip cannot be started twice.
  */
 export const BothButtons: IStory = {
-  name: "Both buttons, slow",
+  name: "Try it: press a button (takes 2 s)",
   render: () => <Both kind='slow' />
 };
 
 /** The small button alone, in the line every page shows to a player who has not verified. */
 export const SmallButton: IStory = {
-  name: "Small: verify line",
+  name: "Try it: the small button",
   render: () => (
     <Specimens stacked>
       <VerifyLineCase kind='slow' />
@@ -113,7 +113,7 @@ export const SmallButton: IStory = {
 
 /** The big "Bring it from Battle.net" button of the setup wizard's character step. */
 export const BigButton: IStory = {
-  name: "Big: character step",
+  name: "Try it: the big button",
   render: () => (
     <Specimens stacked>
       <CharacterStepCase kind='slow' />
@@ -126,7 +126,7 @@ export const BigButton: IStory = {
  * player sees between the press and Battle.net's page.
  */
 export const Loading: IStory = {
-  name: "Both buttons, loading",
+  name: "Loading",
   render: () => <Both kind='stuck' />,
   play: async ({ canvas, userEvent }) => {
     for (const button of canvas.getAllByRole("button", {
@@ -139,6 +139,6 @@ export const Loading: IStory = {
 
 /** The action fails after two seconds: both buttons come back as they were. */
 export const Failing: IStory = {
-  name: "Both buttons, the action fails",
+  name: "Try it: the action fails",
   render: () => <Both kind='fails' />
 };
