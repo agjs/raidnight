@@ -114,7 +114,7 @@ describe("HowItWorksView", () => {
 
   test("ends with the three things that are good to know", () => {
     for (const fact of FACTS) {
-      expect(html).toContain(fact.text.replace("'", "&#x27;"));
+      expect(html).toContain(fact.text.replaceAll("'", "&#x27;"));
     }
   });
 
