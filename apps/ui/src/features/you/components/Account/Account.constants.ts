@@ -27,6 +27,9 @@ export const COPY = {
   howRead: "Read it",
   // outside any community, so it is a page load and the same link for everyone
   howPath: "/how-it-works",
+  addonTitle: "The Raid Night addon",
+  addonHint: "The line-up and your reserves, in game.",
+  addonGet: "Get it",
   accountHeading: "Account",
   leavingHint:
     "Leaving takes you out of its upcoming raids. You can come back with an invite link.",
