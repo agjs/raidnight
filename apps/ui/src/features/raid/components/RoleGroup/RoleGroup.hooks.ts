@@ -1,12 +1,25 @@
+import { openPlaceLabel } from "@/features/raid/components/AssignPlayerDialog/AssignPlayerDialog.utils";
 import type { IRoleGroupProps } from "@/features/raid/components/RoleGroup/RoleGroup.types";
 
-export function useRoleGroup({ need, members, edit }: IRoleGroupProps) {
+export function useRoleGroup({ group, need, members, edit }: IRoleGroupProps) {
   const open = Math.max(0, need - members.length);
   // a leader drags a player onto the row; a helper only moves players between in-game groups
   const leaderEdit =
     edit?.active === true && edit.role === "leader" ? edit : null;
 
+  const onAssign = leaderEdit?.onAssign;
+
   return {
+    // a leader fills an open place with a member who has not signed up
+    openPick:
+      onAssign === undefined
+        ? null
+        : {
+            label: openPlaceLabel({ group }),
+            onPick: () => {
+              onAssign({ group });
+            }
+          },
     zoneEdit: leaderEdit,
     canDrag: leaderEdit !== null,
     size: Math.max(need, members.length),

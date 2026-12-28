@@ -1,1 +1,1 @@
-export const COPY = { group: "Group " } as const;
+export const COPY = { group: "Group ", open: "Open" } as const;

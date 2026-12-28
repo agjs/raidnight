@@ -2,6 +2,7 @@
  * The line-up: the boss strip and the chosen boss with its roster (by role or as in-game parties). The panel on
  * the right is RaidSide, which the raid page renders once for both tabs.
  */
+import { AssignPlayerDialog } from "@/features/raid/components/AssignPlayerDialog/index";
 import { BossChanges } from "@/features/raid/components/BossChanges/index";
 import { BossHeader } from "@/features/raid/components/BossHeader/index";
 import { BossStrip } from "@/features/raid/components/BossStrip/index";
@@ -40,6 +41,7 @@ export function LineUp(props: ILineUpProps) {
               bossIndex={view.bossIndex}
               edit={view.activeEdit}
               onProfile={view.onProfile}
+              raidSize={view.raid.size}
             />
             <RaidBuffs buffs={view.buffs} players={view.players} />
           </>
@@ -81,6 +83,15 @@ export function LineUp(props: ILineUpProps) {
         />
         <RemovedList raidId={view.raid.id} removed={view.removed} />
       </div>
+      {view.assigning !== null && (
+        <AssignPlayerDialog
+          raidId={view.raid.id}
+          bossIndex={view.bossIndex}
+          bossName={view.bossName}
+          place={view.assigning}
+          onClose={view.onCloseAssigning}
+        />
+      )}
       {view.removing !== null && (
         <RemovePlayerDialog
           raid={view.raid}

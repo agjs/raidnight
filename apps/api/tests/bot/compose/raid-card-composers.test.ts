@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { type RaidRow, raidById } from "../../../src/api/raids";
+import { assignToRaid } from "../../../src/api/assign";
 import { addBackToRaid, removeFromRaid } from "../../../src/api/removals";
 import { createBot } from "../../../src/bot/core/bot";
 import { cid } from "../../../src/bot/core/custom-id";
@@ -247,5 +248,72 @@ describe("a leader removes a player and adds them back", () => {
     expect(must(texts[0], "the one message")).toStartWith(
       "Vexa added you back to"
     );
+  });
+});
+
+describe("a leader signs a player up on their behalf", () => {
+  test("the player gets one message: who, the role, and their card with the button to say no", async () => {
+    const now = clock();
+    const transport = new FakeTransport();
+    const jorah = await person("Jorah");
+
+    await deliver(transport, now);
+    const before = sentTo(transport, jorah.discordId).length;
+
+    await assignToRaid(
+      await raidById(barrow.id),
+      { id: vexa.id, displayName: "Vexa" },
+      jorah.characterId,
+      { bossPosition: 1, group: "healer" },
+      now
+    );
+    await deliver(transport, now);
+
+    const sent = sentTo(transport, jorah.discordId)
+      .slice(before)
+      .filter((entry) => entry.via === "send");
+    const notice = must(sent[0], "the sign-up notice").message;
+
+    expect(sent.length).toBe(1);
+    expect(notice.content).toStartWith(
+      "Vexa signed you up for **The Barrow Deeps** as healer. Can't make it? Say so below."
+    );
+    expect(actionIds(notice)).toEqual([cid("st", barrow.id, "out")]);
+    expect(labels(notice)).toContain("Can't make it");
+    expect(await answerOf(jorah.id)).toBe("in");
+  });
+
+  test("a player who said no before the message went out is not told they are in", async () => {
+    const now = clock();
+    const transport = new FakeTransport();
+    const varro = await person("Varro");
+
+    await deliver(transport, now);
+    const before = sentTo(transport, varro.discordId).length;
+
+    await assignToRaid(
+      await raidById(barrow.id),
+      { id: vexa.id, displayName: "Vexa" },
+      varro.characterId,
+      { bossPosition: 1, group: "healer" },
+      now
+    );
+    await db()
+      .update(schema.raidAnswers)
+      .set({ answer: "out" })
+      .where(
+        and(
+          eq(schema.raidAnswers.raidId, barrow.id),
+          eq(schema.raidAnswers.userId, varro.id)
+        )
+      );
+    await deliver(transport, now);
+
+    expect(
+      sentTo(transport, varro.discordId)
+        .slice(before)
+        .map((entry) => entry.message.content)
+        .filter((content) => content.includes("signed you up"))
+    ).toEqual([]);
   });
 });

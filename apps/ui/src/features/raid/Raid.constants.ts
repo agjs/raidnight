@@ -16,6 +16,8 @@ export const RAID_KEYS = {
       later,
       withCharacterId
     ] as const,
+  assignable: (raidId: string, group: string | null) =>
+    ["assignable", raidId, group] as const,
   loot: (raidId: string) => ["loot", raidId] as const,
   awards: (raidId: string) => ["awards", raidId] as const,
   reserveBoard: (raidId: string) => ["reserve-board", raidId] as const,

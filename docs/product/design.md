@@ -80,6 +80,17 @@ When a player drops out, a replacement is offered the spot by direct message, fr
 one at a time or several at once depending on how close the raid is. Leaders are told when nobody is found. Each drop
 is recorded as on time or late.
 
+## A leader signs a player up
+
+A leader can fill an open place in the line-up with a member who has not signed up: someone who said they will come
+but cannot sign up right now. The leader presses the open place (a role, or a seat in an in-game group), picks the
+member from a list they can search by name, and the member is signed up and plays there: in that role on that boss,
+and on every other boss with a place open for it. It is the leader's call: any role the class can play, a gear bar
+does not stop it, a player who said they can't make it becomes a yes, and a player removed from the raid is added
+back. Only a yes to another raid at that time refuses it. The player is told on Discord who signed them up and in
+which role, on their card for the raid, where "Can't make it" still works. Open offers for a place that is filled
+this way are closed. It works until the raid is ended or cancelled, for leaders only.
+
 ## A leader removes a player from a raid
 
 A leader can take a player out of one raid, from the player's menu in the line-up, and give a reason. The player is

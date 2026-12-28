@@ -5,6 +5,9 @@ import { SKIP_REASON } from "./compose.constants";
 import { raidInfoOf, skip } from "./compose.utils";
 import { nonEmptyText } from "../core/text";
 import { raidCard } from "./raid-card";
+import { standingFor } from "../data/data";
+import { ROLE_WORD } from "../../lib/lineup-edit/lineup-edit.constants";
+import { ROLES } from "../../lib/roles/roles.constants";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import {
   A_LEADER,
@@ -206,6 +209,54 @@ export async function composeLetIn({
     message: underLead(
       card,
       `${by} let you in to **${info.name}**. You are signed up.`
+    ),
+  };
+}
+
+/*
+ * A leader signed the player up on their behalf. The notice is their card for the raid as it stands now, with its
+ * button to say they can't make it, under one line saying who signed them up and in which role. A player who has
+ * said no since, or was removed, is not told they are in.
+ */
+export async function composeSignedUp({
+  row,
+  player,
+  character,
+  site,
+  nowMs,
+}: IComposeContext): Promise<Composed> {
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
+    return skip(SKIP_REASON.raidGone);
+  }
+
+  if (!character) {
+    return skip(SKIP_REASON.noCharacter);
+  }
+
+  if (info.raid.status !== "proposed" && info.raid.status !== "confirmed") {
+    return skip(SKIP_REASON.raidOver);
+  }
+
+  const { standing } = await standingFor(info.raid, character);
+
+  if (
+    standing !== "in" ||
+    (await removalOf(info.raid.id, player.id)) !== null
+  ) {
+    return skip("the player is no longer signed up");
+  }
+
+  const by = typeof row.payload.by === "string" ? row.payload.by : A_LEADER;
+  const role = ROLES.find((known) => known === row.payload.role);
+  const as = role === undefined ? "" : ` as ${ROLE_WORD[role]}`;
+  const card = await raidCard(info, player, character, site, nowMs);
+
+  return {
+    message: underLead(
+      card,
+      `${by} signed you up for **${info.name}**${as}. Can't make it? Say so below.`
     ),
   };
 }

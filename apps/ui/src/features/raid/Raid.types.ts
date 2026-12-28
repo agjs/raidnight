@@ -63,6 +63,10 @@ export type LineUpAction =
 /** The rows of the line-up a player can be dropped on. */
 export type LineUpGroup = "tank" | "healer" | "damage";
 
+/** A member a leader can sign up into an open place, with the role they would play there. */
+export type IAssignable =
+  GetBody<"/api/lead/raids/{id}/assignable">["players"][number];
+
 /** A change a leader sends: a move the menu offers, or a drop on a row, where the server picks the role. */
 export type LineUpChange = LineUpAction | { kind: "place"; group: LineUpGroup };
 

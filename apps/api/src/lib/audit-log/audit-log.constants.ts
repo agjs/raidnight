@@ -15,6 +15,7 @@ export const AUDIT_ACTIONS = {
   RAID_PLAYER_REMOVED: "raid.player_removed",
   RAID_PLAYER_ADDED_BACK: "raid.player_added_back",
   RAID_PLAYER_LET_IN: "raid.player_let_in",
+  RAID_PLAYER_SIGNED_UP: "raid.player_signed_up",
   RAID_GEAR_BAR_SET: "raid.gear_bar_set",
   LOOT_REPLACEMENT_OFFERED: "loot.replacement_offered",
   SALE_MARKED_SOLD: "sale.marked_sold",

@@ -18,6 +18,12 @@ export interface IPartyPlace {
   full: boolean;
 }
 
+/** An open place a leader fills with a member who has not signed up: a row of the line-up, or an in-game group. */
+export interface IOpenPlace {
+  group?: LineUpGroup | undefined;
+  party?: number | undefined;
+}
+
 /** Where a dragged player was dropped. */
 export type DropTarget =
   | { kind: "player"; id: string; party?: IPartyPlace | undefined }
@@ -50,6 +56,8 @@ export interface ILineUpEdit {
   drop: (target: DropTarget) => void;
   /** Opens the drawer that takes this player out of the raid. Only set for a leader. */
   onRemove?: (player: IRosterPlayer) => void;
+  /** Opens the drawer that signs a member up into an open place. Only set for a leader. */
+  onAssign?: (place: IOpenPlace) => void;
 }
 
 /** A drop either changes the line-up, is refused because the group is full, or does nothing. */
