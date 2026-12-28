@@ -12,7 +12,9 @@ export const UnansweredResponseSchema = t.Object({
   names: t.Array(t.String()),
   pool: t.Number(),
   askable: t.Number(),
+  // the players the bot cannot message, by name, and how many players the community has in all
   unreachable: t.Array(t.String()),
+  players: t.Number(),
 });
 
 export const NudgeResponseSchema = t.Object({ queued: t.Number() });

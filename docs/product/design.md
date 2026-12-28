@@ -43,6 +43,28 @@ that a short line leaves out stays one step away: the raid page behind "Open the
 The lists are shortened in one place on each side, so no message writes its own: `apps/api/src/lib/words/words.ts`
 for the server and the bot, `namesOrMore` in `apps/ui/src/lib/format/Text.utils.ts` for the web app.
 
+## How the bot reaches players
+
+The bot tells players about raids by direct message, and Discord delivers a bot's message only to someone who shares
+a server with it. So the product has a Discord server of its own, and signing in adds the player to it. Nothing
+happens in that server; it only makes players reachable.
+
+The bot can reach a player when all three hold: they are in that server (or the install has none), they have not
+switched the bot's messages off, and Discord did not refuse the latest message to them. One rule
+(`apps/api/src/lib/reach/reach.ts`) answers it for every screen.
+
+- **Nobody is unreachable without knowing it.** A player the bot cannot reach sees one line under the top bar on
+  every page, with the reason and the one thing that fixes it: `The bot cannot message you on Discord yet.` and
+  "Reconnect Discord", or `Allow direct messages from the Raid Night server.` and "Show me how". A player who
+  switched the messages off themselves is not told again; their Account page says it.
+- **A member from before** is sent through Discord's consent page once by the site, and comes back to the page they
+  were on. If they say no they keep using the site, are not sent again, and see the line.
+- **A leader sees the count** on the raid's page and in Organize until the raid starts:
+  `The bot cannot reach 6 of 45 players.`, with the names one tap away, or the names themselves when there are
+  three or fewer.
+- **Failed news is not lost.** When a player becomes reachable, the latest news of each raid that has not started
+  is sent after all, so they get today's raid card.
+
 ## Communities
 
 - A person signs in with Discord once. They can belong to several communities, each with its own role: admin, leader,

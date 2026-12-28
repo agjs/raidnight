@@ -10,6 +10,8 @@ export interface IOrganizeSectionProps {
   title: string;
   state: IRichPart[];
   how: string | null;
+  /** One more line under the step's words, for what a leader must not miss. */
+  notice?: ReactNode;
   children?: ReactNode;
 }
 

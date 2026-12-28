@@ -78,7 +78,8 @@ const unanswered = {
   names: ["Quill"],
   pool: 30,
   askable: 1,
-  unreachable: []
+  unreachable: [],
+  players: 0
 };
 
 const view = toStartTimes(

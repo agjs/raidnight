@@ -14,3 +14,9 @@ export interface IWclConfig {
   serverSlug: string | null; // needed only to find reports from character names
   serverRegion: string | null;
 }
+
+export interface IHomeServerConfig {
+  guildId: string;
+  // empty when the bot is not set up: nobody can be added then, and the failure is recorded
+  botToken: string;
+}

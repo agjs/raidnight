@@ -52,6 +52,7 @@ function discordValues(source: IRawEnv) {
     DISCORD_CLIENT_SECRET: source.DISCORD_CLIENT_SECRET ?? "",
     DISCORD_REDIRECT_URI: source.DISCORD_REDIRECT_URI ?? "",
     DISCORD_BOT_TOKEN: source.DISCORD_BOT_TOKEN ?? "",
+    DISCORD_HOME_GUILD_ID: trimmed(source.DISCORD_HOME_GUILD_ID),
   };
 }
 

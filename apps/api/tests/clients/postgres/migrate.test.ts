@@ -727,3 +727,74 @@ describe("0003: a raid can ask for a minimum of gear", () => {
     ).toBe(0);
   });
 });
+
+describe("0004: the bot's reach is written down", () => {
+  test("players and messages a release before wrote stay as they were, with the new columns empty", async () => {
+    const scratch = await scratchDatabase("reach");
+
+    await atSchemaAfter(scratch, 4);
+    await fillRaid(scratch);
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO outbox (user_id, kind, text, raid_id, failed_at, last_error)
+        SELECT u.id, 'raid-proposed', 'Can you come?', r.id, now(), 'POST /channels/1/messages failed with 403'
+        FROM users u, scheduled_raids r
+      `)
+    );
+    await migrateDatabase(scratch.url);
+
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(journalEntries().length);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM users
+         WHERE home_server_joined_at IS NULL AND home_server_error IS NULL AND home_server_tried_at IS NULL`
+      )
+    ).toBe(3);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM outbox
+         WHERE discord_error_code IS NULL AND failed_at IS NOT NULL AND last_error LIKE '%failed with 403'`
+      )
+    ).toBe(3);
+  });
+
+  test("a server of the release before keeps signing players in and failing sends the way it did", async () => {
+    const scratch = await scratchDatabase("reachold");
+
+    await atSchemaAfter(scratch, 4);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+
+    // its statements name none of the new columns
+    await scratch.db.execute(
+      sql.raw(
+        `INSERT INTO users (discord_id, display_name) VALUES ('raid-9', 'Raider 9')`
+      )
+    );
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO outbox (user_id, kind, text)
+        SELECT id, 'note', 'Hello' FROM users WHERE discord_id = 'raid-9'
+      `)
+    );
+    await scratch.db.execute(
+      sql.raw(
+        `UPDATE outbox SET failed_at = now(), last_error = 'POST /channels/1/messages failed with 403'`
+      )
+    );
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM users u JOIN outbox o ON o.user_id = u.id
+         WHERE u.home_server_joined_at IS NULL AND o.discord_error_code IS NULL`
+      )
+    ).toBe(1);
+  });
+});

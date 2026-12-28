@@ -4,7 +4,6 @@ import { unwrap } from "@/lib/api/client";
 import { apiClient } from "@/lib/http/apiClient";
 
 import { AUTH_KEYS } from "@/features/auth/Auth.constants";
-import { fetchAuthMethods } from "@/features/auth/Auth.methods.queries";
 import { fetchRaidHome } from "@/features/auth/Auth.raid.queries";
 import type { IInviteCheck } from "@/features/auth/Auth.types";
 
@@ -23,13 +22,5 @@ export const useRaidHome = (raidId: string | null, enabled: boolean) =>
     queryKey: AUTH_KEYS.raidHome(raidId),
     queryFn: () => fetchRaidHome(raidId),
     enabled: enabled && raidId !== null,
-    retry: false
-  });
-
-/** Public: the sign-in methods. A failed check leaves them unknown, which counts as no Discord. */
-export const useAuthMethods = () =>
-  useQuery({
-    queryKey: AUTH_KEYS.methods(),
-    queryFn: fetchAuthMethods,
     retry: false
   });

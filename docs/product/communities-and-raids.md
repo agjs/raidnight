@@ -6,6 +6,9 @@ How the app decides who belongs where, and what a leader can change. The look an
 ## Joining and signing in
 
 - Anyone may sign in with Discord. A person belongs to communities.
+- Signing in also adds the player to the Raid Night Discord server, when the server has one
+  (`DISCORD_HOME_GUILD_ID`): Discord lets a bot message only people it shares a server with. A player who cannot be
+  added, or says no, still signs in and uses the site. See "How the bot reaches players" in [design.md](design.md).
 - Signing in through a community's invite link (`<PUBLIC_URL>/join/<code>`) joins it. Someone already signed in joins
   with one click on the same page.
 - Without a community, a person sees the list of communities, where they can start one or ask to join one.

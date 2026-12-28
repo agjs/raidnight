@@ -4,6 +4,8 @@
  * signed in joins with one click. Under the heading it says what happens next, so nothing after the button is a
  * surprise.
  */
+import { AUTH_COPY } from "@/lib/auth/Auth.constants";
+
 import { Crest } from "@/components/core/Crest/index";
 import { PageHero } from "@/components/core/PageHero/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
@@ -64,6 +66,11 @@ function JoinButton({ view }: { view: IJoinInviteView }) {
           <Icon name={JOIN_ICONS.signIn} />
           {JOIN_COPY.signInWithDiscord}
         </LinkButton>
+        {view.joinsServer && (
+          <p className='mt-2.5 mb-0 text-[13.5px] text-dim'>
+            {AUTH_COPY.joinsServer}
+          </p>
+        )}
       </div>
     );
   }

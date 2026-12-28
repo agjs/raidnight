@@ -82,6 +82,10 @@ Do the Try it steps first, to be sure the stack works. Then change the settings:
    - Set `DISCORD_REDIRECT_URI` to the same address, exactly.
    - For the bot, create a bot user, copy its token into `DISCORD_BOT_TOKEN`, and keep it secret.
      Leave it empty to run without the bot.
+   - For the bot to reach your players, make a Discord server of your own, add the bot to it with the Create Invite
+     permission, and put the server's id in `DISCORD_HOME_GUILD_ID`. Signing in then adds each player to it. The
+     steps are in [outside services](integrations.md#the-home-discord-server-so-the-bot-can-message-players).
+     Without it the bot can message only players who already share a server with it.
 4. **Set the public address.** `PUBLIC_URL` is the address people open, for example `https://raidnight.example.com`.
    Browsers accept the sign-in cookie only over HTTPS on a real domain, so put a reverse proxy with HTTPS in front of
    port 8080 (for example Caddy, which gets certificates itself, or Nginx Proxy Manager). The stack itself serves

@@ -16,7 +16,10 @@ import { writeSampleProfessions } from "./dev-seed.professions";
 import { NAMES } from "./dev-seed.sample-data";
 import { type ISeedCalendar } from "./dev-seed.calendar";
 import { writeUsualTimes } from "./dev-seed.usual-times";
+import { JOIN_FAILURE } from "../../../lib/reach/reach.constants";
+import { type JoinFailure } from "../../../lib/reach/reach.types";
 import { nowMs } from "../../../lib/time/now";
+import { DAY_MS } from "../../../lib/time/time.constants";
 
 const SAMPLE_COMMUNITY = {
   name: "The Late Shift",
@@ -25,6 +28,24 @@ const SAMPLE_COMMUNITY = {
     "Raiders with jobs, kids and bedtimes. Two raids a week, nobody gets yelled at.",
   discordUrl: "https://discord.gg/example",
 };
+
+/*
+ * Who the bot can reach. Everyone is in the home Discord server but these five, each with the reason the last try
+ * to add them failed (null: never tried); they count as unreachable only on a server that has a home server
+ * (DISCORD_HOME_GUILD_ID). One more is in it, and Discord refused the latest message to them: unreachable anywhere.
+ */
+const NOT_IN_HOME_SERVER = new Map<string, JoinFailure | null>([
+  ["Wren", null],
+  ["Garrick", null],
+  ["Isolde", JOIN_FAILURE.down],
+  ["Tamsin", JOIN_FAILURE.declined],
+  ["Bode", JOIN_FAILURE.serverLimit],
+]);
+
+const REFUSED_BY_DISCORD = "Fenwick";
+
+// Discord's "Cannot send messages to this user".
+const CANNOT_MESSAGE_CODE = 50_007;
 
 /** Who the sample people are in the community: the admin, the leader, one helper, the rest members. */
 export function membershipRoleOf(index: number): MembershipRole {
@@ -55,10 +76,25 @@ async function insertUser(
         discordId: `dev-${index + 1}`,
         displayName: name,
         timeZone: TZ,
+        homeServerJoinedAt: NOT_IN_HOME_SERVER.has(name)
+          ? null
+          : new Date(nowMs() - DAY_MS),
+        homeServerError: NOT_IN_HOME_SERVER.get(name) ?? null,
       })
       .returning({ id: schema.users.id }),
     "user"
   );
+
+  if (name === REFUSED_BY_DISCORD) {
+    await tx.insert(schema.outbox).values({
+      userId: user.id,
+      kind: "weekly-check",
+      text: "Sample: a message Discord refused.",
+      failedAt: new Date(nowMs()),
+      lastError: "POST /channels/dm/messages failed with 403",
+      discordErrorCode: CANNOT_MESSAGE_CODE,
+    });
+  }
 
   return user.id;
 }

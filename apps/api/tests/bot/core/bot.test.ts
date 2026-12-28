@@ -887,6 +887,8 @@ describe("outbox delivery", () => {
 
     expect(failed.length).toBeGreaterThanOrEqual(1);
     expect(must(failed[0], "failed[0]").attempts).toBe(1);
+    // Discord's own code is kept with the failure, so reasons can be told apart
+    expect(must(failed[0], "failed[0]").discordErrorCode).toBe(50007);
   });
 
   test("night: a reminder waits for the morning; a replacement for a raid that starts today is sent", async () => {

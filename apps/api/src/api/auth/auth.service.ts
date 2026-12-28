@@ -1,11 +1,16 @@
 import { eq } from "drizzle-orm";
 import { slugOfRaidFor } from "../communities";
 import { admitDiscordIdentity } from "../membership";
+import { joinHomeServer } from "../reach";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { env } from "../../config/env";
+import { homeServerConfig } from "../../config/integrations";
+import { type FetchLike } from "../../clients/http/http-client.types";
+import { nowMs } from "../../lib/time/now";
 import { ApiErrors } from "../../lib/errors";
 import { DISCORD_ME_URL, DISCORD_TOKEN_URL } from "./auth.constants";
+import { type ISignInDeps } from "./auth.types";
 import { hasText } from "./auth.utils";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -36,11 +41,11 @@ function discordUserOf(body: unknown): {
 }
 
 /*
- * Exchanges the sign-in code with Discord and reads the user's identity. It needs a live Discord application, so
- * the test suite does not reach it.
+ * Exchanges the sign-in code with Discord and reads the user's identity. The access token is given back for the
+ * one call that adds the player to the home server; it is never stored or logged.
  */
-export async function discordIdentityOf(code: string) {
-  const tokenRes = await fetch(DISCORD_TOKEN_URL, {
+export async function discordGrantOf(code: string, fetchFn: FetchLike = fetch) {
+  const tokenRes = await fetchFn(DISCORD_TOKEN_URL, {
     signal: AbortSignal.timeout(15_000),
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -58,7 +63,7 @@ export async function discordIdentityOf(code: string) {
   }
 
   const accessToken = accessTokenOf(await tokenRes.json());
-  const meRes = await fetch(DISCORD_ME_URL, {
+  const meRes = await fetchFn(DISCORD_ME_URL, {
     signal: AbortSignal.timeout(15_000),
     headers: { authorization: `Bearer ${accessToken}` },
   });
@@ -67,34 +72,60 @@ export async function discordIdentityOf(code: string) {
     throw ApiErrors.badGateway("could not read the Discord user");
   }
 
-  return discordUserOf(await meRes.json());
+  return { accessToken, identity: discordUserOf(await meRes.json()) };
 }
 
+function liveDeps(): ISignInDeps {
+  return { fetchFn: fetch, home: homeServerConfig(), now: nowMs };
+}
+
+/*
+ * Signs a Discord identity in and, when the server has a home Discord server, adds the player to it so the bot
+ * may message them. Being added can fail (Discord's limit on servers, a ban, Discord down): the sign-in stands
+ * either way, and the reason is kept on the player.
+ */
 export async function signInWithDiscord(
   code: string,
   timeZone: string,
-  invite: string | null
+  invite: string | null,
+  deps: ISignInDeps = liveDeps()
 ) {
-  const identity = await discordIdentityOf(code);
-
-  return admitDiscordIdentity({
+  const { accessToken, identity } = await discordGrantOf(code, deps.fetchFn);
+  const admitted = await admitDiscordIdentity({
     discordId: identity.discordId,
     displayName: identity.displayName,
     timeZone,
     invite,
   });
+
+  if (deps.home !== null) {
+    await joinHomeServer(
+      { userId: admitted.userId, discordId: identity.discordId, accessToken },
+      { home: deps.home, fetchFn: deps.fetchFn, now: deps.now }
+    );
+  }
+
+  return admitted;
 }
 
 /*
  * Where a sign-in ends. An invite link lands in its community and a raid link on its raid; the raid is opened
  * only for a member of its community, and with an invite only when it is a raid of the community just joined.
- * Everything else is the start page, which shows the person's communities.
+ * Everything else is the start page, which shows the person's communities. A member the site sent to Discord
+ * to be added to the home server comes back to the page they were on.
  */
 export async function landingAfterSignIn(
   admitted: { userId: string; joinedSlug: string | null },
-  raidId: string | null
+  raidId: string | null,
+  back: string | null = null
 ): Promise<string> {
   const { userId, joinedSlug } = admitted;
+
+  // sent to Discord from a page of the site, to be added to the home server: back to that page
+  if (back !== null && !hasText(joinedSlug)) {
+    return back;
+  }
+
   const home = hasText(joinedSlug)
     ? `/c/${encodeURIComponent(joinedSlug)}`
     : "/";

@@ -29,6 +29,13 @@
       "when": 1798459936164,
       "tag": "0003_gear_minimum",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798491206081,
+      "tag": "0004_bot_reach",
+      "breakpoints": true
     }
   ]
 }

@@ -48,6 +48,20 @@ server uses in place:
 
 `usual_slots` is not in the Drizzle schema any more, so `db:generate` will not drop it on its own.
 
+## 0004: the bot's reach is written down
+
+Four new columns, all empty; nothing is changed or copied, and there is no second step.
+
+- `users.home_server_joined_at`: when Discord last confirmed the player is in the home Discord server.
+  `users.home_server_error`: why the last try to add them failed. `users.home_server_tried_at`: when the site last
+  sent them to Discord by itself. All empty until the player next signs in through the new server.
+- `outbox.discord_error_code`: Discord's JSON error code for a refused send. Empty on rows that failed before; those
+  are read from their text (`... failed with 403`), as they were.
+- The old server never reads the new columns, and its inserts and updates leave them empty, so it keeps working
+  beside the new one.
+- For the minutes both run, a sign-in through the old server adds nobody to the home server (the player is sent to
+  Discord at their next visit), and a send the old server fails has no code.
+
 ## 0003: a raid can ask for a minimum of gear
 
 One new table and three new columns; nothing is changed or copied, and there is no second step.

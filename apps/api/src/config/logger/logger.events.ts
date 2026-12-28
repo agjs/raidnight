@@ -27,6 +27,9 @@ export const LOG_EVENTS = [
   "bot.reader.configured",
   "job_runner.failed",
   "audit_log_write_failed",
+  "auth.home_server.join_failed",
+  "auth.home_server.requeued",
+  "bot.delivery.failed",
 ] as const;
 
 export type ILogEvent = (typeof LOG_EVENTS)[number];
