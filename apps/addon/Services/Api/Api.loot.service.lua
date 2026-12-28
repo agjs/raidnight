@@ -37,6 +37,18 @@ function Api.lootSlots()
   return slots
 end
 
+-- Which corpse or chest the open loot comes from, as the game's own id. Nil when the game does not say.
+---@return string?
+function Api.lootSource()
+  for slot = 1, call(GetNumLootItems) or 0 do
+    local source = plain(call(GetLootSourceInfo, slot))
+    if type(source) == "string" then
+      return source
+    end
+  end
+  return nil
+end
+
 -- True when you are the master looter and may hand out the open loot.
 ---@return boolean
 function Api.canGiveLoot()
@@ -44,7 +56,8 @@ function Api.canGiveLoot()
 end
 
 -- Gives the item in a loot slot to a player, as master looter. Returns true when the game was asked to.
--- `matches(candidateName)` says whether a candidate is the player meant.
+-- `matches(candidateName)` says whether a candidate is the player meant. When it fits two candidates (the game may
+-- show first names only), nobody gets the item: there is no taking it back.
 ---@param slot integer
 ---@param matches fun(candidateName: string): any
 ---@return boolean
@@ -52,11 +65,15 @@ function Api.giveLoot(slot, matches)
   if not Api.canGiveLoot() then
     return false
   end
+  local found
   for candidate = 1, Api.MAX_RAID do
     local name = plain(call(GetMasterLootCandidate, slot, candidate))
     if name and matches(name) then
-      return pcall(GiveMasterLoot, slot, candidate)
+      if found then
+        return false
+      end
+      found = candidate
     end
   end
-  return false
+  return found ~= nil and (pcall(GiveMasterLoot, slot, found))
 end

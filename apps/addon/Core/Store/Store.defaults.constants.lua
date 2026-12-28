@@ -1,8 +1,9 @@
 local _, ns = ...
----@alias RaidNightSettingKey "announce"|"shareWithRaid"|"position"
+---@alias RaidNightSettingKey "announce"|"autoLoot"|"shareWithRaid"|"position"
 
 ---@class RaidNightSettings
 ---@field announce boolean
+---@field autoLoot boolean
 ---@field shareWithRaid boolean
 ---@field position table?
 
@@ -20,6 +21,7 @@ local _, ns = ...
 ---@class RaidNightSavedDesk
 ---@field drops RaidNightSavedDrop[]
 ---@field results table<integer, RaidNightSavedResult>
+---@field source string? the corpse the drops came from
 
 ---@class RaidNightSaved
 ---@field schema integer
@@ -42,6 +44,7 @@ Store.MAX_SESSIONS = 6
 
 Store.DEFAULTS = {
   announce = true, -- say rolls and winners in raid chat
+  autoLoot = true, -- as master looter: start the rolls and hand the items out without clicks
   shareWithRaid = true, -- send the plan to the raid's addons, so everyone sees the reserves
   position = nil, -- { point, relativePoint, x, y } of the window
 }

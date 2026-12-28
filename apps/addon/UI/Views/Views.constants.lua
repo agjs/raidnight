@@ -37,6 +37,7 @@ local _, ns = ...
 ---@field sorting boolean?
 ---@field canLead boolean
 ---@field canGive boolean
+---@field autoLoot boolean?
 ---@field session RaidNightSession?
 ---@field recording boolean?
 ---@field drops RaidNightDrop[]

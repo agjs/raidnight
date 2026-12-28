@@ -1,7 +1,8 @@
 -- Desk: the raid leader's loot desk. Shows what dropped with who reserved it, runs one roll at a time, and hands
 -- the item out. The rules of a roll are in Features/Loot; these files connect them to the game.
 -- This file holds what the desk knows and reads the loot window; LootDesk.roll.service.lua runs the rolls and
--- LootDesk.give.service.lua hands items out.
+-- LootDesk.give.service.lua hands items out,
+-- and LootDesk.auto.service.lua does both by itself for the master looter.
 ---@class RaidNightDeskInfo
 ---@field reserved string[] full names
 ---@field heldFor string?
@@ -22,6 +23,8 @@ local Desk = ns.module("Features.LootDesk")
 local Drops = ns.module("Features.LootDesk.drops")
 ---@type FeaturesLootDeskRoll
 local Rolls = ns.module("Features.LootDesk.roll")
+---@type FeaturesLootDeskAuto
+local Auto = ns.module("Features.LootDesk.auto")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
 ---@type CoreEvents
@@ -96,12 +99,31 @@ local function qualityOf(slot)
   return slot.quality or Api.itemQuality(slot.link) or Loot.linkQuality(slot.link) or 0
 end
 
+-- The items in the open loot window that are the desk's business, and the set of their ids.
+---@return RaidNightDrop[] drops
+---@return table<integer, true> dropped
+function Desk.inWindow()
+  return Drops.pick(Api.lootSlots(), planInfo, qualityOf, Desk.MIN_QUALITY)
+end
+
+-- A roll is for one copy on one corpse: when the same item drops from another corpse, it is rolled for again.
+---@param source string?
+local function forgetOtherCorpse(source)
+  local saved = Store.db.desk
+  if source and saved.source and source ~= saved.source then
+    Drops.forgetEarlier(Desk.results, {}, Desk.roll and Desk.roll.i)
+    Desk.forgetGiven()
+  end
+  saved.source = source
+end
+
 local function onLootOpened()
-  local drops, dropped = Drops.pick(Api.lootSlots(), planInfo, qualityOf, Desk.MIN_QUALITY)
+  local drops, dropped = Desk.inWindow()
   -- an empty or uninteresting loot window (a trash mob) does not replace the boss's drops
   if #drops == 0 then
     return
   end
+  forgetOtherCorpse(Api.lootSource())
   Desk.drops = drops
   Store.db.desk.drops = drops
   Drops.forgetEarlier(Desk.results, dropped, Desk.roll and Desk.roll.i)
@@ -114,4 +136,5 @@ function Desk.init()
   Desk.results = Store.db.desk.results --[[@as table<integer, RaidNightDeskResult>]]
   Events.on("LOOT_OPENED", onLootOpened)
   Rolls.init()
+  Auto.init()
 end

@@ -23,3 +23,53 @@ describe("Api.lootSlots", function()
     end)
   end)
 end)
+
+describe("Api.lootSource", function()
+  it("names the corpse, or nothing when the game does not say", function()
+    local source
+    local globals = {
+      GetNumLootItems = function()
+        return 1
+      end,
+      GetLootSourceInfo = function()
+        return source, 1
+      end,
+    }
+    ns.withGlobals(globals, function()
+      expect(Api.lootSource()).toBeNil()
+      source = "Creature-1"
+      expect(Api.lootSource()).toBe("Creature-1")
+    end)
+  end)
+end)
+
+describe("Api.giveLoot", function()
+  it("gives nobody the item when two candidates fit the name", function()
+    local given = {}
+    local candidates = { "Brakk Stonehollow", "Brakk Ashfall", "Vexa Nightbloom" }
+    ns.withGlobals({
+      IsMasterLooter = function()
+        return true
+      end,
+      GetNumLootItems = function()
+        return 1
+      end,
+      GetMasterLootCandidate = function(_, candidate)
+        return candidates[candidate]
+      end,
+      GiveMasterLoot = function(_, candidate)
+        given[#given + 1] = candidate
+      end,
+    }, function()
+      local function named(first)
+        return function(name)
+          return name:find(first, 1, true) == 1
+        end
+      end
+      expect(Api.giveLoot(1, named("Brakk"))).toBe(false)
+      expect(given).toEqual({})
+      expect(Api.giveLoot(1, named("Vexa"))).toBe(true)
+      expect(given).toEqual({ 3 })
+    end)
+  end)
+end)

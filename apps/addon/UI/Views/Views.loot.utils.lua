@@ -116,6 +116,9 @@ function Views.loot(ctx)
     add(rows, { kind = "heading", text = "Nothing has dropped yet" })
     add(rows, { kind = "note", text = "Open a boss's loot and its items show here, with who reserved them." })
   end
+  if ctx.canGive and ctx.autoLoot and #ctx.drops > 0 then
+    add(rows, { kind = "note", text = "Rolls start and items go out by themselves. /rn auto stops that." })
+  end
   for i = 1, #ctx.drops do
     if i > 1 then
       add(rows, { kind = "gap" })

@@ -7,6 +7,20 @@ release notes, so write it for players.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- Loot goes out by itself when the raid's leader or an assistant is the master looter. Open a boss's loot and keep it
+  open: the items are rolled for one after the other, and each goes to its winner without a click. Only the players who
+  reserved an item count for it, and a held item goes to its player without a roll.
+- `/rn auto` turns the automatic rolls and hand-overs off and on. They are on after the update.
+
+### Changed
+
+- When the same item drops from another boss, it is always rolled for again.
+- An item is not given when its winner's name fits two players in the raid.
+
 ## [0.1.0] - 2026-12-26
 
 The first version.

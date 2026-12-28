@@ -19,6 +19,8 @@ The addon is useful only together with a raid planned on the site.
   reserved each. Start a roll and only the players who reserved the item count; when nobody reserved it, anyone may
   roll. A player's first roll counts, the roll closes after 20 seconds, and ties are rolled again, up to twice. A
   master looter hands the item to the winner with one click.
+- **Loot without clicks.** When you are the master looter, open the boss's loot and keep it open. The items are rolled for
+  one after the other, and each goes to its winner by itself. `/rn auto` turns this off and on.
 - **The night's record.** Who was in the group and when, every boss fight, who was dead at the end, ready checks with
   flask and food, the game's own damage and healing totals, and who got which item are recorded without anyone doing
   anything.
@@ -48,6 +50,7 @@ Addons cannot reach the internet, so the plan travels as text that you copy and 
 - `/rn share` sends the plan to the raid's addons (leader or assistant).
 - `/rn sort` puts the raid into the planned groups for the next boss (leader or assistant).
 - `/rn finish` finishes tonight's record, so the next pull starts a new one.
+- `/rn auto` stops or starts the automatic rolls and hand-overs (master looter).
 - `/rn quiet` stops or starts saying rolls and winners in raid chat.
 - `/rn check` lists what this game client lets the addon do.
 - `/rn clear` forgets the loaded plan.
@@ -62,9 +65,10 @@ suggest an idea or host the whole thing for your own community.
 
 ## What it never does
 
-- **It does not play for you.** It casts nothing, targets nothing and makes no decision in a fight. Inviting, sorting
-  the groups, starting a roll and handing out an item each happen when the leader clicks, and only then.
-- **It does not decide who gets loot.** It shows the reserves and counts the rolls. The leader gives the item.
+- **It does not play for you.** It casts nothing, targets nothing and makes no decision in a fight. Inviting and
+  sorting the groups happen when the leader clicks, and only then. Rolls start and items go out by themselves only for a
+  master looter who has a boss's loot open, and `/rn auto` turns that off.
+- **It does not choose who gets loot.** The plan's reserves and the highest roll do. The addon only follows them.
 - **It does not talk to the internet.** The only things that leave your game are the text you copy yourself and the
   plan the leader's addon sends to the other raid members' addons inside the game.
 - **It does not read fights live.** It reads the game's own meter a few seconds after a boss fight ends.
@@ -82,8 +86,8 @@ the raid's leader or an assistant.
 
 - A WoW: Forever game client (game version 1.60.1 or later).
 - A raid planned on [raidnight.party](https://raidnight.party).
-- For the leader's actions (invites, sorting the groups, rolls): raid leader or assistant. Handing out an item with
-  one click needs master loot.
+- For the leader's actions (invites, sorting the groups, rolls): raid leader or assistant. Handing out items
+  needs master loot.
 
 To install by hand, unzip the download into `World of Warcraft\_forever_\Interface\AddOns\` so that you get
 `AddOns\RaidNight\RaidNight.toc`, then restart the game.
@@ -108,7 +112,7 @@ When an item has reserves, only the players who reserved it count, and only a pl
 Flask and food are recognised by their English buff names. In another game language that part of the report is empty.
 
 **Can I stop the addon from writing in raid chat?**
-Yes: `/rn quiet`. Rolls are still counted and shown in the leader's window.
+Yes: `/rn quiet`. Rolls are still counted and shown in the leader's window, but none starts by itself.
 
 **Something does not work on my client.**
 Type `/rn check`. It lists what the game client lets the addon do. Include that list when you report a problem.

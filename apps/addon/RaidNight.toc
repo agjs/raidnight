@@ -2,7 +2,7 @@
 ## Title: Raid Night
 ## Notes: The in-game side of raidnight.party. Paste your raid's plan to see the line-up and the reserves in game, run reserve rolls and hand out loot. It records who was there, the boss fights and the loot, and gives you one text to paste back on the site.
 ## Author: Raid Night
-## Version: 0.1.0
+## Version: 0.2.0
 ## X-Website: https://raidnight.party
 ## X-License: MIT
 ## X-Curse-Project-ID: 1906900
@@ -86,6 +86,7 @@ Features\LootDesk\LootDesk.rules.utils.lua
 Features\LootDesk\LootDesk.service.lua
 Features\LootDesk\LootDesk.roll.service.lua
 Features\LootDesk\LootDesk.give.service.lua
+Features\LootDesk\LootDesk.auto.service.lua
 Features\Prep\Prep.constants.lua
 Features\Prep\Prep.utils.lua
 Features\Meter\Meter.utils.lua

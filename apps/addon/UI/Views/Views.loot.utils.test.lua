@@ -43,6 +43,14 @@ describe("Views.loot", function()
     expect(actions(rows)).toEqual({ "roll", "give" })
   end)
 
+  it("tells the master looter when the loot goes out by itself", function()
+    local function text(autoLoot)
+      return Views.text(Views.loot(views.context(ns, { drops = { shard }, canGive = true, autoLoot = autoLoot })))
+    end
+    expect(text(true)).toContain("/rn auto stops that")
+    expect(text(false):find("/rn auto", 1, true)).toBeNil()
+  end)
+
   it("never offers a roll for a held item", function()
     local rows = Views.loot(views.context(ns, {
       drops = { shard },

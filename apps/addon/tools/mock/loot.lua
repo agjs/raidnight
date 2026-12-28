@@ -22,7 +22,10 @@ local function installWindow()
     return #state.loot
   end
   _G.GetLootSlotLink = function(slot)
-    return state.loot[slot]
+    return state.loot[slot] or nil -- false is a slot that has been emptied
+  end
+  _G.GetLootSourceInfo = function()
+    return state.lootSource
   end
   _G.GetLootSlotInfo = function(slot)
     local id = tonumber(tostring(state.loot[slot]):match("item:(%d+)"))

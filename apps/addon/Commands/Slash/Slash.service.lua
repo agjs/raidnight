@@ -49,6 +49,14 @@ local COMMANDS = {
     ns.module("Features.Recorder").finish()
     Text.say("This raid night is finished. /rn report still gives its report.")
   end,
+  auto = function()
+    local on = not Store.setting("autoLoot")
+    ns.module("Features.LootDesk").setAuto(on)
+    Text.say(
+      on and "As master looter, rolls start and items go to their winners by themselves again."
+        or "Rolls and hand-overs wait for your click on the Loot tab."
+    )
+  end,
   quiet = function()
     local on = not Store.setting("announce")
     Store.set("announce", on)
