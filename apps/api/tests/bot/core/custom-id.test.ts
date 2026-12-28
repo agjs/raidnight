@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   cid,
+  clockArg,
+  clockId,
   parseCid,
   intArg,
   dateArg,
@@ -42,6 +44,21 @@ describe("custom-id", () => {
     expect(intArg("-1")).toBeNull();
     expect(dateArg("2026-12-24")).toBe("2026-12-24");
     expect(dateArg("24/12")).toBeNull();
+  });
+
+  test("a time is four digits, hours then minutes; one or two digits is a whole hour from an older button", () => {
+    expect(clockId(22 * 60 + 30)).toBe("2230");
+    expect(clockId(15)).toBe("0015");
+    expect(clockId(25 * 60 + 15)).toBe("2515");
+    expect(clockArg("2230")).toBe(1350);
+    expect(clockArg("0015")).toBe(15);
+    expect(clockArg("2700")).toBe(1620);
+    expect(clockArg("19")).toBe(1140);
+    expect(clockArg("7")).toBe(420);
+    expect(clockArg("2275")).toBeNull();
+    expect(clockArg("223")).toBeNull();
+    expect(clockArg("22:30")).toBeNull();
+    expect(clockArg(undefined)).toBeNull();
   });
 
   test("every button id fits Discord's limit", () => {

@@ -1,0 +1,414 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { connect, db, migrateDatabase, sql } from "../../helpers/db";
+import { must } from "../../helpers/must";
+
+/*
+ * The migrations, run for real on databases of their own in the test cluster: from nothing, and from the schema
+ * of the release before with players' hours in it, as production is when a release brings a migration.
+ */
+const MIGRATIONS = new URL("../../../migrations/", import.meta.url);
+
+const BREAKPOINT = "--> statement-breakpoint";
+
+type Scratch = ReturnType<typeof connect> & { url: string };
+
+interface IJournalEntry {
+  tag: string;
+  when: number;
+}
+
+const scratches: { name: string; scratch: Scratch }[] = [];
+
+function readMigration(name: string): string {
+  return readFileSync(fileURLToPath(new URL(name, MIGRATIONS)), "utf8");
+}
+
+function journalEntries(): IJournalEntry[] {
+  const journal: unknown = JSON.parse(readMigration("meta/_journal.json"));
+
+  const entries: unknown[] =
+    typeof journal === "object" &&
+    journal !== null &&
+    "entries" in journal &&
+    Array.isArray(journal.entries)
+      ? journal.entries
+      : [];
+
+  return entries.flatMap((entry) =>
+    typeof entry === "object" &&
+    entry !== null &&
+    "tag" in entry &&
+    "when" in entry &&
+    typeof entry.tag === "string" &&
+    typeof entry.when === "number"
+      ? [{ tag: entry.tag, when: entry.when }]
+      : []
+  );
+}
+
+/** An empty database beside the test one, dropped when the file is done. */
+async function scratchDatabase(label: string): Promise<Scratch> {
+  const name = `raidplanner_migrate_${label}_${process.pid}`;
+  const url = new URL(must(process.env.DATABASE_URL, "DATABASE_URL"));
+
+  await db().execute(sql.raw(`DROP DATABASE IF EXISTS "${name}"`));
+  await db().execute(sql.raw(`CREATE DATABASE "${name}"`));
+  url.pathname = `/${name}`;
+  const scratch = { ...connect(url.href), url: url.href };
+
+  scratches.push({ name, scratch });
+
+  return scratch;
+}
+
+/** A count, or any single number, from a query that returns one row with one column named `n`. */
+async function numberOf(scratch: Scratch, query: string): Promise<number> {
+  const rows = await scratch.db.execute<{ n: string }>(sql.raw(query));
+
+  return Number(must(rows[0], "a row").n);
+}
+
+/**
+ * The database as the release before left it: only 0000_init applied, and recorded the way the migrator records
+ * it, so the migrator sees 0001 as the one migration still to run.
+ */
+async function atInitSchema(scratch: Scratch): Promise<void> {
+  const init = must(journalEntries()[0], "the first migration");
+
+  expect(init.tag).toBe("0000_init");
+
+  for (const statement of readMigration("0000_init.sql").split(BREAKPOINT)) {
+    await scratch.db.execute(sql.raw(statement));
+  }
+
+  await scratch.db.execute(sql.raw(`CREATE SCHEMA "drizzle"`));
+  await scratch.db.execute(
+    sql.raw(
+      `CREATE TABLE "drizzle"."__drizzle_migrations" (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint)`
+    )
+  );
+  await scratch.db.execute(
+    sql`INSERT INTO "drizzle"."__drizzle_migrations" (hash, created_at) VALUES ('init', ${init.when})`
+  );
+}
+
+/*
+ * Forty players with the evenings real players keep, in UTC as the old table held them: runs of whole hours,
+ * some past midnight into the next weekday, one player free around the clock on a day, and the corners
+ * (Monday 00:00, Sunday 23:00). Every third player lives half an hour off UTC.
+ */
+async function fillOldHours(scratch: Scratch): Promise<void> {
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO users (discord_id, display_name, time_zone)
+      SELECT 'old-' || n, 'Player ' || n, CASE WHEN n % 3 = 0 THEN 'Asia/Kolkata' ELSE 'Europe/Copenhagen' END
+      FROM generate_series(1, 40) AS n
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO usual_slots (user_id, weekday, hour, created_at, updated_at)
+      SELECT u.id, (d.weekday + (h.hour / 24)) % 7, h.hour % 24,
+        timestamptz '2026-11-01 10:00:00+00' + (n.n || ' minutes')::interval,
+        timestamptz '2026-12-01 10:00:00+00' + (n.n || ' minutes')::interval
+      FROM generate_series(1, 39) AS n(n)
+      JOIN users u ON u.discord_id = 'old-' || n.n
+      JOIN generate_series(0, 6) AS d(weekday) ON (n.n + d.weekday) % 3 <> 0
+      JOIN generate_series(0, 26) AS h(hour) ON h.hour >= 18 + n.n % 4 AND h.hour < 21 + n.n % 6
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO usual_slots (user_id, weekday, hour)
+      SELECT u.id, s.weekday, s.hour
+      FROM users u
+      JOIN (
+        SELECT 2 AS weekday, generate_series(0, 23) AS hour
+        UNION ALL SELECT 0, 0
+        UNION ALL SELECT 6, 23
+      ) AS s ON true
+      WHERE u.discord_id = 'old-40'
+    `)
+  );
+}
+
+/** Whether the database turns a statement down. */
+async function isRefused(
+  scratch: Scratch,
+  query: ReturnType<typeof sql.raw>
+): Promise<boolean> {
+  try {
+    await scratch.db.execute(query);
+
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/** Hour rows whose four quarters are not all there. */
+const MISSING_QUARTERS = `
+  SELECT count(*) AS n
+  FROM usual_slots s
+  CROSS JOIN generate_series(0, 3) AS part(quarter)
+  WHERE NOT EXISTS (
+    SELECT 1 FROM usual_quarters q
+    WHERE q.user_id = s.user_id AND q.weekday = s.weekday AND q.quarter = s.hour * 4 + part.quarter
+  )`;
+
+/** Quarter rows that no hour row accounts for. */
+const EXTRA_QUARTERS = `
+  SELECT count(*) AS n
+  FROM usual_quarters q
+  WHERE NOT EXISTS (
+    SELECT 1 FROM usual_slots s
+    WHERE s.user_id = q.user_id AND s.weekday = q.weekday AND s.hour = q.quarter / 4
+  )`;
+
+async function quartersOf(scratch: Scratch, discordId: string) {
+  const rows = await scratch.db.execute<{ weekday: number; quarter: number }>(
+    sql`
+      SELECT q.weekday, q.quarter FROM usual_quarters q
+      JOIN users u ON u.id = q.user_id
+      WHERE u.discord_id = ${discordId}
+      ORDER BY q.weekday, q.quarter
+    `
+  );
+
+  return rows.map((row) => `${row.weekday}-${row.quarter}`);
+}
+
+afterAll(async () => {
+  for (const { name, scratch } of scratches) {
+    await scratch.client.end();
+    await db().execute(sql.raw(`DROP DATABASE IF EXISTS "${name}"`));
+  }
+});
+
+describe("the whole chain from an empty database", () => {
+  test("every migration applies, and the times table keeps to a week of quarters", async () => {
+    const scratch = await scratchDatabase("empty");
+
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(journalEntries().length);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM usual_quarters")
+    ).toBe(0);
+    await scratch.db.execute(
+      sql.raw(
+        `INSERT INTO users (discord_id, display_name) VALUES ('new-1', 'New')`
+      )
+    );
+    expect(
+      await isRefused(
+        scratch,
+        sql`INSERT INTO usual_quarters (user_id, weekday, quarter) SELECT id, 6, 95 FROM users`
+      )
+    ).toBe(false);
+
+    // a weekday and a quarter outside the week
+    for (const [weekday, quarter] of [
+      [0, 96],
+      [7, 0],
+      [0, -1],
+    ] as const) {
+      expect(
+        await isRefused(
+          scratch,
+          sql`INSERT INTO usual_quarters (user_id, weekday, quarter) SELECT id, ${weekday}::smallint, ${quarter}::smallint FROM users`
+        )
+      ).toBe(true);
+    }
+
+    // running again finds nothing to do
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(journalEntries().length);
+  });
+});
+
+describe("0001: the hours players already have become quarters", () => {
+  test("every hour row becomes its four quarters, and nothing else changes", async () => {
+    const scratch = await scratchDatabase("hours");
+
+    await atInitSchema(scratch);
+    await fillOldHours(scratch);
+    const hoursBefore = await numberOf(
+      scratch,
+      "SELECT count(*) AS n FROM usual_slots"
+    );
+    const playersBefore = await numberOf(
+      scratch,
+      "SELECT count(DISTINCT user_id) AS n FROM usual_slots"
+    );
+
+    expect(hoursBefore).toBeGreaterThan(400);
+    expect(playersBefore).toBe(40);
+
+    await migrateDatabase(scratch.url);
+
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM usual_quarters")
+    ).toBe(hoursBefore * 4);
+    expect(await numberOf(scratch, MISSING_QUARTERS)).toBe(0);
+    expect(await numberOf(scratch, EXTRA_QUARTERS)).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(DISTINCT user_id) AS n FROM usual_quarters"
+      )
+    ).toBe(playersBefore);
+    // the old rows are still there, for a server of the release before
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM usual_slots")
+    ).toBe(hoursBefore);
+    // when each time was first set and last changed comes along
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM usual_quarters q JOIN usual_slots s
+           ON s.user_id = q.user_id AND s.weekday = q.weekday AND s.hour = q.quarter / 4
+         WHERE q.created_at <> s.created_at OR q.updated_at <> s.updated_at`
+      )
+    ).toBe(0);
+    // the corners of the week: Monday 00:00 and Sunday 23:00, and a whole Wednesday
+    const corners = await quartersOf(scratch, "old-40");
+
+    expect(corners.slice(0, 4)).toEqual(["0-0", "0-1", "0-2", "0-3"]);
+    expect(corners.slice(-4)).toEqual(["6-92", "6-93", "6-94", "6-95"]);
+    expect(corners.filter((key) => key.startsWith("2-")).length).toBe(96);
+
+    // a second start finds nothing to do and copies nothing twice
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM usual_quarters")
+    ).toBe(hoursBefore * 4);
+  });
+
+  test("what a server of the release before writes afterwards reaches the quarters too", async () => {
+    const scratch = await scratchDatabase("overlap");
+
+    await atInitSchema(scratch);
+    await fillOldHours(scratch);
+    await migrateDatabase(scratch.url);
+
+    // the old server saves a player's week the way it always did: clear, then write the hours
+    await scratch.db.transaction(async (tx) => {
+      await tx.execute(
+        sql.raw(
+          `DELETE FROM usual_slots WHERE user_id = (SELECT id FROM users WHERE discord_id = 'old-7')`
+        )
+      );
+      await tx.execute(
+        sql.raw(
+          `INSERT INTO usual_slots (user_id, weekday, hour)
+           SELECT id, 4, h FROM users, generate_series(20, 22) AS h WHERE discord_id = 'old-7'`
+        )
+      );
+    });
+    expect(await quartersOf(scratch, "old-7")).toEqual(
+      Array.from({ length: 12 }, (_, index) => `4-${80 + index}`)
+    );
+    expect(await numberOf(scratch, MISSING_QUARTERS)).toBe(0);
+    expect(await numberOf(scratch, EXTRA_QUARTERS)).toBe(0);
+
+    // a new server then saves 22:30 to 23:15 for that player: the old server's later save replaces it whole
+    await scratch.db.execute(
+      sql.raw(
+        `DELETE FROM usual_quarters WHERE user_id = (SELECT id FROM users WHERE discord_id = 'old-7')`
+      )
+    );
+    await scratch.db.execute(
+      sql.raw(
+        `INSERT INTO usual_quarters (user_id, weekday, quarter)
+         SELECT id, 4, q FROM users, generate_series(90, 92) AS q WHERE discord_id = 'old-7'`
+      )
+    );
+    await scratch.db.transaction(async (tx) => {
+      await tx.execute(
+        sql.raw(
+          `DELETE FROM usual_slots WHERE user_id = (SELECT id FROM users WHERE discord_id = 'old-7')`
+        )
+      );
+      await tx.execute(
+        sql.raw(
+          `INSERT INTO usual_slots (user_id, weekday, hour)
+           SELECT id, 1, 19 FROM users WHERE discord_id = 'old-7'`
+        )
+      );
+    });
+    expect(await quartersOf(scratch, "old-7")).toEqual([
+      "1-76",
+      "1-77",
+      "1-78",
+      "1-79",
+    ]);
+
+    // the old server clears a player's week
+    await scratch.db.execute(
+      sql.raw(
+        `DELETE FROM usual_slots WHERE user_id = (SELECT id FROM users WHERE discord_id = 'old-8')`
+      )
+    );
+    expect(await quartersOf(scratch, "old-8")).toEqual([]);
+
+    // a player who leaves takes both with them
+    await scratch.db.execute(
+      sql.raw(`DELETE FROM users WHERE discord_id = 'old-9'`)
+    );
+    expect(await quartersOf(scratch, "old-9")).toEqual([]);
+    expect(await numberOf(scratch, MISSING_QUARTERS)).toBe(0);
+    expect(await numberOf(scratch, EXTRA_QUARTERS)).toBe(0);
+  });
+
+  test("a migration that stops half-way leaves the database as it was, and the next start finishes it", async () => {
+    const scratch = await scratchDatabase("stopped");
+
+    await atInitSchema(scratch);
+    await fillOldHours(scratch);
+    const hoursBefore = await numberOf(
+      scratch,
+      "SELECT count(*) AS n FROM usual_slots"
+    );
+
+    // something in the way of a late statement: the table before it is already created when it fails
+    await scratch.db.execute(
+      sql.raw(
+        `CREATE FUNCTION usual_slots_mirror() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$`
+      )
+    );
+    await expect(migrateDatabase(scratch.url)).rejects.toThrow();
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM information_schema.tables WHERE table_name = 'usual_quarters'"
+      )
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(1);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM usual_slots")
+    ).toBe(hoursBefore);
+
+    await scratch.db.execute(sql.raw("DROP FUNCTION usual_slots_mirror()"));
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM usual_quarters")
+    ).toBe(hoursBefore * 4);
+  });
+});

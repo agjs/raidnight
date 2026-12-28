@@ -32,9 +32,16 @@ export function monthName(month: string): string {
   }).format(new Date(`${month}-01T00:00:00Z`));
 }
 
-/** "3 hours a week", "1 hour a week". */
-export function hoursAWeek(count: number): string {
-  return `${String(count)} ${count === 1 ? "hour" : "hours"} a week`;
+/** "3 hours", "1 hour", "7.5 hours": a length of time given in minutes, to the quarter of an hour. */
+export function hoursText(minutes: number): string {
+  const hours = minutes / 60;
+
+  return `${String(hours)} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+/** "3 hours a week", "1 hour a week", "7.5 hours a week", from the minutes. */
+export function hoursAWeek(minutes: number): string {
+  return `${hoursText(minutes)} a week`;
 }
 
 /** "20:00 to 23:00", or "from 20:00" when nobody knows how long the raid runs. */

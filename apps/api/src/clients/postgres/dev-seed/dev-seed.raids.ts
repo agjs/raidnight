@@ -3,7 +3,6 @@ import { requireFirst } from "../../../lib/collections/require";
 import { BUILTIN_PRESETS } from "../../../lib/priorities/priorities";
 import { type ITransaction } from "../connection";
 import * as schema from "../schema";
-import { NOW_REF } from "./dev-seed.constants";
 
 export type ISampleRaidStatus = "proposed" | "confirmed" | "done";
 
@@ -14,6 +13,8 @@ export interface ISampleRaidInput {
   status: ISampleRaidStatus;
   leaderUserId: string;
   options: number;
+  /** When a raid that is not only proposed was confirmed. */
+  confirmedAt: number;
 }
 
 /** The balanced built-in priorities, as a raid started by a leader stores them. */
@@ -44,7 +45,8 @@ export async function insertScheduledRaid(
         options: input.options,
         presetSlug: isDone ? null : "balanced",
         priorities: isDone ? null : balancedPriorities(),
-        confirmedAt: input.status === "proposed" ? null : new Date(NOW_REF),
+        confirmedAt:
+          input.status === "proposed" ? null : new Date(input.confirmedAt),
         reserveLimit: 2,
       })
       .returning({ id: schema.scheduledRaids.id }),

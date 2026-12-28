@@ -47,7 +47,8 @@ Server (`apps/api`):
 - `src/bot`: the Discord bot (see its [README](../../apps/api/src/bot/README.md)).
 - `src/config`, `src/middleware`: the app wiring, the environment contract, sessions and rate limits.
 - `tests`: mirrors `src`; the API tests run against the test database.
-- `migrations`: the SQL migrations drizzle generates from the schema (`bun run --cwd apps/api db:generate`).
+- `migrations`: the SQL migrations, one per schema change (`bun run --cwd apps/api db:generate`). Production has data,
+  so the schema changes only through a new migration: see [database migrations](migrations.md).
 
 Web app (`apps/ui`):
 

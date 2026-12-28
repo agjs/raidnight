@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import { type ITransaction } from "../connection";
 import * as schema from "../schema";
-import { NOW_REF, TZ } from "./dev-seed.constants";
 import {
   type ISampleCast,
   characterIdOf,
@@ -9,7 +8,6 @@ import {
   userIdOf,
 } from "./dev-seed.context";
 import { insertScheduledRaid } from "./dev-seed.raids";
-import { zonedToInstant } from "../../../lib/time/time";
 import { BARROW, BARROW_BENCH, NAMES } from "./dev-seed.sample-data";
 
 export interface IUpcomingRaids {
@@ -66,8 +64,7 @@ export async function writeUpcomingRaids(
   tx: ITransaction,
   cast: ISampleCast
 ): Promise<IUpcomingRaids> {
-  const at = (year: number, month: number, day: number, hour: number) =>
-    zonedToInstant(TZ, year, month, day, hour);
+  const { at, now } = cast.calendar;
   const brakk = userIdOf(cast, "Brakk");
   const vexa = userIdOf(cast, "Vexa");
   const barrow = await insertScheduledRaid(tx, cast.communityId, {
@@ -77,6 +74,7 @@ export async function writeUpcomingRaids(
     status: "confirmed",
     leaderUserId: brakk,
     options: 1,
+    confirmedAt: now,
   });
   const hyjal = await insertScheduledRaid(tx, cast.communityId, {
     key: "hyjal-summit",
@@ -85,6 +83,7 @@ export async function writeUpcomingRaids(
     status: "proposed",
     leaderUserId: vexa,
     options: 3,
+    confirmedAt: now,
   });
   const onyxia = await insertScheduledRaid(tx, cast.communityId, {
     key: "onyxias-lair",
@@ -93,11 +92,12 @@ export async function writeUpcomingRaids(
     status: "confirmed",
     leaderUserId: brakk,
     options: 1,
+    confirmedAt: now,
   });
 
   await tx
     .update(schema.scheduledRaids)
-    .set({ settledAt: new Date(NOW_REF) })
+    .set({ settledAt: new Date(now) })
     .where(eq(schema.scheduledRaids.id, barrow));
 
   // answers: the Barrow Deeps players said yes; the damage players who are usually free said no

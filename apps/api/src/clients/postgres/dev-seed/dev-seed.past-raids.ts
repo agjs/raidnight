@@ -6,10 +6,8 @@ import {
   scoreOf,
 } from "../../../lib/priorities/priorities";
 import { type Weights } from "../../../lib/priorities/priorities.types";
-import { zonedToInstant } from "../../../lib/time/time";
 import { type ITransaction } from "../connection";
 import * as schema from "../schema";
-import { TZ } from "./dev-seed.constants";
 import {
   type ISampleCast,
   characterIdOf,
@@ -231,6 +229,7 @@ async function writePastRaid(
     status: "done",
     leaderUserId: past.leader,
     options: 1,
+    confirmedAt: cast.calendar.now,
   });
   const bosses = await bossesOf(tx, past.key);
   const benched = new Set(past.benched ?? []);
@@ -363,10 +362,8 @@ export async function writePastRaids(
   cast: ISampleCast
 ): Promise<void> {
   const histories: IHistories = new Map();
-  const at = (year: number, month: number, day: number, hour: number) =>
-    zonedToInstant(TZ, year, month, day, hour);
 
-  for (const raid of pastRaidsOf(at, cast)) {
+  for (const raid of pastRaidsOf(cast.calendar.at, cast)) {
     await writePastRaid(tx, cast, raid, histories);
   }
 }

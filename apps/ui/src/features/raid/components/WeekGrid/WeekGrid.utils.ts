@@ -2,11 +2,12 @@ import type { ICalendarRaid, IDayChange } from "@/lib/calendar/Calendar.types";
 import { cn } from "@/lib/classnames/cn";
 import type { IUsualSlot } from "@/lib/time/Time.types";
 import { weekdayOf } from "@/lib/time/dates";
-import { clock, nightHours } from "@/lib/time/nights";
+import { QUARTER, clock, nightQuarters } from "@/lib/time/nights";
 
 import {
   ASSUMED_HOURS,
   COPY,
+  DAY_MINUTES,
   NO_BREAK_SPACE,
   ROW_HEIGHT,
   STANDING_VIEW
@@ -17,8 +18,8 @@ import {
 } from "@/features/raid/components/WeekGrid/WeekGrid.dates.utils";
 import type {
   CssVarStyle,
-  IHourRun,
   IRaidTimes,
+  ITimeRun,
   IWeekColumnInput,
   IWeekDataInput,
   IWeekDayColumnView,
@@ -49,8 +50,9 @@ export function raidEndHour(raid: IRaidTimes): number {
   return end <= raidStartHour(raid) ? end + 24 : end;
 }
 
-export function freeHoursOn(date: string, usual: IUsualSlot[]): number[] {
-  return nightHours(usual, weekdayOf(date));
+/** The quarters of an hour a player is usually free on the evening of a date, as night minutes. */
+export function freeQuartersOn(date: string, usual: IUsualSlot[]): number[] {
+  return nightQuarters(usual, weekdayOf(date));
 }
 
 export function awayChangeOn(
@@ -62,30 +64,34 @@ export function awayChangeOn(
       change.date === date &&
       !change.available &&
       change.from === 0 &&
-      change.until >= 24
+      change.until >= DAY_MINUTES
   );
 }
 
-/** An hour a raid sits on is not drawn as free as well: one thing per place. */
-export function hourIsTaken(raids: IRaidTimes[], hour: number): boolean {
-  return raids.some(
-    (raid) =>
-      hour >= Math.floor(raidStartHour(raid)) &&
-      hour < Math.max(raidStartHour(raid) + 1, raidEndHour(raid))
-  );
+/**
+ * A quarter of an hour a raid sits on is not drawn as free as well: one thing per place. A raid block is never
+ * drawn shorter than an hour, so it takes at least that.
+ */
+export function quarterIsTaken(raids: IRaidTimes[], night: number): boolean {
+  return raids.some((raid) => {
+    const start = raidStartHour(raid) * 60;
+    const end = Math.max(start + 60, raidEndHour(raid) * 60);
+
+    return night + QUARTER > start && night < end;
+  });
 }
 
-/** Free hours as stretches: consecutive hours become one run. */
-export function freeRuns(hours: number[]): IHourRun[] {
-  const runs: IHourRun[] = [];
+/** Free quarters as stretches, in night minutes: quarters that follow each other become one run. */
+export function freeRuns(quarters: number[]): ITimeRun[] {
+  const runs: ITimeRun[] = [];
 
-  for (const hour of hours) {
+  for (const night of quarters) {
     const last = runs.at(-1);
 
-    if (last?.to === hour) {
-      last.to = hour + 1;
+    if (last?.to === night) {
+      last.to = night + QUARTER;
     } else {
-      runs.push({ from: hour, to: hour + 1 });
+      runs.push({ from: night, to: night + QUARTER });
     }
   }
 
@@ -106,7 +112,7 @@ export function buildDayHead(
   const happened = input.pastDays.find((day) => day.date === date);
   const counts =
     !past &&
-    (freeHoursOn(date, input.usual).length > 0 || change !== undefined);
+    (freeQuartersOn(date, input.usual).length > 0 || change !== undefined);
 
   return {
     date,
@@ -157,9 +163,11 @@ export function buildColumn(
   const todays = input.inView.filter((raid) => raid.raid.date === date);
   const free = away
     ? []
-    : freeHoursOn(date, input.usual).filter(
-        (hour) =>
-          hour >= input.first && hour < input.last && !hourIsTaken(todays, hour)
+    : freeQuartersOn(date, input.usual).filter(
+        (night) =>
+          night >= input.first * 60 &&
+          night < input.last * 60 &&
+          !quarterIsTaken(todays, night)
       );
 
   return {
@@ -173,9 +181,10 @@ export function buildColumn(
       key: run.from,
       from: clock(run.from),
       to: clock(run.to),
+      // a row is an hour: a run from 22:30 starts half a row down
       style: {
-        top: (run.from - input.first) * ROW_HEIGHT,
-        height: (run.to - run.from) * ROW_HEIGHT
+        top: (run.from / 60 - input.first) * ROW_HEIGHT,
+        height: ((run.to - run.from) / 60) * ROW_HEIGHT
       }
     })),
     raids: todays.map((raid) => raidBlock(raid, input.first))

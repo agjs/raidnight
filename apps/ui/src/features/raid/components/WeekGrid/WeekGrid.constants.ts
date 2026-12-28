@@ -15,6 +15,7 @@ export const FIRST_HOUR = 17;
 export const LAST_HOUR = 26;
 
 export const MS_PER_DAY = 86_400_000;
+export const DAY_MINUTES = 1440;
 export const DAYS_PER_WEEK = 7;
 
 /** Keeps today's column clear of the edge when the week scrolls sideways. */

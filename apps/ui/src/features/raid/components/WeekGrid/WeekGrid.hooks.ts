@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-import { NIGHT_STARTS, clock } from "@/lib/time/nights";
+import { NIGHT_STARTS, QUARTER, clock } from "@/lib/time/nights";
 
 import {
   COPY,
@@ -24,7 +24,7 @@ import {
   buildColumn,
   buildDayHead,
   buildLater,
-  freeHoursOn,
+  freeQuartersOn,
   hourRows,
   raidEndHour,
   raidStartHour,
@@ -53,19 +53,20 @@ export function useWeekGridLayout(props: IWeekGridProps): IWeekGridView {
   );
   const later = raids.filter((raid) => raid.raid.date > lastDay);
 
-  const allFree = days.flatMap((date) => freeHoursOn(date, usual));
+  // the rows are whole hours; free time is kept by the quarter, so it is rounded out to the hours it touches
+  const allFree = days.flatMap((date) => freeQuartersOn(date, usual));
   const first = Math.max(
-    NIGHT_STARTS,
+    NIGHT_STARTS / 60,
     Math.min(
       FIRST_HOUR,
       ...inView.map((raid) => Math.floor(raidStartHour(raid))),
-      ...allFree
+      ...allFree.map((night) => Math.floor(night / 60))
     )
   );
   const last = Math.max(
     LAST_HOUR,
     ...inView.map((raid) => Math.ceil(raidEndHour(raid))),
-    ...allFree.map((hour) => hour + 1)
+    ...allFree.map((night) => Math.ceil((night + QUARTER) / 60))
   );
   const hours = hourRows(first, last);
 
@@ -85,7 +86,7 @@ export function useWeekGridLayout(props: IWeekGridProps): IWeekGridView {
     columns: days.map((date) =>
       buildColumn(date, { ...input, inView, hours, first, last })
     ),
-    timeLabels: hours.map((hour) => ({ hour, label: clock(hour) })),
+    timeLabels: hours.map((hour) => ({ hour, label: clock(hour * 60) })),
     later: buildLater(later),
     gridStyle: weekGridStyle(),
     goBack: () => {

@@ -4,10 +4,13 @@ import {
   type Answer,
   type Standing,
 } from "./standing.types";
-import { HOUR_MS } from "../time/time.constants";
-import { floorHour, slotKey, utcWeekday } from "../time/time";
+import { HOUR_MS, QUARTER_MS } from "../time/time.constants";
+import { floorQuarter, slotKey, utcQuarter, utcWeekday } from "../time/time";
 
-/** `usual` holds slotKey(UTC weekday, UTC hour) for each hour the player is usually free. */
+/**
+ * `usual` holds slotKey(UTC weekday, UTC quarter) for each quarter of an hour the player is usually free.
+ * Every quarter the span touches must be free: 22:30 to 01:30 fits a player free from 22:30, not one free from 23:00.
+ */
 export function isFreeFor(
   span: ISpan,
   usual: ReadonlySet<string>,
@@ -17,18 +20,22 @@ export function isFreeFor(
     return false;
   }
 
-  for (let hour = floorHour(span.start); hour < span.end; hour += HOUR_MS) {
-    const hourEnd = hour + HOUR_MS;
+  for (
+    let quarter = floorQuarter(span.start);
+    quarter < span.end;
+    quarter += QUARTER_MS
+  ) {
+    const quarterEnd = quarter + QUARTER_MS;
 
-    if (isAddedAvailable(overrides, hour, hourEnd)) {
+    if (isAddedAvailable(overrides, quarter, quarterEnd)) {
       continue;
     }
 
-    if (isRemovedAvailable(overrides, hour, hourEnd)) {
+    if (isRemovedAvailable(overrides, quarter, quarterEnd)) {
       return false;
     }
 
-    if (!usual.has(slotKey(utcWeekday(hour), new Date(hour).getUTCHours()))) {
+    if (!usual.has(slotKey(utcWeekday(quarter), utcQuarter(quarter)))) {
       return false;
     }
   }
@@ -38,23 +45,23 @@ export function isFreeFor(
 
 function isAddedAvailable(
   overrides: readonly IOverride[],
-  hour: number,
-  hourEnd: number
+  from: number,
+  until: number
 ): boolean {
   return overrides.some(
     (override) =>
-      override.available && override.start <= hour && override.end >= hourEnd
+      override.available && override.start <= from && override.end >= until
   );
 }
 
 function isRemovedAvailable(
   overrides: readonly IOverride[],
-  hour: number,
-  hourEnd: number
+  from: number,
+  until: number
 ): boolean {
   return overrides.some(
     (override) =>
-      !override.available && override.start < hourEnd && override.end > hour
+      !override.available && override.start < until && override.end > from
   );
 }
 

@@ -26,6 +26,7 @@ Every guide in the repository, grouped by what you came to do.
 | --- | --- |
 | Help without writing code, with an AI assistant | [Help make Raid Night better](contributing/README.md) |
 | Run the app on my machine | [Running the app locally](development/running-the-app.md) |
+| Change the database schema | [Database migrations](development/migrations.md) |
 | Run the tests | [Testing the app](development/testing.md) |
 | See and try a control of the web app on its own | [Storybook](development/storybook.md) |
 | Know which checks must pass before a change | [Quality gates](development/quality-gates.md) |

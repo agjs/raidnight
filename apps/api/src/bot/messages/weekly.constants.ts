@@ -1,11 +1,14 @@
-/** The latest a changed day can run: 03:00 the next morning. */
-export const LATEST_UNTIL = 27;
+/** The latest a changed day can run, as a minute of that day: 03:00 the next morning. */
+export const LATEST_UNTIL = 1620;
 
-// The start hours offered when a player says from when they are free.
-export const PICKER_HOURS = [16, 17, 18, 19, 20, 21, 22, 23];
+/** The last minute of a day a time can start at: 23:45. */
+export const LATEST_FROM = 1425;
+
+// The start times offered when a player says from when they are free, as minutes of the day: 16:00 to 23:00.
+export const PICKER_STARTS = [960, 1020, 1080, 1140, 1200, 1260, 1320, 1380];
 
 // Buttons per row in the start and end pickers.
 export const PICKER_BUTTONS_PER_ROW = 4;
 
-// How many end hours the end picker offers.
+// How many end times the end picker offers, an hour apart.
 export const UNTIL_PICKER_OPTIONS = 8;

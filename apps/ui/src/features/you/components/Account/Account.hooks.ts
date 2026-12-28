@@ -78,7 +78,7 @@ export function useAccount({ community }: IAccountProps): IAccountView {
     anyVerified,
     battlenetTitle: battlenetTitleFor(anyVerified, allVerified),
     battlenetText: allVerified ? COPY.verifiedHint : COPY.unverifiedHint,
-    usualTimesText: `${page === undefined ? "" : `${hoursAWeek(page.usualHours)}.`} ${COPY.plannedAround}`,
+    usualTimesText: `${page === undefined ? "" : `${hoursAWeek(page.usualMinutes)}.`} ${COPY.plannedAround}`,
     messages: messagesView,
     onSignOut: () => {
       signOut.mutate([]);

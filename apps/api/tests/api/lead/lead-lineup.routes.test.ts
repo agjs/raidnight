@@ -6,6 +6,7 @@ import {
   devSeed,
   eq,
   migrateDatabase,
+  ne,
   schema,
   seedGameData,
 } from "../../helpers/db";
@@ -111,27 +112,32 @@ describe("the line-up", () => {
     const detail = await api.api.raids({ id: hyjal }).get(signedInAs(quill));
 
     expect(detail.data?.bosses[0]?.lineup.tank.length).toBe(2);
-    // every counted player on the roster gets their own decision, explained from the stored record
-    const [d] = await db()
-      .select()
+    /*
+     * every counted player on the roster gets their own decision, explained from the stored record
+     * a decision about somebody other than Quill: Quill is the one who must not be able to read it
+     */
+    const [about] = await db()
+      .select({
+        decision: schema.decisions,
+        name: schema.users.displayName,
+      })
       .from(schema.decisions)
+      .innerJoin(
+        schema.characters,
+        eq(schema.characters.id, schema.decisions.subjectCharacterId)
+      )
+      .innerJoin(schema.users, eq(schema.users.id, schema.characters.userId))
       .where(
         and(
           eq(schema.decisions.raidId, hyjal),
-          eq(schema.decisions.kind, "roster")
+          eq(schema.decisions.kind, "roster"),
+          ne(schema.users.displayName, "Quill")
         )
       )
+      .orderBy(schema.decisions.id)
       .limit(1);
-    const [owner] = await db()
-      .select({ name: schema.users.displayName })
-      .from(schema.characters)
-      .innerJoin(schema.users, eq(schema.users.id, schema.characters.userId))
-      .where(
-        eq(
-          schema.characters.id,
-          must(must(d, "d").subjectCharacterId, "the subject character")
-        )
-      );
+    const d = must(about, "a decision about another player").decision;
+    const owner = about;
     const ownerToken = await tokenFor(must(owner, "owner").name);
     const why = await api.api.me
       .decisions({ id: must(d, "d").id })

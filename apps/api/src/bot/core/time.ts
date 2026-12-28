@@ -1,5 +1,6 @@
 import { QUIET_FROM_HOUR, QUIET_UNTIL_HOUR } from "./time.constants";
 import { type TimeStyle } from "./time.types";
+import { DAY_MINUTES } from "../../lib/time/time.constants";
 import { addDays, localParts, zonedToInstant } from "../../lib/time/time";
 
 const HOUR_MS = 3_600_000;
@@ -54,8 +55,15 @@ export function sameLocalDay(
   );
 }
 
-export function hourLabel(hour: number): string {
-  return hour === 24 ? "midnight" : `${String(hour % 24).padStart(2, "0")}:00`;
+// "22:30" for a minute of the day. 1440 is "midnight"; a later minute is the next morning (1515 is "01:15").
+export function clockLabel(minute: number): string {
+  if (minute === DAY_MINUTES) {
+    return "midnight";
+  }
+
+  const hours = String(Math.floor(minute / 60) % 24).padStart(2, "0");
+
+  return `${hours}:${String(minute % 60).padStart(2, "0")}`;
 }
 
 export function dayLabel(timeZone: string, ms: number): string {

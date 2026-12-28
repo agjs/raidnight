@@ -71,7 +71,7 @@ export const MyPageResponseSchema = t.Object({
   facts: t.Optional(t.Nullable(FactsSchema)),
   past: t.Array(PastRaidSchema),
   decisions: t.Array(DecisionSchema),
-  usualHours: t.Number(),
+  usualMinutes: t.Number(),
 });
 
 export const LeaveCommunityResponseSchema = t.Object({

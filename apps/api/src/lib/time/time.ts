@@ -1,10 +1,11 @@
-import { HOUR_MS } from "./time.constants";
+import { QUARTER_MINUTES, QUARTER_MS } from "./time.constants";
 
 export interface ILocalParts {
   year: number;
   month: number;
   day: number;
   hour: number;
+  minute: number;
   weekday: number;
 }
 
@@ -56,6 +57,7 @@ export function localParts(timeZone: string, instant: number): ILocalParts {
     month: shifted.getUTCMonth() + 1,
     day: shifted.getUTCDate(),
     hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
     weekday: (shifted.getUTCDay() + 6) % 7,
   };
 }
@@ -105,15 +107,16 @@ export function utcWeekday(instant: number): number {
 }
 
 /*
- * Converts a usual weekly slot (local weekday, local hour) to the UTC weekday and hour it falls on.
- * The week is the one containing referenceInstant, so DST is applied as it is that week.
+ * Converts a usual weekly slot (local weekday, minute of the local day) to the UTC weekday and quarter it falls on.
+ * The week is the one containing referenceInstant, so DST is applied as it is that week. A zone half or three
+ * quarters of an hour off UTC lands on a quarter too, so nothing is rounded.
  */
 export function localSlotToUtc(
   timeZone: string,
   weekday: number,
-  hour: number,
+  minute: number,
   referenceInstant: number
-): { weekday: number; hour: number } {
+): { weekday: number; quarter: number } {
   const reference = localParts(timeZone, referenceInstant);
   const monday = addDays(
     reference.year,
@@ -126,23 +129,30 @@ export function localSlotToUtc(
     monday.year,
     monday.month,
     monday.day,
-    hour
+    Math.floor(minute / 60),
+    minute % 60
   );
 
-  return {
-    weekday: utcWeekday(instant),
-    hour: new Date(instant).getUTCHours(),
-  };
+  return { weekday: utcWeekday(instant), quarter: utcQuarter(instant) };
 }
 
-// Key used for usual slots and standing checks: "weekday-hour", both UTC.
-export function slotKey(weekday: number, hour: number): string {
-  return `${weekday}-${hour}`;
+// The quarter of the UTC day an instant falls in: 0 is 00:00 to 00:15, 95 is 23:45 to midnight.
+export function utcQuarter(instant: number): number {
+  const at = new Date(instant);
+
+  return (
+    at.getUTCHours() * 4 + Math.floor(at.getUTCMinutes() / QUARTER_MINUTES)
+  );
 }
 
-// Start of the UTC hour containing an instant.
-export function floorHour(instant: number): number {
-  return Math.floor(instant / HOUR_MS) * HOUR_MS;
+// Key used for usual times and standing checks: "weekday-quarter", both UTC.
+export function slotKey(weekday: number, quarter: number): string {
+  return `${weekday}-${quarter}`;
+}
+
+// Start of the UTC quarter of an hour containing an instant.
+export function floorQuarter(instant: number): number {
+  return Math.floor(instant / QUARTER_MS) * QUARTER_MS;
 }
 
 // The next instant strictly after nowMs that falls on `weekday` (0 = Monday) at `hour` in the zone.

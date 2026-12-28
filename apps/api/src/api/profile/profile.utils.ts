@@ -1,4 +1,4 @@
-import { HOUR_MS } from "../../lib/time/time.constants";
+import { HOUR_MS, QUARTER_MS } from "../../lib/time/time.constants";
 import { localParts, utcWeekday } from "../../lib/time/time";
 import { groupOf } from "../../lib/roles/roles";
 import { type ICharacterRow } from "../raids";
@@ -22,17 +22,18 @@ function mondayUtcOf(nowMs: number): number {
   return midnightUtc - utcWeekday(nowMs) * 24 * HOUR_MS;
 }
 
-/** A UTC slot as the local weekday and hour it falls on this week in the given zone. */
+/** A UTC quarter as the local weekday and minute of the day it starts at, this week in the given zone. */
 export function utcSlotToLocal(
   timeZone: string,
   weekday: number,
-  hour: number,
+  quarter: number,
   nowMs: number
 ) {
-  const instant = mondayUtcOf(nowMs) + weekday * 24 * HOUR_MS + hour * HOUR_MS;
+  const instant =
+    mondayUtcOf(nowMs) + weekday * 24 * HOUR_MS + quarter * QUARTER_MS;
   const parts = localParts(timeZone, instant);
 
-  return { weekday: parts.weekday, hour: parts.hour };
+  return { weekday: parts.weekday, minute: parts.hour * 60 + parts.minute };
 }
 
 export function characterView(character: ICharacterRow) {

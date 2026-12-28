@@ -1,38 +1,44 @@
 /**
- * Night hours: how an evening's hours map onto the stored weekday and hour.
+ * Night minutes: how an evening's quarters of an hour map onto the stored weekday and minute.
  */
 import type { IUsualSlot, Weekday } from "@/lib/time/Time.types";
 import { WEEK_DAYS } from "@/lib/time/dates.days";
-import { hasSlot } from "@/lib/time/dates.usual";
-import { NIGHT_ENDS, NIGHT_STARTS } from "@/lib/time/nights.constants";
+import { slotKey } from "@/lib/time/dates.usual";
+import { NIGHT_ENDS, NIGHT_STARTS, QUARTER } from "@/lib/time/nights.constants";
+
+const DAY_MINUTES = 1440;
 
 const nextDay = (day: Weekday): Weekday =>
   WEEK_DAYS[(WEEK_DAYS.indexOf(day) + 1) % 7] ?? "Mon";
 
-/** "20:00", and "01:00" for night hour 25. */
-export const clock = (night: number): string =>
-  `${String(night % 24).padStart(2, "0")}:00`;
+const twoDigits = (value: number): string => String(value).padStart(2, "0");
 
-/** The stored slot for a night hour of an evening. */
+/** "20:00", "22:30", and "01:15" for night minute 1515. */
+export const clock = (night: number): string =>
+  `${twoDigits(Math.floor(night / 60) % 24)}:${twoDigits(night % 60)}`;
+
+/** The stored slot for a night minute of an evening. */
 export function slotOf(day: Weekday, night: number): IUsualSlot {
-  if (night < 24) {
-    return { day, hour: night };
+  if (night < DAY_MINUTES) {
+    return { day, minute: night };
   }
 
-  return { day: nextDay(day), hour: night - 24 };
+  return { day: nextDay(day), minute: night - DAY_MINUTES };
 }
 
-/** The night hours a player is usually free on one evening, in order. */
-export function nightHours(usual: IUsualSlot[], day: Weekday): number[] {
-  const out: number[] = [];
+/** Every quarter of an hour of a night from one night minute until another, as the minute each starts at. */
+export function quartersBetween(from: number, until: number): number[] {
+  return Array.from(
+    { length: Math.max(0, Math.ceil((until - from) / QUARTER)) },
+    (_, index) => from + index * QUARTER
+  );
+}
 
-  for (let night = NIGHT_STARTS; night < NIGHT_ENDS; night++) {
-    const slot = slotOf(day, night);
+/** The quarters of an hour a player is usually free on one evening, in order, as night minutes. */
+export function nightQuarters(usual: IUsualSlot[], day: Weekday): number[] {
+  const free = new Set(usual.map(slotKey));
 
-    if (hasSlot(usual, slot.day, slot.hour)) {
-      out.push(night);
-    }
-  }
-
-  return out;
+  return quartersBetween(NIGHT_STARTS, NIGHT_ENDS).filter((night) =>
+    free.has(slotKey(slotOf(day, night)))
+  );
 }

@@ -15,6 +15,7 @@ import {
 } from "./dev-seed.characters";
 import { writeSampleProfessions } from "./dev-seed.professions";
 import { NAMES } from "./dev-seed.sample-data";
+import { type ISeedCalendar } from "./dev-seed.calendar";
 import { writeUsualTimes } from "./dev-seed.usual-times";
 import { nowMs } from "../../../lib/time/now";
 
@@ -135,7 +136,8 @@ async function insertMembership(
  * and usual times. The first person creates the community.
  */
 export async function createSamplePeople(
-  tx: ITransaction
+  tx: ITransaction,
+  calendar: ISeedCalendar
 ): Promise<ISampleCast> {
   const people = new Map<string, ISamplePerson>();
   let communityId: string | undefined;
@@ -162,7 +164,7 @@ export async function createSamplePeople(
       await writeSampleProfessions(tx, characterId, index);
     }
 
-    await writeUsualTimes(tx, name, index, userId);
+    await writeUsualTimes(tx, { name, index, userId }, calendar.now);
 
     people.set(name, {
       name,
@@ -176,6 +178,7 @@ export async function createSamplePeople(
 
   return {
     communityId: requireValue(communityId, "the sample community"),
+    calendar,
     people,
   };
 }

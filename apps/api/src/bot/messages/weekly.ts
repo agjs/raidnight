@@ -1,11 +1,11 @@
-import { cid } from "../core/custom-id";
+import { cid, clockId } from "../core/custom-id";
 import { siteLinks } from "../core/links";
-import { hourLabel } from "../core/time";
+import { clockLabel } from "../core/time";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { act, chunk, link, msg } from "./shared";
 import {
   LATEST_UNTIL,
-  PICKER_HOURS,
+  PICKER_STARTS,
   PICKER_BUTTONS_PER_ROW,
   UNTIL_PICKER_OPTIONS,
 } from "./weekly.constants";
@@ -16,11 +16,11 @@ function daysOf(ranges: IUsualRange[]): string[] {
   return [...new Set(ranges.map((range) => range.day))];
 }
 
-// "9:00 to 12:00, 14:00 to 16:00" for one day's ranges.
+// "09:00 to 12:00, 20:00 to 23:30" for one day's ranges.
 function hoursText(ranges: IUsualRange[], day: string): string {
   return ranges
     .filter((range) => range.day === day)
-    .map((range) => `${hourLabel(range.from)} to ${hourLabel(range.until)}`)
+    .map((range) => `${clockLabel(range.from)} to ${clockLabel(range.until)}`)
     .join(", ");
 }
 
@@ -76,8 +76,8 @@ export function fromPicker(day: IDayChoice): IOutMessage {
   return msg(
     `${day.label}: from what time are you free?`,
     ...chunk(
-      PICKER_HOURS.map((hour) =>
-        act(cid("wf", day.date, hour), hourLabel(hour))
+      PICKER_STARTS.map((minute) =>
+        act(cid("wf", day.date, clockId(minute)), clockLabel(minute))
       ),
       PICKER_BUTTONS_PER_ROW
     ),
@@ -85,18 +85,21 @@ export function fromPicker(day: IDayChoice): IOutMessage {
   );
 }
 
-// The hours a day can end at, after the start: at most eight, and never past LATEST_UNTIL.
+// The times a day can end at, each an hour after the one before: at most eight, and never past LATEST_UNTIL.
 export function untilPicker(day: IDayChoice, from: number): IOutMessage {
   const options = Array.from(
     { length: UNTIL_PICKER_OPTIONS },
-    (_, index) => from + 1 + index
-  ).filter((hour) => hour <= LATEST_UNTIL);
+    (_, index) => from + (index + 1) * 60
+  ).filter((minute) => minute <= LATEST_UNTIL);
 
   return msg(
-    `${day.label} from ${hourLabel(from)}: until what time?`,
+    `${day.label} from ${clockLabel(from)}: until what time?`,
     ...chunk(
-      options.map((hour) =>
-        act(cid("wu", day.date, from, hour), hourLabel(hour))
+      options.map((minute) =>
+        act(
+          cid("wu", day.date, clockId(from), clockId(minute)),
+          clockLabel(minute)
+        )
       ),
       PICKER_BUTTONS_PER_ROW
     )
@@ -109,7 +112,7 @@ export function dayWritten(
   until: number
 ): IOutMessage {
   return msg(
-    `Saved for ${day.label}: ${hourLabel(from)} to ${hourLabel(until)}. This week only.`
+    `Saved for ${day.label}: ${clockLabel(from)} to ${clockLabel(until)}. This week only.`
   );
 }
 

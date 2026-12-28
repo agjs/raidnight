@@ -26,7 +26,7 @@ export interface IWhyAnswer {
 
 export interface IMyPage {
   character: ICharacter;
-  usualHours: number;
+  usualMinutes: number;
   attended: { attended: number; of: number };
   benchedCount: number;
   noShows: number;

@@ -1,7 +1,8 @@
 import { setDayThisWeek } from "../../api/availability";
 import { ApiErrors } from "../../lib/errors";
-import { intArg } from "../core/custom-id";
-import { LATEST_UNTIL } from "../messages/weekly.constants";
+import { QUARTER_MINUTES } from "../../lib/time/time.constants";
+import { clockArg } from "../core/custom-id";
+import { LATEST_FROM, LATEST_UNTIL } from "../messages/weekly.constants";
 import {
   dayNotFree,
   dayPicker,
@@ -16,8 +17,11 @@ import { type ButtonHandler } from "./button.types";
 import { weekChoices, weekDay } from "./week-picker";
 
 /*
- * The weekly check and its day pickers: keep the usual times, change a day, then the start and end hours.
+ * The weekly check and its day pickers: keep the usual times, change a day, then the start and end times.
+ * A time in a button is a minute of the day on the quarter hour, so a typed "22:30" is saved as it was read.
  */
+
+const onQuarter = (minute: number) => minute % QUARTER_MINUTES === 0;
 
 // "keep" and "change" from the check message; anything else is out of date.
 export const handleWeeklyCheck: ButtonHandler = ({ first, player, nowMs }) => {
@@ -42,9 +46,9 @@ export const handleFromPick: ButtonHandler = ({
   nowMs,
 }) => {
   const day = weekDay(player.timeZone, nowMs, first);
-  const from = intArg(second);
+  const from = clockArg(second);
 
-  if (from === null || from > 23) {
+  if (from === null || from > LATEST_FROM || !onQuarter(from)) {
     throw ApiErrors.conflict(OUT_OF_DATE);
   }
 
@@ -59,15 +63,17 @@ export const handleUntilPick: ButtonHandler = async ({
   nowMs,
 }) => {
   const day = weekDay(player.timeZone, nowMs, first);
-  const from = intArg(second);
-  const until = intArg(third);
+  const from = clockArg(second);
+  const until = clockArg(third);
 
   if (
     from === null ||
     until === null ||
-    from > 23 ||
+    from > LATEST_FROM ||
     until <= from ||
-    until > LATEST_UNTIL
+    until > LATEST_UNTIL ||
+    !onQuarter(from) ||
+    !onQuarter(until)
   ) {
     throw ApiErrors.conflict(OUT_OF_DATE);
   }

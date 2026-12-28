@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { ICalendarRaid, IDayChange } from "@/lib/calendar/Calendar.types";
 import type { RaidStatus } from "@/lib/raid/Raid.types";
-import type { IUsualSlot } from "@/lib/time/Time.types";
+import type { IUsualSlot, Weekday } from "@/lib/time/Time.types";
 
 import type {
   IWeekColumnInput,
@@ -13,11 +13,11 @@ import {
   buildColumn,
   buildDayHead,
   buildLater,
-  freeHoursOn,
+  freeQuartersOn,
   freeRuns,
-  hourIsTaken,
   hourRows,
   nightHourOf,
+  quarterIsTaken,
   raidEndHour,
   raidStartHour,
   weekGridStyle
@@ -55,16 +55,32 @@ function raid(
   };
 }
 
-// 2026-12-28 is a Monday.
-const usual: IUsualSlot[] = [18, 19, 20, 23].map((hour) => ({
-  day: "Mon",
-  hour
-}));
+/** Every quarter of an hour of a day from one minute until another. */
+function quarters(day: Weekday, from: number, until: number): IUsualSlot[] {
+  return Array.from({ length: (until - from) / 15 }, (_, index) => ({
+    day,
+    minute: from + index * 15
+  }));
+}
+
+/** The quarters of a night from one clock hour until another, as night minutes; 22.5 is 22:30. */
+function nightQuarters(from: number, until: number): number[] {
+  return Array.from(
+    { length: (until - from) * 4 },
+    (_, index) => from * 60 + index * 15
+  );
+}
+
+// 2026-12-28 is a Monday: free 18:00 to 21:00 and 23:00 to midnight.
+const usual: IUsualSlot[] = [
+  ...quarters("Mon", 1080, 1260),
+  ...quarters("Mon", 1380, 1440)
+];
 const away: IDayChange = {
   id: "c",
   date: "2026-12-28",
   from: 0,
-  until: 24,
+  until: 1440,
   available: false
 };
 const input: IWeekDataInput = {
@@ -84,19 +100,34 @@ describe("raid hours", () => {
     expect(raidEndHour(raid("22:00", "01:00"))).toBe(25);
   });
 
-  test("hourIsTaken covers at least one hour from the start", () => {
+  test("a raid takes the quarters it sits on, and at least an hour from its start", () => {
     const short = [raid("20:30", "20:45")];
 
-    expect(hourIsTaken(short, 20)).toBe(true);
-    expect(hourIsTaken(short, 21)).toBe(true);
-    expect(hourIsTaken(short, 22)).toBe(false);
-    expect(hourIsTaken([], 20)).toBe(false);
+    expect(quarterIsTaken(short, 1215)).toBe(false);
+    expect(quarterIsTaken(short, 1230)).toBe(true);
+    expect(quarterIsTaken(short, 1275)).toBe(true);
+    expect(quarterIsTaken(short, 1290)).toBe(false);
+    expect(quarterIsTaken([], 1200)).toBe(false);
+  });
+
+  test("a raid from 22:30 to 01:30 leaves the quarter before and the quarter after free", () => {
+    const late = [raid("22:30", "01:30")];
+
+    expect(quarterIsTaken(late, 1335)).toBe(false);
+    expect(quarterIsTaken(late, 1350)).toBe(true);
+    expect(quarterIsTaken(late, 1515)).toBe(true);
+    expect(quarterIsTaken(late, 1530)).toBe(false);
   });
 
   test("freeRuns and hourRows", () => {
-    expect(freeRuns([18, 19, 23])).toEqual([
-      { from: 18, to: 20 },
-      { from: 23, to: 24 }
+    expect(
+      freeRuns([...nightQuarters(18, 20), ...nightQuarters(23, 24)])
+    ).toEqual([
+      { from: 1080, to: 1200 },
+      { from: 1380, to: 1440 }
+    ]);
+    expect(freeRuns(nightQuarters(22.5, 25.25))).toEqual([
+      { from: 1350, to: 1515 }
     ]);
     expect(freeRuns([])).toEqual([]);
     expect(hourRows(17, 20)).toEqual([17, 18, 19]);
@@ -104,9 +135,12 @@ describe("raid hours", () => {
 });
 
 describe("day views", () => {
-  test("freeHoursOn and awayChangeOn", () => {
-    expect(freeHoursOn("2026-12-28", usual)).toEqual([18, 19, 20, 23]);
-    expect(freeHoursOn("2026-12-29", usual)).toEqual([]);
+  test("freeQuartersOn and awayChangeOn", () => {
+    expect(freeQuartersOn("2026-12-28", usual)).toEqual([
+      ...nightQuarters(18, 21),
+      ...nightQuarters(23, 24)
+    ]);
+    expect(freeQuartersOn("2026-12-29", usual)).toEqual([]);
     expect(awayChangeOn([away], "2026-12-28")).toEqual(away);
     expect(awayChangeOn([away], "2026-12-29")).toBeUndefined();
     expect(
@@ -153,13 +187,13 @@ describe("day views", () => {
     expect(view.style).toEqual({ height: 360 });
     expect(view.freeRuns).toEqual([
       {
-        key: 18,
+        key: 1080,
         from: "18:00",
         to: "20:00",
         style: { top: 40, height: 80 }
       },
       {
-        key: 23,
+        key: 1380,
         from: "23:00",
         to: "00:00",
         style: { top: 240, height: 40 }
@@ -172,6 +206,44 @@ describe("day views", () => {
     expect(
       buildColumn("2026-12-28", { ...column, dayChanges: [away] }).freeRuns
     ).toEqual([]);
+  });
+
+  test("free time from 22:30 until 01:15 is drawn from half a row down to a quarter of a row", () => {
+    const view = buildColumn("2026-12-28", {
+      ...input,
+      usual: [...quarters("Mon", 1350, 1440), ...quarters("Tue", 0, 75)],
+      inView: [],
+      hours: hourRows(17, 26),
+      first: 17,
+      last: 26
+    });
+
+    expect(view.freeRuns).toEqual([
+      {
+        key: 1350,
+        from: "22:30",
+        to: "01:15",
+        style: { top: 220, height: 110 }
+      }
+    ]);
+  });
+
+  test("free time around a raid on the half hour stops and starts at the raid", () => {
+    const view = buildColumn("2026-12-28", {
+      ...input,
+      usual: [...quarters("Mon", 1200, 1440), ...quarters("Tue", 0, 120)],
+      inView: [raid("22:30", "01:30")],
+      hours: hourRows(17, 26),
+      first: 17,
+      last: 26
+    });
+
+    expect(view.freeRuns.map((run) => `${run.from} to ${run.to}`)).toEqual([
+      "20:00 to 22:30",
+      "01:30 to 02:00"
+    ]);
+    expect(view.raids[0]?.top).toBe(220);
+    expect(view.raids[0]?.height).toBe(120);
   });
 
   test("buildLater words confirmed and proposed raids", () => {

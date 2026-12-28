@@ -24,7 +24,7 @@ export function toMyPage(
 
   return {
     character,
-    usualHours: page.usualHours,
+    usualMinutes: page.usualMinutes,
     attended: { attended: facts?.attended ?? 0, of: facts?.of ?? 0 },
     benchedCount: facts?.benched ?? 0,
     noShows: facts?.noShows ?? 0,

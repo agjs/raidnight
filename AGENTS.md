@@ -12,6 +12,7 @@ If a guide and the lint configuration disagree, the lint config wins: flag the d
 | Touching `data/` or the seed files | [docs/maintainers/data.md](docs/maintainers/data.md) |
 | Running or building a tool in `tools/`, or making art | [docs/maintainers/tools.md](docs/maintainers/tools.md) |
 | Running, testing or changing `apps/api/` or `apps/ui/` | [docs/agents/running-the-app.md](docs/agents/running-the-app.md) |
+| Changing the database schema or writing a migration | [docs/development/migrations.md](docs/development/migrations.md) |
 | Deciding which checks must pass | [docs/development/quality-gates.md](docs/development/quality-gates.md) |
 | Working on `apps/addon/`: the overview and its rules | [docs/agents/addon.md](docs/agents/addon.md) |
 | Working on `apps/addon/`: folder layers, file names, load order | [docs/agents/addon-layout.md](docs/agents/addon-layout.md) |

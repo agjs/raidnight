@@ -6,6 +6,7 @@ export interface IAvailabilityEditorProps {
   usual: IUsualSlot[];
 }
 
+/** One evening, from a night minute until a later one (see lib/time/nights). */
 export interface INightRange {
   from: number;
   until: number;
@@ -16,7 +17,7 @@ export interface IHourPickProps {
   value: number;
   options: number[];
   end: boolean;
-  onPick: (hour: number) => void;
+  onPick: (night: number) => void;
 }
 
 export interface IHourOptionView {

@@ -7,9 +7,13 @@ import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireFirst } from "../../lib/collections/require";
 import { ApiErrors } from "../../lib/errors";
+import { DAY_MINUTES } from "../../lib/time/time.constants";
 import { zonedToInstant } from "../../lib/time/time";
 
-// Adds an override for one local date and hour range. available true adds time, false removes it.
+/*
+ * Adds an override for one local date, from one minute of that day to a later one (1350 is 22:30; past 1440
+ * runs into the next morning). available true adds time, false removes it.
+ */
 export async function addOverride(
   userId: string,
   timeZone: string,
@@ -23,8 +27,8 @@ export async function addOverride(
   }
 
   const { year, month, day } = dateParts(date);
-  const start = zonedToInstant(timeZone, year, month, day, from);
-  const end = zonedToInstant(timeZone, year, month, day, until);
+  const start = minuteInstant(timeZone, { year, month, day }, from);
+  const end = minuteInstant(timeZone, { year, month, day }, until);
   const row = requireFirst(
     await db()
       .insert(schema.availabilityOverrides)
@@ -41,8 +45,24 @@ export async function addOverride(
   return { id: row.id };
 }
 
+// The instant at a minute of a local date; a minute past 1440 is that far into the next day.
+function minuteInstant(
+  timeZone: string,
+  date: { year: number; month: number; day: number },
+  minute: number
+): number {
+  return zonedToInstant(
+    timeZone,
+    date.year,
+    date.month,
+    date.day,
+    Math.floor(minute / 60),
+    minute % 60
+  );
+}
+
 /*
- * The player's free hours on one local date, for this week only. The day's earlier overrides are
+ * The player's free time (minutes of the day) on one local date, for this week only. The day's earlier overrides are
  * replaced: the whole day is cleared, then the given window (if any) is added as available time.
  * from null means "not free that day".
  */
@@ -66,7 +86,7 @@ export async function setDayThisWeek(
         lt(schema.availabilityOverrides.startsAt, new Date(dayEnd))
       )
     );
-  await addOverride(userId, timeZone, date, 0, 24, false);
+  await addOverride(userId, timeZone, date, 0, DAY_MINUTES, false);
 
   if (from !== null && until !== null) {
     await addOverride(userId, timeZone, date, from, until, true);

@@ -24,7 +24,7 @@ const labels = (m: IOutMessage) => m.rows.flat().map((b) => b.label);
 
 describe("weekly", () => {
   test("weekly check: nothing changed / change a day; no times gives a link to the site instead", () => {
-    const m = weeklyCheck([{ day: "Tue", from: 19, until: 23 }], site);
+    const m = weeklyCheck([{ day: "Tue", from: 1140, until: 1380 }], site);
 
     expect(m.content).toContain("**Tue** 19:00 to 23:00");
     expect(ids(m)).toEqual(["wk:keep", "wk:change"]);
@@ -44,15 +44,45 @@ describe("weekly", () => {
     );
 
     expect(d.rows.every((r) => r.length <= 5)).toBe(true);
-    expect(ids(fromPicker(day))).toContain("wf:2026-12-24:19");
+    expect(ids(fromPicker(day))).toContain("wf:2026-12-24:1900");
     expect(ids(fromPicker(day))).toContain("wn:2026-12-24");
-    const u = untilPicker(day, 19);
+    const u = untilPicker(day, 19 * 60);
 
     // until runs past midnight, to 03:00 (27), in rows of four
     expect(ids(u)).toEqual(
-      [20, 21, 22, 23, 24, 25, 26, 27].map((h) => `wu:2026-12-24:19:${h}`)
+      [20, 21, 22, 23, 24, 25, 26, 27].map((h) => `wu:2026-12-24:1900:${h}00`)
     );
     expect(u.rows.every((r) => r.length <= 5)).toBe(true);
     expect(labels(u).slice(-3)).toEqual(["01:00", "02:00", "03:00"]);
+  });
+
+  test("the check shows minutes where a time is not on the hour", () => {
+    const m = weeklyCheck(
+      [
+        { day: "Wed", from: 1200, until: 1410 },
+        { day: "Thu", from: 1350, until: 1440 },
+        { day: "Fri", from: 0, until: 75 },
+      ],
+      site
+    );
+
+    expect(m.content).toContain("**Wed** 20:00 to 23:30");
+    expect(m.content).toContain("**Thu** 22:30 to midnight");
+    expect(m.content).toContain("**Fri** 00:00 to 01:15");
+    expect(m.card?.lines).toContainEqual({
+      label: "Wed",
+      value: "20:00 to 23:30",
+    });
+  });
+
+  test("an end picker after a start on the half hour steps by the hour from it", () => {
+    const day = { date: "2026-12-24", label: "Thu 24 Dec" };
+    const u = untilPicker(day, 22 * 60 + 30);
+
+    expect(u.content).toContain("from 22:30");
+    expect(ids(u)).toEqual(
+      ["2330", "2430", "2530", "2630"].map((t) => `wu:2026-12-24:2230:${t}`)
+    );
+    expect(labels(u)).toEqual(["23:30", "00:30", "01:30", "02:30"]);
   });
 });

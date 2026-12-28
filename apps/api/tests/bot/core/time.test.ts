@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { offerWindowMs } from "../../../src/api/loot";
 import {
+  clockLabel,
   discordTime,
   quietUntil,
   sameLocalDay,
@@ -14,6 +15,14 @@ const CPH = "Europe/Copenhagen";
 // A fetch stand-in: the handler sees the address as text, and answers with its own response.
 
 describe("time", () => {
+  test("a minute of the day reads as a clock time, with its minutes", () => {
+    expect(clockLabel(1200)).toBe("20:00");
+    expect(clockLabel(1410)).toBe("23:30");
+    expect(clockLabel(15)).toBe("00:15");
+    expect(clockLabel(1440)).toBe("midnight");
+    expect(clockLabel(1515)).toBe("01:15");
+    expect(clockLabel(1620)).toBe("03:00");
+  });
   test("Discord timestamp markup uses whole seconds", () => {
     expect(discordTime(1767225600999, "F")).toBe("<t:1767225600:F>");
     expect(discordTime(1767225600000, "R")).toBe("<t:1767225600:R>");

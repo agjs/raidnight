@@ -10,7 +10,7 @@ export type Reading =
       date: string;
       from: number | null;
       until: number | null;
-    } // from/until null: not free that day
+    } // minutes of that day, on the quarter hour (1350 is 22:30); from/until null: not free that day
   | { kind: "command"; name: string }
   | { kind: "not_understood" };
 

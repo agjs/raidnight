@@ -4,6 +4,7 @@ import {
   useAddDayChangeMutation,
   useRemoveDayChangeMutation
 } from "@/features/raid/Raid.days.mutations";
+import { DAY_MINUTES } from "@/features/raid/components/WeekGrid/WeekGrid.constants";
 import type { IWeekDayView } from "@/features/raid/components/WeekGrid/WeekGrid.types";
 
 /**
@@ -25,7 +26,7 @@ export function useWeekDayAway(day: IWeekDayView): () => void {
       return;
     }
 
-    addAway.mutate([day.date, 0, 24, false], {
+    addAway.mutate([day.date, 0, DAY_MINUTES, false], {
       onSuccess: () => {
         toast(day.awayMessage);
       },

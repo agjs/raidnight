@@ -23,8 +23,8 @@ to do by hand in chat.
 
 ## Availability and raid times
 
-- Players set their usual times as days and hours. The bot asks each week whether anything differs; a change applies to
-  that week only.
+- Players set their usual times as days and times, to the quarter of an hour. The bot asks each week whether anything
+  differs; a change applies to that week only.
 - A raid has a start time and a length. A player counts as free only if their availability covers it.
 - The system ranks the best few start times for a raid. A leader confirms one.
 

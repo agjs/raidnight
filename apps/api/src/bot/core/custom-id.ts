@@ -37,6 +37,33 @@ export function intArg(value: string | undefined): number | null {
   return value !== undefined && /^\d{1,9}$/.test(value) ? Number(value) : null;
 }
 
+/*
+ * A time of day as a button argument: four digits, hours then minutes ("2230"; "2500" is 01:00 the next morning).
+ * Four digits always, so it is never read as one of the whole hours ("22") buttons carried before quarter hours.
+ */
+export function clockId(minute: number): string {
+  const hours = String(Math.floor(minute / 60)).padStart(2, "0");
+
+  return `${hours}${String(minute % 60).padStart(2, "0")}`;
+}
+
+// A time argument as a minute of the day, or null. One or two digits is a whole hour, from a button sent before.
+export function clockArg(value: string | undefined): number | null {
+  if (value === undefined) {
+    return null;
+  }
+
+  if (/^\d{1,2}$/.test(value)) {
+    return Number(value) * 60;
+  }
+
+  const minutes = Number(value.slice(2));
+
+  return /^\d{4}$/.test(value) && minutes < 60
+    ? Number(value.slice(0, 2)) * 60 + minutes
+    : null;
+}
+
 // A UUID argument (ids of our own tables), or null.
 export function uuidArg(value: string | undefined): string | null {
   return value !== undefined &&
