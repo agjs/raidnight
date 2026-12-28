@@ -29,7 +29,7 @@ describe("stored minimums", () => {
     expect(of(400)).toBeNull();
     expect(of(750)).toBe(720);
     expect(of(780)).toBe(780);
-    expect(of(2000)).toBe(900);
+    expect(of(2000)).toBe(890);
     expect(of(null)).toBeNull();
   });
 });

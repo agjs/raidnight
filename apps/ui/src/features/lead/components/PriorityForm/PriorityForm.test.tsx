@@ -103,11 +103,11 @@ describe("PriorityFormView", () => {
 });
 
 describe("PriorityForm helpers", () => {
-  test("lists up to four names, then how many more", () => {
+  test("lists up to three names, then how many more", () => {
     expect(namesText([])).toBe("nobody");
     expect(namesText(["Ada", "Bo"])).toBe("Ada, Bo");
     expect(namesText(["A", "B", "C", "D", "E", "F"])).toBe(
-      "A, B, C, D and 2 more"
+      "A, B, C and 3 more"
     );
   });
 

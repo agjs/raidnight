@@ -19,7 +19,7 @@ export const GEAR_BARS: readonly IGearBar[] = [
   },
   {
     name: "Raid-geared",
-    score: 900,
+    score: 890,
     about: "Mostly epics, item level 66 and up",
   },
 ];

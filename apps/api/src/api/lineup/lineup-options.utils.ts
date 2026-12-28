@@ -5,6 +5,7 @@ import {
   planChangeOrNull,
   stateOf,
 } from "./lineup-plan.utils";
+import { breaksPreview, skippedPreview } from "./lineup-summary.utils";
 import { optionsFor, swapOption } from "../../lib/lineup-edit/lineup-edit";
 import { type IPin } from "../../lib/lineup-edit/lineup-edit.types";
 
@@ -13,8 +14,13 @@ export interface IPlayerOption {
   title: string;
   hint: string;
   note: string | null;
+  // every break and every skipped boss, line by line: the detail behind the two short lines below
   breaks: string[];
   skipped: string[];
+  // what the move leaves short, in one line ("Leaves each a tank short"), or null when it breaks nothing
+  breaksLine: string | null;
+  // the later bosses the move is not made on, in one line ("Not on 5 bosses"), or null
+  skippedLine: string | null;
 }
 
 // Every option for one player on this boss, each with what it breaks (over this boss, or the later ones too).
@@ -65,6 +71,8 @@ export function optionsForPlayer(
           note: option.note,
           breaks: breaksOf(plan),
           skipped: plan.skipped,
+          breaksLine: breaksPreview(plan),
+          skippedLine: skippedPreview(plan),
         },
       ];
     });
@@ -107,5 +115,7 @@ export function swapPreview(
     note: option.note,
     breaks: breaksOf(plan),
     skipped: plan.skipped,
+    breaksLine: breaksPreview(plan),
+    skippedLine: skippedPreview(plan),
   };
 }

@@ -1,6 +1,10 @@
 import { SETTLE_HOURS } from "../../api/lead";
 import { gearCheckFor, removalOf, type ICharacterRow } from "../../api/raids";
-import { gearNeedLine, gearRefusalText } from "../../lib/gear/gear-bar";
+import {
+  gearNeedLine,
+  gearRefusalText,
+  gearStandingRows,
+} from "../../lib/gear/gear-bar";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { heldLinesFor, planFor, standingFor } from "../data/data";
 import { type IPlayer, type IRaidInfo } from "../data/data.types";
@@ -82,6 +86,7 @@ export async function raidCard(
           bar: gear.bar,
           gear: gear.gear,
         }),
+        rows: gearStandingRows({ bar: gear.bar, gear: gear.gear }),
       });
     }
 

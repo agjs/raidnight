@@ -1,3 +1,4 @@
+import { namesOrMore } from "@/lib/format/Text.utils";
 import { plural } from "@/lib/format/format";
 
 import type { IAddonReportView } from "@/features/raid/Raid.types";
@@ -26,7 +27,7 @@ export function markText({ result, was }: AttendanceRow): string {
   return `${MARK[result]} (${COPY.was} ${MARK[was].toLowerCase()})`;
 }
 
-/** A line that names what the report left out, or nothing when there is nothing to name. */
+/** A line that names what the report left out (three by name, then how many more), or nothing when there is nothing to name. */
 export function leftOutText(intro: string, names: string[]): string | null {
-  return names.length === 0 ? null : `${intro} ${names.join(", ")}.`;
+  return names.length === 0 ? null : `${intro} ${namesOrMore(names)}.`;
 }

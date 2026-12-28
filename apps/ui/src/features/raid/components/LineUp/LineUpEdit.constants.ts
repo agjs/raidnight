@@ -3,7 +3,5 @@ export const COPY = {
   restored: "Put back as it was.",
   fullGroupStart: "Group ",
   fullGroupMiddle: " is full: drop ",
-  fullGroupEnd: " on the player to swap with.",
-  moreSeparator: " · ",
-  moreSuffix: " more"
+  fullGroupEnd: " on the player to swap with."
 } as const;

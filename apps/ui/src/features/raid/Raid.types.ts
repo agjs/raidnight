@@ -77,6 +77,10 @@ export interface ILineUpOption {
   breaks: string[];
   /** Later bosses the change cannot be made on, with the reason. */
   skipped: string[];
+  /** What the move leaves short in one line ("Leaves each a tank short"); the breaks are the detail behind it. */
+  breaksLine: string | null;
+  /** Where the move is not made, in one line ("Not on 5 bosses"); the skipped lines are the detail behind it. */
+  skippedLine: string | null;
 }
 
 /** The pins as they were before a change, so the change can be undone. */
@@ -87,6 +91,8 @@ export interface ILineUpUndo {
 }
 
 export interface ILineUpResult {
+  /** The change in one line, as the toast says it: "Oxhide heals on 8 bosses. Each is a tank short." */
+  summary: string;
   changed: { characterId: string; name: string }[];
   breaks: string[];
   skipped: string[];

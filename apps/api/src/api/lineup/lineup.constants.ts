@@ -1,5 +1,5 @@
 import type { Ask } from "./lineup.types";
-import { type Role } from "../../lib/roles/roles.types";
+import { type Group, type Role } from "../../lib/roles/roles.types";
 
 export const ROLE_WORD: Record<Role, string> = {
   tank: "tank",
@@ -19,3 +19,24 @@ export const TITLE: Record<Ask["kind"], string> = {
 
 export const PINNED_BY_LEADER =
   "Pinned by the leader: the planner keeps this unless a leader clears it.";
+
+// What a player does in a role, for "Oxhide heals on 8 bosses".
+export const ROLE_VERB: Record<Role, string> = {
+  tank: "tanks",
+  healer: "heals",
+  melee: "plays melee",
+  ranged: "plays ranged",
+};
+
+// What a boss is short of, for "a tank short" and "2 healers short".
+export const SHORT_OF: Record<Group, { one: string; many: string }> = {
+  tank: { one: "a tank", many: "tanks" },
+  healer: { one: "a healer", many: "healers" },
+  damage: { one: "one damage", many: "damage" },
+};
+
+// A player's line when only their in-game group changed on a boss.
+export const GROUP_CHANGED = "group changed";
+
+// A player's line on a boss where a leader's change was undone.
+export const CHANGE_UNDONE = "change undone";

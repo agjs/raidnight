@@ -1,5 +1,6 @@
 import { plainTime, plainUntil } from "../core/time";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
+import { linesOrCounted } from "../../lib/words/words";
 import { ASK } from "./raids.constants";
 import { type IAnnounce, type ICardBase } from "./raids.types";
 import {
@@ -74,14 +75,27 @@ function reservesCardLines(reserves: number | undefined) {
     : [];
 }
 
-// "Held: <item> for <name>" lines in a message, one per line.
+/*
+ * The raid's held items as lines, "Held: <item> for <name>": up to three by name, more as one line with the
+ * count. The raid page lists every one.
+ */
+export function heldLines(held: string[] | undefined): string[] {
+  return linesOrCounted(
+    held ?? [],
+    (count) => `Held: ${count} items. The raid page lists them.`
+  );
+}
+
+// The held lines in a message, one per line.
 export function heldText(held: string[] | undefined): string {
-  return (held?.length ?? 0) > 0 ? `\n${(held ?? []).join("\n")}` : "";
+  const lines = heldLines(held);
+
+  return lines.length > 0 ? `\n${lines.join("\n")}` : "";
 }
 
 // Held lines on a card: the "Held:" prefix moves into the label.
 export function heldCardLines(held: string[] | undefined) {
-  return (held ?? []).map((line) => ({
+  return heldLines(held).map((line) => ({
     label: "Held",
     value: line.replace(/^Held:\s*/, ""),
   }));
@@ -209,7 +223,8 @@ export function raidStandby(view: ICardBase & { role: string }): IOutMessage {
       note: `You are on standby${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
-        { label: "Your place", value: body },
+        { label: "Your place", value: `None open for a ${view.role} yet` },
+        { label: "Next", value: "You are asked at once if one opens" },
       ],
       thumb: thumbOf(view.raidKey),
     },
@@ -241,9 +256,25 @@ export function raidDeclined(
     card: {
       title: view.name,
       note: `You said you can't make it${communityNote(view.community)}`,
+      // one idea a row: the late cancel, then the time left to take it back
       lines: [
         { label: "When", value: whenPlain(view) },
-        ...(late === "" ? [] : [{ label: "Note", value: late.trim() }]),
+        ...(view.lateCancel === true
+          ? [
+              {
+                label: "Late cancel",
+                value: "It starts soon and you had a place",
+              },
+            ]
+          : []),
+        ...(undoMinutes > 0
+          ? [
+              {
+                label: "A slip?",
+                value: `Your place is kept for ${undoMinutes} minutes`,
+              },
+            ]
+          : []),
       ],
       thumb: thumbOf(view.raidKey),
     },
@@ -255,7 +286,11 @@ export function raidDeclined(
  * a leader can let them in. No yes button, since a yes changes nothing; they can still say they can't make it.
  */
 export function raidGearNeeded(
-  view: ICardBase & { needs: string; why: string }
+  view: ICardBase & {
+    needs: string;
+    why: string;
+    rows: { gear: string; next: string };
+  }
 ): IOutMessage {
   const head = `**${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.`;
 
@@ -268,7 +303,9 @@ export function raidGearNeeded(
       note: `${view.needs}${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
-        { label: "You", value: view.why },
+        // the heading says what the raid asks for; the rows say where the player stands and what to do
+        { label: "Your gear", value: view.rows.gear },
+        { label: "Next", value: view.rows.next },
       ],
       thumb: thumbOf(view.raidKey),
     },
@@ -298,7 +335,11 @@ export function raidRemoved(
         ...(view.reason === null
           ? []
           : [{ label: "Reason", value: view.reason }]),
-        { label: "Note", value: note },
+        { label: "Your record", value: "It does not count against you" },
+        { label: "Coming back", value: "Only a leader can add you back" },
+        ...(view.kept
+          ? [{ label: "Reserves", value: "Soft reserves and holds are kept" }]
+          : []),
       ],
       thumb: thumbOf(view.raidKey),
     },

@@ -12,3 +12,14 @@ export const PICKER_BUTTONS_PER_ROW = 4;
 
 // How many end times the end picker offers, an hour apart.
 export const UNTIL_PICKER_OPTIONS = 8;
+
+// The weekdays as the usual times name them, Monday first.
+export const WEEK_DAYS: readonly string[] = [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun",
+];

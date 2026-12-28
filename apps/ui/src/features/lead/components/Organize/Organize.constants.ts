@@ -1,7 +1,6 @@
 /* Copy and sizes for the Organize page. Literal values only. */
 
 export const PLAYED_SHOWN = 4;
-export const NAMES_SHOWN = 3;
 export const HOUR_MS = 3_600_000;
 export const DAY_MS = 86_400_000;
 export const SPOTS_SHARE_FOR_SHORT = 0.8;

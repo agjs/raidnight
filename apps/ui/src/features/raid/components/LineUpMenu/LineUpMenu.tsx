@@ -40,8 +40,11 @@ export function LineUpMenu(props: ILineUpMenuProps) {
         </small>
       )}
       {row.skipped !== null && (
-        <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
-          {row.skipped}
+        <small
+          className='mt-px block overflow-hidden text-[12.5px] leading-[1.35] text-ellipsis whitespace-nowrap text-dim'
+          title={row.skipped.title}
+        >
+          {row.skipped.text}
         </small>
       )}
     </LineUpMenuRow>

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { MENU_AREA } from "@/features/raid/components/LineUpMenu/LineUpMenu.constants";
 import {
+  detailLine,
   isInsideMenuArea,
   menuIconOf
 } from "@/features/raid/components/LineUpMenu/LineUpMenu.utils";
@@ -68,5 +69,23 @@ describe("isInsideMenuArea", () => {
     expect(isInsideMenuArea(new FakeElement(".other"))).toBe(false);
     expect(isInsideMenuArea(new EventTarget())).toBe(false);
     expect(isInsideMenuArea(null)).toBe(false);
+  });
+});
+
+describe("detailLine", () => {
+  test("shows the one line and keeps the boss-by-boss lines for the tooltip", () => {
+    expect(
+      detailLine("Leaves each a tank short", [
+        "leaves 1 tank of 2 needed",
+        "Amethrax: leaves 0 tanks of 1 needed"
+      ])
+    ).toEqual({
+      text: "Leaves each a tank short",
+      title: "leaves 1 tank of 2 needed\nAmethrax: leaves 0 tanks of 1 needed"
+    });
+  });
+
+  test("is nothing when there is no line to show", () => {
+    expect(detailLine(null, [])).toBeNull();
   });
 });

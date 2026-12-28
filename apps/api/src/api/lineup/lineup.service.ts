@@ -7,7 +7,9 @@ import {
   stateOf,
 } from "./lineup-plan.utils";
 import { notifyAll, recordChanges } from "./lineup-notify.service";
-import { undoRulesByCharacter, undoWritesOf } from "./lineup-undo.utils";
+import { changeSummary } from "./lineup-summary.utils";
+import { moveWords } from "./lineup-describe.utils";
+import { undoMovesByCharacter, undoWritesOf } from "./lineup-undo.utils";
 import {
   type IActor,
   type Ask,
@@ -91,6 +93,7 @@ export async function applyChange(
   await recordChanges(raid, actor, ed, plan.perBoss, ask);
 
   return {
+    summary: changeSummary(ed, plan, id, ask),
     changed: [...changedAll].map((characterId) => ({
       characterId,
       name: ed.names.get(characterId) ?? "",
@@ -113,16 +116,16 @@ export async function undoChange(
 ): Promise<{ ok: true; restored: number }> {
   const ed = await loadEditor(raid);
   const writes = undoWritesOf(ed, entries, leader);
-  const rules = undoRulesByCharacter(ed, writes);
+  const moves = undoMovesByCharacter(ed, writes);
 
   await writePins(raid, actor, writes);
   await notifyAll(
     raid,
     actor,
-    [...rules].map(([characterId, lines]) => ({
+    [...moves].map(([characterId, list]) => ({
       characterId,
       title: `Change undone by ${actor.name}`,
-      rules: lines,
+      ...moveWords(list),
     })),
     ed
   );

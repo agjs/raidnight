@@ -10,7 +10,6 @@ import {
   dayLabelOf,
   isKnownClass,
   isKnownRole,
-  joinNames,
   noRaidChange,
   orderRaids,
   plainPart,
@@ -76,14 +75,6 @@ describe("chooseRaid", () => {
     expect(chooseRaid(list, "nope")?.raidId).toBe("r1");
     expect(chooseRaid(list, null)?.raidId).toBe("r1");
     expect(chooseRaid([], null)).toBeUndefined();
-  });
-});
-
-describe("joinNames", () => {
-  test("shows three names, then how many more", () => {
-    expect(joinNames(["a", "b", "c"])).toBe("a, b, c");
-    expect(joinNames(["a", "b", "c", "d", "e"])).toBe("a, b, c and 2 more");
-    expect(joinNames([])).toBe("");
   });
 });
 

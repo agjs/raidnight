@@ -12,6 +12,7 @@ import { PARTY_SIZE } from "./lineup-edit.constants";
 import {
   type IEditPlayer,
   type IPin,
+  type IProblem,
   type IState,
   type Lineup,
   type PartyPins,
@@ -99,16 +100,6 @@ export function partyCountOf(state: IState): number {
   );
 }
 
-/*
- * One thing wrong with a line-up: a group short of players, or an in-game group that is too big. `size` is how
- * bad it is (players missing, or players too many), so two line-ups can be compared.
- */
-interface IProblem {
-  key: string;
-  size: number;
-  text: string;
-}
-
 function problemEntries(state: IState, needs: Needs): IProblem[] {
   const playing = playingOf(state.lineup);
   const countOf = (group: Group) =>
@@ -121,6 +112,8 @@ function problemEntries(state: IState, needs: Needs): IProblem[] {
       ? [
           {
             key: `short:${group}`,
+            group,
+            party: null,
             size: needs[group] - count,
             text: `leaves ${count} ${GROUP_NOUN[group](count)} of ${needs[group]} needed`,
           },
@@ -133,6 +126,8 @@ function problemEntries(state: IState, needs: Needs): IProblem[] {
       ? [
           {
             key: `party:${party.number}`,
+            group: null,
+            party: party.number,
             size: party.members.length - PARTY_SIZE,
             text: `group ${party.number} would have ${party.members.length} players, ${PARTY_SIZE} at most`,
           },
@@ -152,18 +147,27 @@ export function problemsOf(state: IState, needs: Needs): string[] {
  * What a change breaks: the problems the line-up has after it that it did not have before, or has worse. A group
  * that was short and is less short after the change is not broken by it.
  */
+export function newProblemEntries(
+  before: IState,
+  after: IState,
+  needs: Needs
+): IProblem[] {
+  const was = new Map(
+    problemEntries(before, needs).map((problem) => [problem.key, problem.size])
+  );
+
+  return problemEntries(after, needs).filter(
+    (problem) => problem.size > (was.get(problem.key) ?? 0)
+  );
+}
+
+// The same, each as its own line of words.
 export function newProblems(
   before: IState,
   after: IState,
   needs: Needs
 ): string[] {
-  const was = new Map(
-    problemEntries(before, needs).map((problem) => [problem.key, problem.size])
-  );
-
-  return problemEntries(after, needs)
-    .filter((problem) => problem.size > (was.get(problem.key) ?? 0))
-    .map((problem) => problem.text);
+  return newProblemEntries(before, after, needs).map((problem) => problem.text);
 }
 
 // In-game group number of every playing player.

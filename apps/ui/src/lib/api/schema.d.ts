@@ -13165,6 +13165,8 @@ export interface operations {
                             note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                     "multipart/form-data": {
@@ -13198,6 +13200,8 @@ export interface operations {
                             note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                     "text/plain": {
@@ -13231,6 +13235,8 @@ export interface operations {
                             note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                 };
@@ -13376,6 +13382,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13392,6 +13399,7 @@ export interface operations {
                         }[];
                     };
                     "multipart/form-data": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13408,6 +13416,7 @@ export interface operations {
                         }[];
                     };
                     "text/plain": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;

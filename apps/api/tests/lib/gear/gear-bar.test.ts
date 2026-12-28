@@ -74,7 +74,7 @@ describe("the steps of the gear bar", () => {
     expect(GEAR_BARS.map((bar) => [bar.name, bar.score])).toEqual([
       ["Dungeon blues", 720],
       ["0.5 set or equal", 780],
-      ["Raid-geared", 900],
+      ["Raid-geared", 890],
     ]);
 
     for (const bar of GEAR_BARS) {
@@ -182,7 +182,7 @@ describe("what the player is told", () => {
     expect(
       gearRefusalText({ name: "Edda", bar: RAID, gear: measured(null) })
     ).toBe(
-      "This raid asks for gear score 900 (Raid-geared: mostly epics, item level 66 and up). Edda's gear has not been read from the game yet: try again a little later, or ask a leader to let you in."
+      "This raid asks for gear score 890 (Raid-geared: mostly epics, item level 66 and up). Edda's gear has not been read from the game yet: try again a little later, or ask a leader to let you in."
     );
   });
 

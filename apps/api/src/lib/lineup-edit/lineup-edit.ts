@@ -10,6 +10,7 @@ export {
   changedIds,
   groupNumbers,
   listedRoles,
+  newProblemEntries,
   newProblems,
   partiesOf,
   partyCountOf,

@@ -17,7 +17,6 @@ import type {
   ILineUpEditMenu
 } from "@/features/raid/components/LineUp/LineUpEdit.types";
 import {
-  dropMessage,
   dropResult,
   fullGroupMessage,
   sentence
@@ -29,8 +28,9 @@ export function useLineUpChange() {
   const change = useLineUpChangeMutation();
   const undo = useLineUpUndoMutation();
 
-  const showUndo = (raidId: string, result: ILineUpResult, message: string) => {
-    toast(message, {
+  // The server words the change in one line; the toast says it and offers to undo it.
+  const showUndo = (raidId: string, result: ILineUpResult) => {
+    toast(result.summary, {
       label: COPY.undo,
       run: () => {
         undo.mutate([raidId, result.undo], {
@@ -125,11 +125,7 @@ export function useLineUpEdit(
 
     change.mutate([raidId, bossIndex, id, result.action, later], {
       onSuccess: (response) => {
-        change.showUndo(
-          raidId,
-          response,
-          dropMessage(response, mover.name, bossName)
-        );
+        change.showUndo(raidId, response);
       },
       onError: (error) => {
         change.toast(sentence(error.message));

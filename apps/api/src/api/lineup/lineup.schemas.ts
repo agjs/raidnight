@@ -108,6 +108,9 @@ const OPTION_SCHEMA = t.Object({
   note: t.Nullable(t.String()),
   breaks: t.Array(t.String()),
   skipped: t.Array(t.String()),
+  // the two lines the menu shows: what the move leaves short, and where it is not made
+  breaksLine: t.Nullable(t.String()),
+  skippedLine: t.Nullable(t.String()),
 });
 
 export const OPTIONS_RESPONSE = t.Object({
@@ -115,6 +118,8 @@ export const OPTIONS_RESPONSE = t.Object({
 });
 
 export const CHANGE_RESPONSE = t.Object({
+  // the change in one line, as the toast says it
+  summary: t.String(),
   changed: t.Array(
     t.Object({
       characterId: t.String(),

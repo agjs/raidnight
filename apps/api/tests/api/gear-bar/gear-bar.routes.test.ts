@@ -300,7 +300,7 @@ describe("setting the bar", () => {
       await call("GET", "/api/lead/gear-steps", { token: vexa })
     );
 
-    expect(steps.steps.map((step) => step.score)).toEqual([720, 780, 900]);
+    expect(steps.steps.map((step) => step.score)).toEqual([720, 780, 890]);
     expect(steps.defaultScore).toBeNull();
     expect(
       await statusOf(
@@ -614,12 +614,12 @@ describe("a leader lets a player in anyway", () => {
 describe("raising the bar again", () => {
   test("nobody is dropped, the list grows, and a player now under it is turned away", async () => {
     const signedBefore = await signedOf(page(vexa));
-    const set = bodyOf(BAR_SET, await setBar(900));
+    const set = bodyOf(BAR_SET, await setBar(890));
     const board = await page(vexa);
 
     expect(set.bar?.name).toBe("Raid-geared");
     expect(board.raid.fill.signed).toBe(signedBefore);
-    // Oxhide (792) passed 780 and is under 900 now: still signed up, and listed
+    // Oxhide (792) passed 780 and is under 890 now: still signed up, and listed
     expect(await answerOf("Oxhide")).toBe("in");
     expect(await belowList()).toContain("Oxhide:in");
     // Mirel was let in to this raid: the bar does not apply to them, wherever it stands
@@ -629,7 +629,7 @@ describe("raising the bar again", () => {
 
     expect(refused.status).toBe(409);
     expect(errorOf(refused)).toContain(
-      "This raid asks for gear score 900 (Raid-geared: mostly epics, item level 66 and up). Bram is at 786"
+      "This raid asks for gear score 890 (Raid-geared: mostly epics, item level 66 and up). Bram is at 786"
     );
   });
 

@@ -13,7 +13,7 @@ A leader picks a step, never a number.
 | None | none | Anyone can sign up. This is what a raid starts with. |
 | Dungeon blues | 720 | All rares, item level 58 and up |
 | 0.5 set or equal | 780 | Best dungeon gear, with some epics |
-| Raid-geared | 900 | Mostly epics, item level 66 and up |
+| Raid-geared | 890 | Mostly epics, item level 66 and up |
 
 Each score sits just under what a character of that step really scores, so one missing ring or one weak slot does not
 turn a player away:
@@ -26,8 +26,8 @@ turn a player away:
 
 The same holds for whole characters in real gear: across every spec, a character in good dungeon rares scores 727 to
 768, one in the best gear to be had before raids 786 to 818, one in raid gear 898 to 966. The steps are tested
-against those characters (`apps/api/tests/lib/gear/gear-bar.test.ts`). A holy or discipline priest in full raid gear
-scores 898, two under the last step: a leader lets them in.
+against those characters (`apps/api/tests/lib/gear/gear-bar.test.ts`). The last step sits just under the lowest of
+them, a holy or discipline priest at 898.
 
 ## Where the numbers come from
 

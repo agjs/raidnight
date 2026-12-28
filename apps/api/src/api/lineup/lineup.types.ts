@@ -69,9 +69,13 @@ export interface IPlannedBoss {
 export interface IPlan {
   perBoss: IPlannedBoss[];
   skipped: string[];
+  // the names of the skipped bosses alone, for the one line that says where the change is not made
+  skippedBosses: string[];
 }
 
 export interface IChangeResult {
+  // the change in one line, for the toast: who does what on how many bosses, and what that leaves short
+  summary: string;
   changed: { characterId: string; name: string }[];
   breaks: string[];
   skipped: string[];
@@ -90,6 +94,8 @@ export interface IChangeNotice {
   characterId: string;
   title: string;
   rules: string[];
+  // the change in a few words for the player's notice: "moved from tank to healer on 8 bosses"
+  notice: string;
 }
 
 // A pin to write on one boss for one player; a null pin removes the pin.

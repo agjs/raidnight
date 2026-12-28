@@ -6,7 +6,7 @@ import {
   type IPlannedBoss,
 } from "./lineup.types";
 import { PINNED_BY_LEADER, TITLE } from "./lineup.constants";
-import { changeRulesByCharacter } from "./lineup-describe.utils";
+import { changeMovesByCharacter, moveWords } from "./lineup-describe.utils";
 import { raidDetail, type RaidRow } from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
@@ -23,15 +23,15 @@ export async function recordChanges(
   ask: Ask
 ): Promise<void> {
   const title = `${TITLE[ask.kind]} by ${actor.name}`;
-  const rules = changeRulesByCharacter(perBoss, ask.kind === "clear");
+  const moves = changeMovesByCharacter(perBoss, ask.kind === "clear");
 
   await notifyAll(
     raid,
     actor,
-    [...rules].map(([characterId, lines]) => ({
+    [...moves].map(([characterId, list]) => ({
       characterId,
       title,
-      rules: lines,
+      ...moveWords(list),
     })),
     ed
   );
@@ -68,7 +68,7 @@ export async function notifyAll(
       ),
       kind: "lineup-change",
       raidId: raid.id,
-      text: `${actor.name} changed your place in ${def.name}: ${firstRule(item)}. Your page has the reason.`,
+      text: `${actor.name} changed your place in ${def.name}: ${item.notice}. Your page has the reason.`,
       payload: { characterId: item.characterId },
     }))
   );
@@ -93,10 +93,6 @@ export async function notifyAll(
     `${actor.name}: ${first.rules.at(0) ?? first.title}`,
     actor.id
   );
-}
-
-function firstRule(item: IChangeNotice): string {
-  return item.rules.at(0) ?? "";
 }
 
 function cardUserIds(items: IChangeNotice[], ed: IEditor): string[] {

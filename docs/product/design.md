@@ -13,6 +13,36 @@ to do by hand in chat.
   settled it, so a player can ask "why?" and get a concrete answer.
 - **We own the data.** Players, attendance and loot live in our database. The running app calls no outside loot service.
 
+## How the planner words things
+
+Every text a person reads (a Discord card, a reply, a toast, a notice) follows one rule:
+**count the usual, name only the exceptions, and never list more than three things.**
+
+- One idea per line, and a line fits on one line of its surface: a toast, a card row, a menu row.
+- A message does not repeat what its card already shows, and does not carry links the raid page has.
+- Plain, short sentences. No exclamation marks, no emoji.
+
+| Where | Not this | This |
+| --- | --- | --- |
+| Toast after a move over several bosses | one clause for every boss | `Oxhide heals on 8 bosses. Each is a tank short.` |
+| The same, one boss | | `Oxhide heals on Chillhowl. It is a tank short.` |
+| The same, some bosses short | | `Oxhide heals on 8 bosses. 6 are a tank short.` |
+| The same, a few bosses short | | `Oxhide heals on 8 bosses. Chillhowl and Amethrax are a tank short.` |
+| Weekly check, the same times each day | seven identical rows | `Every day · 22:00 to 02:00` |
+| Weekly check, a week that differs | | `Mon to Fri · 20:00 to 23:00`, `Sat and Sun · 14:00 to 23:00` |
+| A player's place, on every boss | all 13 boss names | `You play: all 13 bosses` |
+| A player's place, with sit-outs | | `You play: 11 of 13 bosses`, `You sit out: Bandalar and Anara Chillwind` |
+| More than three sit-outs | | `You sit out: 5 bosses` |
+| Status reply | role, then 13 names | `Hyjal Summit, Sunday 22:30. You are signed up as Ranged, on all 13 bosses.` |
+| A leader's move, told to the player | the first boss only, or every boss | `Vexa changed your place in Hyjal Summit: moved from tank to healer on 8 bosses.` |
+
+An evening that runs past midnight is one span on the evening's day (`22:00 to 02:00`), not a piece on each
+side of midnight. Fight guides are linked from each boss on the raid page, not from Discord messages. The detail
+that a short line leaves out stays one step away: the raid page behind "Open the raid", or the tooltip of a menu row.
+
+The lists are shortened in one place on each side, so no message writes its own: `apps/api/src/lib/words/words.ts`
+for the server and the bot, `namesOrMore` in `apps/ui/src/lib/format/Text.utils.ts` for the web app.
+
 ## Communities
 
 - A person signs in with Discord once. They can belong to several communities, each with its own role: admin, leader,

@@ -10,23 +10,12 @@ import {
   UNTIL_PICKER_OPTIONS,
 } from "./weekly.constants";
 import { type IDayChoice, type IUsualRange } from "./weekly.types";
+import { weekRows } from "./weekly-rows";
 
-// The distinct days of the ranges, in the order they were given.
-function daysOf(ranges: IUsualRange[]): string[] {
-  return [...new Set(ranges.map((range) => range.day))];
-}
-
-// "09:00 to 12:00, 20:00 to 23:30" for one day's ranges.
-function hoursText(ranges: IUsualRange[], day: string): string {
-  return ranges
-    .filter((range) => range.day === day)
-    .map((range) => `${clockLabel(range.from)} to ${clockLabel(range.until)}`)
-    .join(", ");
-}
-
+// "**Every day** 22:00 to 02:00", one line for each set of days that share their times.
 export function rangesText(ranges: IUsualRange[]): string {
-  return daysOf(ranges)
-    .map((day) => `**${day}** ${hoursText(ranges, day)}`)
+  return weekRows(ranges)
+    .map((row) => `**${row.days}** ${row.times}`)
     .join("\n");
 }
 
@@ -50,9 +39,9 @@ export function weeklyCheck(ranges: IUsualRange[], site: string): IOutMessage {
       title: "Is anything different this week?",
       note: "Weekly check · your usual raid times",
       thumb: "bot-weekly.jpg",
-      lines: daysOf(ranges).map((day) => ({
-        label: day,
-        value: hoursText(ranges, day),
+      lines: weekRows(ranges).map((row) => ({
+        label: row.days,
+        value: row.times,
       })),
     },
   };

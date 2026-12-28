@@ -13,7 +13,6 @@ export const COPY = {
   failed: "Could not load the moves.",
   cannotSwap: "These two cannot swap places here.",
   noMoves: "No other moves for this player.",
-  notOn: "Not on ",
   openPrefix: "Open ",
   profileSuffix: "'s profile"
 } as const;

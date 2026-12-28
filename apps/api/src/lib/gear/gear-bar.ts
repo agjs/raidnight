@@ -75,6 +75,36 @@ export function gearRefusalText(input: {
   return `${asks} ${name} is at ${gear.score}, so you are not signed up yet. A leader can let you in anyway.`;
 }
 
+/*
+ * The same facts for the bot's card, a row each and each on one line: where the character's gear stands, and
+ * what the player can do. The card's heading already says what the raid asks for.
+ */
+export function gearStandingRows(input: {
+  bar: IGearBar;
+  gear: IGearStanding;
+}): { gear: string; next: string } {
+  const { bar, gear } = input;
+
+  if (!gear.verified) {
+    return {
+      gear: "Not on record yet",
+      next: "Verify with Battle.net on your profile, or ask a leader",
+    };
+  }
+
+  if (gear.score === null) {
+    return {
+      gear: "Not read from the game yet",
+      next: "Try again a little later, or ask a leader",
+    };
+  }
+
+  return {
+    gear: `Gear score ${gear.score}, under the ${bar.score} asked for`,
+    next: "A leader can let you in anyway",
+  };
+}
+
 /** The notice a player gets when a leader lets them in despite the bar. */
 export function gearLetInText(input: {
   by: string;

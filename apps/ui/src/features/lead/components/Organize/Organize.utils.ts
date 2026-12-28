@@ -4,10 +4,7 @@ import { CLASSES } from "@/lib/game/classes";
 import type { IRaidRef } from "@/lib/raid/Raid.types";
 import { nowMs } from "@/lib/time/now";
 
-import {
-  NAMES_SHOWN,
-  PLAYED_SHOWN
-} from "@/features/lead/components/Organize/Organize.constants";
+import { PLAYED_SHOWN } from "@/features/lead/components/Organize/Organize.constants";
 import type {
   IKeyedPart,
   IRichPart
@@ -52,17 +49,6 @@ export function chooseRaid(
   const requested = list.find((raid) => raid.raidId === requestedId);
 
   return requested ?? list[0];
-}
-
-/** Names for a sentence: up to three, then how many more. */
-export function joinNames(names: string[]): string {
-  if (names.length <= NAMES_SHOWN) {
-    return names.join(", ");
-  }
-
-  const shown = names.slice(0, NAMES_SHOWN).join(", ");
-
-  return `${shown} and ${String(names.length - NAMES_SHOWN)} more`;
 }
 
 export function isKnownClass(value: string): value is ClassName {

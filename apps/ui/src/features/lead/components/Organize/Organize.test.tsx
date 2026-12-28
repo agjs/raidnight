@@ -8,7 +8,6 @@ import {
 } from "@/features/lead/components/Organize/Night/Night.utils";
 import {
   chooseRaid,
-  joinNames,
   orderRaids
 } from "@/features/lead/components/Organize/Organize.utils";
 import { spotsText } from "@/features/lead/components/Organize/Players/Players.utils";
@@ -67,18 +66,6 @@ describe("chooseRaid", () => {
 
   test("falls back to the first raid when the named one is not listed", () => {
     expect(chooseRaid(list, "gone")?.raidId).toBe("first");
-  });
-});
-
-describe("joinNames", () => {
-  test("lists up to three names as they are", () => {
-    expect(joinNames(["Ann", "Bo", "Cy"])).toBe("Ann, Bo, Cy");
-  });
-
-  test("counts the rest after three", () => {
-    expect(joinNames(["Ann", "Bo", "Cy", "Di", "Ed"])).toBe(
-      "Ann, Bo, Cy and 2 more"
-    );
   });
 });
 

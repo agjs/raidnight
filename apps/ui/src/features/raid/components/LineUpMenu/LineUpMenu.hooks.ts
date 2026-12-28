@@ -9,10 +9,6 @@ import { useLineUpOptions } from "@/features/raid/Raid.queries";
 import type { ILineUpOption } from "@/features/raid/Raid.types";
 import { useLineUpChange } from "@/features/raid/components/LineUp/LineUpEdit.hooks";
 import type { ILineUpEdit } from "@/features/raid/components/LineUp/LineUpEdit.types";
-import {
-  moveMessage,
-  shortBreaks
-} from "@/features/raid/components/LineUp/LineUpEdit.utils";
 import { COPY } from "@/features/raid/components/LineUpMenu/LineUpMenu.constants";
 import type {
   ILineUpMenuProps,
@@ -20,6 +16,7 @@ import type {
   ILineUpMenuView
 } from "@/features/raid/components/LineUpMenu/LineUpMenu.types";
 import {
+  detailLine,
   isInsideMenuArea,
   menuIconOf
 } from "@/features/raid/components/LineUpMenu/LineUpMenu.utils";
@@ -55,17 +52,7 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
       {
         onSuccess: (response) => {
           edit.setMenu(null);
-          change.showUndo(
-            edit.raidId,
-            response,
-            moveMessage(
-              option.title,
-              option.action.kind === "swap",
-              player.name,
-              edit.bossName,
-              response.breaks
-            )
-          );
+          change.showUndo(edit.raidId, response);
         }
       }
     );
@@ -83,19 +70,11 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
         apply(option);
       },
       title: option.title,
-      warning:
-        option.breaks.length > 0
-          ? {
-              text: shortBreaks(option.breaks),
-              title: option.breaks.join("\n")
-            }
-          : null,
+      // one line each; the boss-by-boss detail is the tooltip
+      warning: detailLine(option.breaksLine, option.breaks),
       hint: option.hint,
       note: option.note ?? null,
-      skipped:
-        option.skipped.length > 0
-          ? `${COPY.notOn}${option.skipped.join("; ")}`
-          : null
+      skipped: detailLine(option.skippedLine, option.skipped)
     };
   });
 

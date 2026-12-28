@@ -59,6 +59,9 @@ export function planChange(
     skipped: outcomes.flatMap((outcome) =>
       outcome.kind === "skipped" ? [outcome.reason] : []
     ),
+    skippedBosses: outcomes.flatMap((outcome) =>
+      outcome.kind === "skipped" ? [outcome.boss] : []
+    ),
   };
 }
 
@@ -121,7 +124,7 @@ export function bossAt(ed: IEditor, bossPosition: number): IBossInfo {
 
 type IBossOutcome =
   | { kind: "planned"; plan: IPlannedBoss }
-  | { kind: "skipped"; reason: string }
+  | { kind: "skipped"; boss: string; reason: string }
   | { kind: "untouched" };
 
 interface IBossStep {
@@ -160,7 +163,11 @@ function planBossChange(
       throw err;
     }
 
-    return { kind: "skipped", reason: `${boss.name}: ${err.message}` };
+    return {
+      kind: "skipped",
+      boss: boss.name,
+      reason: `${boss.name}: ${err.message}`,
+    };
   }
 
   return {
