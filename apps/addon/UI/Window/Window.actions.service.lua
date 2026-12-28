@@ -82,6 +82,9 @@ local HANDLERS = {
   give = function(action)
     result(Desk.give(action.item))
   end,
+  handOut = function()
+    result(Desk.handOut())
+  end,
   finish = function()
     Recorder.finish()
     Text.say("This raid night is finished. Its report stays on the Report tab.")

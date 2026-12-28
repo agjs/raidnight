@@ -32,7 +32,7 @@ function Context.read()
     sorting = Groups.running(),
     canLead = Api.canLead(),
     canGive = Api.canGiveLoot(),
-    autoLoot = Store.setting("autoLoot"),
+    handOut = Desk.autoState(),
     session = session,
     recording = Store.session() ~= nil,
     drops = Desk.drops,

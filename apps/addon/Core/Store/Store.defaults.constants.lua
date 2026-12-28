@@ -21,7 +21,8 @@ local _, ns = ...
 ---@class RaidNightSavedDesk
 ---@field drops RaidNightSavedDrop[]
 ---@field results table<integer, RaidNightSavedResult>
----@field source string? the corpse the drops came from
+---@field source string? the corpse the drops came from, when the game last said
+---@field byHand table<integer, true> items of that corpse the desk no longer gives or rolls for by itself
 
 ---@class RaidNightSaved
 ---@field schema integer
@@ -44,7 +45,7 @@ Store.MAX_SESSIONS = 6
 
 Store.DEFAULTS = {
   announce = true, -- say rolls and winners in raid chat
-  autoLoot = true, -- as master looter: start the rolls and hand the items out without clicks
+  autoLoot = false, -- as master looter: hand out every loot without the click on "Hand out this loot"
   shareWithRaid = true, -- send the plan to the raid's addons, so everyone sees the reserves
   position = nil, -- { point, relativePoint, x, y } of the window
 }

@@ -2,7 +2,18 @@
 local _, ns = ...
 ---@alias RaidNightTab "raid"|"loot"|"report"
 ---@alias RaidNightRowKind "heading"|"line"|"note"|"action"|"gap"
----@alias RaidNightActionType "import"|"export"|"share"|"invite"|"say"|"sort"|"roll"|"finishRoll"|"give"|"finish"
+---@alias RaidNightActionType
+---| "import"
+---| "export"
+---| "share"
+---| "invite"
+---| "say"
+---| "sort"
+---| "roll"
+---| "finishRoll"
+---| "give"
+---| "handOut"
+---| "finish"
 
 -- What a click on an action row asks for. The subclasses carry what their action needs.
 ---@class RaidNightAction
@@ -37,7 +48,7 @@ local _, ns = ...
 ---@field sorting boolean?
 ---@field canLead boolean
 ---@field canGive boolean
----@field autoLoot boolean?
+---@field handOut "offer"|"running"|"always"|nil handing out the open loot as master looter (Desk.autoState)
 ---@field session RaidNightSession?
 ---@field recording boolean?
 ---@field drops RaidNightDrop[]

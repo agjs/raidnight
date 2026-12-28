@@ -108,6 +108,22 @@ local function handedOut(rows, session)
   end
 end
 
+-- The master looter's one action for the open loot, or the note that says it is being handed out.
+---@param rows RaidNightRow[]
+---@param state "offer"|"running"|"always"|nil
+local function handOut(rows, state)
+  if state == "offer" then
+    add(rows, { kind = "action", text = "Hand out this loot", action = { type = "handOut" } })
+  elseif state == "running" then
+    add(rows, { kind = "note", text = "Handing out this loot. Close the loot to stop." })
+  elseif state == "always" then
+    add(rows, { kind = "note", text = "Automatic hand-out is always on. /rn auto stops it." })
+  end
+  if state then
+    add(rows, { kind = "gap" })
+  end
+end
+
 ---@param ctx RaidNightViewContext
 ---@return RaidNightRow[]
 function Views.loot(ctx)
@@ -116,9 +132,7 @@ function Views.loot(ctx)
     add(rows, { kind = "heading", text = "Nothing has dropped yet" })
     add(rows, { kind = "note", text = "Open a boss's loot and its items show here, with who reserved them." })
   end
-  if ctx.canGive and ctx.autoLoot and #ctx.drops > 0 then
-    add(rows, { kind = "note", text = "Rolls start and items go out by themselves. /rn auto stops that." })
-  end
+  handOut(rows, ctx.handOut)
   for i = 1, #ctx.drops do
     if i > 1 then
       add(rows, { kind = "gap" })

@@ -43,12 +43,24 @@ describe("Views.loot", function()
     expect(actions(rows)).toEqual({ "roll", "give" })
   end)
 
-  it("tells the master looter when the loot goes out by itself", function()
-    local function text(autoLoot)
-      return Views.text(Views.loot(views.context(ns, { drops = { shard }, canGive = true, autoLoot = autoLoot })))
+  it("offers the master looter one click for the open loot, and says which way the hand-out is going", function()
+    local function rows(handOut)
+      return Views.loot(views.context(ns, { drops = { shard }, canGive = true, handOut = handOut }))
     end
-    expect(text(true)).toContain("/rn auto stops that")
-    expect(text(false):find("/rn auto", 1, true)).toBeNil()
+    expect(rows("offer")[1]).toEqual({ kind = "action", text = "Hand out this loot", action = { type = "handOut" } })
+    expect(rows("running")[1]).toEqual({ kind = "note", text = "Handing out this loot. Close the loot to stop." })
+    expect(rows("always")[1]).toEqual({ kind = "note", text = "Automatic hand-out is always on. /rn auto stops it." })
+    expect(actions(rows("running"))).toEqual({ "roll" })
+    local text = Views.text(rows(nil))
+    expect(text:find("Hand out this loot", 1, true)).toBeNil()
+    expect(text:find("/rn auto", 1, true)).toBeNil()
+  end)
+
+  it("keeps each of the hand-out's lines short enough for one line of the window", function()
+    for _, state in ipairs({ "offer", "running", "always" }) do
+      local first = Views.loot(views.context(ns, { drops = { shard }, handOut = state }))[1]
+      expect(#first.text <= 52).toBe(true)
+    end
   end)
 
   it("never offers a roll for a held item", function()

@@ -38,6 +38,19 @@ describe("Store.load", function()
     expect(Store.setting("shareWithRaid")).toBe(true)
   end)
 
+  it("hands no loot out by itself until the player turns that on, also for data saved before the setting", function()
+    expect(Store.DEFAULTS.autoLoot).toBe(false)
+    RaidNightDB = { schema = 1, settings = { announce = false } }
+    Store.load(readPlan)
+    expect(Store.setting("autoLoot")).toBe(false)
+    RaidNightDB = { schema = 1, settings = { autoLoot = "yes" } }
+    Store.load(readPlan)
+    expect(Store.setting("autoLoot")).toBe(false)
+    RaidNightDB = { schema = 1, settings = { autoLoot = true } }
+    Store.load(readPlan)
+    expect(Store.setting("autoLoot")).toBe(true)
+  end)
+
   it("drops a saved plan that no longer reads", function()
     RaidNightDB = { schema = 1, plan = { kind = "nonsense" }, planFrom = "site" }
     Store.load(readPlan)

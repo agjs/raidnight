@@ -5,26 +5,30 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- Hand out this loot: when you are the master looter and pasted the raid's plan yourself, the Loot tab offers one
+  click for the loot that is open. Its items are rolled for one after the other and each goes to its winner. Only the
+  players who reserved an item count for it, and a held item goes to its player without a roll. It stops when the loot
+  is settled or the loot window closes.
+- `/rn auto` hands out every loot you open with no click at all, and turns that off again. It is off at first.
 
 ### Changed
 
 - A roll for a reserved item ends as soon as every player who reserved it has rolled, and a reroll as soon as every tied
   player has. Otherwise it still closes after 20 seconds.
-
-## [0.2.0] - 2026-12-28
-
-### Added
-
-- Loot goes out by itself when the raid's leader or an assistant is the master looter. Open a boss's loot and keep it
-  open: the items are rolled for one after the other, and each goes to its winner without a click. Only the players who
-  reserved an item count for it, and a held item goes to its player without a roll.
-- `/rn auto` turns the automatic rolls and hand-overs off and on. They are on after the update.
-
-### Changed
-
-- When the same item drops from another boss, it is always rolled for again.
-- An item is not given when its winner's name fits two players in the raid.
+- A plan you pasted yourself is never replaced by a plan another player's addon sends. Paste a newer one yourself.
+- Loot is handed out by itself only by a plan you pasted yourself. With a plan that was sent over the raid, you roll and
+  give by click as before.
+- When the same item drops from another boss, it is always rolled for again. A roll's result gives its item once by
+  itself, and only on the corpse it was rolled for. After a reload, the winner gets the item by your click.
+- A held item goes out by itself once for a corpse. A second copy waits for your click.
+- An item the game does not hand over in time is not tried again by itself. The addon says so once.
+- Always on, an item the plan says nothing about is rolled for by itself only on the loot of a boss of your plan.
+- When anyone may roll, only the raid's members count. A roll by a player standing nearby is ignored.
+- An item is not given when its winner is not one player of the raid, or the name fits two of them.
 
 ## [0.1.0] - 2026-12-26
 

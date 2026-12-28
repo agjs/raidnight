@@ -11,9 +11,24 @@ local Store = ns.module("Core.Store")
 describe("Store repairs", function()
   it("gives empty lists for what is not there", function()
     expect(Store.repairSessions("junk")).toEqual({})
-    expect(Store.repairDesk(nil)).toEqual({ drops = {}, results = {} })
-    expect(Store.repairDesk({ drops = {} })).toEqual({ drops = {}, results = {} })
+    expect(Store.repairDesk(nil)).toEqual({ drops = {}, results = {}, byHand = {} })
+    expect(Store.repairDesk({ drops = {} })).toEqual({ drops = {}, results = {}, byHand = {} })
     expect(Store.fresh().schema).toBe(Store.SCHEMA)
+  end)
+
+  it("keeps what the desk left to the leader, and drops anything else saved in its place", function()
+    local desk =
+      { drops = {}, results = {}, source = "corpse-1", byHand = { [17080] = true, [5] = "yes", name = true } }
+    expect(Store.repairDesk(desk)).toEqual({
+      drops = {},
+      results = {},
+      source = "corpse-1",
+      byHand = { [17080] = true },
+    })
+    -- saved by a version that did not know of it
+    local old = Store.repairDesk({ drops = {}, results = {}, source = 7 })
+    expect(old).toEqual({ drops = {}, results = {}, byHand = {} })
+    expect(Store.repairDesk({ drops = {}, results = {}, byHand = "junk" }).byHand).toEqual({})
   end)
 
   it("drops a session of another version, and a pull whose duration is not a number", function()

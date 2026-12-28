@@ -5,6 +5,7 @@ local _, ns = ...
 ---@field MIN_QUALITY integer
 ---@field STEP_SECONDS integer
 ---@field GIVE_SECONDS integer
+---@field BOSS_LOOT_SECONDS integer
 local Desk = ns.module("Features.LootDesk")
 
 Desk.MAX_REROLLS = 2
@@ -15,3 +16,7 @@ Desk.STEP_SECONDS = 2
 
 -- An item handed over has this long to leave the loot window. After that the game has refused it.
 Desk.GIVE_SECONDS = 6
+
+-- Loot opened this long after a boss of the plan died is that boss's. Only there does a roll for an item the plan
+-- says nothing about start by itself; a chest or a trash mob waits for the click.
+Desk.BOSS_LOOT_SECONDS = 5 * 60

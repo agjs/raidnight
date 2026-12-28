@@ -4,7 +4,7 @@
 -- Rules that keep this safe:
 --   * a plan is accepted only from the group's leader or an assistant;
 --   * what arrives is checked exactly like pasted text (checksum, then every field);
---   * a plan you pasted yourself is replaced only by a newer one;
+--   * a plan you pasted yourself is never replaced by one that was sent: you paste a newer one yourself;
 --   * only a plan that came from the site is sent on, never one that was received.
 --
 -- Rules that keep it working in a full raid:

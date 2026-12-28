@@ -20,7 +20,7 @@ How to install the Raid Night addon, and every `/rn` command.
 | `/rn share`   | send the plan to the raid's addons (leader or assistant)             |
 | `/rn sort`    | put the raid into the planned groups for the next boss               |
 | `/rn finish`  | finish tonight's record, so the next pull starts a new one           |
-| `/rn auto`    | stop or start the automatic rolls and hand-overs (master looter)     |
+| `/rn auto`    | hand out every loot by itself, or only by your click again           |
 | `/rn quiet`   | stop or start saying rolls and winners in raid chat                  |
 | `/rn check`   | list what this game client lets the addon do                         |
 | `/rn clear`   | forget the loaded plan                                               |

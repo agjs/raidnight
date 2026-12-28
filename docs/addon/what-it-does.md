@@ -4,7 +4,7 @@ What the addon does before, during and after a raid, and what it leaves alone.
 
 **Before the raid.** On the raid's page a leader or helper presses **Addon**, then **Copy the plan for the addon**.
 In game, `/rn plan`, paste, **Read the plan**. The leader's addon sends the plan to every raid member who has the
-addon, so nobody else pastes anything.
+addon, so nobody else pastes anything. A master looter who wants the addon to hand loot out pastes the plan too.
 
 **During the raid.**
 
@@ -18,11 +18,23 @@ addon, so nobody else pastes anything.
   count (anyone, when nobody reserved it), a player's first roll counts, ties are rolled again. A roll closes
   after 20 seconds, or as soon as every player who reserved the item (or tied) has rolled. A master looter hands the item
   over with one click; otherwise the leader trades it.
-- When the leader or an assistant is the **master looter**, opening a boss's loot is enough. The items are rolled for one
-  after the other, and each goes to its winner by itself; a held item goes to its player without a roll. Keep the loot
-  open: when it is closed, the addon goes on once it is opened again. It leaves to the leader what it cannot settle: items
-  for sale, items nobody rolled for, ties after two more rolls, and winners the game cannot give the item to. It starts no
-  roll without a plan, or while `/rn quiet` keeps rolls out of raid chat. `/rn auto` turns all of this off and on.
+- When the leader or an assistant is the **master looter**, the Loot tab offers **Hand out this loot** for the loot
+  that is open. One click, and its items are rolled for one after the other and each goes to its winner; a held item
+  goes to its player without a roll. It stops when the loot is settled or the loot window closes, and the next boss
+  waits for its own click. `/rn auto` makes it always on, so every loot you open is handed out with no click at all,
+  and turns that off again. It is off at first.
+- The addon hands an item out by itself only when your own choices led there, because a hand-over cannot be undone:
+  - It follows only a plan **you pasted yourself**. With a plan that was sent over the raid, loot is rolled for and
+    handed out by your clicks as before. A plan you pasted is never replaced by one that is sent; paste a newer one.
+  - A roll's result gives its item once, and only on the corpse it was rolled for. A result from before a reload, or
+    one that cannot be shown to be of this corpse, waits for **Give it to ...**.
+  - A held item goes out once for a corpse. A second copy waits for your click.
+  - An item the game does not hand over within a few seconds is not tried again. The addon says so once, and you give
+    it by click.
+  - Always on, an item the plan says nothing about is rolled for only on the loot of a boss of your plan that just
+    died. On a chest or a trash mob it waits for your click. Reserved and held items are handled wherever they drop.
+  - What it cannot settle stays with you: items for sale, items nobody rolled for, ties after two more rolls, and
+    winners who are not one player of the raid. It starts no roll while `/rn quiet` keeps rolls out of raid chat.
 - Everything is recorded without anyone doing anything: who was in the group and when, each boss fight, who was dead at
   the end, ready checks (flask and food), the game's own damage and healing totals, and who got which item.
 
@@ -34,6 +46,7 @@ what the report would change, and saves it when you agree: attendance for the pl
 - It does not talk to the internet. Addons cannot; text you copy is the only thing that moves.
 - It does not read fights live. This client hides combat values from addons during a boss fight, so the addon reads the
   game's own meter a few seconds after the fight ends.
-- It does not choose who gets loot. The plan and the highest roll do; the addon only follows them.
+- It does not choose who gets loot. The plan you pasted and the highest roll do. The addon follows them when you click
+  **Hand out this loot**, or for every loot once you turned that on with `/rn auto`.
 - Flask and food are recognised by their English buff names. In another language the report says nothing about
   preparation.

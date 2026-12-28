@@ -19,8 +19,10 @@ The addon is useful only together with a raid planned on the site.
   reserved each. Start a roll and only the players who reserved the item count; when nobody reserved it, anyone may
   roll. A player's first roll counts, the roll closes after 20 seconds or once every player who reserved the
   item has rolled, and ties are rolled again, up to twice. A master looter hands the item to the winner with one click.
-- **Loot without clicks.** When you are the master looter, open the boss's loot and keep it open. The items are rolled for
-  one after the other, and each goes to its winner by itself. `/rn auto` turns this off and on.
+- **A boss's loot in one click.** As master looter with the plan you pasted, open the boss's loot and click
+  **Hand out this loot**. The items are rolled for one after the other, and each goes to its winner; a held item goes
+  to its player without a roll. Keep the loot open: it stops when the loot window closes. `/rn auto` hands out every
+  loot you open with no click at all, and turns that off again. It is off at first.
 - **The night's record.** Who was in the group and when, every boss fight, who was dead at the end, ready checks with
   flask and food, the game's own damage and healing totals, and who got which item are recorded without anyone doing
   anything.
@@ -50,7 +52,7 @@ Addons cannot reach the internet, so the plan travels as text that you copy and 
 - `/rn share` sends the plan to the raid's addons (leader or assistant).
 - `/rn sort` puts the raid into the planned groups for the next boss (leader or assistant).
 - `/rn finish` finishes tonight's record, so the next pull starts a new one.
-- `/rn auto` stops or starts the automatic rolls and hand-overs (master looter).
+- `/rn auto` hands out every loot by itself, or only by your click again (master looter).
 - `/rn quiet` stops or starts saying rolls and winners in raid chat.
 - `/rn check` lists what this game client lets the addon do.
 - `/rn clear` forgets the loaded plan.
@@ -66,9 +68,12 @@ suggest an idea or host the whole thing for your own community.
 ## What it never does
 
 - **It does not play for you.** It casts nothing, targets nothing and makes no decision in a fight. Inviting and
-  sorting the groups happen when the leader clicks, and only then. Rolls start and items go out by themselves only for a
-  master looter who has a boss's loot open, and `/rn auto` turns that off.
-- **It does not choose who gets loot.** The plan's reserves and the highest roll do. The addon only follows them.
+  sorting the groups happen when the leader clicks, and only then. A boss's loot is rolled for and handed out when the
+  master looter clicks **Hand out this loot**, or for every loot once they turned that on with `/rn auto`.
+- **It does not choose who gets loot.** The plan you pasted and the highest roll do. The addon follows them, and only
+  a plan you pasted yourself: a plan another player's addon sent shows the reserves, but hands nothing out without your
+  click. A result it cannot tie to the corpse in front of you, and an item the game did not hand over in time, wait
+  for your click too.
 - **It does not talk to the internet.** The only things that leave your game are the text you copy yourself and the
   plan the leader's addon sends to the other raid members' addons inside the game.
 - **It does not read fights live.** It reads the game's own meter a few seconds after a boss fight ends.
@@ -113,6 +118,12 @@ Flask and food are recognised by their English buff names. In another game langu
 
 **Can I stop the addon from writing in raid chat?**
 Yes: `/rn quiet`. Rolls are still counted and shown in the leader's window, but none starts by itself.
+
+**The addon did not hand an item out. Why?**
+It hands an item out by itself only when nothing is in doubt, because the game cannot take a hand-over back. Give the
+item with **Give it to ...** on the Loot tab. The addon's chat line says what stopped it: a plan you did not paste
+yourself, a roll from before a reload or from another corpse, a second copy of a held item, or an item the game did not
+hand over in time.
 
 **Something does not work on my client.**
 Type `/rn check`. It lists what the game client lets the addon do. Include that list when you report a problem.

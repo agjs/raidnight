@@ -38,12 +38,19 @@ local function installMaster()
   _G.IsMasterLooter = function()
     return state.masterLooter
   end
-  _G.GetMasterLootCandidate = function(_, candidate)
+  -- `state.candidates` is the names the game offers when they are not simply the raid's members
+  local function candidateName(candidate)
+    if state.candidates then
+      return state.candidates[candidate]
+    end
     local member = state.members[candidate]
     return member and member.name or nil
   end
+  _G.GetMasterLootCandidate = function(_, candidate)
+    return candidateName(candidate)
+  end
   _G.GiveMasterLoot = function(slot, candidate)
-    table.insert(registry.given, { link = state.loot[slot], to = state.members[candidate].name })
+    table.insert(registry.given, { link = state.loot[slot], to = candidateName(candidate) })
   end
 end
 

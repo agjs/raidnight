@@ -53,8 +53,8 @@ local COMMANDS = {
     local on = not Store.setting("autoLoot")
     ns.module("Features.LootDesk").setAuto(on)
     Text.say(
-      on and "As master looter, rolls start and items go to their winners by themselves again."
-        or "Rolls and hand-overs wait for your click on the Loot tab."
+      on and "Automatic hand-out is on: every loot you open as master looter is handed out by itself."
+        or "Automatic hand-out is off: loot waits for your click on Hand out this loot."
     )
   end,
   quiet = function()

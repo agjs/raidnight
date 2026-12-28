@@ -1,8 +1,8 @@
 -- Desk: the raid leader's loot desk. Shows what dropped with who reserved it, runs one roll at a time, and hands
 -- the item out. The rules of a roll are in Features/Loot; these files connect them to the game.
 -- This file holds what the desk knows and reads the loot window; LootDesk.roll.service.lua runs the rolls and
--- LootDesk.give.service.lua hands items out,
--- and LootDesk.auto.service.lua does both by itself for the master looter.
+-- LootDesk.give.service.lua hands items out, LootDesk.corpse.service.lua knows which loot is open,
+-- and LootDesk.auto.service.lua rolls and hands out by itself for the master looter.
 ---@class RaidNightDeskInfo
 ---@field reserved string[] full names
 ---@field heldFor string?
@@ -25,6 +25,8 @@ local Drops = ns.module("Features.LootDesk.drops")
 local Rolls = ns.module("Features.LootDesk.roll")
 ---@type FeaturesLootDeskAuto
 local Auto = ns.module("Features.LootDesk.auto")
+---@type FeaturesLootDeskCorpse
+local Corpse = ns.module("Features.LootDesk.corpse")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
 ---@type CoreEvents
@@ -43,6 +45,9 @@ local Current = ns.module("Features.PlanInUse")
 Desk.drops = {} -- what the last loot window held: { { id, link, name }, ... }
 Desk.roll = nil -- the roll going on now
 Desk.results = {} -- finished rolls by item id: { winners, high, rolls, how, t }
+
+---@type table<integer, true> items left to the leader while the game did not say which corpse the loot is from
+local leftUnknown = {}
 
 ---@param itemId integer
 ---@return RaidNightPlanItem
@@ -106,15 +111,38 @@ function Desk.inWindow()
   return Drops.pick(Api.lootSlots(), planInfo, qualityOf, Desk.MIN_QUALITY)
 end
 
--- A roll is for one copy on one corpse: when the same item drops from another corpse, it is rolled for again.
+-- Leaves an item to the leader: the desk neither gives it nor rolls for it by itself again on this corpse. It is
+-- saved with the corpse's id, so a reload does not undo it. When the game hides the id, nothing can show that later
+-- loot is another corpse's, and the item stays the leader's until the game is reloaded.
+-- `at` is the loot the item is on, when that is not the loot open now.
+---@param itemId integer
+---@param at RaidNightLootStamp?
+function Desk.leave(itemId, at)
+  local source = (at or Corpse.stamp()).source
+  if source and source == Store.db.desk.source then
+    Store.db.desk.byHand[itemId] = true
+  else
+    leftUnknown[itemId] = true
+  end
+end
+
+---@param itemId integer
+---@return boolean
+function Desk.isLeft(itemId)
+  return Store.db.desk.byHand[itemId] == true or leftUnknown[itemId] == true
+end
+
+-- A roll is for one copy on one corpse: when the same item drops from another corpse, it is rolled for again, and
+-- what was left to the leader on the corpse before is not left to them on this one.
 ---@param source string?
 local function forgetOtherCorpse(source)
   local saved = Store.db.desk
   if source and saved.source and source ~= saved.source then
     Drops.forgetEarlier(Desk.results, {}, Desk.roll and Desk.roll.i)
     Desk.forgetGiven()
+    saved.byHand, leftUnknown = {}, {}
   end
-  saved.source = source
+  saved.source = source or saved.source
 end
 
 local function onLootOpened()
@@ -134,6 +162,7 @@ function Desk.init()
   Desk.drops = Store.db.desk.drops
   -- The saved results are the ones this desk wrote (LootDesk.roll.service.lua), `how` included, so the shapes agree.
   Desk.results = Store.db.desk.results --[[@as table<integer, RaidNightDeskResult>]]
+  Corpse.init()
   Events.on("LOOT_OPENED", onLootOpened)
   Rolls.init()
   Auto.init()

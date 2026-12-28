@@ -83,6 +83,7 @@ Features\Loot\Loot.announce.utils.lua
 Features\LootDesk\LootDesk.constants.lua
 Features\LootDesk\LootDesk.drops.utils.lua
 Features\LootDesk\LootDesk.rules.utils.lua
+Features\LootDesk\LootDesk.corpse.service.lua
 Features\LootDesk\LootDesk.service.lua
 Features\LootDesk\LootDesk.roll.service.lua
 Features\LootDesk\LootDesk.give.service.lua

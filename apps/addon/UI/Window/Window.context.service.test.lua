@@ -11,6 +11,13 @@ describe("Window.context", function()
     expect(ctx.inRaid).toBe(true)
     expect(ctx.recording).toBe(false)
     expect(#ctx.members).toBe(4)
+    expect(ctx.handOut).toBeNil()
+    noErrors()
+  end)
+
+  it("says when the open loot can be handed out with one click", function()
+    local _, ns = require("handout").start({ scenarios.shard })
+    expect(ns.module("UI.Window.Context").read().handOut).toBe("offer")
     noErrors()
   end)
 

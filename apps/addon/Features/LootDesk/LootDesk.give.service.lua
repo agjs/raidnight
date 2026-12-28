@@ -4,16 +4,22 @@
 ---@field receiver string
 ---@field left integer copies that stay in the window once it has gone
 ---@field t number
+---@field at RaidNightLootStamp the loot it was given from
+---@field slot integer the loot slot it was given from
+---@field result RaidNightDeskResult? the roll that gave it
+---@field gone boolean? the game said its slot was emptied
 
 local _, ns = ...
 ---@class FeaturesLootDesk
 local Desk = ns.module("Features.LootDesk")
 ---@type FeaturesLootDeskRules
 local Rules = ns.module("Features.LootDesk.rules")
+---@type FeaturesLootDeskCorpse
+local Corpse = ns.module("Features.LootDesk.corpse")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
----@type CoreText
-local Text = ns.module("Core.Text")
+---@type CoreScheduler
+local Scheduler = ns.module("Core.Scheduler")
 ---@type FeaturesLoot
 local Loot = ns.module("Features.Loot")
 
@@ -50,9 +56,46 @@ local function isOnItsWay(itemId)
   return given ~= nil and given.item == itemId and Api.now() - given.t < Desk.GIVE_SECONDS
 end
 
+-- The hand-over went through: the roll that gave the item is used up. Never a later roll for another copy.
+---@param last RaidNightGiven
+local function useUp(last)
+  if last.result and Desk.results[last.item] == last.result then
+    Desk.consume(last.item)
+  end
+end
+
+-- The game says a loot slot was emptied. When it is the one given from, the hand-over went through.
+---@param slot integer?
+function Desk.slotCleared(slot)
+  if given and given.slot == slot and Corpse.isSame(given.at) then
+    given.gone = true
+  end
+end
+
+-- The loot window closed, so nothing more can be seen of the item given last. One that was seen to leave is done; its
+-- roll is used up a moment later, so that the game's loot message still finds how the item was won. One that was not
+-- is in doubt: returns its item id and the loot it was given from, for the desk to leave it to the leader.
+---@return integer? itemId
+---@return RaidNightLootStamp? at
+function Desk.closeGiven()
+  local last = given
+  given = nil
+  if not last then
+    return nil
+  end
+  if not last.gone then
+    return last.item, last.at
+  end
+  Scheduler.after(Desk.STEP_SECONDS, function()
+    useUp(last)
+  end)
+  return nil
+end
+
 -- What became of the item given last, by the open loot window: "waiting" while it is still there, "refused" when it
--- never left, nil when it is gone or nothing was given. A roll whose item is gone is used up.
----@return "waiting"|"refused"|nil state
+-- did not leave in time, "unknown" when the open loot cannot be shown to be the one it was given from, nil when it
+-- is gone or nothing was given. A roll whose item is gone is used up.
+---@return "waiting"|"refused"|"unknown"|nil state
 ---@return integer? itemId
 ---@return string? receiver
 function Desk.checkGiven()
@@ -60,23 +103,28 @@ function Desk.checkGiven()
   if not last then
     return nil
   end
+  if not last.gone and not Corpse.isSame(last.at) then
+    given = nil
+    return "unknown", last.item, last.receiver
+  end
   local _, copies = slotOf(last.item)
-  if copies > last.left and isOnItsWay(last.item) then
+  local isThere = not last.gone and copies > last.left
+  if isThere and isOnItsWay(last.item) then
     return "waiting", last.item, last.receiver
   end
   given = nil
-  if copies > last.left then
+  if isThere then
     return "refused", last.item, last.receiver
   end
-  Desk.consume(last.item)
+  useUp(last)
   return nil
 end
 
--- A player who won a roll and was not handed the item yet, or nil.
+-- A player who won a roll of this session and was not handed the item yet, or nil.
 ---@return string?
 function Desk.waitingWinner()
   for itemId, result in pairs(Desk.results) do
-    if #result.winners == 1 and not (given and given.item == itemId) then
+    if #result.winners == 1 and Desk.rolledOn(result) and not (given and given.item == itemId) then
       return result.winners[1]
     end
   end
@@ -106,12 +154,20 @@ function Desk.give(itemId)
   if not slot then
     return false, "That item is no longer in the loot window."
   end
-  local asked = Api.giveLoot(slot, function(candidate)
-    return Text.sameName(candidate, receiver)
-  end)
-  if asked then
-    given = { item = itemId, receiver = receiver, left = copies - 1, t = Api.now() }
+  -- the receiver must be one member of the raid, and the candidate the game offers must be that same member
+  local isReceiver = Rules.candidateTest(Api.members(), receiver)
+  if not isReceiver then
+    return false, receiver .. " is not one player of this raid. Hand the item out in the game's own loot window."
+  end
+  -- written down before the game is asked: its answer may come at once
+  local asked =
+    { item = itemId, receiver = receiver, left = copies - 1, t = Api.now(), at = Corpse.stamp(), slot = slot }
+  asked.result = Desk.resultFor(itemId)
+  local before = given
+  given = asked
+  if Api.giveLoot(slot, isReceiver) then
     return true
   end
+  given = before
   return false, receiver .. " cannot be given that item right now. They may be too far away."
 end

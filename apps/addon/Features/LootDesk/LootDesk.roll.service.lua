@@ -8,6 +8,8 @@ local Rolls = ns.module("Features.LootDesk.roll")
 local Drops = ns.module("Features.LootDesk.drops")
 ---@type FeaturesLootDeskRules
 local Rules = ns.module("Features.LootDesk.rules")
+---@type FeaturesLootDeskCorpse
+local Corpse = ns.module("Features.LootDesk.corpse")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
 ---@type CoreEvents
@@ -23,6 +25,12 @@ local Loot = ns.module("Features.Loot")
 local patterns
 ---@type integer
 local rollToken = 0
+---@type table<integer, RaidNightLootStamp> the loot each item's roll was started on
+local startedOn = {}
+-- The loot each finished roll was made on. Kept in memory only, by the result itself: a result read back from the
+-- saved data has none, and so is never handed out without the leader's click.
+---@type table<RaidNightRollResult, RaidNightLootStamp>
+local rolledOn = setmetatable({}, { __mode = "k" })
 
 ---@param text string
 local function announce(text)
@@ -62,10 +70,18 @@ function finish()
     begin(Loot.rerollTie(roll, Api.now()), roll.link, roll.rerolls + 1)
     return
   end
-  Desk.results[roll.i] =
-    { winners = result.winners, high = result.high, rolls = roll.rolls, how = Loot.how(roll), t = Api.now() }
+  local kept = { winners = result.winners, high = result.high, rolls = roll.rolls, how = Loot.how(roll), t = Api.now() }
+  Desk.results[roll.i] = kept
+  rolledOn[kept] = startedOn[roll.i]
   Desk.roll = nil
   Events.emit("loot")
+end
+
+-- The loot a finished roll was started on, or nil when this session did not see it start.
+---@param result RaidNightRollResult
+---@return RaidNightLootStamp?
+function Desk.rolledOn(result)
+  return rolledOn[result]
 end
 
 -- Starts a roll for a dropped item. Returns true, or false and a sentence to show.
@@ -88,6 +104,7 @@ function Desk.start(itemId)
     return false, why
   end
   announce(Loot.announceStart(drop.link, info.reserved))
+  startedOn[itemId] = Corpse.stamp()
   begin(Loot.newRoll(itemId, drop.name, info.reserved, Api.now()), drop.link, 0)
   return true
 end
@@ -100,6 +117,18 @@ function Desk.finishNow()
   end
 end
 
+-- The name a roll is counted under, or nil when it does not count. When anyone may roll, anyone means the group:
+-- a player standing nearby is not in it, and neither is a name that fits two of its members.
+---@param roll RaidNightRoll
+---@param name string
+---@return string?
+local function rollerName(roll, name)
+  if roll.allowed then
+    return name
+  end
+  return Rules.memberNamed(Api.members(), name)
+end
+
 ---@param _ string
 ---@param text string?
 local function onSystemMessage(_, text)
@@ -108,7 +137,11 @@ local function onSystemMessage(_, text)
     return
   end
   local parsed = Loot.parseRoll(patterns, text)
-  if parsed and Loot.addRoll(roll, parsed.name, parsed.roll, parsed.low, parsed.high) then
+  local name = parsed and rollerName(roll, parsed.name)
+  if not parsed or not name then
+    return
+  end
+  if Loot.addRoll(roll, name, parsed.roll, parsed.low, parsed.high) then
     if Loot.isComplete(roll) then
       Desk.finishNow()
     else

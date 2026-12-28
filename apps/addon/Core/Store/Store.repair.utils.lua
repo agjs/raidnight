@@ -12,7 +12,7 @@ function Store.fresh()
     plan = nil,
     planFrom = nil,
     sessions = {},
-    desk = { drops = {}, results = {} },
+    desk = { drops = {}, results = {}, byHand = {} },
   }
 end
 
@@ -107,6 +107,21 @@ function Store.repairSessions(saved)
   return sessions
 end
 
+-- The items the desk left to the leader: a set of item ids. Anything else in it is dropped.
+---@param byHand any
+---@return table<integer, true>
+function Store.repairByHand(byHand)
+  local out = {}
+  if type(byHand) == "table" then
+    for itemId, left in pairs(byHand) do
+      if type(itemId) == "number" and left == true then
+        out[itemId] = true
+      end
+    end
+  end
+  return out
+end
+
 -- The loot desk's drops and finished rolls, so a reload in the middle of handing out loot loses nothing.
 ---@param desk any
 ---@return RaidNightSavedDesk
@@ -114,6 +129,10 @@ function Store.repairDesk(desk)
   if not fits(desk, Store.SHAPES.desk) then
     desk = { drops = {}, results = {} }
   end
+  if type(desk.source) ~= "string" then
+    desk.source = nil
+  end
+  desk.byHand = Store.repairByHand(desk.byHand)
   desk.drops = keepShaped(desk.drops, Store.SHAPES.drop)
   for itemId, result in pairs(desk.results) do
     if type(itemId) ~= "number" or not fits(result, Store.SHAPES.result) then
