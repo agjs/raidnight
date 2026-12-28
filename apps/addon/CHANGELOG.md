@@ -7,6 +7,11 @@ release notes, so write it for players.
 
 ## [Unreleased]
 
+### Changed
+
+- A roll for a reserved item ends as soon as every player who reserved it has rolled, and a reroll as soon as every tied
+  player has. Otherwise it still closes after 20 seconds.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

@@ -15,8 +15,9 @@ addon, so nobody else pastes anything.
   place. Players the plan does not seat are moved only when they are in the way.
 - Item tooltips say who reserved an item and who it is held for.
 - The **Loot** tab shows what dropped with its reserves. A leader starts a roll: only the players who reserved the item
-  count (anyone, when nobody reserved it), a player's first roll counts, ties are rolled again. A master looter hands the
-  item over with one click; otherwise the leader trades it.
+  count (anyone, when nobody reserved it), a player's first roll counts, ties are rolled again. A roll closes
+  after 20 seconds, or as soon as every player who reserved the item (or tied) has rolled. A master looter hands the item
+  over with one click; otherwise the leader trades it.
 - When the leader or an assistant is the **master looter**, opening a boss's loot is enough. The items are rolled for one
   after the other, and each goes to its winner by itself; a held item goes to its player without a roll. Keep the loot
   open: when it is closed, the addon goes on once it is opened again. It leaves to the leader what it cannot settle: items

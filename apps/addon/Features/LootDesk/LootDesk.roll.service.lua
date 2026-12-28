@@ -92,7 +92,7 @@ function Desk.start(itemId)
   return true
 end
 
--- Ends the roll now instead of waiting for the timer.
+-- Ends the roll now instead of waiting for the timer: the leader clicked, or everyone who may roll has rolled.
 function Desk.finishNow()
   if Desk.roll then
     rollToken = rollToken + 1
@@ -109,7 +109,11 @@ local function onSystemMessage(_, text)
   end
   local parsed = Loot.parseRoll(patterns, text)
   if parsed and Loot.addRoll(roll, parsed.name, parsed.roll, parsed.low, parsed.high) then
-    Events.emit("loot")
+    if Loot.isComplete(roll) then
+      Desk.finishNow()
+    else
+      Events.emit("loot")
+    end
   end
 end
 

@@ -17,8 +17,8 @@ The addon is useful only together with a raid planned on the site.
   combat, for the leader or an assistant, and moves a few players at a time until everyone is in place.
 - **Reserve rolls.** Open a boss's loot and the Loot tab lists its epic items, and any item in the plan, with who
   reserved each. Start a roll and only the players who reserved the item count; when nobody reserved it, anyone may
-  roll. A player's first roll counts, the roll closes after 20 seconds, and ties are rolled again, up to twice. A
-  master looter hands the item to the winner with one click.
+  roll. A player's first roll counts, the roll closes after 20 seconds or once every player who reserved the
+  item has rolled, and ties are rolled again, up to twice. A master looter hands the item to the winner with one click.
 - **Loot without clicks.** When you are the master looter, open the boss's loot and keep it open. The items are rolled for
   one after the other, and each goes to its winner by itself. `/rn auto` turns this off and on.
 - **The night's record.** Who was in the group and when, every boss fight, who was dead at the end, ready checks with

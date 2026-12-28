@@ -93,6 +93,14 @@ function Loot.addRoll(roll, name, value, low, high)
   return true
 end
 
+-- Whether everyone who may roll has rolled, so that there is nothing left to wait for. Never true when anyone in the
+-- raid may roll.
+---@param roll RaidNightRoll
+---@return boolean
+function Loot.isComplete(roll)
+  return roll.allowed ~= nil and #roll.rolls >= #roll.allowed
+end
+
 -- Closes the roll and returns { winners = { names with the highest roll }, high = that roll }.
 -- More than one winner is a tie; nobody rolling gives no winners.
 ---@param roll RaidNightRoll

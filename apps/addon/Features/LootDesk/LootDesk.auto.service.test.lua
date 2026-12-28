@@ -41,8 +41,8 @@ describe("the loot desk as master looter", function()
     expect(Desk.roll.i).toBe(17064)
     roll("Brakk Stonehollow", 100) -- did not reserve it
     roll("Vexa Nightbloom", 71)
-    roll("Quill Greymantle", 40)
-    mock.advance(22)
+    roll("Quill Greymantle", 40) -- the last reserver: the roll ends here
+    mock.advance(2)
     expect(mock.registry.given).toEqual({ { link = shard, to = "Vexa Nightbloom" } })
     expect(Desk.roll).toBeNil() -- the next roll waits until the item has left
     arrive(1, "Vexa Nightbloom")
