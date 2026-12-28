@@ -51,3 +51,22 @@ describe("the desk's drops", function()
     expect(results).toEqual({ [1] = "a", [3] = "c" })
   end)
 end)
+
+describe("Drops.waiting", function()
+  local drops = {
+    { id = 1, link = "one", name = "One" },
+    { id = 2, link = "two", name = "Two" },
+    { id = 1, link = "one", name = "One" },
+  }
+
+  it("takes one copy off the list for each award made since the drops were seen", function()
+    local awards = { { i = 1, t = 90 }, { i = 1, t = 120 }, { i = 3, t = 130 } }
+    expect(Drops.waiting(drops, awards, 100)).toEqual({ drops[2], drops[3] })
+    expect(Drops.waiting(drops, { { i = 1, t = 100 }, { i = 1, t = 101 }, { i = 2, t = 102 } }, 100)).toEqual({})
+  end)
+
+  it("lets everything wait when nothing was handed out, or when the drops are from before a reload", function()
+    expect(Drops.waiting(drops, {}, 100)).toEqual(drops)
+    expect(Drops.waiting(drops, { { i = 1, t = 120 } }, nil)).toBe(drops)
+  end)
+end)

@@ -1,71 +1,94 @@
--- The Test tab, shown only in test mode: where the pretend raid stands, and the buttons that play the night
--- forward. Everything else is tried on the other tabs, as on a raid night.
+-- The Test tab, shown while a player explores test mode freely: every step of a raid night as a button that says
+-- what it simulates, and what the addon kept from the game. Everything else is tried on the other tabs.
 local _, ns = ...
 ---@class UIViews
 local Views = ns.module("UI.Views")
----@type UIViewsRows
-local Rows = ns.module("UI.Views.Rows")
+---@type UIViewsParts
+local Parts = ns.module("UI.Views.Parts")
+---@type CoreText
+local Text = ns.module("Core.Text")
 
-local add = Rows.add
+local add = Parts.add
 
--- The buttons, in the order of a raid night.
----@type { text: string, step: RaidNightTestStep }[]
-local STEPS = {
-  { text = "The missing players join", step = "join" },
-  { text = "A ready check finishes", step = "check" },
-  { text = "The raid wipes on the next boss", step = "wipe" },
-  { text = "The next boss dies", step = "kill" },
-  { text = "The boss's loot drops", step = "drop" },
-  { text = "Players roll", step = "rolls" },
-  { text = "The next hand-over fails (bags full)", step = "full" },
-  { text = "The same loot drops from another corpse", step = "again" },
+---@class RaidNightTestOption
+---@field step RaidNightTestStep
+---@field button string
+---@field text string what the step simulates
+
+-- The steps, grouped by what they are about, in the order of a raid night.
+---@type { title: string, options: RaidNightTestOption[] }[]
+local GROUPS = {
+  {
+    title = "The raid",
+    options = {
+      { step = "join", button = "Players join", text = "The missing players join the raid." },
+      { step = "check", button = "Ready check", text = "A ready check finishes: flask and food are noted." },
+    },
+  },
+  {
+    title = "The next boss",
+    options = {
+      { step = "wipe", button = "Wipe", text = "The raid wipes on the next boss." },
+      { step = "kill", button = "Boss dies", text = "The next boss dies, and the plan moves on." },
+    },
+  },
+  {
+    title = "Loot",
+    options = {
+      { step = "drop", button = "Loot drops", text = "The dead boss's loot window opens." },
+      { step = "rolls", button = "Players roll", text = "The raid rolls for the item being rolled for." },
+      { step = "full", button = "Bags full", text = "The next hand-over fails, as with full bags." },
+      { step = "again", button = "Second corpse", text = "The same loot drops from another corpse." },
+    },
+  },
 }
 
----@param rows RaidNightRow[]
 ---@param test RaidNightTestStatus
-local function standing(rows, test)
-  add(rows, {
-    kind = "note",
-    text = test.sample and "A pretend raid from the sample plan." or "A pretend raid from your loaded plan.",
-  })
-  add(rows, { kind = "line", text = "Players in the raid", right = tostring(test.here) })
-  add(rows, { kind = "line", text = "Players still to join", right = tostring(test.waiting) })
-  add(rows, { kind = "line", text = "Items in the loot window", right = tostring(test.loot) })
-  if test.last then
-    add(rows, { kind = "note", text = test.last })
-  end
+---@return string[] one note for each group of steps
+local function notes(test)
+  return {
+    test.here .. " here, " .. test.waiting .. " to join",
+    "",
+    Text.plural(test.loot, "item") .. " in the loot window",
+  }
 end
 
 -- What the addon would have done to the game, counted instead.
----@param rows RaidNightRow[]
 ---@param held RaidNightHeldBack
-local function heldBack(rows, held)
-  add(rows, { kind = "gap" })
-  add(rows, { kind = "heading", text = "Kept from the game" })
-  add(rows, { kind = "line", text = "Raid chat lines", right = tostring(held.chat) })
-  add(rows, { kind = "line", text = "Messages to the raid's addons", right = tostring(held.addon) })
-  add(rows, { kind = "line", text = "Invites", right = tostring(held.invites) })
-  add(rows, { kind = "line", text = "Group moves", right = tostring(held.moves) })
-  add(rows, { kind = "line", text = "Items handed out", right = tostring(held.given) })
+---@return RaidNightBlock
+local function heldBack(held)
+  return {
+    kind = "stats",
+    items = {
+      { label = "Chat lines", value = tostring(held.chat) },
+      { label = "Addon messages", value = tostring(held.addon) },
+      { label = "Invites", value = tostring(held.invites) },
+      { label = "Group moves", value = tostring(held.moves) },
+      { label = "Handed out", value = tostring(held.given) },
+    },
+  }
 end
 
 ---@param ctx RaidNightViewContext
----@return RaidNightRow[]
+---@return RaidNightBlock[]
 function Views.test(ctx)
-  local rows = {}
+  local blocks = {}
   local test = ctx.test
   if not test then
-    return rows
+    return blocks
   end
-  standing(rows, test)
-  add(rows, { kind = "gap" })
-  for i = 1, #STEPS do
-    add(rows, { kind = "action", text = STEPS[i].text, action = { type = "test", step = STEPS[i].step } })
+  local groupNotes = notes(test)
+  for i = 1, #GROUPS do
+    local note = groupNotes[i] ~= "" and groupNotes[i] or nil
+    -- the first heading carries the one action that is about the whole test
+    local reset = i == 1 and { text = "Reset the test", action = { type = "test", step = "reset" } } or nil
+    add(blocks, { kind = "section", text = GROUPS[i].title, note = note, button = reset })
+    for _, option in ipairs(GROUPS[i].options) do
+      local button = { text = option.button, action = { type = "test", step = option.step } }
+      add(blocks, { kind = "option", text = option.text, button = button })
+    end
   end
-  add(rows, { kind = "note", text = "Sort, roll and hand out on the other tabs, as on a raid night." })
-  heldBack(rows, test.held)
-  add(rows, { kind = "gap" })
-  add(rows, { kind = "action", text = "Reset the test", action = { type = "test", step = "reset" } })
-  add(rows, { kind = "action", text = "Leave test mode", action = { type = "test", step = "leave" } })
-  return rows
+  add(blocks, { kind = "section", text = "Kept from the game" })
+  add(blocks, heldBack(test.held))
+  return blocks
 end

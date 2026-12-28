@@ -54,6 +54,34 @@ function Drops.find(drops, itemId)
   return nil
 end
 
+-- The drops that still wait for someone: each award made at or after `since` takes one copy of its item off the
+-- list. Without `since` (the drops are from before a reload) nothing can be told apart, and all of them wait.
+---@param drops RaidNightDrop[]
+---@param awards RaidNightAward[]
+---@param since number?
+---@return RaidNightDrop[]
+function Drops.waiting(drops, awards, since)
+  if not since then
+    return drops
+  end
+  local gone = {}
+  for i = 1, #awards do
+    if awards[i].t >= since then
+      gone[awards[i].i] = (gone[awards[i].i] or 0) + 1
+    end
+  end
+  local out = {}
+  for i = 1, #drops do
+    local id = drops[i].id
+    if (gone[id] or 0) > 0 then
+      gone[id] = gone[id] - 1
+    else
+      out[#out + 1] = drops[i]
+    end
+  end
+  return out
+end
+
 -- Forgets the finished rolls of items that are not among the new drops: they belong to an earlier boss.
 -- The item being rolled for right now keeps its result.
 ---@param results table<integer, RaidNightDeskResult>

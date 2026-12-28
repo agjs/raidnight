@@ -48,6 +48,8 @@ Desk.results = {} -- finished rolls by item id: { winners, high, rolls, how, t }
 
 ---@type table<integer, true> items left to the leader while the game did not say which corpse the loot is from
 local leftUnknown = {}
+---@type number? when the drops were read from a loot window; nil for drops that come from the saved data
+local droppedAt
 
 ---@param itemId integer
 ---@return RaidNightPlanItem
@@ -79,6 +81,14 @@ function Desk.info(itemId)
     heldFor = info.heldFor and Plan.fullName(info.heldFor) or nil,
     price = info.price,
   }
+end
+
+-- The drops nobody has got yet: what the last loot window held, less what was handed out or looted since. This
+-- is what the Loot tab lists; `Desk.drops` stays what the window held.
+---@return RaidNightDrop[]
+function Desk.waiting()
+  local session = Store.session()
+  return Drops.waiting(Desk.drops, session and session.loot or {}, droppedAt)
 end
 
 -- What a dropped item is called, for a sentence about it.
@@ -162,6 +172,7 @@ local function onLootOpened()
   forgetOtherCorpse(Api.lootSource())
   Desk.drops = drops
   Store.db.desk.drops = drops
+  droppedAt = Api.now()
   Drops.forgetEarlier(Desk.results, dropped, Desk.roll and Desk.roll.i)
   Events.emit("loot")
 end
@@ -172,7 +183,7 @@ function Desk.reload()
   Desk.drops = Store.db.desk.drops
   -- The saved results are the ones this desk wrote (LootDesk.roll.service.lua), `how` included, so the shapes agree.
   Desk.results = Store.db.desk.results --[[@as table<integer, RaidNightDeskResult>]]
-  leftUnknown = {}
+  leftUnknown, droppedAt = {}, nil
   Desk.forgetGiven()
   Corpse.reset()
   Rolls.cancel()

@@ -8,14 +8,20 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
 
 **During the raid.**
 
-- The **Raid** tab shows the next boss, who is missing, who sits it out, and who swaps before it. A leader can invite
-  the missing players and tell the raid about the swaps with one click.
+- The **Raid** tab shows the next boss and how many of its players are here. Only what is not as planned gets a line,
+  with names in their class colours: who is missing, who sits the boss out, who is in the group without a place in
+  the plan, and who swaps before the boss. A leader can invite the missing players and tell the raid about the swaps
+  with one click.
+- The planned groups are drawn as boxes, one per group. A player who sits in another group right now has that group's
+  number beside the name.
 - **Sort the groups** puts the raid into the in-game groups the site planned for the next boss: one click, out of
   combat, leader or assistant. It moves a few players, waits for the game to confirm, and goes on until everyone is in
   place. Players the plan does not seat are moved only when they are in the way.
 - Item tooltips say who reserved an item and who it is held for.
-- The **Loot** tab shows what dropped with its reserves. A leader starts a roll: only the players who reserved the item
-  count (anyone, when nobody reserved it), a player's first roll counts, ties are rolled again. A roll closes
+- The **Loot** tab shows each item that dropped as one row: its icon and name, with the game's own tooltip under the
+  mouse, who reserved it, how its roll stands, and its buttons. An item that was handed out leaves the list and
+  joins **Handed out tonight**. A leader starts a roll: only the players who reserved the item count (anyone, when
+  nobody reserved it), a player's first roll counts, ties are rolled again. A roll closes
   after 20 seconds, or as soon as every player who reserved the item (or tied) has rolled. A master looter hands the item
   over with one click; otherwise the leader trades it.
 - When the leader or an assistant is the **master looter**, the Loot tab offers **Hand out this loot** for the loot
@@ -27,7 +33,7 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
   - It follows only a plan **you pasted yourself**. With a plan that was sent over the raid, loot is rolled for and
     handed out by your clicks as before. A plan you pasted is never replaced by one that is sent; paste a newer one.
   - A roll's result gives its item once, and only on the corpse it was rolled for. A result from before a reload, or
-    one that cannot be shown to be of this corpse, waits for **Give it to ...**.
+    one that cannot be shown to be of this corpse, waits for **Give to ...**.
   - A held item goes out once for a corpse. A second copy waits for your click.
   - An item the game does not hand over within a few seconds is not tried again. The addon says so once, and you give
     it by click.
@@ -41,8 +47,8 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
 **After the raid.** `/rn report`, copy, and paste it into the same **Addon** drawer on the raid's page. The site shows
 what the report would change, and saves it when you agree: attendance for the players who were meant to play, and the loot.
 
-**Before your first raid.** `/rn test` starts test mode: a pretend raid to try all of the above on, alone. Nothing
-of it reaches the game or your saved data. See [Install and commands](install-and-commands.md#test-mode).
+**Before your first raid.** `/rn test` starts test mode: a tour of a raid night on a pretend raid, alone. It tells you
+in one sentence what you are looking at and what to press. Nothing of it reaches the game or your saved data. See [Install and commands](install-and-commands.md#test-mode).
 
 ## What it does not do
 

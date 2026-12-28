@@ -1,4 +1,4 @@
--- What a click does: the action of a row, and the two buttons under the text box.
+-- What a click does: the action of a button, and the two buttons under the text box.
 local _, ns = ...
 ---@class UIWindow
 local Window = ns.module("UI.Window")
@@ -31,10 +31,27 @@ local function result(ok, message)
   end
 end
 
+-- What the guide of test mode asks for.
+---@type table<RaidNightTourMove, fun()>
+local TOUR = {
+  start = function()
+    result(TestMode.enter())
+  end,
+  next = TestMode.tourNext,
+  explore = function()
+    TestMode.explore()
+    Window.show("test")
+  end,
+  restart = TestMode.restartTour,
+  leave = function()
+    TestMode.leave()
+  end,
+}
+
 ---@type table<RaidNightActionType, function>
 local HANDLERS = {
   import = function()
-    TextPanel.open("import", "", "Paste the text from the raid's page here (Ctrl+V).", "Read the plan")
+    TextPanel.open("import", "", "Press Ctrl+V to paste the plan from the raid's page.", "Read the plan")
   end,
   export = function()
     local text, err = Window.reportText()
@@ -97,15 +114,24 @@ local HANDLERS = {
   test = function(action)
     TestMode.run(action.step)
   end,
+  ---@param action RaidNightTourAction
+  tour = function(action)
+    local move = TOUR[action.move]
+    if move then
+      move()
+    end
+  end,
 }
 
--- Carries out a row's action and redraws. A row without one (`false`) does nothing.
+-- Carries out a button's action and redraws. A button without one (`false`) does nothing. The tour of test mode
+-- hears what was done, so a step that asked for it can end.
 ---@param action RaidNightAction|false|nil
 function Actions.run(action)
   local handler = action and HANDLERS[action.type]
-  if handler then
-    -- a handler means there is an action, and `type` picks the handler that takes its subclass
+  if handler and action then
+    -- `type` picks the handler that takes the action's subclass
     handler(action --[[@as any]])
+    TestMode.acted(action.type)
     Window.refresh()
   end
 end
@@ -124,12 +150,19 @@ function Actions.confirmText()
   if TextPanel.mode() == "import" then
     readPastedPlan()
   else
-    TextPanel.close()
+    Actions.closeText()
+    return
   end
   Window.refresh()
 end
 
-function Actions.cancelText()
-  TextPanel.close()
+-- Leaves the text box, however that came about: its buttons, Escape, or a click on a tab.
+function Actions.closeText()
+  if TextPanel.mode() then
+    TextPanel.close()
+    TestMode.acted("closeText")
+  end
   Window.refresh()
 end
+
+Actions.cancelText = Actions.closeText

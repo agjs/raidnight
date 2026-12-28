@@ -1,144 +1,197 @@
--- The Loot tab: each drop with who reserved it and how its roll stands, then what was handed out tonight.
+-- The Loot tab: each drop with who it is for and how its roll stands, then what was handed out tonight.
 local _, ns = ...
 ---@class UIViews
 local Views = ns.module("UI.Views")
----@type UIViewsRows
-local Rows = ns.module("UI.Views.Rows")
+---@type UIViewsParts
+local Parts = ns.module("UI.Views.Parts")
 ---@type CoreText
 local Text = ns.module("Core.Text")
 
-local add = Rows.add
+local add, say = Parts.add, Parts.say
 
----@param rolls RaidNightRollRow[]
----@return string
-local function rollLine(rolls)
-  local parts = {}
-  for i = 1, #rolls do
-    parts[i] = rolls[i][1] .. " " .. rolls[i][2]
-  end
-  return table.concat(parts, ", ")
+-- How many awards the quiet list shows: the newest ones.
+---@type integer
+local AWARDS_SHOWN = 6
+
+-- Players by their first names, in the colour of their class: an item's line has no room for more.
+---@param ctx RaidNightViewContext
+---@param names string[]
+---@return RaidNightPart[]
+local function firstNames(ctx, names)
+  return Parts.people(Parts.short(Parts.allNamed(ctx, names)))
 end
 
+-- Who the item is for, as the plan says.
+---@param ctx RaidNightViewContext
 ---@param info RaidNightDeskInfo
----@return string
-local function claimText(info)
+---@return RaidNightPart[]
+local function claim(ctx, info)
   if info.heldFor then
-    return "Held for " .. info.heldFor .. ". No roll."
+    return Parts.join({ say("Held for ", "muted") }, firstNames(ctx, { info.heldFor }))
   elseif info.price then
-    return "For sale at " .. info.price .. " gold. No roll."
+    return { say("For sale at " .. info.price .. " gold", "muted") }
   elseif #info.reserved > 0 then
-    return "Reserved by " .. Text.list(info.reserved) .. "."
+    return Parts.join({ say("Reserved by ", "muted") }, firstNames(ctx, info.reserved))
   end
-  return "No reserves: anyone may roll."
+  return { say("Anyone may roll", "muted") }
 end
 
----@param result RaidNightDeskResult
----@return string
-local function resultText(result)
-  if #result.winners == 1 then
-    return result.winners[1] .. " won with " .. result.high .. "."
-  elseif #result.winners == 0 then
-    return "Nobody rolled."
+-- The highest rolls first: "Rolling: Vexa 71, Quill 40", and past the third "and 2 more".
+---@param rolls RaidNightRollRow[]
+---@return RaidNightPart[]
+local function rolling(rolls)
+  if #rolls == 0 then
+    return { say("Waiting for rolls", "brass") }
   end
-  return Text.list(result.winners) .. " are still tied on " .. result.high .. "."
+  local sorted = {}
+  for i = 1, #rolls do
+    sorted[i] = rolls[i]
+  end
+  table.sort(sorted, function(left, right)
+    return left[2] > right[2]
+  end)
+  local shown = {}
+  for i = 1, math.min(#sorted, Views.MAX_NAMES) do
+    shown[i] = Text.firstWord(sorted[i][1]) .. " " .. sorted[i][2]
+  end
+  local more = #sorted - #shown
+  local text = "Rolling: " .. table.concat(shown, ", ") .. (more > 0 and (" and " .. more .. " more") or "")
+  return { say(text, "brass") }
 end
 
----@param rows RaidNightRow[]
 ---@param ctx RaidNightViewContext
----@param rolling RaidNightRoll?
----@param result RaidNightDeskResult?
-local function rollState(rows, ctx, rolling, result)
-  if rolling then
-    add(rows, {
-      kind = "note",
-      text = #rolling.rolls > 0 and ("Rolling: " .. rollLine(rolling.rolls)) or "Rolling: waiting for rolls.",
-    })
-    if ctx.canLead then
-      add(rows, { kind = "action", text = "End the roll now", action = { type = "finishRoll" } })
-    end
-  elseif result then
-    add(rows, { kind = "note", text = resultText(result) })
+---@param result RaidNightDeskResult
+---@return RaidNightPart[]
+local function outcome(ctx, result)
+  if #result.winners == 1 then
+    return Parts.join(firstNames(ctx, result.winners), { say(" won with " .. result.high, "ivory") })
+  elseif #result.winners == 0 then
+    return { say("Nobody rolled", "ivory") }
   end
+  return Parts.join({ say("Tied on " .. result.high .. ": ", "ivory") }, firstNames(ctx, result.winners))
 end
 
----@param rows RaidNightRow[]
+-- The leader's button for the item's roll: end the one going on, or start one. Nothing for an item that is held
+-- or for sale, which is never rolled for.
 ---@param ctx RaidNightViewContext
 ---@param drop RaidNightDrop
 ---@param info RaidNightDeskInfo
----@param rolling RaidNightRoll?
-local function dropActions(rows, ctx, drop, info, rolling)
-  if ctx.canLead and not info.heldFor and not info.price and not ctx.roll then
-    add(rows, {
-      kind = "action",
-      text = ctx.results[drop.id] and "Roll again" or "Start the roll",
-      action = { type = "roll", item = drop.id },
-    })
+---@param going RaidNightRoll? the roll for this item, when it is the one going on
+---@return RaidNightButton?
+local function rollButton(ctx, drop, info, going)
+  if not ctx.canLead then
+    return nil
+  elseif going then
+    return { text = "End the roll", action = { type = "finishRoll" } }
+  elseif info.heldFor or info.price then
+    return nil
   end
-  local receiver = ctx.receiver(drop.id)
-  if receiver and ctx.canGive and not rolling then
-    add(rows, { kind = "action", text = "Give it to " .. receiver, action = { type = "give", item = drop.id } })
-  end
+  -- one roll at a time: while another item is rolled for, the button is there but switched off
+  local text = ctx.results[drop.id] and "Roll again" or "Start the roll"
+  return { text = text, action = { type = "roll", item = drop.id }, disabled = ctx.roll ~= nil }
 end
 
----@param rows RaidNightRow[]
 ---@param ctx RaidNightViewContext
 ---@param drop RaidNightDrop
-local function dropRows(rows, ctx, drop)
-  local rolling = ctx.roll and ctx.roll.i == drop.id and ctx.roll or nil
-  local info = ctx.info(drop.id)
-  add(rows, { kind = "line", text = drop.link })
-  add(rows, { kind = "note", text = claimText(info) })
-  rollState(rows, ctx, rolling, ctx.results[drop.id])
-  dropActions(rows, ctx, drop, info, rolling)
+---@param info RaidNightDeskInfo
+---@param going RaidNightRoll? the roll for this item, when it is the one going on
+---@return RaidNightButton[]
+local function dropButtons(ctx, drop, info, going)
+  local buttons = { rollButton(ctx, drop, info, going) }
+  local receiver = ctx.receiver(drop.id)
+  if receiver and ctx.canGive and not going then
+    local text = "Give to " .. Text.firstWord(receiver)
+    buttons[#buttons + 1] = { text = text, action = { type = "give", item = drop.id }, style = "commit" }
+  end
+  return buttons
 end
 
--- The last twelve awards, newest first.
----@param rows RaidNightRow[]
+---@param ctx RaidNightViewContext
+---@param drop RaidNightDrop
+---@return RaidNightBlock
+local function dropBlock(ctx, drop)
+  local going = ctx.roll and ctx.roll.i == drop.id and ctx.roll or nil
+  local info = ctx.info(drop.id)
+  local result = ctx.results[drop.id]
+  local state
+  if going then
+    state = rolling(going.rolls)
+  elseif result then
+    state = outcome(ctx, result)
+  end
+  -- once one player has won, who reserved the item no longer matters
+  local settled = not going and result ~= nil and #result.winners == 1
+  return {
+    kind = "item",
+    id = drop.id,
+    link = drop.link,
+    name = drop.name,
+    claim = settled and {} or claim(ctx, info),
+    state = state,
+    buttons = dropButtons(ctx, drop, info, going),
+  }
+end
+
+-- Whether any of the drops can go out by itself: an item the raid sells never does.
+---@param ctx RaidNightViewContext
+---@return boolean
+local function hasSomethingToHandOut(ctx)
+  for i = 1, #ctx.drops do
+    if not ctx.info(ctx.drops[i].id).price then
+      return true
+    end
+  end
+  return false
+end
+
+-- The heading of the open loot: the master looter's one action for it, or how the hand-out is going.
+---@param state "offer"|"running"|"always"|nil
+---@param canOffer boolean
+---@return RaidNightBlock
+local function heading(state, canOffer)
+  local block = { kind = "section", text = "Dropped" }
+  if state == "offer" and canOffer then
+    block.button = { text = "Hand out this loot", action = { type = "handOut" }, style = "commit" }
+  elseif state == "running" then
+    block.note = "Handing out. Close the loot to stop."
+  elseif state == "always" then
+    block.note = "Automatic hand-out is on. /rn auto stops it."
+  end
+  return block
+end
+
+-- The newest awards, newest first; the heading counts them all.
+---@param blocks RaidNightBlock[]
 ---@param session RaidNightSession?
-local function handedOut(rows, session)
+local function handedOut(blocks, session)
   if not session or #session.loot == 0 then
     return
   end
-  add(rows, { kind = "gap" })
-  add(rows, { kind = "heading", text = "Handed out tonight" })
-  for i = #session.loot, math.max(1, #session.loot - 11), -1 do
+  if #blocks > 0 then
+    add(blocks, { kind = "gap" })
+  end
+  add(blocks, { kind = "section", text = "Handed out tonight", note = Text.plural(#session.loot, "item") })
+  for i = #session.loot, math.max(1, #session.loot - AWARDS_SHOWN + 1), -1 do
     local record = session.loot[i]
     local person = session.people[record.to]
-    add(rows, { kind = "line", text = record.name, right = person and person.name or "" })
-  end
-end
-
--- The master looter's one action for the open loot, or the note that says it is being handed out.
----@param rows RaidNightRow[]
----@param state "offer"|"running"|"always"|nil
-local function handOut(rows, state)
-  if state == "offer" then
-    add(rows, { kind = "action", text = "Hand out this loot", action = { type = "handOut" } })
-  elseif state == "running" then
-    add(rows, { kind = "note", text = "Handing out this loot. Close the loot to stop." })
-  elseif state == "always" then
-    add(rows, { kind = "note", text = "Automatic hand-out is always on. /rn auto stops it." })
-  end
-  if state then
-    add(rows, { kind = "gap" })
+    local right = person and { text = person.name, class = person.class } or nil
+    add(blocks, { kind = "line", parts = { say(record.name, "muted") }, right = right })
   end
 end
 
 ---@param ctx RaidNightViewContext
----@return RaidNightRow[]
+---@return RaidNightBlock[]
 function Views.loot(ctx)
-  local rows = {}
-  if #ctx.drops == 0 then
-    add(rows, { kind = "heading", text = "Nothing has dropped yet" })
-    add(rows, { kind = "note", text = "Open a boss's loot and its items show here, with who reserved them." })
-  end
-  handOut(rows, ctx.handOut)
-  for i = 1, #ctx.drops do
-    if i > 1 then
-      add(rows, { kind = "gap" })
+  local blocks = {}
+  if #ctx.drops > 0 then
+    add(blocks, heading(ctx.handOut, hasSomethingToHandOut(ctx)))
+    for i = 1, #ctx.drops do
+      add(blocks, dropBlock(ctx, ctx.drops[i]))
     end
-    dropRows(rows, ctx, ctx.drops[i])
   end
-  handedOut(rows, ctx.session)
-  return rows
+  handedOut(blocks, ctx.session)
+  if #blocks == 0 then
+    add(blocks, { kind = "empty", text = "Nothing has dropped yet. Open a boss's loot to see it here.", buttons = {} })
+  end
+  return blocks
 end

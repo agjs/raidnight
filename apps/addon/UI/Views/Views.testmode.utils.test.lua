@@ -18,35 +18,50 @@ local function status(overrides)
   return test
 end
 
+---@param test table?
+---@return table[] blocks
+local function testTab(test)
+  return Views.test(views.context(ns, { testing = true, test = test or status() }))
+end
+
 describe("Views.test", function()
   it("shows where the pretend raid stands and what was kept from the game", function()
-    local text = Views.text(Views.test(views.context(ns, { testing = true, test = status() })))
-    expect(text).toContain("A pretend raid from the sample plan.")
-    expect(text).toContain("Players in the raid  11")
-    expect(text).toContain("Players still to join  2")
-    expect(text).toContain("Raid chat lines  3")
-    expect(text).toContain("Messages to the raid's addons  8")
+    local text = Views.text(testTab())
+    expect(text).toContain("The raid  11 here, 2 to join")
+    expect(text).toContain("Loot  0 items in the loot window")
+    expect(text).toContain("Chat lines  3")
+    expect(text).toContain("Addon messages  8")
     expect(text).toContain("Invites  2")
     expect(text).toContain("Group moves  5")
-    expect(text).toContain("Items handed out  1")
+    expect(text).toContain("Handed out  1")
   end)
 
-  it("offers the steps of a night in order, then reset and leave", function()
+  it("offers the steps of a night in order, with the reset in the first heading", function()
     local steps = {}
-    for _, row in ipairs(Views.test(views.context(ns, { testing = true, test = status() }))) do
-      if row.kind == "action" then
-        expect(row.action.type).toBe("test")
-        steps[#steps + 1] = row.action.step
+    for _, action in ipairs(views.actions(testTab())) do
+      expect(action).toBe("test")
+    end
+    for _, block in ipairs(testTab()) do
+      local button = block.button
+      if button then
+        steps[#steps + 1] = button.action.step
       end
     end
-    expect(steps).toEqual({ "join", "check", "wipe", "kill", "drop", "rolls", "full", "again", "reset", "leave" })
+    expect(steps).toEqual({ "reset", "join", "check", "wipe", "kill", "drop", "rolls", "full", "again" })
   end)
 
-  it("says which plan the raid is from, and what the last step did", function()
-    local test = status({ sample = false, last = "2 players joined: see the Raid tab." })
-    local text = Views.text(Views.test(views.context(ns, { testing = true, test = test })))
-    expect(text).toContain("A pretend raid from your loaded plan.")
-    expect(text).toContain("2 players joined: see the Raid tab.")
+  it("says beside every step's button what the step simulates, in one short sentence", function()
+    local options = 0
+    for _, block in ipairs(testTab()) do
+      if block.kind == "option" then
+        options = options + 1
+        expect(#block.text > 10 and #block.text <= 52).toBe(true)
+        expect(#block.button.text <= 14).toBe(true)
+      end
+    end
+    expect(options).toBe(8)
+    expect(Views.text(testTab())).toContain("The missing players join the raid.")
+    expect(Views.text(testTab())).toContain("The next hand-over fails, as with full bags.")
   end)
 
   it("shows nothing outside test mode", function()

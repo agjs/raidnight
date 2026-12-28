@@ -92,10 +92,33 @@ function Helpers.reachedTheGame()
   return #registry.said + #registry.sent + #registry.invited + #registry.moved + #registry.given
 end
 
--- What the window shows right now on a tab, as text.
+-- Does what the tour of test mode asks for: its own button when the game would act next, otherwise the one
+-- button the window marks. A step that only waits needs nothing pressed. Then time passes, so sorting, rolls
+-- and hand-overs finish. Returns false at the tour's last step.
+function Helpers.followTour(ns)
+  local tour = ns.module("Features.TestMode").tour()
+  if not tour or tour.free or tour.final then
+    return false
+  end
+  if tour.next then
+    mock.click(tour.next)
+  elseif tour.target then
+    local marked = mock.marked()
+    if #marked ~= 1 then
+      error(#marked .. " buttons are marked at step " .. tour.step .. " of the tour", 2)
+    end
+    marked[1]:Click()
+  end
+  mock.advance(60)
+  return true
+end
+
+-- What the window shows right now on a tab, as text: the guide of test mode first, when it is on.
 function Helpers.tabText(ns, tab)
+  local Views = ns.module("UI.Views")
   ns.module("UI.Window").show(tab)
-  return ns.module("UI.Views").text(ns.module("UI.Views").build(tab, ns.module("UI.Window.Context").read()))
+  local ctx = ns.module("UI.Window.Context").read()
+  return Views.guideText(Views.guide(ctx)) .. "\n" .. Views.text(Views.build(tab, ctx))
 end
 
 return Helpers

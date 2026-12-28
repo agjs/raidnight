@@ -16,3 +16,8 @@ LOOT_ITEM_SELF = nil
 LOOT_ITEM_PUSHED_SELF_MULTIPLE = nil
 ---@type string
 LOOT_ITEM_PUSHED_SELF = nil
+
+-- The client's table of class colours, by class token. Not in the API export either: Api.classColor asks
+-- C_ClassColor first and reads this only when that is missing.
+---@type table<string, { r: number, g: number, b: number }>?
+RAID_CLASS_COLORS = nil

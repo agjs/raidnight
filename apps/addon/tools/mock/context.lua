@@ -36,10 +36,12 @@ local function newState()
     loot = {}, -- item links in the open loot window
     masterLooter = false,
     quality = {}, -- [item id] = quality; anything else is epic
+    noSuchItem = {}, -- [item id] = true for an item the game has never heard of
     meter = {}, -- { { name = "Boss", dmg = { { name, amount }, ... }, heal = {...}, taken = {...} }, ... }
     sendFails = 0, -- this many addon messages are refused before sending works again
     uncached = false, -- the client knows nothing about items yet
     deflate = false, -- the game's own compression is there
+    screen = { 1365, 768 }, -- the screen in interface units: 16:9 at the game's default scale
   }
 end
 

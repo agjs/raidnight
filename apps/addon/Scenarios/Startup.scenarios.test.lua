@@ -89,7 +89,7 @@ describe("pasting a plan", function()
     pastePlan(ns)
     expect(ns.module("Features.PlanInUse").plan.raid.name).toBe("The Barrow Deeps")
     expect(printed("Plan for The Barrow Deeps loaded: 5 players.")).toBe(true)
-    expect(mock.hasButton("Send the plan to the raid")).toBe(true)
+    expect(mock.hasButton("Send to the raid")).toBe(true)
     noErrors()
   end)
 

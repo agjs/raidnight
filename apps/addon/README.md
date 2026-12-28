@@ -25,14 +25,14 @@ Folders are layers. A layer may use the layers above it in this table and none b
 | `Core/` | No game knowledge: text, JSON, the codec, events, timers, saved data. |
 | `Services/Api/` | The only code that calls game functions. |
 | `Features/` | One folder per feature: `Plan`, `Groups`, `Loot`, `Recorder`, `Report`, `Sync` and others. |
-| `UI/` | `Views/` build rows of text with no frames. `Window/` draws them. |
+| `UI/` | `Views/` decide what each tab shows, as blocks with no frames. `Window/` draws them. |
 | `Commands/` | The `/rn` slash commands. |
 | `Init.lua` | The wiring on load. |
 | `RaidNight.toc` | The addon's manifest: version, interface numbers, and every file in load order. |
 | `Scenarios/` | Tests that play a whole raid night through the mock client. |
 | `vectors/` | Sample plan and report texts shared with the server's tests, so the two sides cannot drift. |
 | `types/` | LuaLS type definitions, including the generated client API types. |
-| `tools/` | The test runner, the mock client, the rule checker, and the package and publish tools. |
+| `tools/` | The test runner, the mock client, the window previewer, the rule checker, and the package and publish tools. |
 
 Every Lua file is named `<Feature>[.<part>].<role>.lua`, where the role is `types`, `constants`, `utils`, `service`
 or `ui`. Every `utils`, `service` and `ui` file has a `.test.lua` beside it.
@@ -47,6 +47,7 @@ Run these from `apps/addon`.
 | `luajit tools/test.lua` | The tests. Add a word, such as `Loot`, to run only the files whose path contains it. |
 | `python3 tools/lintmeta/cli.py` | The repository rules alone. |
 | `python3 tools/package.py` | Builds the release zip into `dist/`. |
+| `luajit tools/preview/states.lua <folder>` | Writes a dump of the window in every state, to look at without the game. See [Developing](../../docs/addon/developing.md#looking-at-the-window-without-the-game). |
 
 The tools needed are LuaJIT, luacheck, StyLua, lua-language-server and Python 3. On macOS:
 `brew install luajit luacheck stylua lua-language-server`.

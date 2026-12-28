@@ -3,8 +3,15 @@ local fixtures = require("fixtures")
 
 local Helpers = {}
 
-Helpers.FILES =
-  require("toc-files")({ "Core/Namespace/", "Core/Text/", "Features/Plan/", "Features/Session/", "UI/Views/" })
+Helpers.FILES = require("toc-files")({
+  "Core/Namespace/",
+  "Core/Text/",
+  "Features/Plan/",
+  "Features/Session/",
+  "Features/Groups/Groups.constants",
+  "Features/Groups/Groups.wanted",
+  "UI/Views/",
+})
 
 -- A leader's context in a full raid; `overrides` replaces any field.
 function Helpers.context(ns, overrides)
@@ -34,14 +41,37 @@ function Helpers.context(ns, overrides)
   return ctx
 end
 
-function Helpers.actions(rows)
+-- Every button of some blocks, in the order a player meets them.
+local function buttons(blocks)
   local out = {}
-  for i = 1, #rows do
-    if rows[i].kind == "action" then
-      out[#out + 1] = rows[i].action.type
+  for _, block in ipairs(blocks) do
+    out[#out + 1] = block.button
+    for _, button in ipairs(block.buttons or {}) do
+      out[#out + 1] = button
     end
   end
   return out
+end
+
+-- The actions of the buttons a player can press, in order. A button that is switched off is left out.
+function Helpers.actions(blocks)
+  local out = {}
+  for _, button in ipairs(buttons(blocks)) do
+    if not button.disabled then
+      out[#out + 1] = button.action.type
+    end
+  end
+  return out
+end
+
+-- The button of some blocks whose text is `text`, or nil.
+function Helpers.button(blocks, text)
+  for _, button in ipairs(buttons(blocks)) do
+    if button.text == text then
+      return button
+    end
+  end
+  return nil
 end
 
 return Helpers

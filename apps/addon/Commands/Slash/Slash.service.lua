@@ -78,14 +78,10 @@ local COMMANDS = {
     Text.say("The plan is forgotten.")
   end,
   test = function()
-    local TestMode = ns.module("Features.TestMode")
-    local ok, err = TestMode.toggle()
+    local ok, err = ns.module("Features.TestMode").toggle()
     say(ok, err)
-    if TestMode.on() then
-      ns.module("UI.Window").show("test")
-    else
-      ns.module("UI.Window").refresh()
-    end
+    -- starting it opens the window on the tour's first step; leaving it redraws what is open
+    ns.module("UI.Window").refresh()
   end,
   help = function()
     Text.say("version " .. ns.version)

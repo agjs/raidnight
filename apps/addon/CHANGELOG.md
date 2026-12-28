@@ -9,16 +9,31 @@ release notes, so write it for players.
 
 ### Added
 
-- Test mode: `/rn test` gives you a pretend raid to try everything on, alone and outside a group. It is built from
-  your loaded plan, or from a small sample raid when you have none. A Test tab lets the missing players join, a
-  ready check finish, the next boss die, its loot drop and the players roll. Sort the groups, the rolls, handing out
-  loot, the invites and the report all work on it as on a raid night.
+- Test mode: `/rn test` gives you a pretend raid and walks you through a raid night on it, alone and outside a group.
+  It is built from your loaded plan, or from a small sample raid when you have none. A strip under the tabs says in
+  one sentence what you are looking at and what to press: players join, you sort the groups, a boss dies, its loot
+  drops, you hand it out, the report. The button to press has a brass line around it.
+- **Try it with a pretend raid** on the empty Raid tab starts the same tour.
+- **Explore freely** leaves the tour for a Test tab, where each step of a night is a button with a sentence that says
+  what it simulates. Two of them show the rare cases: a hand-over the game does not carry out, as with full bags, and
+  the same loot dropping from another corpse. `/rn auto` typed in test mode lasts only for the test.
 - Nothing of a test reaches the game: no chat line, no invite, no group move, no loot. What the raid would have
   read is shown in your own chat, marked `[Test]`. Your plan and your night's record are left as they were, and the
   site refuses the report of a test.
-- Handing out loot can be tried in test mode too: **Hand out this loot** and `/rn auto` work on the pretend raid. Two
-  more steps on the Test tab show the rare cases: a hand-over the game does not carry out, as with full bags, and
-  the same loot dropping from another corpse. `/rn auto` typed in test mode lasts only for the test.
+
+### Changed
+
+- The window is new. It is wider and only as high as what it shows.
+  - Buttons are as wide as their label and react to the mouse. Handing out loot is brass, ending the night is red.
+  - The Raid tab shows the next boss with how many of its players are here, and names only who is missing, sitting
+    out or not in the plan. Names have their class colours.
+  - The planned groups are drawn as boxes. A player in the wrong group has the number of that group beside the name.
+  - The Loot tab shows each item as one row: icon, name with the game's tooltip, who reserved it, how the roll
+    stands, and its buttons. An item that was handed out leaves the list.
+  - The Report tab shows the night as five counts above **Copy the report**.
+  - The box you paste a plan into shows when it has the keyboard, and says in one line what to do.
+- Shorter button names: **Invite**, **End the roll**, **Give to** a player, **Copy the report**.
+- The line beside the window's title names the plan and its next boss.
 
 ## [0.2.0] - 2026-12-28
 

@@ -10,8 +10,18 @@ local noErrors = scenarios.noErrors
 local printed = scenarios.printed
 local copy = scenarios.copy
 local reachedTheGame = scenarios.reachedTheGame
-local tabText = scenarios.tabText
 local shard = scenarios.shard
+
+-- The Test tab is there once the player leaves the tour that test mode starts with.
+---@param ns table
+---@param tab string
+local function open(ns, tab)
+  local tour = ns.module("Features.TestMode").tour()
+  if tab == "test" and tour and not tour.free then
+    mock.click("Explore freely")
+  end
+  ns.module("UI.Window").show(tab)
+end
 
 -- Presses a button on a tab of the window, the way a player would.
 ---@param ns table
@@ -19,8 +29,24 @@ local shard = scenarios.shard
 ---@param text string
 ---@param nth integer?
 local function press(ns, tab, text, nth)
-  ns.module("UI.Window").show(tab)
+  open(ns, tab)
   mock.click(text, nth)
+end
+
+-- What a tab shows, as text.
+---@param ns table
+---@param tab string
+---@return string
+local function tabText(ns, tab)
+  open(ns, tab)
+  return scenarios.tabText(ns, tab)
+end
+
+-- The line beside the window's title: the plan in use and its next boss.
+---@param ns table
+---@return string
+local function status(ns)
+  return ns.module("UI.Views").status(ns.module("UI.Window.Context").read())
 end
 
 -- Runs the roll that is going on to its end: the players roll, and a tie is rolled again. A reserve roll ends when
@@ -33,7 +59,7 @@ local function rollToTheEnd(ns)
     if going then
       press(ns, "test", "Players roll")
       if Desk.roll == going then
-        press(ns, "loot", "End the roll now")
+        press(ns, "loot", "End the roll")
       end
     end
   end
@@ -44,23 +70,23 @@ end
 ---@param ns table
 ---@return table report
 local function playTheNight(ns)
-  press(ns, "raid", "Invite the missing players")
-  press(ns, "test", "The missing players join")
+  press(ns, "raid", "Invite")
+  press(ns, "test", "Players join")
   press(ns, "raid", "Sort the groups")
   mock.advance(30)
   expect(tabText(ns, "raid")).toContain("Groups  As planned")
-  press(ns, "raid", "Send the plan to the raid")
-  press(ns, "test", "A ready check finishes")
-  press(ns, "test", "The raid wipes on the next boss")
-  press(ns, "test", "The next boss dies")
+  press(ns, "raid", "Send to the raid")
+  press(ns, "test", "Ready check")
+  press(ns, "test", "Wipe")
+  press(ns, "test", "Boss dies")
   mock.advance(30)
   press(ns, "raid", "Tell the raid")
-  press(ns, "test", "The boss's loot drops")
+  press(ns, "test", "Loot drops")
   press(ns, "loot", "Start the roll", 1)
   rollToTheEnd(ns)
-  press(ns, "loot", "Give it to", 1)
-  press(ns, "loot", "Give it to", 1)
-  press(ns, "report", "Copy the report for the site")
+  press(ns, "loot", "Give to", 1)
+  press(ns, "loot", "Give to", 1)
+  press(ns, "report", "Copy the report")
   return ns.module("Core.Codec").unpack(mock.first("EditBox"):GetText())
 end
 
@@ -70,9 +96,9 @@ describe("test mode with no plan", function()
     local before = copy(RaidNightDB)
     SlashCmdList.RAIDNIGHT("test")
     expect(printed("Test mode is on: a pretend raid of 11 players.")).toBe(true)
-    expect(tabText(ns, "raid")).toContain("Test mode: nothing here is real")
+    expect(tabText(ns, "raid")).toContain("Nothing reaches the game.")
     expect(tabText(ns, "raid")).toContain("Groups  7 to move")
-    expect(tabText(ns, "raid")).toContain("In the group, not in the plan  1")
+    expect(tabText(ns, "raid")).toContain("1 not in the plan  Agjs Tester")
 
     local report = playTheNight(ns)
     expect(printed("[Test]|r Invite held back: Petra Lindqvist.")).toBe(true)
@@ -91,7 +117,7 @@ describe("test mode with no plan", function()
     expect(report.loot[2].how).toBe("held")
     expect(#report.checks).toBe(1)
     expect(tabText(ns, "report")).toContain("A test record: do not paste it on the site.")
-    expect(tabText(ns, "test")).toContain("Raid chat lines  4")
+    expect(tabText(ns, "test")).toContain("Chat lines  4")
 
     press(ns, "test", "Leave test mode")
     expect(printed("Test mode is off.")).toBe(true)
@@ -109,13 +135,13 @@ describe("test mode with no plan", function()
     SlashCmdList.RAIDNIGHT("sort")
     mock.advance(30)
     expect(printed("The groups are as planned.")).toBe(true)
-    press(ns, "test", "The boss's loot drops")
+    press(ns, "test", "Loot drops")
     expect(printed("No boss has died yet.")).toBe(true)
     press(ns, "test", "Players roll")
     expect(printed("No roll is going.")).toBe(true)
-    press(ns, "test", "The next boss dies")
-    press(ns, "test", "The boss's loot drops")
-    expect(tabText(ns, "loot")).toContain("For sale at 300 gold. No roll.")
+    press(ns, "test", "Boss dies")
+    press(ns, "test", "Loot drops")
+    expect(tabText(ns, "loot")).toContain("For sale at 300 gold")
     press(ns, "loot", "Start the roll", 2) -- the item nobody reserved
     expect(printed("has no reserves. Anyone who can use it: /roll now.")).toBe(true)
     press(ns, "test", "Players roll")
@@ -125,7 +151,7 @@ describe("test mode with no plan", function()
     mock.advance(21)
     expect(tabText(ns, "loot")).toContain(" won with ")
     expect(ns.module("Core.Store").session().loot[1]).toBeNil()
-    press(ns, "loot", "Give it to", 2)
+    press(ns, "loot", "Give to", 2)
     expect(ns.module("Core.Store").session().loot[1].how).toBe("roll")
     press(ns, "test", "Reset the test")
     expect(tabText(ns, "loot")).toContain("Nothing has dropped yet")
@@ -146,11 +172,11 @@ describe("test mode and handing out loot", function()
     local ns = start({ members = {}, name = "Agjs Tester" })
     local before = copy(RaidNightDB)
     SlashCmdList.RAIDNIGHT("test")
-    press(ns, "test", "The next boss dies")
+    press(ns, "test", "Boss dies")
     if beforeTheDrop then
       beforeTheDrop(ns)
     end
-    press(ns, "test", "The boss's loot drops")
+    press(ns, "test", "Loot drops")
     return ns, ns.module("Features.LootDesk"), before
   end
 
@@ -183,9 +209,9 @@ describe("test mode and handing out loot", function()
       local ns, Desk, before = lootOpen()
       mock.advance(30)
       expect(Desk.roll).toBeNil() -- off at first: nothing happens by itself
-      expect(tabText(ns, "test")).toContain("Items handed out  0")
+      expect(tabText(ns, "test")).toContain("Handed out  0")
       press(ns, "loot", "Hand out this loot")
-      expect(tabText(ns, "loot")).toContain("Handing out this loot. Close the loot to stop.")
+      expect(tabText(ns, "loot")).toContain("Handing out. Close the loot to stop.")
       mock.advance(2)
       expect(Desk.roll.i).toBe(990101)
       local winner = reserveRoll(ns, Desk)
@@ -198,13 +224,16 @@ describe("test mode and handing out loot", function()
       expect(Desk.roll.i).toBe(999901) -- the click rolls for the item nobody reserved
       press(ns, "test", "Players roll")
       mock.advance(24)
-      expect(tabText(ns, "test")).toContain("Items handed out  3")
-      expect(tabText(ns, "test")).toContain("Items in the loot window  1")
-      expect(tabText(ns, "loot")).toContain("For sale at 300 gold. No roll.")
+      expect(tabText(ns, "test")).toContain("Handed out  3")
+      expect(tabText(ns, "test")).toContain("Loot  1 item in the loot window")
+      expect(tabText(ns, "loot")).toContain("For sale at 300 gold")
       expect(printed("What is left of this loot waits for your click on the Loot tab.")).toBe(true)
       local loot = ns.module("Core.Store").session().loot
       expect({ loot[1].how, loot[2].how, loot[3].how }).toEqual({ "reserve", "held", "roll" })
-      expect(mock.hasButton("Hand out this loot")).toBe(true) -- settled: the click is offered again
+      -- settled: the click is there again, but not offered for the item for sale, which never goes out by itself
+      expect(Desk.autoState()).toBe("offer")
+      ns.module("UI.Window").show("loot")
+      expect(mock.hasButton("Hand out this loot")).toBe(false)
       nothingReal(ns, before)
     end
   )
@@ -212,10 +241,10 @@ describe("test mode and handing out loot", function()
   it("always on with /rn auto: a hand-over the game refuses, and the same loot from a second corpse", function()
     local ns, Desk, before = lootOpen(function(ns)
       SlashCmdList.RAIDNIGHT("auto")
-      press(ns, "test", "The next hand-over fails (bags full)")
+      press(ns, "test", "Bags full")
     end)
     expect(printed("Automatic hand-out is on")).toBe(true)
-    expect(tabText(ns, "loot")).toContain("Automatic hand-out is always on. /rn auto stops it.")
+    expect(tabText(ns, "loot")).toContain("Automatic hand-out is on. /rn auto stops it.")
     mock.advance(2)
     local winner = reserveRoll(ns, Desk)
     mock.advance(2)
@@ -228,17 +257,17 @@ describe("test mode and handing out loot", function()
     mock.advance(2)
     press(ns, "test", "Players roll")
     mock.advance(30)
-    expect(tabText(ns, "test")).toContain("Items handed out  2")
-    expect(tabText(ns, "test")).toContain("Items in the loot window  2") -- the refused item and the one for sale
-    press(ns, "loot", "Give it to " .. winner) -- by click, as the addon said
-    expect(tabText(ns, "test")).toContain("Items handed out  3")
+    expect(tabText(ns, "test")).toContain("Handed out  2")
+    expect(tabText(ns, "test")).toContain("Loot  2 items in the loot window") -- the refused item and the one for sale
+    press(ns, "loot", "Give to " .. winner:match("^%S+")) -- by click, as the addon said
+    expect(tabText(ns, "test")).toContain("Handed out  3")
 
-    press(ns, "test", "The same loot drops from another corpse")
+    press(ns, "test", "Second corpse")
     mock.advance(2)
     expect(Desk.roll.i).toBe(990101) -- rolled for again: the first corpse's roll is not this one's
     reserveRoll(ns, Desk)
     mock.advance(4)
-    expect(tabText(ns, "test")).toContain("Items handed out  5") -- the reserved item, and the held one once more
+    expect(tabText(ns, "test")).toContain("Handed out  5") -- the reserved item, and the held one once more
     nothingReal(ns, before)
   end)
 end)
@@ -262,7 +291,7 @@ local function halfRecordedNight()
   mock.fire("LOOT_OPENED", false, false)
   press(ns, "loot", "Start the roll")
   mock.fire("CHAT_MSG_SYSTEM", "Vexa Nightbloom rolls 71 (1-100)")
-  press(ns, "loot", "End the roll now")
+  press(ns, "loot", "End the roll")
   mock.advance(60)
   mock.state.members, mock.state.loot = {}, {}
   mock.fire("GROUP_ROSTER_UPDATE")
@@ -276,7 +305,7 @@ describe("test mode beside a real night", function()
     local Store, Current = ns.module("Core.Store"), ns.module("Features.PlanInUse")
     local before, sink = copy(RaidNightDB), reachedTheGame()
     SlashCmdList.RAIDNIGHT("test")
-    expect(tabText(ns, "raid")).toContain("The Barrow Deeps")
+    expect(status(ns)).toContain("The Barrow Deeps")
     expect(tabText(ns, "test")).toContain("A pretend raid from your loaded plan.")
     expect(tabText(ns, "report")).toContain("Nothing recorded yet")
 
@@ -305,8 +334,8 @@ describe("test mode beside a real night", function()
     local ns = halfRecordedNight()
     local before = copy(RaidNightDB)
     SlashCmdList.RAIDNIGHT("test")
-    press(ns, "test", "The next boss dies")
-    press(ns, "test", "The boss's loot drops")
+    press(ns, "test", "Boss dies")
+    press(ns, "test", "Loot drops")
     local saved = RaidNightDB
     mock.install({ members = {} })
     RaidNightDB = saved
@@ -323,7 +352,7 @@ describe("test mode beside a real night", function()
     SlashCmdList.RAIDNIGHT("test")
     pastePlan(ns)
     expect(printed("This plan is for the test only.")).toBe(true)
-    expect(tabText(ns, "raid")).toContain("The Barrow Deeps")
+    expect(status(ns)).toContain("The Barrow Deeps")
     expect(RaidNightDB.plan).toBeNil()
     SlashCmdList.RAIDNIGHT("test")
     expect(ns.module("Features.PlanInUse").plan).toBeNil()
@@ -345,7 +374,7 @@ describe("test mode and a real group", function()
   it("ends by itself when the player joins a group, and the addon then sees that group", function()
     local ns = start({ members = {}, leader = false, name = "Quill Greymantle" })
     SlashCmdList.RAIDNIGHT("test")
-    press(ns, "test", "The next boss dies")
+    press(ns, "test", "Boss dies")
     mock.state.members = group()
     mock.fire("GROUP_ROSTER_UPDATE")
     expect(printed("You are in a group now. Test mode is off.")).toBe(true)

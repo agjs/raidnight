@@ -121,7 +121,7 @@ Yes: `/rn quiet`. Rolls are still counted and shown in the leader's window, but 
 
 **The addon did not hand an item out. Why?**
 It hands an item out by itself only when nothing is in doubt, because the game cannot take a hand-over back. Give the
-item with **Give it to ...** on the Loot tab. The addon's chat line says what stopped it: a plan you did not paste
+item with **Give to ...** on the Loot tab. The addon's chat line says what stopped it: a plan you did not paste
 yourself, a roll from before a reload or from another corpse, a second copy of a held item, or an item the game did not
 hand over in time.
 

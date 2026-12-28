@@ -44,3 +44,32 @@ describe("the loot desk", function()
     expect(Desk.resultFor(17064)).toBeNil()
   end)
 end)
+
+describe("Desk.waiting", function()
+  local blade = fixtures.link(17001, "Plain Blade")
+
+  it("lists the drops nobody has yet: one that was handed out is off the list, and back when it drops again", function()
+    local Desk = start({ loot = { shard, blade } })
+    expect(#Desk.waiting()).toBe(2)
+    mock.fire("CHAT_MSG_LOOT", "Vexa Nightbloom receives loot: " .. shard .. ".")
+    expect(#Desk.drops).toBe(2) -- what the loot window held is kept as it was
+    expect(#Desk.waiting()).toBe(1)
+    expect(Desk.waiting()[1].name).toBe("Plain Blade")
+    mock.advance(1)
+    mock.fire("LOOT_OPENED", false, false) -- the same two items drop again
+    expect(#Desk.waiting()).toBe(2)
+    expect(mock.registry.errors).toEqual({})
+  end)
+
+  it("lets every saved drop wait after a reload, when it cannot tell what was handed out since", function()
+    start()
+    mock.fire("CHAT_MSG_LOOT", "Vexa Nightbloom receives loot: " .. shard .. ".")
+    local saved = RaidNightDB
+    mock.install({ members = fixtures.members() })
+    RaidNightDB = saved
+    local Desk = mock.loadToc("", "RaidNight").module("Features.LootDesk")
+    expect(#Desk.drops).toBe(1)
+    expect(#Desk.waiting()).toBe(1)
+    expect(mock.registry.errors).toEqual({})
+  end)
+end)

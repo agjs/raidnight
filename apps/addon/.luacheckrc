@@ -22,12 +22,12 @@ read_globals = {}
 
 local GAME = {
   -- Services/Api/*: every game function the addon calls
-  "C_ChatInfo", "C_DamageMeter", "C_EncodingUtil", "C_Item", "C_PartyInfo", "C_Secrets", "C_UnitAuras", "Enum", "GameTooltip",
+  "C_ChatInfo", "C_ClassColor", "C_DamageMeter", "C_EncodingUtil", "C_Item", "C_PartyInfo", "C_Secrets", "C_UnitAuras", "Enum", "GameTooltip",
   "GameTooltip_AddNormalLine", "GetLootSlotInfo", "GetLootSlotLink", "GetLootSourceInfo", "GetMasterLootCandidate", "GetNumGroupMembers", "GetNumLootItems",
   "GetRaidRosterInfo", "GetServerTime", "GiveMasterLoot", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid",
   "IsMasterLooter", "SetRaidSubgroup", "SwapRaidSubgroup",
   "SendChatMessage", "TooltipDataProcessor", "UnitClass", "UnitExists", "UnitIsConnected", "UnitIsDeadOrGhost",
-  "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT",
+  "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT", "RAID_CLASS_COLORS",
   "LOOT_ITEM_MULTIPLE", "LOOT_ITEM", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE",
   "LOOT_ITEM_PUSHED_SELF",
 }

@@ -37,7 +37,7 @@ function Context.read()
     handOut = Desk.autoState(),
     session = session,
     recording = Store.session() ~= nil,
-    drops = Desk.drops,
+    drops = Desk.waiting(),
     roll = Desk.roll,
     results = Desk.results,
     info = Desk.info,
@@ -45,6 +45,7 @@ function Context.read()
     version = ns.version,
     testing = TestMode.on(),
     test = TestMode.status(),
+    tour = TestMode.tour(),
   }
 end
 

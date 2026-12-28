@@ -13,6 +13,17 @@ local function installItems()
       end
       return "Item " .. tostring(id), nil, state.quality[id] or 4
     end,
+    -- the game knows an item without loading it, unless a test says the item does not exist
+    GetItemInfoInstant = function(item)
+      local id = tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))
+      if not id or state.noSuchItem[id] then
+        return nil
+      end
+      return id, "Armor", "Miscellaneous", "", 134400, 4, 0
+    end,
+    GetItemIconByID = function(id)
+      return not state.noSuchItem[id] and 134400 or nil
+    end,
   }
 end
 

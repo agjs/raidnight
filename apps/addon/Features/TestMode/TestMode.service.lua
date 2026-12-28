@@ -25,6 +25,8 @@ local TestMode = ns.module("Features.TestMode")
 local State = ns.module("Features.TestMode.State")
 ---@type FeaturesTestModeWorld
 local World = ns.module("Features.TestMode.World")
+---@type FeaturesTestModeTour
+local Tour = ns.module("Features.TestMode.Tour")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
 ---@type CoreEvents
@@ -76,10 +78,13 @@ local function begin(pasted)
   State.world = world
   Api.pretend(world)
   Events.divert(onGameEvent)
+  Tour.begin()
   return world
 end
 
-local function finish()
+---@param forgetTour boolean? the test is over, not only starting again
+local function finish(forgetTour)
+  Tour.halt(forgetTour)
   Events.divert(nil)
   Api.pretend(nil)
   State.world = nil
@@ -120,7 +125,7 @@ function TestMode.leave(why)
   if not State.world then
     return
   end
-  finish()
+  finish(true)
   Text.say((why and (why .. " ") or "") .. "Test mode is off. Your plan and your saved record are as they were.")
   Events.emit("roster")
 end
@@ -162,6 +167,7 @@ function TestMode.status()
 end
 
 function TestMode.init()
+  Tour.init()
   -- A plan pasted while test mode is on is the test's plan from then on, and only the test's.
   Events.subscribe("plan", function(_, from)
     local pasted = Current.plan
