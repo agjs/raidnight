@@ -61,6 +61,7 @@ describe("LootTab", () => {
               playersWithPicks: 0
             }}
             canHold={false}
+            opensOnReserves={false}
           />
         </QueryClientProvider>
       )

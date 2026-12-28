@@ -29,6 +29,12 @@ export function RaidTools(props: IRaidToolsProps) {
           {COPY.organize}
         </LinkButton>
       )}
+      {props.onEnd !== null && (
+        <Button variant='steel' size='small' onClick={props.onEnd}>
+          <Icon name='tick' />
+          {COPY.end}
+        </Button>
+      )}
     </div>
   );
 }

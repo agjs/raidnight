@@ -8,6 +8,7 @@ import {
   raidDetail,
   signupsFor,
 } from "./raids-detail.service";
+import { raidRecordOf } from "./raids-past.service";
 import { picksOf } from "./raids-picks.service";
 import {
   type ICharacterRow,
@@ -149,5 +150,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       status: request.status,
     })),
     me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
+    // once the raid is over: how many played and what happened to the viewer
+    record: await raidRecordOf(raid, member),
   };
 }

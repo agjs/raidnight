@@ -33,7 +33,7 @@ describe("RaidPage", () => {
   });
 
   test("steps around the raid list and keeps the tab", () => {
-    expect(neighbourOf(["a", "b"], "a", -1)).toBe("b");
+    expect(neighbourOf(["a", "b"], "b", -1)).toBe("a");
     expect(pathOf("b", "lineup")).toBe("/raid/b");
     expect(pathOf("b", "loot")).toBe("/raid/b/loot");
   });

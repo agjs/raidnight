@@ -4,6 +4,7 @@ import type { IRaidRef } from "@/lib/raid/Raid.types";
 
 import {
   editRoleOf,
+  isLive,
   neighbourOf,
   pathOf,
   standingOf,
@@ -42,22 +43,33 @@ describe("pathOf", () => {
 });
 
 describe("steppableRaids", () => {
-  test("keeps upcoming raids and the one shown", () => {
+  test("walks every raid in date order, past ones included", () => {
     const raids = [ref("old", true), ref("shown", true), ref("next", false)];
 
-    expect(steppableRaids(raids, "shown")).toEqual(["shown", "next"]);
-    expect(steppableRaids([], "shown")).toEqual([]);
+    expect(steppableRaids(raids)).toEqual(["old", "shown", "next"]);
+    expect(steppableRaids([])).toEqual([]);
   });
 });
 
 describe("neighbourOf", () => {
-  test("wraps around both ends", () => {
+  test("stops at both ends", () => {
     const order = ["a", "b", "c"];
 
     expect(neighbourOf(order, "a", 1)).toBe("b");
-    expect(neighbourOf(order, "a", -1)).toBe("c");
-    expect(neighbourOf(order, "c", 1)).toBe("a");
+    expect(neighbourOf(order, "b", -1)).toBe("a");
+    expect(neighbourOf(order, "a", -1)).toBeUndefined();
+    expect(neighbourOf(order, "c", 1)).toBeUndefined();
+    expect(neighbourOf(order, "gone", 1)).toBeUndefined();
     expect(neighbourOf([], "a", 1)).toBeUndefined();
+  });
+});
+
+describe("isLive", () => {
+  test("a confirmed raid is live from its start until it is ended", () => {
+    expect(isLive("confirmed", true, false)).toBe(true);
+    expect(isLive("confirmed", false, false)).toBe(false);
+    expect(isLive("confirmed", true, true)).toBe(false);
+    expect(isLive("proposed", true, false)).toBe(false);
   });
 });
 

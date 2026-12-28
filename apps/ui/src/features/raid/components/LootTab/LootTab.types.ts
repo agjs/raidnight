@@ -17,9 +17,13 @@ export interface ILootTabProps {
   reserves: IReserveState;
   /** Leader or admin, and the raid has not started: holds can be set and removed. */
   canHold: boolean;
+  /** Open on everyone's reserves whatever the lock: for those who lead or help. Members get it once locked. */
+  opensOnReserves: boolean;
 }
 
 export interface ILootTabView {
+  /** Everyone's reserves are shown in place of the loot list. */
+  isBoard: boolean;
   filterItems: ILootNavItem[];
   kindItems: ILootNavItem[];
   query: string;

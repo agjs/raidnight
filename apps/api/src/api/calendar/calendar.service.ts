@@ -1,5 +1,4 @@
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
-import { STILL_LISTED_AFTER_START_MS } from "./calendar.constants";
 import {
   type CalendarCharacter,
   type CalendarRaid,
@@ -15,26 +14,31 @@ import {
 } from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
+import { earliestCurrentStart, isCurrent } from "../../lib/raid-span/raid-span";
 import { standingOf } from "../../lib/standing/standing";
 import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 import { type Member } from "../../middleware/viewer.types";
 
+/*
+ * The raids still ahead or in progress, soonest first. A raid that has started stays the first of them until a
+ * leader ends it, or the planner does after the grace: the planned end alone never takes it off.
+ */
 async function upcomingRaidsOf(communityId: string): Promise<CalendarRaid[]> {
-  return db()
+  const now = nowMs();
+  const rows = await db()
     .select()
     .from(schema.scheduledRaids)
     .where(
       and(
         eq(schema.scheduledRaids.communityId, communityId),
-        gte(
-          schema.scheduledRaids.startsAt,
-          new Date(nowMs() - STILL_LISTED_AFTER_START_MS)
-        ),
+        gte(schema.scheduledRaids.startsAt, earliestCurrentStart(now)),
         inArray(schema.scheduledRaids.status, ["proposed", "confirmed"])
       )
     )
     .orderBy(asc(schema.scheduledRaids.startsAt));
+
+  return rows.filter((raid) => isCurrent(raid, now));
 }
 
 /** Why the raid is where it is: confirmed by its leader, or proposed for the times most players are free. */

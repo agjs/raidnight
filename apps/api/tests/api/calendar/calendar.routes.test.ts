@@ -66,4 +66,32 @@ describe("calendar and raid", () => {
     expect(hyjal.reason).toContain("best of 3 possible times");
     expect(hyjal.options).toBe(3);
   });
+
+  test("a raid that runs past its planned end stays the first raid until it is ended", async () => {
+    const before = await api.api.calendar.get(signedInAs(quill));
+    const barrow = must(
+      before.data?.find((raid) => raid.status === "confirmed"),
+      "the confirmed raid"
+    );
+
+    // planned for three hours, started four hours ago and still being played
+    await db()
+      .update(schema.scheduledRaids)
+      .set({ startsAt: new Date(Date.now() - 4 * 3_600_000) })
+      .where(eq(schema.scheduledRaids.id, barrow.raidId));
+    const during = await api.api.calendar.get(signedInAs(quill));
+
+    expect(during.data?.at(0)?.raidId).toBe(barrow.raidId);
+    // a leader ends it: the next raid takes its place
+    await db()
+      .update(schema.scheduledRaids)
+      .set({ status: "done" })
+      .where(eq(schema.scheduledRaids.id, barrow.raidId));
+    const after = await api.api.calendar.get(signedInAs(quill));
+
+    expect(after.data?.some((raid) => raid.raidId === barrow.raidId)).toBe(
+      false
+    );
+    expect(after.data).toHaveLength(2);
+  });
 });

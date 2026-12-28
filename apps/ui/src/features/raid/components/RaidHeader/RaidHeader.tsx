@@ -15,7 +15,12 @@ export function RaidHeader(props: IRaidHeaderProps) {
     <PageHero art={view.art} wide>
       <div className='flex w-full flex-col justify-center gap-2'>
         {props.hasStepper && (
-          <RaidStepper onPrevious={props.onPrevious} onNext={props.onNext} />
+          <RaidStepper
+            hasPrevious={props.hasPrevious}
+            hasNext={props.hasNext}
+            onPrevious={props.onPrevious}
+            onNext={props.onNext}
+          />
         )}
         <div
           className='animate-[raid-in_.32s_cubic-bezier(.2,.7,.2,1)_both] motion-reduce:animate-none'
@@ -43,9 +48,10 @@ export function RaidHeader(props: IRaidHeaderProps) {
             plan={plan}
             characterName={props.characterName}
             played={played}
+            live={props.live}
             standing={standing}
           />
-          {!played && (
+          {view.canAnswer && (
             <AnswerActions
               standing={standing}
               isPending={props.isAnswerPending}

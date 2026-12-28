@@ -12,15 +12,14 @@ import * as schema from "../../clients/postgres/schema";
 import { requireFirst } from "../../lib/collections/require";
 import { isHttpError } from "../../lib/errors";
 import { holdLine } from "../../lib/holds/holds";
+import { earliestCurrentStart, isCurrent } from "../../lib/raid-span/raid-span";
 import { standingOf } from "../../lib/standing/standing";
 import { type Standing } from "../../lib/standing/standing.types";
 import { type IRaidLine } from "../messages/commands.types";
 import { inCommunity } from "./players";
 import { type IPlayer, type IRaidInfo } from "./data.types";
 
-const HOUR_MS = 3_600_000;
 // A raid stays in the upcoming list for three hours after it starts.
-const LISTED_AFTER_START_MS = 3 * HOUR_MS;
 
 export async function raidInfo(raidId: string): Promise<IRaidInfo | null> {
   try {
@@ -73,23 +72,24 @@ export async function upcomingRaids(
     (membership) => membership.communityId
   );
 
-  return communityIds.length === 0
-    ? []
-    : db()
-        .select()
-        .from(schema.scheduledRaids)
-        .where(
-          and(
-            inArray(schema.scheduledRaids.communityId, communityIds),
-            gte(
-              schema.scheduledRaids.startsAt,
-              new Date(nowMs - LISTED_AFTER_START_MS)
-            ),
-            inArray(schema.scheduledRaids.status, ["proposed", "confirmed"])
-          )
-        )
-        .orderBy(asc(schema.scheduledRaids.startsAt))
-        .limit(limit);
+  if (communityIds.length === 0) {
+    return [];
+  }
+
+  const rows = await db()
+    .select()
+    .from(schema.scheduledRaids)
+    .where(
+      and(
+        inArray(schema.scheduledRaids.communityId, communityIds),
+        gte(schema.scheduledRaids.startsAt, earliestCurrentStart(nowMs)),
+        inArray(schema.scheduledRaids.status, ["proposed", "confirmed"])
+      )
+    )
+    .orderBy(asc(schema.scheduledRaids.startsAt));
+
+  // a raid in progress stays listed until it is ended
+  return rows.filter((raid) => isCurrent(raid, nowMs)).slice(0, limit);
 }
 
 // "Held: <item> for <name>" lines for a raid; empty when nothing is held.

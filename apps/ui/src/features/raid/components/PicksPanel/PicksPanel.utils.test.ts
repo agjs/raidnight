@@ -167,6 +167,18 @@ describe("cardFoot", () => {
     });
   });
 
+  test("says nothing about a lock once the raid is over", () => {
+    expect(
+      cardFoot(
+        raid,
+        { ...reserves, locked: true, started: true },
+        true,
+        true,
+        true
+      )
+    ).toEqual({ kind: "none" });
+  });
+
   test("notes when they lock inside the loot tab", () => {
     expect(cardFoot(raid, reserves, true, false)).toEqual({
       kind: "note",

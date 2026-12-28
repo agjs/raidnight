@@ -7,6 +7,7 @@ import {
   sortForKind
 } from "@/lib/loot/loot";
 
+import type { IReserveBoard } from "@/features/raid/Raid.types";
 import type { ILootSection } from "@/features/raid/components/LootResults/index";
 
 export function shownRows(
@@ -43,4 +44,12 @@ export function sectionsOf(
       rows: rows.filter((row) => row.bossIndex === bossIndex)
     }))
     .filter((section) => section.rows.length > 0);
+}
+
+/** How many reserves the raid has in all: the count beside "Everyone's reserves". Zero until they have arrived. */
+export function reserveCount(board: IReserveBoard | undefined): number {
+  return (board?.players ?? []).reduce(
+    (sum, player) => sum + player.itemIds.length,
+    0
+  );
 }

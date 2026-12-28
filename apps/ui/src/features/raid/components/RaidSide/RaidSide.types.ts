@@ -14,6 +14,8 @@ export interface IRaidSideProps {
   requests: IBossRequest[];
   isLeader: boolean;
   canChange: boolean;
+  /** The raid is over: a leader's reminder and lock no longer apply. */
+  ended: boolean;
   reserves: IReserveState;
   loot: IRaidLoot | undefined;
   onPickFromLoot: () => void;

@@ -13,7 +13,8 @@ export function useRaidSide({
   tab,
   plan,
   requests,
-  isLeader
+  isLeader,
+  ended
 }: IRaidSideProps): IRaidSideView {
   const [dialog, setDialog] = useState<RaidSideDialog>(null);
   const { data: priorities } = usePriorities(plan.raid.id, isLeader);
@@ -21,7 +22,8 @@ export function useRaidSide({
 
   return {
     openRequests,
-    isOwnRequestsShown: !isLeader && openRequests.length > 0,
+    // on an ended raid an unanswered request waits for nobody
+    isOwnRequestsShown: !isLeader && !ended && openRequests.length > 0,
     isLineUpMenuShown: hasSomeoneSittingOut(plan),
     isLootTab: tab === "loot",
     dialog,

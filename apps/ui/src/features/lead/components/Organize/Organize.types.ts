@@ -180,6 +180,9 @@ export interface INightView {
   state: IRichPart[];
   actions: IOrganizeAction[];
   cancelRaid: INightCancelRaid | null;
+  /** The raid whose end drawer is open; null while it is closed. */
+  endRaid: { id: string; name: string } | null;
+  onCloseEnd: () => void;
   onCloseCancel: () => void;
   onCancelled: (told: number) => void;
 }

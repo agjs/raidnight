@@ -17,7 +17,7 @@ describe("toRaidRefs", () => {
     startsAt: start.toISOString()
   };
 
-  test("an unknown raid keeps its key; finished three hours after the start", () => {
+  test("an unknown raid keeps its key; a raid in progress is not finished however late it runs", () => {
     expect(toRaidRefs([row], new Map(), start.getTime())).toEqual([
       {
         raidId: "r1",
@@ -32,7 +32,23 @@ describe("toRaidRefs", () => {
 
     const [later] = toRaidRefs([row], new Map(), start.getTime() + 11_000_000);
 
-    expect(later?.finished).toBe(true);
+    expect(later?.finished).toBe(false);
+  });
+
+  test("finished once it is ended; a proposal nobody confirmed, three hours after its time", () => {
+    const [ended] = toRaidRefs(
+      [{ ...row, status: "done" as const }],
+      new Map(),
+      start.getTime()
+    );
+    const [stale] = toRaidRefs(
+      [{ ...row, status: "proposed" as const }],
+      new Map(),
+      start.getTime() + 11_000_000
+    );
+
+    expect(ended?.finished).toBe(true);
+    expect(stale?.finished).toBe(true);
   });
 });
 

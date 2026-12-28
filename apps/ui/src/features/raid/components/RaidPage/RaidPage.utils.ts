@@ -26,19 +26,29 @@ export function pathOf(raidId: string, tab: RaidTab): string {
     : `/raid/${encodeURIComponent(raidId)}/${encodeURIComponent(tab)}`;
 }
 
-/** The raids the arrows step through: those still to come and the one shown, in date order. */
-export function steppableRaids(raids: IRaidRef[], raidId: string): string[] {
-  return raids
-    .filter((raid) => !raid.finished || raid.raidId === raidId)
-    .map((raid) => raid.raidId);
+/** The raids the arrows step through: every raid of the community in date order, past ones included. */
+export function steppableRaids(raids: IRaidRef[]): string[] {
+  return raids.map((raid) => raid.raidId);
 }
 
+/** The raid before or after the one shown. None past either end: the arrows do not wrap from the newest to the oldest. */
 export function neighbourOf(
   order: string[],
   raidId: string,
   offset: number
 ): string | undefined {
-  return order[(order.indexOf(raidId) + offset + order.length) % order.length];
+  const at = order.indexOf(raidId);
+
+  return at < 0 ? undefined : order[at + offset];
+}
+
+/** A confirmed raid that has started and that nobody has ended yet. */
+export function isLive(
+  status: string,
+  started: boolean,
+  ended: boolean
+): boolean {
+  return status === "confirmed" && started && !ended;
 }
 
 /** Only a pressed yes signs a player up; usual hours just shape the question. */

@@ -1,5 +1,4 @@
 import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
-import { UPCOMING_GRACE_HOURS } from "./profile.constants";
 import { type ScheduledRaidRow } from "./profile.types";
 import { characterView } from "./profile.utils";
 import {
@@ -13,10 +12,11 @@ import { decisionsAbout, whyDecision } from "../standing";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
+import { earliestCurrentStart, isCurrent } from "../../lib/raid-span/raid-span";
 import { standingOf } from "../../lib/standing/standing";
 import { type Answer } from "../../lib/standing/standing.types";
 import { nowMs } from "../../lib/time/now";
-import { HOUR_MS, QUARTER_MINUTES } from "../../lib/time/time.constants";
+import { QUARTER_MINUTES } from "../../lib/time/time.constants";
 import { type Member } from "../../middleware/viewer.types";
 
 async function raidNameOf(raidKey: string): Promise<string | undefined> {
@@ -66,20 +66,20 @@ async function upcomingRaidsOf(
   communityId: string,
   now: number
 ): Promise<ScheduledRaidRow[]> {
-  return db()
+  const rows = await db()
     .select()
     .from(schema.scheduledRaids)
     .where(
       and(
         eq(schema.scheduledRaids.communityId, communityId),
-        gte(
-          schema.scheduledRaids.startsAt,
-          new Date(now - UPCOMING_GRACE_HOURS * HOUR_MS)
-        ),
+        gte(schema.scheduledRaids.startsAt, earliestCurrentStart(now)),
         inArray(schema.scheduledRaids.status, ["proposed", "confirmed"])
       )
     )
     .orderBy(asc(schema.scheduledRaids.startsAt));
+
+  // a raid in progress stays one of the next ones until it is ended
+  return rows.filter((raid) => isCurrent(raid, now));
 }
 
 /** The caller's upcoming raids in the community they act in, in start order. */

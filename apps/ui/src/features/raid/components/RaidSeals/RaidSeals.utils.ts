@@ -61,17 +61,75 @@ function signedCountOf(plan: IRaidPlan): number {
   return plan.players.length + plan.bench.length;
 }
 
-function timeSeals(plan: IRaidPlan): IRaidSeal[] {
-  const isConfirmed = plan.raid.status === "confirmed";
-  const signed = signedCountOf(plan);
-  const { size } = plan.raid;
+/** Where the raid is in its life: waiting for a time, confirmed, being played, or over. */
+function timeText(
+  isConfirmed: boolean,
+  live: boolean,
+  played: boolean
+): string {
+  if (played) {
+    return COPY.over;
+  }
+
+  if (live) {
+    return COPY.live;
+  }
+
+  return isConfirmed ? COPY.timeConfirmed : COPY.waitingForTime;
+}
+
+/** The viewer's own outcome at an ended raid, when the record has one to tell. */
+const MINE: Record<string, string> = {
+  attended: COPY.youPlayed,
+  late: COPY.youWereLate,
+  no_show: COPY.youMissed,
+  cancelled_in_time: COPY.youCancelled,
+  benched: COPY.youBenched
+};
+
+/** What is on record once the raid is over: how many played, and what happened to the viewer. */
+export function recordSeals(plan: IRaidPlan): IRaidSeal[] {
+  const { record } = plan;
+
+  if (record === null || record === undefined) {
+    return [];
+  }
+
+  const mine = record.mine === null ? undefined : MINE[record.mine];
 
   return [
     {
-      key: "time",
-      className: classNames(isConfirmed && "g"),
-      text: isConfirmed ? COPY.timeConfirmed : COPY.waitingForTime
+      key: "played",
+      className: "g",
+      text:
+        record.played === null
+          ? `${String(record.lineUp)} in the line-up`
+          : `${String(record.played)} of ${String(record.lineUp)} played`
     },
+    ...(mine === undefined ? [] : [{ key: "mine", className: "g", text: mine }])
+  ];
+}
+
+function timeSeals(
+  plan: IRaidPlan,
+  live: boolean,
+  played: boolean
+): IRaidSeal[] {
+  const isConfirmed = plan.raid.status === "confirmed";
+  const signed = signedCountOf(plan);
+  const { size } = plan.raid;
+  const time: IRaidSeal = {
+    key: "time",
+    className: classNames(isConfirmed && "g"),
+    text: timeText(isConfirmed, live, played)
+  };
+
+  if (played) {
+    return [time, ...recordSeals(plan)];
+  }
+
+  return [
+    time,
     {
       key: "spots",
       className: classNames(signed >= size && "g"),
@@ -121,7 +179,7 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
 }
 
 function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
-  const { plan, played, standing } = props;
+  const { plan, played, live, standing } = props;
   const night = nightOf(props);
   const seals: IRaidSeal[] = [];
 
@@ -131,7 +189,7 @@ function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
     seals.push({ key: "signed", className: "g", text: COPY.signedUp });
   }
 
-  if (standing === "ask" && !played) {
+  if (standing === "ask" && !played && !live) {
     seals.push({
       key: "ask",
       className: undefined,
@@ -147,9 +205,12 @@ function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
 }
 
 export function sealsOf(props: IRaidSealsProps): IRaidSeal[] {
+  // once the raid is over the record speaks: the sign-up and the night ahead have nothing left to say
+  const own = props.played ? [] : ownSeals(props);
+
   return [
-    ...timeSeals(props.plan),
+    ...timeSeals(props.plan, props.live, props.played),
     ...lineUpSeals(props.plan, props.played),
-    ...ownSeals(props)
+    ...own
   ];
 }

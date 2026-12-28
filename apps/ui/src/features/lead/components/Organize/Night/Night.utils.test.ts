@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import {
   cancelledText,
   daysUntil,
-  endedText,
   nightState,
   startsText
 } from "@/features/lead/components/Organize/Night/Night.utils";
@@ -38,10 +37,8 @@ describe("nightState", () => {
   });
 });
 
-describe("endedText and cancelledText", () => {
+describe("cancelledText", () => {
   test("pluralise players", () => {
-    expect(endedText(1)).toBe("Raid ended. 1 player asked if they came.");
-    expect(endedText(2)).toBe("Raid ended. 2 players asked if they came.");
     expect(cancelledText(1)).toBe("Raid cancelled. 1 player told.");
     expect(cancelledText(0)).toBe("Raid cancelled. 0 players told.");
   });

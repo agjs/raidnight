@@ -3,11 +3,9 @@ import { useNavigate } from "react-router-dom";
 
 import { useToast } from "@/components/ui/Toast/index";
 
-import { useEndRaidMutation } from "@/features/lead/Lead.raids.mutations";
 import {
   cancelledText,
   daysUntil,
-  endedText,
   nightState
 } from "@/features/lead/components/Organize/Night/Night.utils";
 import {
@@ -21,10 +19,10 @@ import type {
 } from "@/features/lead/components/Organize/Organize.types";
 
 export function useNight({ plan, startMs, started }: INightProps): INightView {
-  const end = useEndRaidMutation();
   const toast = useToast();
   const navigate = useNavigate();
   const [isCancelling, setCancelling] = useState(false);
+  const [isEnding, setEnding] = useState(false);
 
   const { raid } = plan;
   const confirmed = raid.status === "confirmed";
@@ -38,14 +36,11 @@ export function useNight({ plan, startMs, started }: INightProps): INightView {
   };
 
   const onEnd = () => {
-    end.mutate([raid.id], {
-      onSuccess: (result) => {
-        toast(endedText(result.asked));
-      },
-      onError: (err) => {
-        toast(err.message);
-      }
-    });
+    setEnding(true);
+  };
+
+  const onCloseEnd = () => {
+    setEnding(false);
   };
 
   const onCancelled = (told: number) => {
@@ -75,7 +70,7 @@ export function useNight({ plan, startMs, started }: INightProps): INightView {
       size: "small",
       icon: "tick",
       label: NIGHT_COPY.end,
-      isDisabled: end.isPending,
+      isDisabled: false,
       onClick: onEnd
     });
   }
@@ -91,6 +86,8 @@ export function useNight({ plan, startMs, started }: INightProps): INightView {
           start: raid.start
         }
       : null,
+    endRaid: isEnding ? { id: raid.id, name: raid.name } : null,
+    onCloseEnd,
     onCloseCancel,
     onCancelled
   };

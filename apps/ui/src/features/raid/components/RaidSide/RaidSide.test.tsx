@@ -58,6 +58,7 @@ function render(canChange: boolean): string {
         requests={[]}
         isLeader={false}
         canChange={canChange}
+        ended={false}
         reserves={reserves}
         loot={undefined}
         onPickFromLoot={noop}

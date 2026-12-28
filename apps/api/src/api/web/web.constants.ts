@@ -34,3 +34,6 @@ export const SEARCH_RESULT_LIMIT = 40;
 
 // The outbox kinds that ask a player whether they can come to a raid.
 export const ASK_KINDS = ["raid-proposed", "raid-confirmed"];
+
+// How many past raids the list shows before a reader asks for more.
+export const PAST_RAIDS_SHOWN = 5;

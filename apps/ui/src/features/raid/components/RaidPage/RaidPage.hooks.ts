@@ -20,6 +20,7 @@ import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import type { IRaidPageView } from "@/features/raid/components/RaidPage/RaidPage.types";
 import {
   editRoleOf,
+  isLive,
   neighbourOf,
   pathOf,
   standingOf,
@@ -35,11 +36,11 @@ export function useRaidNavigation(
   raids: IRaidRef[]
 ) {
   const navigate = useNavigate();
-  const order = steppableRaids(raids, raidId);
+  const order = steppableRaids(raids);
+  const previous = neighbourOf(order, raidId, -1);
+  const following = neighbourOf(order, raidId, 1);
 
-  const step = (offset: number) => {
-    const next = neighbourOf(order, raidId, offset);
-
+  const step = (next: string | undefined) => {
     if (next !== undefined) {
       void navigate(pathOf(next, tab));
     }
@@ -51,11 +52,13 @@ export function useRaidNavigation(
 
   return {
     hasStepper: order.length > 1,
+    hasPrevious: previous !== undefined,
+    hasNext: following !== undefined,
     onPrevious: () => {
-      step(-1);
+      step(previous);
     },
     onNext: () => {
-      step(1);
+      step(following);
     },
     onSelectTab,
     onPickFromLoot: () => {
@@ -97,6 +100,7 @@ export function useRaidAnswer(raidId: string) {
 export function useRaidDialogs() {
   const [isCantOpen, setCantOpen] = useState(false);
   const [isAddonOpen, setAddonOpen] = useState(false);
+  const [isEndOpen, setEndOpen] = useState(false);
 
   return {
     isCantOpen,
@@ -105,6 +109,13 @@ export function useRaidDialogs() {
     },
     onCloseCant: () => {
       setCantOpen(false);
+    },
+    isEndOpen,
+    onOpenEnd: () => {
+      setEndOpen(true);
+    },
+    onCloseEnd: () => {
+      setEndOpen(false);
     },
     isAddonOpen,
     onOpenAddon: () => {
@@ -139,7 +150,9 @@ export function useRaidPage(): IRaidPageView | null {
     return null;
   }
 
-  const editRole = editRoleOf(session.role);
+  // an ended raid is a record: nobody is moved, held or asked any more
+  const editRole = played ? null : editRoleOf(session.role);
+  const live = isLive(plan.raid.status, reserves.started, played);
 
   return {
     ...navigation,
@@ -156,6 +169,12 @@ export function useRaidPage(): IRaidPageView | null {
     requests: requests ?? [],
     attendanceRaid: tab === "attendance" ? listed : undefined,
     played,
+    hasHoldsNotice: tab !== "loot",
+    hasRequestsToAnswer: session.isLeader && !played,
+    live,
+    onEnd: live && can.plan ? dialogs.onOpenEnd : null,
+    // leaders and helpers come to this tab to see who reserved what; members to pick, until the lock
+    opensOnReserves: can.attendance,
     isLeader: session.isLeader,
     // holds are a leader's choice until the raid starts; after that they are frozen, like reserves
     canHold: editRole === "leader" && !reserves.started,

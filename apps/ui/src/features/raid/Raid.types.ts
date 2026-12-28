@@ -86,3 +86,61 @@ export interface ILineUpResult {
 }
 
 export type IRaidLootBody = GetBody<"/api/raids/{id}/loot">;
+
+export type IReserveBoardBody = GetBody<"/api/raids/{id}/reserves/all">;
+
+export type IPastRaidsBody = GetBody<"/api/past-raids">;
+
+/** A player as the reserve board names them. */
+export interface IBoardPerson {
+  characterId: string;
+  name: string;
+}
+
+/** An item of the raid that somebody reserved, that is held, or that the raid sells. */
+export interface IBoardItem {
+  id: number;
+  name: string;
+  bossIndex: number;
+  bossName: string;
+  /** Who reserved it, first pick first. */
+  reservedBy: IBoardPerson[];
+  heldFor: IBoardPerson | null;
+  sale: {
+    status: "voting" | "for_sale" | "sold";
+    price: number;
+    buyer: string | null;
+  } | null;
+}
+
+export interface IBoardPlayer extends IBoardPerson {
+  /** Signed up but on the bench. */
+  standby: boolean;
+  /** What they reserved, in the order they picked. */
+  itemIds: number[];
+}
+
+/** Everyone's soft reserves on one raid: open to every member, read-only. */
+export interface IReserveBoard {
+  locked: boolean;
+  players: IBoardPlayer[];
+  items: IBoardItem[];
+}
+
+/** An ended raid in the list of past raids. */
+export interface IPastRaid {
+  raidId: string;
+  name: string;
+  date: string;
+  /** How many were in the line-up. */
+  lineUp: number;
+  /** How many came. Null until attendance is marked. */
+  played: number | null;
+  /** The reader's own outcome there, as the server words it; null when they were not in it. */
+  mine: string | null;
+}
+
+export interface IPastRaids {
+  total: number;
+  raids: IPastRaid[];
+}

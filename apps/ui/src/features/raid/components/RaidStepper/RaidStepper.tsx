@@ -9,10 +9,18 @@ export function RaidStepper(props: IRaidStepperProps) {
 
   return (
     <div className='mb-3 flex items-center gap-2'>
-      <NavButton onClick={view.onPrevious} aria-label={COPY.previousLabel}>
+      <NavButton
+        disabled={!props.hasPrevious}
+        onClick={view.onPrevious}
+        aria-label={COPY.previousLabel}
+      >
         {COPY.previousSign}
       </NavButton>
-      <NavButton onClick={view.onNext} aria-label={COPY.nextLabel}>
+      <NavButton
+        disabled={!props.hasNext}
+        onClick={view.onNext}
+        aria-label={COPY.nextLabel}
+      >
         {COPY.nextSign}
       </NavButton>
     </div>

@@ -16,12 +16,33 @@ describe("RaidTools", () => {
           canOrganize
           onOpenAddon={noop}
           onCopyInvite={null}
+          onEnd={null}
         />
       </MemoryRouter>
     );
 
     expect(html).toContain('href="/organize?raid=r1"');
     expect(html).not.toContain("Copy invite link");
+    expect(html).not.toContain("End raid");
+  });
+
+  test("a leader ends a raid in progress from here, as the last and main action", () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <RaidTools
+          raidId='r1'
+          canOrganize
+          onOpenAddon={noop}
+          onCopyInvite={null}
+          onEnd={noop}
+        />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain("End raid</button>");
+    expect(html.indexOf("Organize this raid")).toBeLessThan(
+      html.indexOf("End raid")
+    );
   });
 
   test("whoever has the community's invite can copy the link that opens this raid", () => {
@@ -32,6 +53,7 @@ describe("RaidTools", () => {
           canOrganize
           onOpenAddon={noop}
           onCopyInvite={noop}
+          onEnd={null}
         />
       </MemoryRouter>
     );

@@ -15,7 +15,10 @@ export const KIND_ICONS = {
   other: "layers"
 } as const;
 
+export const BOARD_ICON = "users";
+
 export const COPY = {
+  board: "Reserves",
   allKinds: "All",
   noMatch: "No item with that name.",
   nothing: "Nothing to show here."

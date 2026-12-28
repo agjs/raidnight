@@ -17,8 +17,13 @@ export const RAID_KEYS = {
       withCharacterId
     ] as const,
   loot: (raidId: string) => ["loot", raidId] as const,
-  awards: (raidId: string) => ["awards", raidId] as const
+  awards: (raidId: string) => ["awards", raidId] as const,
+  reserveBoard: (raidId: string) => ["reserve-board", raidId] as const,
+  pastRaids: (limit: number) => ["past-raids", limit] as const
 };
+
+/** How many past raids the list opens with, and how many more each press of "Show more" adds. */
+export const PAST_RAIDS_STEP = 5;
 
 export const AWARD_HOWS = [
   "reserve",

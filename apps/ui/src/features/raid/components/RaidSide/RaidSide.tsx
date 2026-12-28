@@ -25,7 +25,7 @@ export function RaidSide(props: IRaidSideProps) {
         reserves={reserves}
         isLeader={isLeader}
         inLootTab={view.isLootTab}
-        leaderTools={view.isLootTab}
+        leaderTools={view.isLootTab && !props.ended}
         onPickFromLoot={onPickFromLoot}
         youExtra={
           <>

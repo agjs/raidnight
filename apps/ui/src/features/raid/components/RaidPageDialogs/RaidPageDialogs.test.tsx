@@ -34,6 +34,8 @@ describe("RaidPageDialogs", () => {
           played={false}
           isCantOpen={false}
           onCloseCant={noop}
+          isEndOpen={false}
+          onCloseEnd={noop}
           isAddonOpen={false}
           onCloseAddon={noop}
         />

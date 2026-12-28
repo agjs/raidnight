@@ -15,6 +15,9 @@ import type {
 } from "@/lib/raid/Raid.types";
 import { localDate, localTime } from "@/lib/time/dates.local";
 
+/** A proposed raid that was never given a time counts as over this long after the start it was proposed for. */
+const STALE_PROPOSAL_HOURS = 3;
+
 export function toRaidRefs(
   rows: IScheduledRaidsBody,
   catalog: ReturnType<typeof toCatalog>["raids"],
@@ -30,7 +33,11 @@ export function toRaidRefs(
       status: r.status,
       date: localDate(start),
       start: localTime(start),
-      finished: r.status === "done" || start.getTime() < now - 3 * 3_600_000
+      // over once it is ended; a raid in progress is not. A proposal nobody confirmed is over hours after its time.
+      finished:
+        r.status === "done" ||
+        (r.status === "proposed" &&
+          start.getTime() < now - STALE_PROPOSAL_HOURS * 3_600_000)
     };
   });
 }

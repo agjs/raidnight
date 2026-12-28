@@ -12,6 +12,7 @@ import type {
 import {
   currentBossIndex,
   hasPickOn,
+  isOver,
   lineUpMode,
   lineUpNote,
   needTextOf,
@@ -113,7 +114,8 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
     sitting: plan.players.filter(
       (player) => (player.slots[bossIndex] ?? "out") === "out"
     ),
-    howText: lineUpNote(plan.raid),
+    // an ended raid's line-up is the record: there is nothing to say about how it behaves
+    howText: isOver(plan) ? null : lineUpNote(plan.raid),
     showEditBar: !nobody
   };
 }

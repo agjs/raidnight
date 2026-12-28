@@ -15,6 +15,7 @@ import { requireFirst } from "../../lib/collections/require";
 import { ApiErrors } from "../../lib/errors";
 import { DEFAULT_MINIMUMS } from "../../lib/priorities/priorities.constants";
 import { BUILTIN_PRESETS } from "../../lib/priorities/priorities";
+import { autoEndMs } from "../../lib/raid-span/raid-span";
 import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 import { enqueue } from "../../queues/runner";
@@ -44,8 +45,6 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
   if (start <= current) {
     throw ApiErrors.badRequest("the start must be in the future");
   }
-
-  const end = start + raid.lengthHours * HOUR_MS;
 
   // a new time starts the plan over: nothing is settled for an evening nobody has answered for
   await db().transaction(async (tx) => {
@@ -78,7 +77,12 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
     { raidId: raid.id, when: "1h" },
     new Date(start - HOUR_MS)
   );
-  await enqueue("attendance-ask", { raidId: raid.id }, new Date(end));
+  // a leader ends the raid; this job ends one that nobody ended, once the grace after its planned end has passed
+  await enqueue(
+    "attendance-ask",
+    { raidId: raid.id },
+    new Date(autoEndMs({ ...raid, startsAt: new Date(start) }))
+  );
   await enqueue("reserves-final", { raidId: raid.id }, new Date(start));
   const confirmed = {
     ...raid,

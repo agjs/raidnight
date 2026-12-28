@@ -122,8 +122,14 @@ export function cardFoot(
   raid: IRaidInfo,
   reserves: IReserveState,
   inLootTab: boolean,
-  hasPicks: boolean
+  hasPicks: boolean,
+  ended = false
 ): PicksCardFoot {
+  // an ended raid's picks are a record: there is no lock left to explain
+  if (ended) {
+    return { kind: "none" };
+  }
+
   if (reserves.locked) {
     return { kind: "note", note: lockedNote(raid, reserves) };
   }

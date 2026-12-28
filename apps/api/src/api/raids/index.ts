@@ -17,3 +17,5 @@ export * from "./raids-detail.utils";
 export * from "./raids.routes";
 export * from "./raids-page.routes";
 export * from "./raids-reserves.routes";
+export * from "./raids-board.service";
+export * from "./raids-past.service";

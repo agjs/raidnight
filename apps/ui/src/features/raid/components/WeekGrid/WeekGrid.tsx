@@ -5,7 +5,9 @@
  *  - The hours you are usually free are tinted behind, to read a raid against. They are not changed here: that is
  *    "My raid times" in the toolbar, because a calendar is good at showing and poor at asking.
  *  - "Not this day" under a date takes you out for that one day only.
+ *  - Raids after this week are listed under it as "Later"; the ended ones under those, as "Past raids".
  */
+import { PastRaids } from "@/features/raid/components/PastRaids/index";
 import { WeekDayColumn } from "@/features/raid/components/WeekDayColumn/index";
 import { WeekDayHead } from "@/features/raid/components/WeekDayHead/index";
 import { COPY } from "@/features/raid/components/WeekGrid/WeekGrid.constants";
@@ -70,6 +72,8 @@ export function WeekGrid(props: IWeekGridProps) {
       </div>
 
       {layout.later.length > 0 && <WeekLater later={layout.later} />}
+
+      <PastRaids />
 
       {editing.isEditing && (
         <WeekTimesDialog usual={props.usual} onClose={editing.closeEditor} />

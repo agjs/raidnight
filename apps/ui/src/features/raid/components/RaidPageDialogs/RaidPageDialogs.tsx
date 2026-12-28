@@ -1,3 +1,5 @@
+import { EndRaidDialog } from "@/components/core/EndRaidDialog/index";
+
 import { AddonDialog } from "@/features/raid/components/AddonDialog/index";
 import { CantMakeItDialog } from "@/features/raid/components/CantMakeItDialog/index";
 import { useRaidPageDialogs } from "@/features/raid/components/RaidPageDialogs/RaidPageDialogs.hooks";
@@ -11,6 +13,9 @@ export function RaidPageDialogs(props: IRaidPageDialogsProps) {
     <>
       {props.isCantOpen && (
         <CantMakeItDialog raid={raid} onClose={props.onCloseCant} />
+      )}
+      {props.isEndOpen && (
+        <EndRaidDialog raid={raid} onClose={props.onCloseEnd} />
       )}
       {props.isAddonOpen && (
         <AddonDialog

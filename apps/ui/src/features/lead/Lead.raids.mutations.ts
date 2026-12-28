@@ -25,25 +25,6 @@ export function useCancelRaidMutation() {
   });
 }
 
-export function useEndRaidMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ([raidId]: [raidId: string]) => {
-      return unwrap(
-        apiClient.POST("/api/lead/raids/{id}/end", {
-          params: { path: { id: raidId } }
-        })
-      );
-    },
-    onSuccess: () => {
-      forgetShared();
-
-      return queryClient.invalidateQueries();
-    }
-  });
-}
-
 export function useSettleLineupMutation() {
   const queryClient = useQueryClient();
 

@@ -26,3 +26,22 @@ export function useStartRaidMutation() {
     }
   });
 }
+
+/** A leader ends a raid that has started: it becomes the record, and its players are asked whether they came. */
+export function useEndRaidMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ([raidId]: [raidId: string]) =>
+      unwrap(
+        apiClient.POST("/api/lead/raids/{id}/end", {
+          params: { path: { id: raidId } }
+        })
+      ),
+    onSuccess: () => {
+      forgetShared();
+
+      return queryClient.invalidateQueries();
+    }
+  });
+}
