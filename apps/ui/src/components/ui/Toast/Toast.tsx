@@ -12,7 +12,7 @@ export function Toast({ children }: IToastProviderProps) {
     <ToastContext.Provider value={show}>
       {children}
       <div
-        className='fixed bottom-7 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded-app bg-ivory px-[18px] py-3 font-semibold text-ink shadow-[0_12px_32px_rgba(0,0,0,0.4)]'
+        className='fixed bottom-7 left-1/2 z-[60] w-max max-w-[90vw] -translate-x-1/2 rounded-app bg-ivory px-[18px] py-3 font-semibold text-ink shadow-[0_12px_32px_rgba(0,0,0,0.4)]'
         role='status'
         aria-live='polite'
         hidden={view.hidden}

@@ -8,6 +8,7 @@ import {
 import { byId } from "../ids/ids";
 import { AVAILABLE_FACTORS } from "../priorities/priorities";
 import { signedSentence } from "../roster/roster";
+import { isNameable } from "../words/words";
 import { type IRosterRecord, type ISitRecord } from "../roster/roster.types";
 
 interface IExplainContext {
@@ -112,15 +113,49 @@ function explainBenched(context: IExplainContext): IOutcomeText {
   };
 }
 
-// The boss-by-boss reasons for a player's sit-outs, from what the planner kept.
+// Why a player sat out several bosses for the same reason, in one line.
+function sitReasonCounted(sit: ISitRecord, count: number): string {
+  const group = GROUP_WORD[sit.group];
+
+  return sit.rule === "quota"
+    ? `${count} bosses: there were more ${group} than places, and it was your turn each time.`
+    : `${count} bosses: there were more ${group} than places and everyone left was protected, so protection was set aside each time.`;
+}
+
+/*
+ * The reasons for a player's sit-outs, from what the planner kept. Up to three sit-outs get a line each, with
+ * the boss; more are counted by reason, so a player who sat five bosses for one reason reads one line.
+ */
 function sitReasonParagraphs(context: IExplainContext): string[] {
   const { rec, subjectId } = context;
-
-  return rec.bosses.flatMap((boss) => {
+  const sat = rec.bosses.flatMap((boss) => {
     const sit = boss.sits?.find((entry) => entry.id === subjectId);
 
-    return sit === undefined ? [] : [`${boss.name}: ${sitReason(sit)}`];
+    return sit === undefined ? [] : [{ boss: boss.name, sit }];
   });
+
+  if (isNameable(sat)) {
+    return sat.map((entry) => `${entry.boss}: ${sitReason(entry.sit)}`);
+  }
+
+  const reasonOf = (sit: ISitRecord) => `${sit.rule}:${sit.group}`;
+
+  return [...new Set(sat.map((entry) => reasonOf(entry.sit)))].flatMap(
+    (reason) => {
+      const same = sat.filter((entry) => reasonOf(entry.sit) === reason);
+      const [first] = same;
+
+      if (first === undefined) {
+        return [];
+      }
+
+      return [
+        same.length === 1
+          ? `${first.boss}: ${sitReason(first.sit)}`
+          : sitReasonCounted(first.sit, same.length),
+      ];
+    }
+  );
 }
 
 function sitOutParagraphs(context: IExplainContext): string[] {

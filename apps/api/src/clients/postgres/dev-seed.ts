@@ -1,5 +1,6 @@
 import { ApiErrors } from "../../lib/errors";
 import { eq, isNotNull, like, sql } from "drizzle-orm";
+import { recomputeGearScores } from "../../api/battlenet";
 import { runRoster } from "../../api/lead";
 import { db, closeDb, type ITransaction } from "./connection";
 import * as schema from "./schema";
@@ -19,6 +20,7 @@ import { writePastRaids } from "./dev-seed/dev-seed.past-raids";
 import { writeUpcomingRaids } from "./dev-seed/dev-seed.upcoming";
 import { writeBarrowRaid } from "./dev-seed/dev-seed.barrow";
 import { userIdOf } from "./dev-seed/dev-seed.context";
+import { writeSampleGear } from "./dev-seed/dev-seed.gear";
 import { type ISeedCalendar, seedCalendar } from "./dev-seed/dev-seed.calendar";
 import { nowMs } from "../../lib/time/now";
 
@@ -66,6 +68,7 @@ async function writeSampleCommunity(
 ): Promise<string[]> {
   const cast = await createSamplePeople(tx, calendar);
 
+  await writeSampleGear(tx, cast);
   await writeLeaderPreset(tx, cast.communityId, userIdOf(cast, "Vexa"));
   await writePastRaids(tx, cast);
   const raids = await writeUpcomingRaids(tx, cast);
@@ -132,6 +135,8 @@ export async function devSeed(
     return writeSampleCommunity(tx, seedCalendar(now, hoursAhead()));
   });
 
+  // the sample characters' gear scores come from what they wear, by the code a real character's come from
+  await recomputeGearScores();
   await planSignedUpRaids(signedUpRaids);
 
   log(`dev community: ${JSON.stringify(await countSampleRows())}`);

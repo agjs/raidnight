@@ -11,6 +11,7 @@ import {
   lineUpNote,
   needTextOf,
   roleGroupsOf,
+  standbyOf,
   yourNoteFor
 } from "@/features/raid/components/LineUp/LineUp.utils";
 
@@ -150,5 +151,53 @@ describe("isOver", () => {
     );
     expect(isOver({ record: null })).toBe(false);
     expect(isOver({})).toBe(false);
+  });
+});
+
+describe("standbyOf", () => {
+  test("draws the players on standby as sitting out every boss, in the role their spec plays", () => {
+    const waiting = standbyOf(
+      {
+        bench: [
+          { id: "b1", name: "Brakk", cls: "Warrior" },
+          { id: "b2", name: "Nobody", cls: "Mage" }
+        ],
+        bosses: [
+          {
+            name: "One",
+            guideUrl: null,
+            need: { tanks: 1, healers: 1, damage: 1 },
+            parties: [],
+            buffs: {
+              assignments: [],
+              options: [],
+              duplicates: [],
+              missing: []
+            },
+            changes: []
+          },
+          {
+            name: "Two",
+            guideUrl: null,
+            need: { tanks: 1, healers: 1, damage: 1 },
+            parties: [],
+            buffs: {
+              assignments: [],
+              options: [],
+              duplicates: [],
+              missing: []
+            },
+            changes: []
+          }
+        ]
+      },
+      (id) => (id === "b1" ? "tank" : undefined)
+    );
+
+    expect(waiting.map((entry) => [entry.name, entry.role])).toEqual([
+      ["Brakk", "tank"],
+      ["Nobody", "ranged"]
+    ]);
+    expect(waiting[0]?.slots).toEqual(["out", "out"]);
   });
 });

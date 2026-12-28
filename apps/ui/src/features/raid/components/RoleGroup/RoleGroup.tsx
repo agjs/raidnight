@@ -5,6 +5,7 @@
 import { Cap } from "@/components/ui/Cap/index";
 import { RoleIcon } from "@/components/ui/Icon/index";
 
+import { DropZone } from "@/features/raid/components/DropZone/index";
 import { LineUpSlot } from "@/features/raid/components/LineUpSlot/index";
 import { COPY } from "@/features/raid/components/RoleGroup/RoleGroup.constants";
 import { useRoleGroup } from "@/features/raid/components/RoleGroup/RoleGroup.hooks";
@@ -15,13 +16,13 @@ const COLS =
   "mb-[18px] grid grid-cols-2 gap-x-2 gap-y-1.5 max-[700px]:grid-cols-[1fr_1fr] [.raid-s20_&]:grid-cols-3 max-[1100px]:[.raid-s20_&]:grid-cols-2 max-[700px]:[.raid-s20_&]:grid-cols-[1fr_1fr] [.raid-s40_&]:grid-cols-4 max-[1100px]:[.raid-s40_&]:grid-cols-2 max-[700px]:[.raid-s40_&]:grid-cols-[1fr_1fr]";
 
 export function RoleGroup(props: IRoleGroupProps) {
-  const { label, openRole, members, edit, onProfile } = props;
-  const { size, openKeys } = useRoleGroup(props);
+  const { group, label, openRole, members, edit, onProfile } = props;
+  const { size, openKeys, zoneEdit, canDrag } = useRoleGroup(props);
   const slots = members.map(({ player, role, note }) => (
     <LineUpSlot
       key={player.id}
       onProfile={onProfile}
-      drag={false}
+      drag={canDrag ? "source" : false}
       edit={edit}
       player={player}
       role={role}
@@ -41,7 +42,11 @@ export function RoleGroup(props: IRoleGroupProps) {
   ));
 
   return (
-    <div>
+    <DropZone
+      edit={zoneEdit}
+      target={{ kind: "role", group }}
+      zoneKey={`role-${group}`}
+    >
       <Cap as='h3' gap='md'>
         {label} · {members.length}
         {COPY.of}
@@ -51,7 +56,7 @@ export function RoleGroup(props: IRoleGroupProps) {
         {slots}
         {openSlots}
       </div>
-    </div>
+    </DropZone>
   );
 }
 

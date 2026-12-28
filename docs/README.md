@@ -8,6 +8,7 @@ Every guide in the repository, grouped by what you came to do.
 | --- | --- |
 | Understand what the planner does and how it decides | [How the planner works](product/design.md) |
 | Learn how communities, members and raids work | [Communities, members and raids](product/communities-and-raids.md) |
+| See what a raid's gear bar asks for and how gear is scored | [The gear a raid asks for](product/gear-bar.md) |
 | See what each class brings to a party and how the in-game groups are built | [Party and raid effects](product/party-effects.md) |
 | Learn what the in-game addon does, and what it cannot do | [What the addon does](addon/what-it-does.md) |
 | Install the addon, or look up its commands | [Install and commands](addon/install-and-commands.md) |

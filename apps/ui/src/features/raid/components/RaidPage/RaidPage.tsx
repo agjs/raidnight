@@ -27,6 +27,7 @@ export function RaidPage() {
   return (
     <>
       <RaidHeader
+        raidId={view.raidId}
         plan={plan}
         characterName={view.character.firstName}
         played={view.played}
@@ -60,6 +61,7 @@ export function RaidPage() {
             canOrganize={view.can.plan}
             onOpenAddon={view.onOpenAddon}
             onCopyInvite={view.onCopyInvite}
+            onGear={view.onGear}
             onEnd={view.onEnd}
           />
         )}
@@ -103,6 +105,9 @@ export function RaidPage() {
         onCloseEnd={view.onCloseEnd}
         isAddonOpen={view.isAddonOpen}
         onCloseAddon={view.onCloseAddon}
+        isGearOpen={view.isGearOpen}
+        onCloseGear={view.onCloseGear}
+        gearScore={plan.gear?.bar?.score ?? null}
       />
     </>
   );

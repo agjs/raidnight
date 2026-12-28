@@ -2,6 +2,7 @@ import type { ChangeEvent } from "react";
 
 import type {
   FactorKey,
+  IGearStep,
   IRosterCandidate,
   IPriorities as PrioritiesData
 } from "@/lib/raid/Raid.types";
@@ -50,11 +51,13 @@ export interface IFactorView {
 }
 
 export interface IMinimumsView {
-  gearMinText: string;
+  /** The gear bar: the steps to pick from (empty until they are read) and the score of the chosen one. */
+  gearSteps: IGearStep[];
+  gearMin: number | null;
   noShowsText: string;
   waitSpots: number;
   waitMax: number;
-  onGearMinChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onGearMinChange: (score: number | null) => void;
   onNoShowsChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onWaitSpotsChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }

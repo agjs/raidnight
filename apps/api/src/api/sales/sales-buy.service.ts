@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { recipientsOf } from "../holds";
-import { type RaidRow } from "../raids";
+import { refuseRemoved, type RaidRow } from "../raids";
 import { findSale, itemNameOf, raidName } from "./sales-lookup.service";
 import { type IBuyer, type ISaleRow } from "./sales.types";
 import { frozen } from "./sales.utils";
@@ -30,6 +30,9 @@ export async function buySale(
   if (sale.buyerCharacterId !== null) {
     throw ApiErrors.conflict("this item already has a buyer");
   }
+
+  // buying an item signs the buyer up: not for a raid a leader took them out of
+  await refuseRemoved(raid.id, buyer.userId);
 
   const itemName = (await itemNameOf(sale.itemId)) ?? "the item";
 

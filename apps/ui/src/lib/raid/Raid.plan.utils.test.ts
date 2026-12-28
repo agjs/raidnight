@@ -85,7 +85,49 @@ describe("toRaidPlan", () => {
         ],
         holds: [],
         requests: [],
-        me: { characterId: "ch1", standing: "in", picks: [], plan: {} },
+        me: {
+          characterId: "ch1",
+          standing: "in",
+          picks: [],
+          plan: {},
+          removed: { by: "Vexa", reason: "Too many mages", at: "2026-01-01" }
+        },
+        removed: [
+          {
+            characterId: "ch3",
+            name: "Sprig",
+            cls: "Druid",
+            by: "Vexa",
+            reason: null,
+            at: "2026-01-01"
+          }
+        ],
+        gear: {
+          bar: {
+            name: "Dungeon blues",
+            score: 720,
+            about: "All rares, item level 58 and up"
+          },
+          mine: {
+            name: "Quill",
+            score: 801,
+            itemLevel: 62.1,
+            verified: true,
+            verdict: "ok",
+            letIn: false,
+            asked: false
+          },
+          below: [
+            {
+              characterId: "ch4",
+              name: "Mirel",
+              cls: "Rogue",
+              score: 700,
+              verified: true,
+              signedUp: false
+            }
+          ]
+        },
         record: { lineUp: 1, played: 1, mine: "attended" }
       },
       raidInfoOf(raid, { guideUrl: null, requires: [] })
@@ -100,6 +142,22 @@ describe("toRaidPlan", () => {
     expect(plan.record).toEqual({ lineUp: 1, played: 1, mine: "attended" });
     expect(plan.bosses[1]?.changes[0]?.text).toBe("comes in");
     expect(plan.yourStanding).toBe("in");
+    expect(plan.yourRemoval).toEqual({ by: "Vexa", reason: "Too many mages" });
+    expect(plan.removed).toEqual([
+      { id: "ch3", name: "Sprig", cls: "Druid", by: "Vexa", reason: null }
+    ]);
+    expect(plan.gear?.bar?.score).toBe(720);
+    expect(plan.gear?.mine?.verdict).toBe("ok");
+    expect(plan.gear?.below).toEqual([
+      {
+        id: "ch4",
+        name: "Mirel",
+        cls: "Rogue",
+        score: 700,
+        verified: true,
+        signedUp: false
+      }
+    ]);
     expect(plan.fillSummary).toBe("1 of 40");
   });
 });

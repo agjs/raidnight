@@ -10,6 +10,7 @@ The raids, bosses, items and recipes the planner knows. The app reads them from 
 | `seed/bis.json` | Best-in-slot lists per spec. | Built by `tools/bis.py`. |
 | `seed/consumables.json` | What each spec brings to a raid, and its enchants. | Built by `tools/consumables.py`. |
 | `seed/recipes.json` | What every crafting recipe makes. | Built by `tools/recipes.py`. |
+| `seed/item-levels.json` | The item level, quality and inventory type of gear items, by item id, for one named client build. | Built by `tools/items.py`. |
 
 Never edit a file in `seed/` by hand. Change the tool or `raids.json`, then rebuild.
 
@@ -19,7 +20,10 @@ Never edit a file in `seed/` by hand. Change the tool or `raids.json`, then rebu
 bun run db:seed     # from the repository root: loads everything here into the database
 ```
 
-The container image includes this folder, and the app loads it when it starts.
+The container image includes this folder, and the app loads it when it starts. `seed/item-levels.json` is not loaded
+into the database: the server reads the file itself when it scores a character's gear.
+
+Each built file names where its facts come from in its own `source` field.
 
 ## See also
 

@@ -21,6 +21,7 @@ type BossNeed = IBoss["need"];
 type IBossStripNote = NonNullable<IBossStripItem["note"]>;
 
 interface IRoleGroupSpec {
+  group: ILineUpRoleGroup["group"];
   label: string;
   openRole: RaidRole;
   roles: readonly RaidRole[];
@@ -30,18 +31,21 @@ interface IRoleGroupSpec {
 /** The three role rows of the line-up, in the order they are drawn. */
 const ROLE_GROUP_SPECS: readonly IRoleGroupSpec[] = [
   {
+    group: "tank",
     label: COPY.tanksGroup,
     openRole: "tank",
     roles: ["tank"],
     needKey: "tanks"
   },
   {
+    group: "healer",
     label: COPY.healersGroup,
     openRole: "healer",
     roles: ["healer"],
     needKey: "healers"
   },
   {
+    group: "damage",
     label: COPY.damageGroup,
     openRole: "melee",
     roles: ["melee", "ranged"],
@@ -145,6 +149,7 @@ export function roleGroupsOf(
   need: BossNeed
 ): ILineUpRoleGroup[] {
   return ROLE_GROUP_SPECS.map((spec) => ({
+    group: spec.group,
     label: spec.label,
     openRole: spec.openRole,
     need: need[spec.needKey],
@@ -185,4 +190,23 @@ export function sizeMark(size: number): string {
   }
 
   return size === 20 ? "raid-s20" : "";
+}
+
+/**
+ * The players on standby as the line-up's frames draw them: sitting out every boss, with the role their spec
+ * plays (the plan does not carry it for a player who plays nowhere).
+ */
+export function standbyOf(
+  plan: Pick<IRaidPlan, "bench" | "bosses">,
+  roleOf: (id: string) => RaidRole | undefined
+): IRosterPlayer[] {
+  return plan.bench.map((entry) => ({
+    id: entry.id,
+    name: entry.name,
+    cls: entry.cls,
+    role: roleOf(entry.id) ?? "ranged",
+    isYou: false,
+    protectedBoss: null,
+    slots: plan.bosses.map(() => "out")
+  }));
 }

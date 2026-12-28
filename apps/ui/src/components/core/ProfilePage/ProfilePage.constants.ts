@@ -14,6 +14,8 @@ export const COPY = {
   noneYet: "None yet",
   gearScore: "Gear score",
   gearScoreTitle: "The gear score the game's addons show",
+  itemLevel: "Average item level",
+  itemLevelTitle: "The average item level of the gear worn",
   talents: "Talents",
   playingNow: "Playing now",
   secondSpec: "Second spec",

@@ -1,9 +1,11 @@
 import type { IRaidLoot } from "@/lib/loot/loot.types";
 import type {
+  IBelowBarPlayer,
   ILineUpChange,
   IParty,
   IRaidBuffs,
   IRaidPlan,
+  IRemovedPlayer,
   IReserveState,
   IRosterPlayer
 } from "@/lib/raid/Raid.types";
@@ -15,6 +17,12 @@ import type {
   ILineUpEdit
 } from "@/features/raid/components/LineUp/LineUpEdit.types";
 import type { ILineUpRoleGroup } from "@/features/raid/components/RoleGroup/RoleGroup.types";
+
+/** A player a leader is about to take out of the raid: who the removal drawer names. */
+export interface IRemoving {
+  id: string;
+  name: string;
+}
 
 /** How the line-up is shown: by role, or as the in-game parties. */
 export type LineUpMode = "roles" | "groups";
@@ -46,6 +54,18 @@ export interface ILineUpView {
   edit: ILineUpEdit;
   isGroupsView: boolean;
   sitting: IRosterPlayer[];
+  /** Signed up without a place on any boss. Only a leader's screen lists them. */
+  standby: IRosterPlayer[];
+  /** The players a leader took out of the raid. Only a leader's screen lists them. */
+  removed: IRemovedPlayer[];
+  /** The players under the raid's gear bar. Only a leader's screen lists them. */
+  belowBar: IBelowBarPlayer[];
+  /** Opens the removal drawer for a player. */
+  onRemove: (player: IRemoving) => void;
+  /** The player whose removal drawer is open. */
+  removing: IRemoving | null;
+  onCloseRemoving: () => void;
+  raid: IRaidPlan["raid"];
   howText: string | null;
   showEditBar: boolean;
 }

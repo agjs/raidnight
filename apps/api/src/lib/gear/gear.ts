@@ -19,7 +19,11 @@ import {
   TWO_HAND_MODIFIER,
   WEAPON_SLOTS,
 } from "./gear.constants";
-import { type GearTable, type IWornPiece } from "./gear.types";
+import {
+  type GearTable,
+  type IGearSummary,
+  type IWornPiece,
+} from "./gear.types";
 
 interface IScoredRarity {
   rarity: number;
@@ -124,6 +128,57 @@ export function gearScoreOf(
   );
 
   return Math.floor(total);
+}
+
+function isScored(piece: IWornPiece): boolean {
+  return (
+    piece.itemLevel !== null &&
+    piece.quality !== null &&
+    scoredRarityOf(piece.quality) !== null
+  );
+}
+
+/*
+ * The score, the average item level and how many worn items had to be guessed. An item whose level is not known
+ * does not hold the score back and does not count as nothing either: it is counted as the average of the items
+ * that are known, for the weight of its slot. With no known item there is no score. The average item level is over
+ * the known items only; a shirt or a tabard is in no gear slot and is never counted.
+ */
+export function gearSummaryOf(
+  pieces: readonly IWornPiece[],
+  characterClass: string
+): IGearSummary {
+  const isHunter = characterClass.trim().toLowerCase() === HUNTER_CLASS;
+  const worn = pieces.filter((piece) => slotModifierOf(piece) > 0);
+  const known = worn.filter(isScored);
+  const unknown = worn.length - known.length;
+  const weightOf = (list: readonly IWornPiece[]) =>
+    list.reduce(
+      (sum, piece) =>
+        sum + slotModifierOf(piece) * classFactorOf(piece.slot, isHunter),
+      0
+    );
+  const knownWeight = weightOf(known);
+
+  if (known.length === 0 || knownWeight === 0) {
+    return { score: null, itemLevel: null, unknown };
+  }
+
+  const knownScore = known.reduce(
+    (sum, piece) =>
+      sum + itemGearScore(piece) * classFactorOf(piece.slot, isHunter),
+    0
+  );
+  const guessed =
+    (knownScore / knownWeight) *
+    weightOf(worn.filter((piece) => !isScored(piece)));
+  const levels = known.reduce((sum, piece) => sum + (piece.itemLevel ?? 0), 0);
+
+  return {
+    score: Math.floor(knownScore + guessed),
+    itemLevel: Math.round((levels / known.length) * 10) / 10,
+    unknown,
+  };
 }
 
 /** Whether a worn item's tooltip names it a two-handed weapon. A tooltip that was never read says no. */

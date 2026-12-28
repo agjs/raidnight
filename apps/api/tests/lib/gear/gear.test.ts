@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   gearScoreOf,
+  gearSummaryOf,
   isTwoHand,
   itemGearScore,
 } from "../../../src/lib/gear/gear";
@@ -167,6 +168,74 @@ describe("the score of a character", () => {
       )
     ).toBe(86);
     expect(gearScoreOf([], "Mage")).toBe(0);
+  });
+});
+
+describe("the score with items whose level is not known", () => {
+  test("every item known: the sum, the average item level, nothing guessed", () => {
+    const worn = [piece("head", 70, "Epic"), piece("neck", 61, "Rare")];
+
+    // head 79; neck (61 - 0.75) / 1.8 x 1.8618 = 62.32, x 0.5625 = 35.05
+    expect(gearSummaryOf(worn, "Mage")).toEqual({
+      score: 114,
+      itemLevel: 65.5,
+      unknown: 0,
+    });
+    expect(gearSummaryOf(worn, "Mage").score).toBe(gearScoreOf(worn, "Mage"));
+  });
+
+  test("an unknown item counts as the average of the known ones, for the weight of its slot", () => {
+    const known = ALL_SLOTS.filter((slot) => slot !== "trinket_2").map((slot) =>
+      piece(slot, 76, "Epic")
+    );
+    const all = ALL_SLOTS.map((slot) => piece(slot, 76, "Epic"));
+    const withUnknown = [...known, piece("trinket_2", null, "Rare")];
+
+    // the whole set scores 1049, and with one trinket guessed from the fifteen others it still does
+    expect(gearSummaryOf(all, "Warrior").score).toBe(1049);
+    expect(gearSummaryOf(withUnknown, "Warrior")).toEqual({
+      score: 1049,
+      itemLevel: 76,
+      unknown: 1,
+    });
+    // it is not counted as nothing: that would be 48 lower
+    expect(gearScoreOf(withUnknown, "Warrior")).toBe(1001);
+  });
+
+  test("a hunter's unknown ranged weapon is guessed at the weight a hunter's ranged weapon has", () => {
+    const worn = [piece("head", 76, "Epic"), piece("ranged", null, null)];
+
+    // head 86 for weight 1; ranged weight 0.3164 x 5.3224 = 1.684: 86 + 144.8
+    expect(gearSummaryOf(worn, "Hunter").score).toBe(230);
+    // for anyone else the ranged slot weighs 0.3164: 86 + 27.2
+    expect(gearSummaryOf(worn, "Mage").score).toBe(113);
+  });
+
+  test("no item known: no score and no average, however many are worn", () => {
+    expect(
+      gearSummaryOf(
+        [piece("head", null, "Epic"), piece("legs", 76, null)],
+        "Mage"
+      )
+    ).toEqual({ score: null, itemLevel: null, unknown: 2 });
+    expect(gearSummaryOf([], "Mage")).toEqual({
+      score: null,
+      itemLevel: null,
+      unknown: 0,
+    });
+  });
+
+  test("a shirt or a tabard is not gear: not scored, not averaged, not unknown", () => {
+    expect(
+      gearSummaryOf(
+        [
+          piece("head", 76, "Epic"),
+          piece("shirt", 1, "Common"),
+          piece("tabard", null, null),
+        ],
+        "Mage"
+      )
+    ).toEqual({ score: 86, itemLevel: 76, unknown: 0 });
   });
 });
 

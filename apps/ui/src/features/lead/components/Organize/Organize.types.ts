@@ -140,6 +140,9 @@ export interface IPlayersView {
   lineUpLabel: string;
   isFirstOpen: boolean;
   onCloseFirst: () => void;
+  /** The raid whose gear drawer is open, with the score its bar stands on; null while it is closed. */
+  gear: { raid: IRaidPlan["raid"]; current: number | null } | null;
+  onCloseGear: () => void;
 }
 
 export type IReadinessPlayer = IReadiness["players"][number];

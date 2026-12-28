@@ -8,7 +8,6 @@ import * as schema from "../schema";
 import { SAMPLE_SLUG, LEADER_PRESET_SLUG, TZ } from "./dev-seed.constants";
 import { type ISampleCast, type ISamplePerson } from "./dev-seed.context";
 import {
-  gearScoreFor,
   samplePlayFor,
   surnameFor,
   type ISamplePlay,
@@ -106,7 +105,6 @@ async function insertCharacter(
         secondRole: play.secondRole,
         switchOk: play.secondRole !== null,
         spec: play.spec,
-        gearScore: gearScoreFor(index, name),
       })
       .returning({ id: schema.characters.id }),
     "ch"
@@ -173,6 +171,7 @@ export async function createSamplePeople(
       characterId,
       classKey: play.classKey,
       mainRole: play.mainRole,
+      spec: play.spec,
     });
   }
 

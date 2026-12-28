@@ -29,6 +29,12 @@ export function RaidTools(props: IRaidToolsProps) {
           {COPY.organize}
         </LinkButton>
       )}
+      {props.onGear !== null && (
+        <Button variant='steel' size='small' onClick={props.onGear}>
+          <Icon name='layers' />
+          {COPY.gear}
+        </Button>
+      )}
       {props.onEnd !== null && (
         <Button variant='steel' size='small' onClick={props.onEnd}>
           <Icon name='tick' />

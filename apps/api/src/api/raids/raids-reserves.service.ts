@@ -3,6 +3,7 @@ import { holdFor } from "../holds";
 import { saleBlocking } from "../sales";
 import { raidItems } from "./raids-loot.service";
 import { picksOf } from "./raids-picks.service";
+import { removalOf } from "./raids-removals.service";
 import { type ICharacterRow, type RaidRow } from "./raids-detail.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
@@ -24,6 +25,13 @@ export async function reserveItemFor(
   char: ICharacterRow,
   itemId: number
 ) {
+  // out of the raid by a leader's decision: nothing to reserve for until a leader adds them back
+  if ((await removalOf(raid.id, char.userId)) !== null) {
+    throw ApiErrors.conflict(
+      "A leader removed you from this raid, so you cannot reserve in it."
+    );
+  }
+
   const items = await raidItems(raid.raidKey);
   const item = items.find((itemRow) => itemRow.id === itemId);
 

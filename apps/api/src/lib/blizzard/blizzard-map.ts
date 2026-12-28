@@ -8,7 +8,6 @@
 export {
   slotKey,
   parseEquipment,
-  parseItemLevel,
   statsOf,
   matchItems,
   mappingSummary,

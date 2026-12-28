@@ -1,5 +1,5 @@
 import { type IGroupCharacter } from "../groups/groups.types";
-import { type Role } from "../roles/roles.types";
+import { type Group, type Role } from "../roles/roles.types";
 
 export type Slot = Role | "out";
 
@@ -43,5 +43,19 @@ export interface IOption {
   action: Action;
   title: string;
   hint: string;
+  // one quiet line the leader should know before choosing, or null: the role is not one the player listed
+  note: string | null;
   breaks: string[];
+}
+
+/*
+ * One thing wrong with a line-up: a group short of players (`group`), or an in-game group that is too big
+ * (`party`). `size` is how bad it is (players missing, or players too many), so two line-ups can be compared.
+ */
+export interface IProblem {
+  key: string;
+  group: Group | null;
+  party: number | null;
+  size: number;
+  text: string;
 }

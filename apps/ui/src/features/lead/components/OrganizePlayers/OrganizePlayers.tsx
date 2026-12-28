@@ -1,5 +1,6 @@
 // Step 2: who is coming. Sign-ups, the invite, the line-up, and the first-come picker when the raid is over-full.
 import { CopyInvite } from "@/components/core/CopyInvite/index";
+import { GearBarDialog } from "@/components/core/GearBarDialog/index";
 import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
@@ -26,6 +27,13 @@ export function OrganizePlayers(props: IOrganizePlayersProps) {
         <Icon name='users' />
         {view.lineUpLabel}
       </LinkButton>
+      {view.gear !== null && (
+        <GearBarDialog
+          raid={view.gear.raid}
+          current={view.gear.current}
+          onClose={view.onCloseGear}
+        />
+      )}
       {view.isFirstOpen && (
         <PlaysFirst raidId={view.raidId} onClose={view.onCloseFirst} />
       )}

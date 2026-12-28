@@ -96,4 +96,23 @@ describe("LineUpMenu", () => {
     expect(html).not.toContain("Apply to");
     expect(html).not.toContain("Swap places with…");
   });
+
+  test("a leader who can take players out of the raid is offered it beside the moves", () => {
+    const html = renderMenu({ ...PROPS, edit: { ...EDIT, onRemove: noop } });
+
+    expect(html).toContain(
+      "<b>Remove from raid…</b><small>Out of every boss; they are told why</small>"
+    );
+    // not while a swap partner is being picked, not for a helper, and not where the raid page does not offer it
+    expect(
+      renderMenu({ ...PROPS, withId: "2", edit: { ...EDIT, onRemove: noop } })
+    ).not.toContain("Remove from raid");
+    expect(
+      renderMenu({
+        ...PROPS,
+        edit: { ...EDIT, role: "helper", onRemove: noop }
+      })
+    ).not.toContain("Remove from raid");
+    expect(renderMenu(PROPS)).not.toContain("Remove from raid");
+  });
 });

@@ -104,7 +104,6 @@ function fakeApi(equipment: () => unknown): IBlizzardApi {
     specializations: () => Promise.resolve({}),
     media: () => Promise.resolve({}),
     itemMedia: () => Promise.resolve({}),
-    item: () => Promise.resolve({}),
   };
 }
 

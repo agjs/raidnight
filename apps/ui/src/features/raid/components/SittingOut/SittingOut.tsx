@@ -11,8 +11,8 @@ const COLS =
   "mb-[18px] grid grid-cols-2 gap-x-2 gap-y-1.5 max-[700px]:grid-cols-[1fr_1fr] [.raid-s20_&]:grid-cols-3 max-[1100px]:[.raid-s20_&]:grid-cols-2 max-[700px]:[.raid-s20_&]:grid-cols-[1fr_1fr] [.raid-s40_&]:grid-cols-4 max-[1100px]:[.raid-s40_&]:grid-cols-2 max-[700px]:[.raid-s40_&]:grid-cols-[1fr_1fr]";
 
 export function SittingOut(props: ISittingOutProps) {
-  const { players, isGroupsView, edit, onProfile } = props;
-  const { isShown, zoneEdit } = useSittingOut(props);
+  const { players, edit, onProfile } = props;
+  const { isShown, zoneEdit, slotDrag } = useSittingOut(props);
 
   if (!isShown) {
     return null;
@@ -22,7 +22,7 @@ export function SittingOut(props: ISittingOutProps) {
     <LineUpSlot
       key={player.id}
       onProfile={onProfile}
-      drag={isGroupsView}
+      drag={slotDrag}
       edit={edit}
       player={player}
       role={player.role}

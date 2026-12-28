@@ -134,6 +134,8 @@ export const characterEquipment = pgTable(
     matched: boolean("matched").notNull(),
     // as the game shows it: "Epic", the enchant line if any, and the address of the item's icon
     quality: text("quality"),
+    // how the item is worn, in Battle.net's word: "TWOHWEAPON", "CLOAK" ... null on rows read before it was kept
+    inventoryType: text("inventory_type"),
     enchant: text("enchant"),
     icon: text("icon"),
     // the item's numbers in our stat names, and its kind ("Leather", "Mace"): what loot suggestions compare with

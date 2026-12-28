@@ -9,6 +9,8 @@ export interface IEquippedRow {
   name: string;
   itemLevel: number | null;
   quality: string | null;
+  // how the item is worn, in Battle.net's word: "TWOHWEAPON", "CLOAK" ...
+  inventoryType: string | null;
   enchant: string | null;
   tooltip: TipLine[];
   /** The item's numbers in our stat names (strength, defense, weapon_dps ...), and the kind of item ("Leather", "Mace"). */

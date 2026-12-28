@@ -1,6 +1,7 @@
 import { type SyntheticEvent, useEffect, useState } from "react";
 
 import { useCatalogRaids } from "@/lib/catalog/Catalog.queries";
+import { useGearSteps } from "@/lib/raid/Raid.gear.queries";
 import { useStartRaidMutation } from "@/lib/raid/Raid.mutations";
 import { useStartOptions } from "@/lib/raid/Raid.planning.queries";
 
@@ -30,6 +31,11 @@ export function useStartRaidDialog({
   const [raidKey, setRaidKey] = useState<string | null>(null);
   const [hours, setHours] = useState<number | null>(null);
   const [startsAt, setStartsAt] = useState<number | null>(null);
+  // the gear bar starts on the leader's default until they pick another; undefined: not picked yet
+  const [gearPick, setGearPick] = useState<number | null | undefined>();
+  const { data: gearSteps } = useGearSteps();
+  const gearMin =
+    gearPick === undefined ? (gearSteps?.defaultScore ?? null) : gearPick;
   const { data: options } = useStartOptions(raidKey, hours);
   const chosen = raids?.find((raid) => raid.key === raidKey);
   const isRaidChosen = chosen !== undefined;
@@ -54,7 +60,7 @@ export function useStartRaidDialog({
       return undefined;
     }
 
-    start.mutate([raidKey, hours, startsAt], {
+    start.mutate([raidKey, hours, startsAt, gearMin], {
       onSuccess: (res) => {
         onStarted(res.raidId);
       },
@@ -80,6 +86,10 @@ export function useStartRaidDialog({
       buildLengthOption(length.label, length.hours, hours, setHours)
     ),
     lengthNote: lengthNote(hours),
+    gear:
+      gearSteps === undefined
+        ? null
+        : { steps: gearSteps.steps, value: gearMin, onChange: setGearPick },
     isDiscordNoteShown: isRaidChosen,
     submitLabel: submitLabel(
       isRaidChosen,

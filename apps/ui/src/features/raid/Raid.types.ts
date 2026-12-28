@@ -60,15 +60,27 @@ export type LineUpAction =
   | { kind: "swap"; with: string }
   | { kind: "clear" };
 
+/** The rows of the line-up a player can be dropped on. */
+export type LineUpGroup = "tank" | "healer" | "damage";
+
+/** A change a leader sends: a move the menu offers, or a drop on a row, where the server picks the role. */
+export type LineUpChange = LineUpAction | { kind: "place"; group: LineUpGroup };
+
 /** A move offered for one player on one boss, with what it leaves short. */
 export interface ILineUpOption {
   action: LineUpAction;
   title: string;
   hint: string;
+  /** One quiet line the leader should know before choosing: the role is not one the player listed. */
+  note?: string | null;
   /** Plain lines such as "leaves 1 healer of 3 needed". Empty when nothing breaks. */
   breaks: string[];
   /** Later bosses the change cannot be made on, with the reason. */
   skipped: string[];
+  /** What the move leaves short in one line ("Leaves each a tank short"); the breaks are the detail behind it. */
+  breaksLine: string | null;
+  /** Where the move is not made, in one line ("Not on 5 bosses"); the skipped lines are the detail behind it. */
+  skippedLine: string | null;
 }
 
 /** The pins as they were before a change, so the change can be undone. */
@@ -79,6 +91,8 @@ export interface ILineUpUndo {
 }
 
 export interface ILineUpResult {
+  /** The change in one line, as the toast says it: "Oxhide heals on 8 bosses. Each is a tank short." */
+  summary: string;
   changed: { characterId: string; name: string }[];
   breaks: string[];
   skipped: string[];

@@ -15,6 +15,7 @@ export interface IAnnounce {
   timeZone?: string;
   now?: number; // the reader's zone and the present, to write the date in plain words
   reserves?: number; // soft reserves are open for this player: how many items they may pick
+  needs?: string; // the raid's gear bar in a line, when it has one
 }
 
 export interface ICardBase {

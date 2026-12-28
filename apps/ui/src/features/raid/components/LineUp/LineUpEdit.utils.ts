@@ -1,4 +1,5 @@
-import type { ILineUpResult } from "@/features/raid/Raid.types";
+import { roleGroup } from "@/lib/game/specs";
+
 import { COPY } from "@/features/raid/components/LineUp/LineUpEdit.constants";
 import type {
   DropTarget,
@@ -15,58 +16,8 @@ export function sentence(text: string): string {
   return /[.!?]$/.test(capitalised) ? capitalised : `${capitalised}.`;
 }
 
-export function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
-/** The refused moves after a change, as one sentence, or nothing when no move breaks anything. */
-export function breaksSuffix(breaks: string[]): string {
-  if (breaks.length === 0) {
-    return "";
-  }
-
-  return ` ${sentence(breaks.join("; "))}`;
-}
-
-/** What a move breaks in one line: the first break in full, the rest as a count. */
-export function shortBreaks(breaks: string[]): string {
-  const [firstBreak = ""] = breaks;
-
-  if (breaks.length === 1) {
-    return sentence(firstBreak);
-  }
-
-  const first = sentence(firstBreak.split(";")[0]?.trim() ?? "");
-
-  return `${first.replace(/\.$/, "")}${COPY.moreSeparator}${String(breaks.length - 1)}${COPY.moreSuffix}`;
-}
-
 export function fullGroupMessage(number: number, name: string): string {
   return `${COPY.fullGroupStart}${String(number)}${COPY.fullGroupMiddle}${name}${COPY.fullGroupEnd}`;
-}
-
-export function dropMessage(
-  result: ILineUpResult,
-  moverName: string,
-  bossName: string
-): string {
-  const names = result.changed.map((change) => change.name).join(" and ");
-
-  return `${names === "" ? moverName : names} moved on ${bossName}.${breaksSuffix(result.breaks)}`;
-}
-
-/** A swap reads as its title; any other move names the player first, with the title in lower case. */
-export function moveMessage(
-  title: string,
-  isSwap: boolean,
-  playerName: string,
-  bossName: string,
-  breaks: string[]
-): string {
-  const who = isSwap ? "" : `${playerName}: `;
-  const text = isSwap ? title : lowerFirst(title);
-
-  return `${who}${text} on ${bossName}.${breaksSuffix(breaks)}`;
 }
 
 function playerDrop(
@@ -121,17 +72,19 @@ function leaderDrop(
   context: ILineUpDropContext
 ): ILineUpDrop {
   if (target.kind === "role") {
-    if (context.slot === target.role) {
+    const { slot } = context;
+
+    // already in that row: nothing to do
+    if (
+      slot !== undefined &&
+      slot !== "out" &&
+      roleGroup(slot) === target.group
+    ) {
       return NONE;
     }
 
-    return {
-      kind: "change",
-      action: {
-        kind: context.slot === "out" ? "bring" : "move",
-        role: target.role
-      }
-    };
+    // the server picks the role the player plays in that row, and brings them in when they sit out
+    return { kind: "change", action: { kind: "place", group: target.group } };
   }
 
   if (target.kind === "out") {

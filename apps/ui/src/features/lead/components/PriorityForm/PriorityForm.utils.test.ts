@@ -60,12 +60,10 @@ describe("aboutTextOf", () => {
 });
 
 describe("namesText", () => {
-  test("shows four names, then how many more", () => {
+  test("shows three names, then how many more", () => {
     expect(namesText([])).toBe(COPY.nobodyWord);
     expect(namesText(["a", "b"])).toBe("a, b");
-    expect(namesText(["a", "b", "c", "d", "e"])).toBe(
-      `a, b, c, d${COPY.moreLead}1${COPY.moreTail}`
-    );
+    expect(namesText(["a", "b", "c", "d", "e"])).toBe("a, b, c and 2 more");
   });
 });
 

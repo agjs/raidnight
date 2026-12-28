@@ -1,4 +1,6 @@
 import { type IBossInfo, type IEditor, type IUndoEntry } from "./lineup.types";
+import { CHANGE_UNDONE } from "./lineup.constants";
+import { type IBossMove } from "./lineup-describe.utils";
 import { stateOf } from "./lineup-plan.utils";
 import { ApiErrors } from "../../lib/errors";
 import { changedIds } from "../../lib/lineup-edit/lineup-edit";
@@ -67,12 +69,12 @@ export function pinsAfterUndo(
   return next;
 }
 
-// Lines for the players whose place (slot or group) really changes back, keyed by character id.
-export function undoRulesByCharacter(
+// The players whose place (slot or group) really changes back, each with the bosses it changes on.
+export function undoMovesByCharacter(
   ed: IEditor,
   writes: IUndoWrite[]
-): Map<string, string[]> {
-  const rules = new Map<string, string[]>();
+): Map<string, IBossMove[]> {
+  const moves = new Map<string, IBossMove[]>();
 
   for (const boss of new Set(writes.map((write) => write.boss))) {
     const pins = ed.pins.get(boss.id) ?? new Map<string, IPin>();
@@ -86,14 +88,14 @@ export function undoRulesByCharacter(
     );
 
     for (const characterId of moved) {
-      rules.set(characterId, [
-        ...(rules.get(characterId) ?? []),
-        `${boss.name}: change undone`,
+      moves.set(characterId, [
+        ...(moves.get(characterId) ?? []),
+        { boss: boss.name, full: CHANGE_UNDONE, plain: CHANGE_UNDONE },
       ]);
     }
   }
 
-  return rules;
+  return moves;
 }
 
 function roleOf(ed: IEditor, boss: IBossInfo, characterId: string): Slot {

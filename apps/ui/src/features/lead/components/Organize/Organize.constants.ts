@@ -1,7 +1,6 @@
 /* Copy and sizes for the Organize page. Literal values only. */
 
 export const PLAYED_SHOWN = 4;
-export const NAMES_SHOWN = 3;
 export const HOUR_MS = 3_600_000;
 export const DAY_MS = 86_400_000;
 export const SPOTS_SHARE_FOR_SHORT = 0.8;
@@ -61,7 +60,8 @@ export const PLAYERS_COPY = {
   reopen: "Reopen the line-up",
   settleNow: "Settle the line-up now",
   arrange: "Arrange the line-up",
-  whoFirst: "Who plays first"
+  whoFirst: "Who plays first",
+  gear: "Gear needed"
 } as const;
 
 export const READY_COPY = {

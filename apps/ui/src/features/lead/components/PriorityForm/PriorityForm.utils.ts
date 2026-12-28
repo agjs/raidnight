@@ -1,12 +1,10 @@
+import { namesOrMore } from "@/lib/format/Text.utils";
 import type { IPreset, IRosterCandidate, Weights } from "@/lib/raid/Raid.types";
 import { comparisonPresetId, rankRoster } from "@/lib/raid/priorities";
 
 import type { IconName } from "@/components/ui/Icon/index";
 
-import {
-  COPY,
-  SHOWN_NAMES
-} from "@/features/lead/components/PriorityForm/PriorityForm.constants";
+import { COPY } from "@/features/lead/components/PriorityForm/PriorityForm.constants";
 
 export function presetIconOf(presetId: string): IconName {
   if (presetId === "balanced") {
@@ -28,19 +26,9 @@ export function aboutTextOf(about: string): string {
   return about === "" ? COPY.yourOwnPreset : about;
 }
 
-/** Up to four names in full, then how many more: "Ada, Bo, Cy, Dee and 3 more". */
+/** Up to three names in full, then how many more: "Ada, Bo, Cy and 3 more". Nobody is said in a word. */
 export function namesText(list: string[]): string {
-  if (list.length === 0) {
-    return COPY.nobodyWord;
-  }
-
-  const shown = list.slice(0, SHOWN_NAMES).join(", ");
-
-  if (list.length > SHOWN_NAMES) {
-    return `${shown}${COPY.moreLead}${String(list.length - SHOWN_NAMES)}${COPY.moreTail}`;
-  }
-
-  return shown;
+  return list.length === 0 ? COPY.nobodyWord : namesOrMore(list);
 }
 
 export function valueTextOf(weight: number): string {

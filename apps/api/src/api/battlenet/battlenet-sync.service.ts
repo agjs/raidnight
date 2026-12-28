@@ -1,5 +1,4 @@
 import { eq, inArray } from "drizzle-orm";
-import { itemLevelsOf } from "./battlenet-item-levels.service";
 import { BLIZZARD_SOURCE } from "./battlenet-sync.constants";
 import {
   type IGearRead,
@@ -62,13 +61,9 @@ export async function refreshCharacterGear(
   }
 
   const ids = read.parsed.items.map((item) => item.blizzardItemId);
-  // the profile gives no item level for this game: it is read from the item itself, where Blizzard has it
-  const levels = await itemLevelsOf(api, region, read.parsed.items);
+  // the profile gives no item level for this game: the gear score takes it from our own item table
   const rows: MappedRow[] = matchItems(
-    read.parsed.items.map((item) => ({
-      ...item,
-      itemLevel: item.itemLevel ?? levels.get(item.blizzardItemId) ?? null,
-    })),
+    read.parsed.items,
     await knownItemIds(ids)
   );
   // each item's icon, asked one by one; an icon that cannot be read is simply left out
@@ -191,6 +186,7 @@ async function writeGear(
           matched: row.matched,
           syncedAt: now,
           quality: row.quality,
+          inventoryType: row.inventoryType,
           enchant: row.enchant,
           tooltip: row.tooltip,
           stats: row.stats,
