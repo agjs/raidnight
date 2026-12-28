@@ -61,6 +61,8 @@ export interface IRaidPageView {
   onCloseEnd: () => void;
   /** The loot tab opens on everyone's reserves whatever the lock: the viewer leads or helps. */
   opensOnReserves: boolean;
+  /** How often the reader pressed "Change your reserves": after one, the loot tab opens on the loot to pick from. */
+  pickRequests: number;
   isAddonOpen: boolean;
   onOpenAddon: () => void;
   /** Copies the invite link that opens this raid. Null for everyone who does not have the community's invite. */

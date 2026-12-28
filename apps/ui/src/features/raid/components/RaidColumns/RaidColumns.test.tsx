@@ -51,6 +51,7 @@ describe("RaidColumns", () => {
             tab='week'
             ended={false}
             opensOnReserves={false}
+            pickRequests={0}
             plan={plan}
             loot={undefined}
             character={{

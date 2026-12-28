@@ -20,12 +20,13 @@ export function RaidColumns(props: IRaidColumnsProps) {
         {view.isLoot && <Awards raidId={plan.raid.id} loot={loot} />}
         {view.isLoot ? (
           <LootTab
+            key={props.pickRequests}
             plan={plan}
             loot={loot}
             character={props.character}
             reserves={reserves}
             canHold={props.canHold}
-            opensOnReserves={props.opensOnReserves}
+            opensOnReserves={props.opensOnReserves && props.pickRequests === 0}
           />
         ) : (
           <LineUp
