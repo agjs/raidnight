@@ -15,6 +15,8 @@ export const NEWS_KINDS = [
   "raid-standby",
   "raid-cancelled",
   "raid-restored",
+  "raid-removed",
+  "raid-added-back",
 ];
 
 // The messages that are a player's card for a raid: where they stand, in one place.
@@ -26,6 +28,8 @@ export const CARD_KINDS = new Set([
   "raid-card",
   "raid-cancelled",
   "raid-restored",
+  "raid-removed",
+  "raid-added-back",
 ]);
 
 // Why a row was sent nothing, as stored on the row (leaders read these).

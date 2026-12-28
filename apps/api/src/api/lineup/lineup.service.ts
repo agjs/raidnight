@@ -1,16 +1,48 @@
 import { loadEditor } from "./lineup-editor.service";
 import { writePins } from "./lineup-pins.service";
-import { breaksOf, bossAt, planChangeOrThrow } from "./lineup-plan.utils";
+import {
+  breaksOf,
+  bossAt,
+  planChangeOrThrow,
+  stateOf,
+} from "./lineup-plan.utils";
 import { notifyAll, recordChanges } from "./lineup-notify.service";
 import { undoRulesByCharacter, undoWritesOf } from "./lineup-undo.utils";
 import {
   type IActor,
   type Ask,
   type IChangeResult,
+  type IEditor,
+  type IPlace,
   type IUndoEntry,
 } from "./lineup.types";
 import { type RaidRow } from "../raids";
 import { ApiErrors } from "../../lib/errors";
+import { playableRoles } from "../../lib/lineup-edit/lineup-edit";
+import { type IPin } from "../../lib/lineup-edit/lineup-edit.types";
+import { groupOf } from "../../lib/roles/roles";
+
+/*
+ * A drop on a row of the line-up, as the change it is: the player's own role in that row when they listed one,
+ * else the first role their class plays there; a bring-in when they sit this boss out, a move when they play it.
+ */
+function placeAsk(ed: IEditor, bossId: number, id: string, place: IPlace): Ask {
+  const player = ed.players.get(id);
+  const role = (player ? playableRoles(player) : []).find(
+    (candidate) => groupOf(candidate) === place.group
+  );
+
+  if (role === undefined) {
+    throw ApiErrors.badRequest(
+      `${player?.name ?? "that player"} cannot play ${place.group}`
+    );
+  }
+
+  const pins = ed.pins.get(bossId) ?? new Map<string, IPin>();
+  const slot = stateOf(ed, bossId, pins).lineup[id];
+
+  return { kind: slot === "out" ? "bring" : "move", role };
+}
 
 // Applies a change: writes the pins, records a decision for each affected player, and queues their notice.
 export async function applyChange(
@@ -18,17 +50,18 @@ export async function applyChange(
   actor: IActor,
   bossPosition: number,
   id: string,
-  ask: Ask,
+  asked: Ask | IPlace,
   later: boolean
 ): Promise<IChangeResult> {
   const ed = await loadEditor(raid);
   const first = bossPosition - 1;
-
-  bossAt(ed, bossPosition);
+  const boss = bossAt(ed, bossPosition);
 
   if (!ed.players.has(id)) {
     throw ApiErrors.notFound("that player is not in this raid");
   }
+
+  const ask = asked.kind === "place" ? placeAsk(ed, boss.id, id, asked) : asked;
 
   const plan = planChangeOrThrow(ed, first, later, id, ask);
   const changedAll = new Set(

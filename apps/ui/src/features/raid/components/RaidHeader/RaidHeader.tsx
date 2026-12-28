@@ -6,6 +6,7 @@ import { useRaidHeader } from "@/features/raid/components/RaidHeader/RaidHeader.
 import type { IRaidHeaderProps } from "@/features/raid/components/RaidHeader/RaidHeader.types";
 import { RaidSeals } from "@/features/raid/components/RaidSeals/index";
 import { RaidStepper } from "@/features/raid/components/RaidStepper/index";
+import { RemovedNotice } from "@/features/raid/components/RemovedNotice/index";
 
 export function RaidHeader(props: IRaidHeaderProps) {
   const { plan, played, standing } = props;
@@ -51,6 +52,7 @@ export function RaidHeader(props: IRaidHeaderProps) {
             live={props.live}
             standing={standing}
           />
+          {view.removal !== null && <RemovedNotice removal={view.removal} />}
           {view.canAnswer && (
             <AnswerActions
               standing={standing}

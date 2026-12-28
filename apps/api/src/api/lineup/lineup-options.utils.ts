@@ -12,6 +12,7 @@ export interface IPlayerOption {
   action: Ask;
   title: string;
   hint: string;
+  note: string | null;
   breaks: string[];
   skipped: string[];
 }
@@ -33,6 +34,7 @@ export function optionsForPlayer(
       ask: option.action,
       title: option.title,
       hint: option.hint,
+      note: option.note,
     })
   );
   const clearing = pins.has(id)
@@ -41,6 +43,7 @@ export function optionsForPlayer(
           ask: { kind: "clear" } as const,
           title: "Clear the pin",
           hint: "Go back to the planner's choice",
+          note: null,
         },
       ]
     : [];
@@ -59,6 +62,7 @@ export function optionsForPlayer(
           action: option.ask,
           title: option.title,
           hint: option.hint,
+          note: option.note,
           breaks: breaksOf(plan),
           skipped: plan.skipped,
         },
@@ -100,6 +104,7 @@ export function swapPreview(
     action: option.action,
     title: option.title,
     hint: option.hint,
+    note: option.note,
     breaks: breaksOf(plan),
     skipped: plan.skipped,
   };

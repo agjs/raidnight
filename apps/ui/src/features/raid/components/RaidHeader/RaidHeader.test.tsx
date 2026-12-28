@@ -91,4 +91,35 @@ describe("RaidHeader", () => {
     expect(render(false)).toContain("Can&#x27;t make it");
     expect(render(true)).not.toContain("Can&#x27;t make it");
   });
+
+  test("a player a leader removed reads who and why, and gets no answer buttons", () => {
+    const removed = {
+      ...plan,
+      yourStanding: "out" as const,
+      yourRemoval: { by: "Vexa", reason: "Too many healers tonight" }
+    };
+    const html = renderToStaticMarkup(
+      <RaidHeader
+        plan={removed}
+        characterName='Ann'
+        played={false}
+        live={false}
+        standing='out'
+        hasStepper={false}
+        hasPrevious={false}
+        hasNext={false}
+        onPrevious={noop}
+        onNext={noop}
+        isAnswerPending={false}
+        onCantMakeIt={noop}
+        onAnswerIn={noop}
+        onAnswerOut={noop}
+      />
+    ).replaceAll("<!-- -->", "");
+
+    expect(html).toContain("Vexa removed you from this raid.");
+    expect(html).toContain("Reason: Too many healers tonight");
+    expect(html).not.toContain("Put me back in");
+    expect(html).not.toContain("You said you can't make it");
+  });
 });

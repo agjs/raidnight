@@ -125,8 +125,24 @@ export interface IRaidPlan {
   /** Items held for players in this raid, shown above the tabs. */
   holds: IHold[];
   yourStanding: Standing;
+  /** Set when a leader took the viewer out of this raid: they cannot sign up again themself. */
+  yourRemoval?: IRemoval | null;
+  /** The players a leader took out of this raid. Only leaders get the list. */
+  removed?: IRemovedPlayer[];
   /** Only once the raid is over: how many played, and what happened to the viewer there. */
   record?: IRaidRecord | null;
+}
+
+/** A leader's removal of a player from a raid: who did it, and the reason they gave, if any. */
+export interface IRemoval {
+  by: string;
+  reason: string | null;
+}
+
+export interface IRemovedPlayer extends IRemoval {
+  id: string;
+  name: string;
+  cls: ClassName;
 }
 
 /** What is on record for an ended raid, as one member sees it. */

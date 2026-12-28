@@ -71,17 +71,11 @@ async function numberOf(scratch: Scratch, query: string): Promise<number> {
 }
 
 /**
- * The database as the release before left it: only 0000_init applied, and recorded the way the migrator records
- * it, so the migrator sees 0001 as the one migration still to run.
+ * The database as an earlier release left it: the first `count` migrations applied, and recorded the way the
+ * migrator records them, so the migrator sees the ones after as still to run.
  */
-async function atInitSchema(scratch: Scratch): Promise<void> {
-  const init = must(journalEntries()[0], "the first migration");
-
-  expect(init.tag).toBe("0000_init");
-
-  for (const statement of readMigration("0000_init.sql").split(BREAKPOINT)) {
-    await scratch.db.execute(sql.raw(statement));
-  }
+async function atSchemaAfter(scratch: Scratch, count: number): Promise<void> {
+  const applied = journalEntries().slice(0, count);
 
   await scratch.db.execute(sql.raw(`CREATE SCHEMA "drizzle"`));
   await scratch.db.execute(
@@ -89,8 +83,70 @@ async function atInitSchema(scratch: Scratch): Promise<void> {
       `CREATE TABLE "drizzle"."__drizzle_migrations" (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint)`
     )
   );
+
+  for (const entry of applied) {
+    // one transaction per migration, as the migrator runs them: 0001 takes a table lock
+    await scratch.db.transaction(async (tx) => {
+      for (const statement of readMigration(`${entry.tag}.sql`).split(
+        BREAKPOINT
+      )) {
+        await tx.execute(sql.raw(statement));
+      }
+    });
+    await scratch.db.execute(
+      sql`INSERT INTO "drizzle"."__drizzle_migrations" (hash, created_at) VALUES (${entry.tag}, ${entry.when})`
+    );
+  }
+}
+
+/** The database as the release before 0001 left it: only 0000_init applied. */
+async function atInitSchema(scratch: Scratch): Promise<void> {
+  expect(must(journalEntries()[0], "the first migration").tag).toBe(
+    "0000_init"
+  );
+  await atSchemaAfter(scratch, 1);
+}
+
+/*
+ * One community with a confirmed raid, as production has them: a leader, two players with a character each, both
+ * signed up, one with a soft reserve.
+ */
+async function fillRaid(scratch: Scratch): Promise<void> {
   await scratch.db.execute(
-    sql`INSERT INTO "drizzle"."__drizzle_migrations" (hash, created_at) VALUES ('init', ${init.when})`
+    sql.raw(`
+      INSERT INTO users (discord_id, display_name)
+      SELECT 'raid-' || n, 'Raider ' || n FROM generate_series(1, 3) AS n
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO communities (slug, name, created_by_user_id, invite_code)
+      SELECT 'guild', 'Guild', id, 'code' FROM users WHERE discord_id = 'raid-1'
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(
+      `INSERT INTO raids (key, name, size, source_slug) VALUES ('deeps', 'The Deeps', 20, 'deeps')`
+    )
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO characters (user_id, first_name, surname, region, faction, class, main_role, spec)
+      SELECT id, display_name, 'Stone', 'eu', 'alliance', 'Priest', 'ranged', 'shadow'
+      FROM users WHERE discord_id LIKE 'raid-%'
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO scheduled_raids (community_id, raid_key, starts_at, length_hours, leader_user_id, status)
+      SELECT c.id, 'deeps', now() + interval '3 days', 3, c.created_by_user_id, 'confirmed' FROM communities c
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO raid_answers (raid_id, user_id, character_id, answer)
+      SELECT r.id, ch.user_id, ch.id, 'in' FROM scheduled_raids r, characters ch
+    `)
   );
 }
 
@@ -410,5 +466,102 @@ describe("0001: the hours players already have become quarters", () => {
     expect(
       await numberOf(scratch, "SELECT count(*) AS n FROM usual_quarters")
     ).toBe(hoursBefore * 4);
+  });
+});
+
+describe("0002: a leader can take a player out of a raid", () => {
+  test("the new table arrives empty and every row a raid already has stays as it was", async () => {
+    const scratch = await scratchDatabase("removals");
+
+    await atSchemaAfter(scratch, 2);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(journalEntries().length);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM raid_removals")
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_answers WHERE answer = 'in'"
+      )
+    ).toBe(3);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM scheduled_raids")
+    ).toBe(1);
+  });
+
+  test("a removal keeps its reason and what the player had, once per player and raid, and goes with the raid", async () => {
+    const scratch = await scratchDatabase("removed");
+
+    await atSchemaAfter(scratch, 2);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+
+    const remove = sql.raw(`
+      INSERT INTO raid_removals (raid_id, user_id, character_id, reason, removed_by_user_id)
+      SELECT r.id, ch.user_id, ch.id, 'Too many healers tonight', r.leader_user_id
+      FROM scheduled_raids r, characters ch
+      JOIN users u ON u.id = ch.user_id
+      WHERE u.discord_id = 'raid-2'
+    `);
+
+    expect(await isRefused(scratch, remove)).toBe(false);
+    // nothing kept is an empty list of each, not a missing value
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM raid_removals
+         WHERE kept = '{"reserves":[],"holds":[]}'::jsonb AND reason = 'Too many healers tonight'`
+      )
+    ).toBe(1);
+    // the same player cannot be removed from the same raid twice
+    expect(await isRefused(scratch, remove)).toBe(true);
+
+    // a server of the release before still reads and writes the answers as it always did
+    await scratch.db.execute(
+      sql.raw(
+        `UPDATE raid_answers SET answer = 'out' WHERE user_id = (SELECT id FROM users WHERE discord_id = 'raid-3')`
+      )
+    );
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_answers WHERE answer = 'out'"
+      )
+    ).toBe(1);
+
+    // the leader who removed them leaves: the removal stays, without a name
+    await scratch.db.execute(
+      sql.raw(
+        `UPDATE communities SET created_by_user_id = (SELECT id FROM users WHERE discord_id = 'raid-3')`
+      )
+    );
+    await scratch.db.execute(
+      sql.raw(
+        `UPDATE scheduled_raids SET leader_user_id = (SELECT id FROM users WHERE discord_id = 'raid-3')`
+      )
+    );
+    await scratch.db.execute(
+      sql.raw(`DELETE FROM users WHERE discord_id = 'raid-1'`)
+    );
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_removals WHERE removed_by_user_id IS NULL"
+      )
+    ).toBe(1);
+
+    // the raid goes: its removals go with it
+    await scratch.db.execute(sql.raw("DELETE FROM scheduled_raids"));
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM raid_removals")
+    ).toBe(0);
   });
 });

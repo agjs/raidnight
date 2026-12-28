@@ -91,6 +91,7 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
             }
           : null,
       hint: option.hint,
+      note: option.note ?? null,
       skipped:
         option.skipped.length > 0
           ? `${COPY.notOn}${option.skipped.join("; ")}`
@@ -127,6 +128,7 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
           }
         }
       : null,
+    remove: removeOf(edit, player, isLeaderMove),
     profile:
       profile !== undefined && !isSwap
         ? {
@@ -134,6 +136,26 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
             title: `${COPY.openPrefix}${player.name}${COPY.profileSuffix}`
           }
         : null
+  };
+}
+
+// Taking the player out of the raid is offered beside their moves; the drawer it opens asks for the reason.
+function removeOf(
+  edit: ILineUpEdit,
+  player: ILineUpMenuProps["player"],
+  isLeaderMove: boolean
+): ILineUpMenuView["remove"] {
+  const { onRemove } = edit;
+
+  if (!isLeaderMove || onRemove === undefined) {
+    return null;
+  }
+
+  return {
+    onSelect: () => {
+      edit.setMenu(null);
+      onRemove(player);
+    }
   };
 }
 

@@ -9,6 +9,7 @@ import {
   signupsFor,
 } from "./raids-detail.service";
 import { raidRecordOf } from "./raids-past.service";
+import { removalOf, removedFrom } from "./raids-removals.service";
 import { picksOf } from "./raids-picks.service";
 import {
   type ICharacterRow,
@@ -19,6 +20,7 @@ import { bossViews } from "./raids-detail.utils";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { reservesLocked } from "../../lib/reserves/reserves";
+import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { standingOf } from "../../lib/standing/standing";
 import { nowMs } from "../../lib/time/now";
 import { type Member } from "../../middleware/viewer.types";
@@ -56,10 +58,14 @@ async function myStandingOf(
   bossPos: Map<number, number>
 ) {
   const [signup] = await signupsFor(raid, [mine]);
+  const removal = await removalOf(raid.id, mine.userId);
 
   return {
     characterId: mine.id,
     standing: standingOf(signup?.answer ?? null, signup?.free ?? false),
+    removed: removal
+      ? { by: removal.by, reason: removal.reason, at: removal.at }
+      : null,
     picks: await picksOf(raid.id, mine.id),
     plan: Object.fromEntries(
       plan.flatMap((pick) => {
@@ -82,6 +88,24 @@ async function myStandingOf(
       })
     ),
   };
+}
+
+// The players a leader took out of the raid, with the reasons: for the leaders only.
+async function removedForLeaders(member: Member, raid: RaidRow) {
+  if (member.role !== ROLE.leader && member.role !== ROLE.admin) {
+    return [];
+  }
+
+  const removed = await removedFrom(raid.id);
+
+  return removed.map((entry) => ({
+    characterId: entry.characterId,
+    name: entry.name,
+    cls: entry.cls,
+    by: entry.by,
+    reason: entry.reason,
+    at: entry.at,
+  }));
 }
 
 /** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
@@ -150,6 +174,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       status: request.status,
     })),
     me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
+    removed: await removedForLeaders(member, raid),
     // once the raid is over: how many played and what happened to the viewer
     record: await raidRecordOf(raid, member),
   };

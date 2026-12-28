@@ -5,6 +5,8 @@ export const COPY = {
   swapWithOther: "Swap with the other player",
   swapWithLabel: "Swap places with…",
   thenPick: "Then pick the other player",
+  removeFromRaid: "Remove from raid…",
+  removeHint: "Out of every boss; they are told why",
   sittingOut: "Sitting out ",
   on: " on ",
   checking: "Checking the moves",

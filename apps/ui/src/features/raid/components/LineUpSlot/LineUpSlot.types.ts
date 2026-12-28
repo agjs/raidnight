@@ -9,7 +9,8 @@ import type {
 } from "@/features/raid/components/LineUp/LineUpEdit.types";
 
 export interface ILineUpSlotProps {
-  drag?: boolean;
+  /** Whether the frame can be dragged. "source": it can be picked up, but nothing is dropped on it. */
+  drag?: boolean | "source";
   onProfile?: (characterId: string) => void;
   edit: ILineUpEdit | null;
   player: IRosterPlayer;

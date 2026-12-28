@@ -1,3 +1,5 @@
+import { roleGroup } from "@/lib/game/specs";
+
 import type { ILineUpResult } from "@/features/raid/Raid.types";
 import { COPY } from "@/features/raid/components/LineUp/LineUpEdit.constants";
 import type {
@@ -121,17 +123,19 @@ function leaderDrop(
   context: ILineUpDropContext
 ): ILineUpDrop {
   if (target.kind === "role") {
-    if (context.slot === target.role) {
+    const { slot } = context;
+
+    // already in that row: nothing to do
+    if (
+      slot !== undefined &&
+      slot !== "out" &&
+      roleGroup(slot) === target.group
+    ) {
       return NONE;
     }
 
-    return {
-      kind: "change",
-      action: {
-        kind: context.slot === "out" ? "bring" : "move",
-        role: target.role
-      }
-    };
+    // the server picks the role the player plays in that row, and brings them in when they sit out
+    return { kind: "change", action: { kind: "place", group: target.group } };
   }
 
   if (target.kind === "out") {

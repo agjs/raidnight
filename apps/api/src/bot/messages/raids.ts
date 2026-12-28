@@ -244,3 +244,33 @@ export function raidDeclined(
     },
   };
 }
+
+/*
+ * A leader took the player out of the raid: who, the reason if one was given, and that it is no mark against
+ * them. No answer button: only a leader can add them back.
+ */
+export function raidRemoved(
+  view: ICardBase & { by: string; reason: string | null; kept: boolean }
+): IOutMessage {
+  const head = `${view.by} removed you from **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.`;
+  const why = view.reason === null ? "" : `\nReason: "${view.reason}"`;
+  const note = `It does not count against your record. Only a leader can add you back.${view.kept ? " Your soft reserves and holds are kept in case you are." : ""}`;
+
+  return {
+    ...msg(`${head}${why}\n${note}`, [
+      link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+    ]),
+    card: {
+      title: view.name,
+      note: `${view.by} removed you from this raid${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        ...(view.reason === null
+          ? []
+          : [{ label: "Reason", value: view.reason }]),
+        { label: "Note", value: note },
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}

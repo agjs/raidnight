@@ -113,6 +113,16 @@ export function toRaidPlan(
     players: all.filter((p) => !p.slots.every((s) => s === "out")),
     bench,
     yourStanding: detail.me?.standing ?? "busy",
+    yourRemoval: detail.me?.removed
+      ? { by: detail.me.removed.by, reason: detail.me.removed.reason }
+      : null,
+    removed: detail.removed.map((entry) => ({
+      id: entry.characterId,
+      name: entry.name,
+      cls: classOf(entry.cls),
+      by: entry.by,
+      reason: entry.reason
+    })),
     record: detail.record,
     holds: detail.holds.map((h) => ({
       itemId: h.itemId,

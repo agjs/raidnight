@@ -31,11 +31,15 @@ import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 import { queueMessages } from "../../queues/notify";
 
-// Starts the replacement for a player who dropped out of a raid they were rostered for.
+/*
+ * Starts the replacement for a player who left a raid they were rostered for: they dropped out, or a leader took
+ * them out (`removedBy` is then the leader's name, and the record says it was not the player's doing).
+ */
 export async function startReplacement(
   raid: RaidRow,
   dropped: ICharacterRow,
-  now: number = nowMs()
+  now: number = nowMs(),
+  removedBy: string | null = null
 ): Promise<{ offered: number } | null> {
   if (raid.status === "done" || raid.startsAt.getTime() <= now) {
     return null;
@@ -96,6 +100,7 @@ export async function startReplacement(
     droppedName: dropped.firstName,
     raidName: name,
     late,
+    removedBy,
     cutoffHours: cutoff,
     openRole,
     timing,

@@ -35,6 +35,10 @@ to do by hand in chat.
 - Sit-outs are assigned by the system and spread out. Players who are not in for a boss can ask to be added; a leader
   answers.
 - Groups for the in-game raid are suggested per boss, and a leader can move anyone.
+- A leader can put a player in any role their class can play, whatever the player listed: a Priest who listed only
+  shadow can be asked to heal, a Warrior cannot. The move says when the role is not one the player listed, and the
+  player is told the role they are asked to play. The planner itself, replacements and start-time suggestions only
+  ever use the roles players listed.
 - Fairness rules combine per-player facts (recent time benched, attendance, roles they can fill, and optionally gear
   score and log results). A leader's priorities weight these facts for each raid. Presets cover the common stances, and
   a leader can change them.
@@ -45,6 +49,16 @@ to do by hand in chat.
 When a player drops out, a replacement is offered the spot by direct message, from the best-ranked eligible players,
 one at a time or several at once depending on how close the raid is. Leaders are told when nobody is found. Each drop
 is recorded as on time or late.
+
+## A leader removes a player from a raid
+
+A leader can take a player out of one raid, from the player's menu in the line-up, and give a reason. The player is
+then out of that raid entirely: no place on any boss, not on standby, not signed up. Their place opens the way it does
+when a player drops out, but it is the leader's decision, so it is never a late cancel and never counts against the
+player. The player is told on Discord which raid, who removed them and the reason, and reads the same on the raid's
+page; they cannot sign themself back up. Their soft reserves and holds stop counting and are kept. The leaders see who
+was removed, with the reasons, under the line-up, and any leader can add a player back: signed up again, reserves and
+holds restored, and told on Discord. It works until the raid is ended or cancelled.
 
 ## Soft reserves
 

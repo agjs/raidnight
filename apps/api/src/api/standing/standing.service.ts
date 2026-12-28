@@ -5,6 +5,7 @@ import {
   characterRows,
   getSetting,
   refreshCard,
+  refuseRemoved,
   type ICharacterRow,
   type RaidRow,
 } from "../raids";
@@ -36,6 +37,11 @@ export async function setStanding(
 
   if (raid.status === "cancelled") {
     throw ApiErrors.conflict("this raid was cancelled");
+  }
+
+  // a player a leader took out of this raid comes back only when a leader adds them back
+  if (answer === "in") {
+    await refuseRemoved(raid.id, userId);
   }
 
   const cutoff = await getSetting<number>(
@@ -174,7 +180,7 @@ async function followRoster(input: {
   }
 
   if (answer === "out") {
-    await removeFromRaid(raid.id, character.id);
+    await clearPlace(raid.id, character.id);
 
     return;
   }
@@ -190,7 +196,8 @@ async function followRoster(input: {
   }
 }
 
-async function removeFromRaid(
+/** Takes a player's rows out of a raid's line-up and roster. Their place is not offered to anyone by this. */
+export async function clearPlace(
   raidId: string,
   characterId: string
 ): Promise<void> {

@@ -196,11 +196,29 @@ const MyPlanSeat = t.Object({
   protected: t.Boolean(),
 });
 
+// A leader's removal of a player from this raid: who did it, the reason they gave, and when.
+const RemovalView = t.Object({
+  by: t.String(),
+  reason: NullableString,
+  at: t.String(),
+});
+
 const MyView = t.Object({
   characterId: t.String(),
   standing: StandingLiteral,
   picks: t.Array(Type.Integer()),
   plan: t.Record(t.String(), MyPlanSeat),
+  // set when a leader took the viewer out of this raid: they cannot sign up again themself
+  removed: t.Nullable(RemovalView),
+});
+
+const RemovedPlayerView = t.Object({
+  characterId: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  by: t.String(),
+  reason: NullableString,
+  at: t.String(),
 });
 
 export const RaidPageResponse = t.Object({
@@ -236,6 +254,8 @@ export const RaidPageResponse = t.Object({
   ),
   requests: t.Array(RequestView),
   me: t.Union([MyView, t.Null()]),
+  // the players a leader took out of this raid; empty for everyone who does not lead
+  removed: t.Array(RemovedPlayerView),
   record: t.Nullable(
     t.Object({
       lineUp: Type.Integer(),

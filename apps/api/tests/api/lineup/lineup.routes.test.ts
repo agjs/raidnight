@@ -741,3 +741,278 @@ describe("a group move moves nobody else", () => {
     expect(wrong.status).toBe(400);
   });
 });
+
+const NOT_LISTED = "Not a role they listed";
+
+describe("a leader puts a player in a role they did not list", () => {
+  // The options of one kind for a player on the first boss, as title and the note under it.
+  const optionsFor = async (
+    characterId: string | undefined,
+    kind?: string
+  ): Promise<[string, string | null][]> => {
+    const res = await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(barrow)}/lineup/options`,
+      { token: vexa, body: { bossPosition: 1, characterId } }
+    );
+
+    return optionsOf(res)
+      .options.filter(
+        (option) => kind === undefined || option.action.kind === kind
+      )
+      .map((option) => [option.title, option.note]);
+  };
+
+  test("a Druid who listed only ranged is offered every role the class plays, their own first, the others marked", async () => {
+    const moves = await optionsFor(ids.Thistle, "move");
+
+    expect(moves).toEqual([
+      ["Move to tank", NOT_LISTED],
+      ["Move to healer", NOT_LISTED],
+      ["Move to melee", NOT_LISTED],
+    ]);
+  });
+
+  test("the move is made without the player setting a second spec, and they are told the role", async () => {
+    const moved = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "move", role: "tank" },
+    });
+
+    expect(moved.status).toBe(200);
+
+    const boss = firstBoss(await board());
+    const tanks = must(boss.lineup.tank, "the tanks").map((p) => p.name);
+
+    expect(tanks).toContain("Thistle");
+    // the in-game groups are built from the line-up as it is now: the new tank has a group
+    expect(
+      boss.groups.some((group) =>
+        group.members.some((member) => member.name === "Thistle")
+      )
+    ).toBe(true);
+
+    const [thistle] = await db()
+      .select({ id: schema.users.id })
+      .from(schema.users)
+      .where(eq(schema.users.displayName, "Thistle"));
+    const notices = await db()
+      .select({ text: schema.outbox.text, kind: schema.outbox.kind })
+      .from(schema.outbox)
+      .where(eq(schema.outbox.userId, must(thistle, "Thistle").id));
+    const told = notices.filter((row) => row.kind === "lineup-change");
+
+    expect(must(told.at(-1), "the notice to Thistle").text).toContain(
+      "moved from ranged to tank"
+    );
+
+    const undone = await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(barrow)}/lineup/undo`,
+      { token: vexa, body: { entries: changeOf(moved).undo } }
+    );
+
+    expect(undone.status).toBe(200);
+  });
+
+  test("a role the class cannot play stays refused", async () => {
+    const bad = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "sit" },
+    });
+
+    expect(bad.status).toBe(200);
+
+    const options = await optionsFor(ids.Quill);
+
+    expect(options.some(([title]) => title.includes("healer"))).toBe(false);
+
+    const refused = await change({
+      bossPosition: 1,
+      characterId: ids.Quill,
+      action: { kind: "move", role: "healer" },
+    });
+
+    expect(refused.status).toBe(400);
+    expect(errorOf(refused).error).toBe("Quill cannot play healer");
+  });
+
+  test("a sitting player is brought in as a role they did not list", async () => {
+    const brings = await optionsFor(ids.Thistle, "bring");
+
+    expect(brings).toEqual([
+      ["Bring in as ranged", null],
+      ["Bring in as tank", NOT_LISTED],
+      ["Bring in as healer", NOT_LISTED],
+      ["Bring in as melee", NOT_LISTED],
+    ]);
+
+    const brought = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "bring", role: "healer" },
+    });
+
+    expect(brought.status).toBe(200);
+    expect(
+      must(firstBoss(await board()).lineup.healer, "the healers").map(
+        (p) => p.name
+      )
+    ).toContain("Thistle");
+  });
+});
+
+describe("a player dropped on a row of the line-up", () => {
+  const namesIn = async (slot: string): Promise<string[]> => {
+    const boss = firstBoss(await board());
+
+    return must(boss.lineup[slot], `the ${slot} row`).map((p) => p.name);
+  };
+
+  test("takes the role their class plays there: listed first, else the first the class can play", async () => {
+    // Thistle the Druid heals after the test before; dropped on Damage she plays what she listed
+    const toDamage = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "place", group: "damage" },
+    });
+
+    expect(toDamage.status).toBe(200);
+    expect(await namesIn("ranged")).toContain("Thistle");
+
+    const toTanks = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "place", group: "tank" },
+    });
+
+    expect(toTanks.status).toBe(200);
+    expect(await namesIn("tank")).toContain("Thistle");
+
+    // sat out, then dropped on Healers: brought in as a healer
+    const sat = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "sit" },
+    });
+
+    expect(sat.status).toBe(200);
+
+    const toHealers = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "place", group: "healer" },
+    });
+
+    expect(toHealers.status).toBe(200);
+    expect(await namesIn("healer")).toContain("Thistle");
+  });
+
+  test("is refused where the class has no role, and for a helper", async () => {
+    const refused = await change({
+      bossPosition: 1,
+      characterId: ids.Quill,
+      action: { kind: "place", group: "healer" },
+    });
+
+    expect(refused.status).toBe(400);
+    expect(errorOf(refused).error).toBe("Quill cannot play healer");
+
+    const helper = await change(
+      {
+        bossPosition: 1,
+        characterId: ids.Thistle,
+        action: { kind: "place", group: "damage" },
+      },
+      mendra
+    );
+
+    expect(helper.status).toBe(403);
+
+    const bare = await change({
+      bossPosition: 1,
+      characterId: ids.Thistle,
+      action: { kind: "place" },
+    });
+
+    expect(bare.status).toBe(400);
+  });
+});
+
+describe("the planner and a leader's pin to a role the player did not list", () => {
+  test("planning the raid again keeps the pin, and the player still plays the leader's role", async () => {
+    const calendar = bodyOf(
+      CALENDAR,
+      await call("GET", "/api/calendar", { token: vexa })
+    );
+    // Onyxia's Lair is not settled in the sample: every answer plans its line-up again
+    const onyxia = must(
+      calendar.find(
+        (raid) => raid.key === "onyxias-lair" && raid.status === "confirmed"
+      ),
+      "the confirmed Onyxia's Lair raid"
+    ).raidId;
+    const onyxiaBoard = async () =>
+      bodyOf(
+        BOARD,
+        await call("GET", `/api/raids/${encodeURIComponent(onyxia)}`, {
+          token: vexa,
+        })
+      );
+    const healers = async () =>
+      must(firstBoss(await onyxiaBoard()).lineup.healer, "the healers");
+
+    const healerNames = async () => {
+      const playing = await healers();
+
+      return playing.map((player) => player.name);
+    };
+
+    // Tobin is a Priest who listed only shadow
+    const moved = await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(onyxia)}/lineup/change`,
+      {
+        token: vexa,
+        body: {
+          bossPosition: 1,
+          characterId: ids.Tobin,
+          action: { kind: "move", role: "healer" },
+        },
+      }
+    );
+
+    expect(moved.status).toBe(200);
+    expect(await healerNames()).toContain("Tobin");
+
+    // another player's answers plan the line-up again, twice
+    for (const answer of ["out", "in"]) {
+      const res = await call(
+        "POST",
+        `/api/raids/${encodeURIComponent(onyxia)}/standing`,
+        { token: quill, body: { answer } }
+      );
+
+      expect(res.status).toBe(200);
+    }
+
+    const playing = await healers();
+    const tobin = must(
+      playing.find((p) => p.name === "Tobin"),
+      "Tobin among the healers"
+    );
+
+    expect(tobin.pinned).toBe(true);
+
+    const planned = await call(
+      "POST",
+      `/api/lead/raids/${encodeURIComponent(onyxia)}/plan`,
+      { token: vexa }
+    );
+
+    expect(planned.status).toBe(200);
+    expect(await healerNames()).toContain("Tobin");
+  });
+});

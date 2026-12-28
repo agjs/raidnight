@@ -1,7 +1,4 @@
-import { and, eq } from "drizzle-orm";
-import { type ICharacterRow, ROLE_LABEL } from "../../api/raids";
-import { db } from "../../clients/postgres/connection";
-import * as schema from "../../clients/postgres/schema";
+import { type ICharacterRow, planRows, ROLE_LABEL } from "../../api/raids";
 import { ROLES } from "../../lib/roles/roles.constants";
 import { type IPlanView } from "../messages/spots.types";
 import { isPresent } from "../core/text";
@@ -25,15 +22,9 @@ export async function planFor(
     return null;
   }
 
-  const entries = await db()
-    .select()
-    .from(schema.planEntries)
-    .where(
-      and(
-        eq(schema.planEntries.raidId, raidId),
-        eq(schema.planEntries.characterId, character.id)
-      )
-    );
+  // the line-up as the raid page shows it: a leader's move to another role is the role the player is told
+  const plan = await planRows(raidId);
+  const entries = plan.filter((row) => row.characterId === character.id);
 
   return entries.length === 0
     ? null

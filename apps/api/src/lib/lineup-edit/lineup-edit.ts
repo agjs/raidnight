@@ -9,6 +9,8 @@ export {
   carryGroups,
   changedIds,
   groupNumbers,
+  listedRoles,
+  newProblems,
   partiesOf,
   partyCountOf,
   playableRoles,

@@ -12,6 +12,8 @@ export const AUDIT_ACTIONS = {
   LEAD_RAID_CANCELLED: "lead.raid_cancelled",
   RAID_CANCELLED: "raid.cancelled",
   RAID_LOG_LINKED: "raid.log_linked",
+  RAID_PLAYER_REMOVED: "raid.player_removed",
+  RAID_PLAYER_ADDED_BACK: "raid.player_added_back",
   LOOT_REPLACEMENT_OFFERED: "loot.replacement_offered",
   SALE_MARKED_SOLD: "sale.marked_sold",
   AVAILABILITY_OVERRIDE_DELETED: "availability.override_deleted",

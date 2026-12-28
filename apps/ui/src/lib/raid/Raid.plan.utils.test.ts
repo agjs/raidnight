@@ -85,7 +85,23 @@ describe("toRaidPlan", () => {
         ],
         holds: [],
         requests: [],
-        me: { characterId: "ch1", standing: "in", picks: [], plan: {} },
+        me: {
+          characterId: "ch1",
+          standing: "in",
+          picks: [],
+          plan: {},
+          removed: { by: "Vexa", reason: "Too many mages", at: "2026-01-01" }
+        },
+        removed: [
+          {
+            characterId: "ch3",
+            name: "Sprig",
+            cls: "Druid",
+            by: "Vexa",
+            reason: null,
+            at: "2026-01-01"
+          }
+        ],
         record: { lineUp: 1, played: 1, mine: "attended" }
       },
       raidInfoOf(raid, { guideUrl: null, requires: [] })
@@ -100,6 +116,10 @@ describe("toRaidPlan", () => {
     expect(plan.record).toEqual({ lineUp: 1, played: 1, mine: "attended" });
     expect(plan.bosses[1]?.changes[0]?.text).toBe("comes in");
     expect(plan.yourStanding).toBe("in");
+    expect(plan.yourRemoval).toEqual({ by: "Vexa", reason: "Too many mages" });
+    expect(plan.removed).toEqual([
+      { id: "ch3", name: "Sprig", cls: "Druid", by: "Vexa", reason: null }
+    ]);
     expect(plan.fillSummary).toBe("1 of 40");
   });
 });

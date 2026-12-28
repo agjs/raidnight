@@ -129,15 +129,22 @@ describe("dropResult", () => {
     ).toEqual({ kind: "change", action: { kind: "group", party: 3 } });
   });
 
-  test("moves or brings a player into a role", () => {
-    expect(dropResult({ kind: "role", role: "tank" }, leader)).toEqual({
+  test("a drop on a row of the line-up places the player there, unless they already play in it", () => {
+    expect(dropResult({ kind: "role", group: "tank" }, leader)).toEqual({
       kind: "change",
-      action: { kind: "move", role: "tank" }
+      action: { kind: "place", group: "tank" }
     });
     expect(
-      dropResult({ kind: "role", role: "tank" }, { ...leader, slot: "out" })
-    ).toEqual({ kind: "change", action: { kind: "bring", role: "tank" } });
-    expect(dropResult({ kind: "role", role: "melee" }, leader)).toEqual(none);
+      dropResult({ kind: "role", group: "healer" }, { ...leader, slot: "out" })
+    ).toEqual({ kind: "change", action: { kind: "place", group: "healer" } });
+    expect(dropResult({ kind: "role", group: "damage" }, leader)).toEqual(none);
+    expect(
+      dropResult(
+        { kind: "role", group: "damage" },
+        { ...leader, slot: "ranged" }
+      )
+    ).toEqual(none);
+    expect(dropResult({ kind: "role", group: "tank" }, helper)).toEqual(none);
   });
 
   test("sits a player out once, and never for helpers", () => {

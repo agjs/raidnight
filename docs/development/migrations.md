@@ -48,6 +48,16 @@ server uses in place:
 
 `usual_slots` is not in the Drizzle schema any more, so `db:generate` will not drop it on its own.
 
+## 0002: a leader can take a player out of a raid
+
+One new table, `raid_removals`: one row per player a leader removed from a raid, with the reason, who removed them, and
+the soft reserves and holds the player had there (so that adding them back restores them). Nothing is changed or
+copied, and there is no second step.
+
+- The old server never reads or writes the table, so it keeps working beside the new one.
+- For the minutes both run, the old server does not know a player was removed and would take their yes again. The new
+  server refuses it from then on.
+
 ## 0001: usual times by the quarter of an hour
 
 Usual raid times were one row per hour (`usual_slots`: user, weekday, hour, in UTC). They are now one row per quarter

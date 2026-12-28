@@ -27,6 +27,8 @@ export interface ILineUpMenuRowView {
   /** Shown instead of the hint when the move breaks something: the short line, and the full list as a tooltip. */
   warning: { text: string; title: string } | null;
   hint: string;
+  /** Shown under the hint or the warning: the role is not one the player listed. */
+  note: string | null;
   skipped: string | null;
 }
 
@@ -43,5 +45,7 @@ export interface ILineUpMenuView {
   emptyText: string | null;
   rows: ILineUpMenuRowView[];
   swap: { onSelect: () => void } | null;
+  /** Opens the drawer that takes the player out of the raid. Null unless a leader is choosing a move. */
+  remove: { onSelect: () => void } | null;
   profile: { to: string; title: string } | null;
 }

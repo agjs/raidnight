@@ -34,6 +34,11 @@ export function LineUpMenu(props: ILineUpMenuProps) {
           {row.hint}
         </small>
       )}
+      {row.note !== null && (
+        <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
+          {row.note}
+        </small>
+      )}
       {row.skipped !== null && (
         <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
           {row.skipped}
@@ -91,6 +96,19 @@ export function LineUpMenu(props: ILineUpMenuProps) {
             <b className='block text-[14.5px]'>{COPY.swapWithLabel}</b>
             <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
               {COPY.thenPick}
+            </small>
+          </LineUpMenuRow>
+        )}
+        {view.remove !== null && (
+          <LineUpMenuRow
+            roleIcon={null}
+            iconName='out'
+            disabled={false}
+            onSelect={view.remove.onSelect}
+          >
+            <b className='block text-[14.5px]'>{COPY.removeFromRaid}</b>
+            <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
+              {COPY.removeHint}
             </small>
           </LineUpMenuRow>
         )}

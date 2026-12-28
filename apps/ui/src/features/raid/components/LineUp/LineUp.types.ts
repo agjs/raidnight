@@ -4,6 +4,7 @@ import type {
   IParty,
   IRaidBuffs,
   IRaidPlan,
+  IRemovedPlayer,
   IReserveState,
   IRosterPlayer
 } from "@/lib/raid/Raid.types";
@@ -46,6 +47,14 @@ export interface ILineUpView {
   edit: ILineUpEdit;
   isGroupsView: boolean;
   sitting: IRosterPlayer[];
+  /** Signed up without a place on any boss. Only a leader's screen lists them. */
+  standby: IRosterPlayer[];
+  /** The players a leader took out of the raid. Only a leader's screen lists them. */
+  removed: IRemovedPlayer[];
+  /** The player whose removal drawer is open. */
+  removing: IRosterPlayer | null;
+  onCloseRemoving: () => void;
+  raid: IRaidPlan["raid"];
   howText: string | null;
   showEditBar: boolean;
 }

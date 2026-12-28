@@ -10,8 +10,11 @@ import type { ILineUpProps } from "@/features/raid/components/LineUp/LineUp.type
 import { LineUpEditBar } from "@/features/raid/components/LineUpEditBar/index";
 import { LineUpParties } from "@/features/raid/components/LineUpParties/index";
 import { RaidBuffs } from "@/features/raid/components/RaidBuffs/index";
+import { RemovePlayerDialog } from "@/features/raid/components/RemovePlayerDialog/index";
+import { RemovedList } from "@/features/raid/components/RemovedList/index";
 import { RoleGroup } from "@/features/raid/components/RoleGroup/index";
 import { SittingOut } from "@/features/raid/components/SittingOut/index";
+import { StandbyList } from "@/features/raid/components/StandbyList/index";
 
 export function LineUp(props: ILineUpProps) {
   const view = useLineUp(props);
@@ -55,6 +58,11 @@ export function LineUp(props: ILineUpProps) {
           edit={view.activeEdit}
           onProfile={view.onProfile}
         />
+        <StandbyList
+          players={view.standby}
+          edit={view.activeEdit}
+          onProfile={view.onProfile}
+        />
         {view.howText !== null && (
           <p className='mt-[18px] mb-0 text-[13px] text-dim'>{view.howText}</p>
         )}
@@ -65,7 +73,15 @@ export function LineUp(props: ILineUpProps) {
             drag={view.isGroupsView}
           />
         )}
+        <RemovedList raidId={view.raid.id} removed={view.removed} />
       </div>
+      {view.removing !== null && (
+        <RemovePlayerDialog
+          raid={view.raid}
+          player={view.removing}
+          onClose={view.onCloseRemoving}
+        />
+      )}
     </div>
   );
 }

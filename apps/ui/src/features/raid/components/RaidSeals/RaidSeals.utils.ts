@@ -197,7 +197,8 @@ function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
     });
   }
 
-  if (standing === "out") {
+  // out by a leader's decision is not the player's own no: the header says who removed them, under the seals
+  if (standing === "out" && !plan.yourRemoval) {
     seals.push({ key: "out", className: undefined, text: COPY.cantMakeIt });
   }
 

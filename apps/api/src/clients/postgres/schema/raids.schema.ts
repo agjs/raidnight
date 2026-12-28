@@ -197,6 +197,51 @@ export const raidRoster = pgTable(
   (table) => [primaryKey({ columns: [table.raidId, table.characterId] })]
 );
 
+/*
+ * A player a leader took out of one raid. While the row is there the player is not in the raid and cannot sign
+ * themself back up; a leader adding them back deletes it. `kept` holds the soft reserves and holds they had, in the
+ * shape a cancelled raid keeps them, so that adding them back restores them.
+ */
+export const raidRemovals = pgTable(
+  "raid_removals",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    // the leader's own words to the player; null when none were given
+    reason: text("reason"),
+    removedByUserId: uuid("removed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    kept: jsonb("kept")
+      .$type<{
+        reserves: { characterId: string; itemId: number; at: string }[];
+        holds: {
+          itemId: number;
+          characterId: string;
+          reason: string | null;
+          setByUserId: string;
+          at: string;
+        }[];
+      }>()
+      .notNull()
+      .default({ reserves: [], holds: [] }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.userId] })]
+);
+
 // The per-boss plan. role "out" means sitting out that boss.
 export const planEntries = pgTable(
   "plan_entries",

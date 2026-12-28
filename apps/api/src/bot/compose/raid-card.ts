@@ -1,11 +1,12 @@
 import { SETTLE_HOURS } from "../../api/lead";
-import { type ICharacterRow } from "../../api/raids";
+import { removalOf, type ICharacterRow } from "../../api/raids";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { heldLinesFor, planFor, standingFor } from "../data/data";
 import { type IPlayer, type IRaidInfo } from "../data/data.types";
 import {
   raidAnnounced,
   raidDeclined,
+  raidRemoved,
   raidSigned,
   raidStandby,
 } from "../messages/raids";
@@ -18,6 +19,8 @@ const HOUR_MS = 3_600_000;
 interface ICardOptions {
   lateCancel?: boolean;
   undoMinutes?: number;
+  // a removal kept the player's soft reserves or holds: said in the notice that tells them
+  kept?: boolean;
 }
 
 /**
@@ -34,6 +37,7 @@ export async function raidCard(
 ): Promise<IOutMessage> {
   const { raid } = info;
   const { standing } = await standingFor(raid, character);
+  const removal = await removalOf(raid.id, character.userId);
   const base = {
     raidId: raid.id,
     name: info.name,
@@ -44,6 +48,16 @@ export async function raidCard(
     timeZone: player.timeZone,
     now: nowMs,
   };
+
+  // out by a leader's decision: the card says so and offers no answer, whatever the player pressed before
+  if (removal !== null) {
+    return raidRemoved({
+      ...base,
+      by: removal.by,
+      reason: removal.reason,
+      kept: options.kept ?? false,
+    });
+  }
 
   if (standing === "out") {
     return raidDeclined({

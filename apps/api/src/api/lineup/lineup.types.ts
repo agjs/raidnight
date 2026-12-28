@@ -5,7 +5,7 @@ import {
   type Lineup,
 } from "../../lib/lineup-edit/lineup-edit.types";
 import { type IGroupCharacter } from "../../lib/groups/groups.types";
-import { type Needs, type Role } from "../../lib/roles/roles.types";
+import { type Group, type Needs, type Role } from "../../lib/roles/roles.types";
 
 export interface IActor {
   id: string;
@@ -19,6 +19,15 @@ export type Ask =
   | { kind: "group"; party: number; swapWith?: string }
   | { kind: "swap"; with: string }
   | { kind: "clear" };
+
+/*
+ * A player dropped on a row of the line-up (tanks, healers, damage). It names no role: the server picks the one
+ * the player plays there, and it becomes a move or a bring-in.
+ */
+export interface IPlace {
+  kind: "place";
+  group: Group;
+}
 
 export interface IBossInfo {
   id: number;

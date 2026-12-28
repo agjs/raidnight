@@ -43,5 +43,7 @@ export interface IOption {
   action: Action;
   title: string;
   hint: string;
+  // one quiet line the leader should know before choosing, or null: the role is not one the player listed
+  note: string | null;
   breaks: string[];
 }

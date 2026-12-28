@@ -19,3 +19,6 @@ export * from "./raids-page.routes";
 export * from "./raids-reserves.routes";
 export * from "./raids-board.service";
 export * from "./raids-past.service";
+export * from "./raids-removals.constants";
+export * from "./raids-removals.service";
+export * from "./raids-removals.types";

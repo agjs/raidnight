@@ -60,11 +60,19 @@ export type LineUpAction =
   | { kind: "swap"; with: string }
   | { kind: "clear" };
 
+/** The rows of the line-up a player can be dropped on. */
+export type LineUpGroup = "tank" | "healer" | "damage";
+
+/** A change a leader sends: a move the menu offers, or a drop on a row, where the server picks the role. */
+export type LineUpChange = LineUpAction | { kind: "place"; group: LineUpGroup };
+
 /** A move offered for one player on one boss, with what it leaves short. */
 export interface ILineUpOption {
   action: LineUpAction;
   title: string;
   hint: string;
+  /** One quiet line the leader should know before choosing: the role is not one the player listed. */
+  note?: string | null;
   /** Plain lines such as "leaves 1 healer of 3 needed". Empty when nothing breaks. */
   breaks: string[];
   /** Later bosses the change cannot be made on, with the reason. */

@@ -35,12 +35,21 @@ export const ACTION_KIND_SCHEMA = t.Union([
   t.Literal("group"),
   t.Literal("swap"),
   t.Literal("clear"),
+  t.Literal("place"),
+]);
+
+export const GROUP_SCHEMA = t.Union([
+  t.Literal("tank"),
+  t.Literal("healer"),
+  t.Literal("damage"),
 ]);
 
 // The body a leader or helper sends; which kinds a viewer may use is decided by the service, not here.
 export const LINEUP_ACTION = t.Object({
   kind: ACTION_KIND_SCHEMA,
   role: t.Optional(ROLE_SCHEMA),
+  // for "place": the row of the line-up the player was dropped on; the server picks the role in it
+  group: t.Optional(GROUP_SCHEMA),
   party: t.Optional(Type.Integer({ minimum: 1, maximum: 10 })),
   with: t.Optional(UUID),
   swapWith: t.Optional(UUID),
@@ -95,6 +104,8 @@ const OPTION_SCHEMA = t.Object({
   action: OPTION_ACTION_SCHEMA,
   title: t.String(),
   hint: t.String(),
+  // one quiet line under the hint, or null: the role is not one the player listed
+  note: t.Nullable(t.String()),
   breaks: t.Array(t.String()),
   skipped: t.Array(t.String()),
 });

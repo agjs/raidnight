@@ -1,4 +1,5 @@
 import { shortageFor, shortNotice } from "../../api/lead";
+import { removalOf } from "../../api/raids";
 import { siteLinks } from "../core/links";
 import {
   heldLinesFor,
@@ -16,6 +17,7 @@ import {
 } from "../messages/raid-asks";
 import { raidReminder, spotOffer, replacementOffer } from "../messages/spots";
 import { type Composed, type IComposeContext } from "./compose.types";
+import { raidCard } from "./raid-card";
 import { idOf, raidInfoOf, reservesUnlocked, skip } from "./compose.utils";
 import { SKIP_REASON } from "./compose.constants";
 
@@ -45,6 +47,13 @@ export async function composeAnnouncement({
   // queued before the raid was cancelled or ended (a night's messages wait for the morning), so stale now
   if (info.raid.status !== "proposed" && info.raid.status !== "confirmed") {
     return skip(SKIP_REASON.raidOver);
+  }
+
+  // a player a leader took out of the raid is not asked again: their card says where they stand
+  if ((await removalOf(info.raid.id, player.id)) !== null) {
+    return {
+      message: await raidCard(info, player, character, site, nowMs),
+    };
   }
 
   const { standing, counted } = await standingFor(info.raid, character);
