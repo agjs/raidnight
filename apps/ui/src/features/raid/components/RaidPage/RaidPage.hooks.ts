@@ -36,6 +36,8 @@ export function useRaidNavigation(
   raids: IRaidRef[]
 ) {
   const navigate = useNavigate();
+  // how often the reader asked to pick: each ask opens the loot tab on the loot to pick from, not on the board
+  const [pickRequests, setPickRequests] = useState(0);
   const order = steppableRaids(raids);
   const previous = neighbourOf(order, raidId, -1);
   const following = neighbourOf(order, raidId, 1);
@@ -61,7 +63,9 @@ export function useRaidNavigation(
       step(following);
     },
     onSelectTab,
+    pickRequests,
     onPickFromLoot: () => {
+      setPickRequests((count) => count + 1);
       onSelectTab("loot");
       requestAnimationFrame(() => {
         document.querySelector<HTMLInputElement>(".loot-main input")?.focus();

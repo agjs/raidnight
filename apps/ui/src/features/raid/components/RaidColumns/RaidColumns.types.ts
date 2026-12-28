@@ -19,6 +19,8 @@ export interface IRaidColumnsProps {
   ended: boolean;
   /** The loot tab opens on everyone's reserves whatever the lock. */
   opensOnReserves: boolean;
+  /** How often the reader asked to pick: after one, the loot tab shows the loot to pick from. */
+  pickRequests: number;
   editRole: "leader" | "helper" | null;
   requests: IBossRequest[];
   isLeader: boolean;

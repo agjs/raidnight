@@ -91,6 +91,7 @@ export function RaidPage() {
         canHold={view.canHold}
         ended={view.played}
         opensOnReserves={view.opensOnReserves}
+        pickRequests={view.pickRequests}
         editRole={view.editRole}
         requests={view.requests}
         isLeader={view.isLeader}
