@@ -5,6 +5,7 @@
 import { BossChanges } from "@/features/raid/components/BossChanges/index";
 import { BossHeader } from "@/features/raid/components/BossHeader/index";
 import { BossStrip } from "@/features/raid/components/BossStrip/index";
+import { GearList } from "@/features/raid/components/GearList/index";
 import { useLineUp } from "@/features/raid/components/LineUp/LineUp.hooks";
 import type { ILineUpProps } from "@/features/raid/components/LineUp/LineUp.types";
 import { LineUpEditBar } from "@/features/raid/components/LineUpEditBar/index";
@@ -73,6 +74,11 @@ export function LineUp(props: ILineUpProps) {
             drag={view.isGroupsView}
           />
         )}
+        <GearList
+          raidId={view.raid.id}
+          below={view.belowBar}
+          onRemove={view.onRemove}
+        />
         <RemovedList raidId={view.raid.id} removed={view.removed} />
       </div>
       {view.removing !== null && (

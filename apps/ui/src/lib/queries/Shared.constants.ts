@@ -19,6 +19,7 @@ export const SHARED_KEYS = {
     except: number | null
   ) => ["start-options", raidKey, hours, except] as const,
   catalogRaids: () => ["catalog-raids"] as const,
+  gearSteps: () => ["gear-steps"] as const,
   battlenetCharacters: () => ["battlenet-characters"] as const,
   supplies: () => ["supplies"] as const,
   crafts: (words: string) => ["crafts", words] as const,

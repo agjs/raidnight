@@ -19,7 +19,7 @@ export const COPY = {
   morePrefix: "More: ",
   minusSign: "−",
   plusSign: "+",
-  gearMinLabel: "Gear score at least",
+  gearMinLabel: "Gear needed",
   noShowsLabel: "No-shows allowed in 6 weeks",
   waitLabel: "Spots kept for the longest wait",
   waitHintLead: "The leader keeps at least ",

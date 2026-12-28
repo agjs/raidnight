@@ -43,6 +43,12 @@ export function ProfilePage({
             <b className={PROFILE_CLASS.rowValue}>{view.scoreText}</b>
           </div>
         )}
+        {view.itemLevelText !== null && (
+          <div title={COPY.itemLevelTitle} className={PROFILE_CLASS.row}>
+            <small className={PROFILE_CLASS.rowLabel}>{COPY.itemLevel}</small>
+            <b className={PROFILE_CLASS.rowValue}>{view.itemLevelText}</b>
+          </div>
+        )}
         {talents}
       </div>
     </section>

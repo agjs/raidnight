@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  real,
   text,
   timestamp,
   uniqueIndex,
@@ -76,6 +77,9 @@ export const characters = pgTable(
     secondSpec: text("second_spec"),
     // the gear score the game's addons show, worked out from the worn items (lib/gear); null until they are read
     gearScore: integer("gear_score"),
+    // the average item level of the worn items, to one decimal, and how many of them had no known level
+    gearItemLevel: real("gear_item_level"),
+    gearUnknownItems: integer("gear_unknown_items").notNull().default(0),
     // when Blizzard last confirmed this character is on its owner's Battle.net account; null: typed in, not proven
     verifiedAt: timestamp("verified_at", { mode: "date", withTimezone: true }),
     /*

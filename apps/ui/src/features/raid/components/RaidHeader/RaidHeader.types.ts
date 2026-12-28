@@ -3,6 +3,7 @@ import type { IRaidPlan } from "@/lib/raid/Raid.types";
 import type { RaidStanding } from "@/features/raid/components/AnswerActions/index";
 
 export interface IRaidHeaderProps {
+  raidId: string;
   plan: IRaidPlan;
   characterName: string;
   played: boolean;

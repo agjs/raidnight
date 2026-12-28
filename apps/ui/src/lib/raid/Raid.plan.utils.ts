@@ -123,6 +123,18 @@ export function toRaidPlan(
       by: entry.by,
       reason: entry.reason
     })),
+    gear: {
+      bar: detail.gear.bar,
+      mine: detail.gear.mine,
+      below: detail.gear.below.map((entry) => ({
+        id: entry.characterId,
+        name: entry.name,
+        cls: classOf(entry.cls),
+        score: entry.score,
+        verified: entry.verified,
+        signedUp: entry.signedUp
+      }))
+    },
     record: detail.record,
     holds: detail.holds.map((h) => ({
       itemId: h.itemId,

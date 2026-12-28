@@ -73,6 +73,8 @@ export interface IGameView {
   supplies: ISupply[];
   /** Gear score for the main spec, from what the game says the character wears. */
   score?: number | null;
+  /** The average item level of the worn gear, beside the score. */
+  itemLevel?: number | null;
   recipes: number;
   readAt: string | null;
 }

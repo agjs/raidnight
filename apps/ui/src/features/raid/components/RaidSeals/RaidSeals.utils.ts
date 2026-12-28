@@ -1,5 +1,6 @@
 import { classNames } from "@/lib/classnames/classNames";
 import { ROLE_NAME } from "@/lib/game/specs";
+import { gearInTheWay } from "@/lib/raid/Raid.gear.utils";
 import type { IRaidPlan, IRosterPlayer } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
@@ -178,6 +179,29 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
   return seals;
 }
 
+/*
+ * The gear the raid asks for, shown to everyone while the raid is ahead: settled when the viewer's own gear is
+ * enough or a leader let them in, open when it is not or cannot be measured.
+ */
+function gearSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
+  const bar = plan.gear?.bar ?? null;
+
+  if (played || bar === null) {
+    return [];
+  }
+
+  const mine = plan.gear?.mine ?? null;
+  const isEnough = mine !== null && (mine.verdict === "ok" || mine.letIn);
+
+  return [
+    {
+      key: "gear",
+      className: classNames(isEnough && "g"),
+      text: `${COPY.needs}${bar.name}${COPY.gearScore}${String(bar.score)}`
+    }
+  ];
+}
+
 function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
   const { plan, played, live, standing } = props;
   const night = nightOf(props);
@@ -189,7 +213,8 @@ function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
     seals.push({ key: "signed", className: "g", text: COPY.signedUp });
   }
 
-  if (standing === "ask" && !played && !live) {
+  // a player the gear bar turns away is not asked whether they can come: the header says where they stand instead
+  if (standing === "ask" && !played && !live && gearInTheWay(plan) === null) {
     seals.push({
       key: "ask",
       className: undefined,
@@ -212,6 +237,7 @@ export function sealsOf(props: IRaidSealsProps): IRaidSeal[] {
   return [
     ...timeSeals(props.plan, props.live, props.played),
     ...lineUpSeals(props.plan, props.played),
+    ...gearSeals(props.plan, props.played),
     ...own
   ];
 }

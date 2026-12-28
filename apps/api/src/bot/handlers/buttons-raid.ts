@@ -1,7 +1,11 @@
 import { selfAttendance } from "../../api/attendance";
 import { decideOffer } from "../../api/loot";
 import { setStanding } from "../../api/standing";
-import { removalOf, type ICharacterRow } from "../../api/raids";
+import {
+  removalOf,
+  turnAwayIfBelow,
+  type ICharacterRow,
+} from "../../api/raids";
 import { raidCard } from "../compose/raid-card";
 import { uuidArg } from "../core/custom-id";
 import { siteLinks } from "../core/links";
@@ -76,6 +80,14 @@ export const handleStanding: ButtonHandler = async (call) => {
   if (
     standing === "in" &&
     (await removalOf(info.raid.id, player.id)) !== null
+  ) {
+    return update(await raidCard(info, viewer, character, deps.site, nowMs));
+  }
+
+  // a yes the raid's gear bar turns away: the try is kept for the leaders, and the card says what the raid asks for
+  if (
+    standing === "in" &&
+    (await turnAwayIfBelow(info.raid, character)) !== null
   ) {
     return update(await raidCard(info, viewer, character, deps.site, nowMs));
   }

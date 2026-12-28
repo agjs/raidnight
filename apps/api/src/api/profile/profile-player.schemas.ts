@@ -61,6 +61,7 @@ export const GameViewSchema = t.Object({
   supplies: t.Array(SupplyViewSchema),
   recipes: t.Number(),
   score: t.Nullable(t.Number()),
+  itemLevel: t.Nullable(t.Number()),
   readAt: t.Nullable(t.String()),
 });
 

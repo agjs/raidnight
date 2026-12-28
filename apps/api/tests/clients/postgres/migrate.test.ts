@@ -565,3 +565,165 @@ describe("0002: a leader can take a player out of a raid", () => {
     ).toBe(0);
   });
 });
+
+/** Worn gear and a stored score, as a release before 0003 wrote them. */
+async function fillOldGear(scratch: Scratch): Promise<void> {
+  await scratch.db.execute(
+    sql.raw(`UPDATE characters SET gear_score = 845, verified_at = now()`)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO character_equipment (character_id, slot, blizzard_item_id, name, matched, quality)
+      SELECT id, 'head', 280986, 'Grovekeeper Headdress', false, 'Epic' FROM characters
+    `)
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      UPDATE scheduled_raids
+      SET priorities = '{"weights":{"gear":2},"minimums":{"gearMin":780,"noShowsAllowed":1,"longestWaitSpots":2}}'::jsonb
+    `)
+  );
+}
+
+describe("0003: a raid can ask for a minimum of gear", () => {
+  test("the scores, the worn gear and the raids a release before wrote stay as they were", async () => {
+    const scratch = await scratchDatabase("gear");
+
+    await atSchemaAfter(scratch, 3);
+    await fillRaid(scratch);
+    await fillOldGear(scratch);
+    await migrateDatabase(scratch.url);
+
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(journalEntries().length);
+    // the score stands until the new server works it out again; the new numbers start empty
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM characters
+         WHERE gear_score = 845 AND gear_item_level IS NULL AND gear_unknown_items = 0`
+      )
+    ).toBe(3);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM character_equipment
+         WHERE quality = 'Epic' AND blizzard_item_id = 280986 AND inventory_type IS NULL`
+      )
+    ).toBe(3);
+    // the bar is the minimum a raid already had: no column, nothing copied
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT (priorities->'minimums'->>'gearMin')::int AS n FROM scheduled_raids`
+      )
+    ).toBe(780);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM raid_gear_turnaways")
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_answers WHERE answer = 'in'"
+      )
+    ).toBe(3);
+  });
+
+  test("a server of the release before keeps writing characters, gear and answers the way it did", async () => {
+    const scratch = await scratchDatabase("gearold");
+
+    await atSchemaAfter(scratch, 3);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+
+    // its statements name none of the new columns
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO users (discord_id, display_name) VALUES ('raid-9', 'Raider 9')
+      `)
+    );
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO characters (user_id, first_name, surname, region, faction, class, main_role, spec, gear_score)
+        SELECT id, 'Late', 'Comer', 'eu', 'alliance', 'Druid', 'tank', 'bear', NULL
+        FROM users WHERE discord_id = 'raid-9'
+      `)
+    );
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO character_equipment (character_id, slot, blizzard_item_id, name, item_level, matched, quality)
+        SELECT id, 'head', 280986, 'Grovekeeper Headdress', NULL, false, 'Epic'
+        FROM characters WHERE first_name = 'Late'
+      `)
+    );
+    await scratch.db.execute(
+      sql.raw(
+        `UPDATE characters SET gear_score = NULL WHERE first_name = 'Late'`
+      )
+    );
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT gear_unknown_items AS n FROM characters WHERE first_name = 'Late'`
+      )
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM character_equipment WHERE inventory_type IS NULL`
+      )
+    ).toBe(1);
+  });
+
+  test("a turned-away sign-up is kept once per player and raid, can be marked let in, and goes with the raid", async () => {
+    const scratch = await scratchDatabase("turnaway");
+
+    await atSchemaAfter(scratch, 3);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+
+    const turnAway = sql.raw(`
+      INSERT INTO raid_gear_turnaways (raid_id, user_id, character_id, score, bar_score)
+      SELECT r.id, ch.user_id, ch.id, 745, 780
+      FROM scheduled_raids r, characters ch
+      JOIN users u ON u.id = ch.user_id
+      WHERE u.discord_id = 'raid-2'
+    `);
+
+    expect(await isRefused(scratch, turnAway)).toBe(false);
+    expect(await isRefused(scratch, turnAway)).toBe(true);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_gear_turnaways WHERE let_in_at IS NULL AND let_in_by_user_id IS NULL"
+      )
+    ).toBe(1);
+
+    await scratch.db.execute(
+      sql.raw(`
+        UPDATE raid_gear_turnaways
+        SET let_in_at = now(), let_in_by_user_id = (SELECT id FROM users WHERE discord_id = 'raid-3')
+      `)
+    );
+    // the leader who let them in leaves: the mark stays, without a name
+    await scratch.db.execute(
+      sql.raw(`DELETE FROM users WHERE discord_id = 'raid-3'`)
+    );
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_gear_turnaways WHERE let_in_at IS NOT NULL AND let_in_by_user_id IS NULL"
+      )
+    ).toBe(1);
+
+    // the raid goes: its turn-aways go with it
+    await scratch.db.execute(sql.raw("DELETE FROM scheduled_raids"));
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM raid_gear_turnaways")
+    ).toBe(0);
+  });
+});

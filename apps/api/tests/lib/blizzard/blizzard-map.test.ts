@@ -7,7 +7,6 @@ import {
   parseEquipment,
   parseProfessions,
   tooltipOf,
-  parseItemLevel,
 } from "../../../src/lib/blizzard/blizzard-map";
 
 const equipment = {
@@ -98,13 +97,25 @@ describe("equipment mapping", () => {
   });
 });
 
-describe("item level", () => {
-  test("is the level of the item's own answer; anything else is none", () => {
-    expect(parseItemLevel({ id: 1, level: 30 })).toBe(30);
-    expect(parseItemLevel({ id: 1, level: { value: 30 } })).toBeNull();
-    expect(parseItemLevel({ id: 1, level: 0 })).toBeNull();
-    expect(parseItemLevel({ id: 1 })).toBeNull();
-    expect(parseItemLevel(null)).toBeNull();
+describe("how an item is worn", () => {
+  test("Battle.net's own word for it is kept; an item that carries none has null", () => {
+    const parsed = parseEquipment({
+      equipped_items: [
+        {
+          item: { id: 1 },
+          slot: { type: "MAIN_HAND" },
+          name: "Great Axe",
+          quality: { type: "EPIC", name: "Epic" },
+          inventory_type: { type: "TWOHWEAPON", name: "Two-Hand" },
+        },
+        { item: { id: 2 }, slot: { type: "HEAD" }, name: "Helm" },
+      ],
+    });
+
+    expect(parsed.items.map((item) => item.inventoryType)).toEqual([
+      "TWOHWEAPON",
+      null,
+    ]);
   });
 });
 

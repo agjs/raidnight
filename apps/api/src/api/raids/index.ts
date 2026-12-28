@@ -22,3 +22,5 @@ export * from "./raids-past.service";
 export * from "./raids-removals.constants";
 export * from "./raids-removals.service";
 export * from "./raids-removals.types";
+export * from "./raids-gear.service";
+export * from "./raids-gear.types";

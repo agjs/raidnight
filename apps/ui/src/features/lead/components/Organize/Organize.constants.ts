@@ -61,7 +61,8 @@ export const PLAYERS_COPY = {
   reopen: "Reopen the line-up",
   settleNow: "Settle the line-up now",
   arrange: "Arrange the line-up",
-  whoFirst: "Who plays first"
+  whoFirst: "Who plays first",
+  gear: "Gear needed"
 } as const;
 
 export const READY_COPY = {

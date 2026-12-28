@@ -38,6 +38,9 @@ describe("RaidPageDialogs", () => {
           onCloseEnd={noop}
           isAddonOpen={false}
           onCloseAddon={noop}
+          isGearOpen={false}
+          onCloseGear={noop}
+          gearScore={null}
         />
       )
     ).toBe("");

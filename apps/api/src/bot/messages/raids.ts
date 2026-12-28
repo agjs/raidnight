@@ -99,8 +99,10 @@ export function raidAnnounced(announce: IAnnounce): IOutMessage {
       ? [link(loot(announce.site, announce.raidId), LABEL.pickReserves)]
       : [];
 
+  const needs = announce.needs === undefined ? "" : `\n${announce.needs}`;
+
   return {
-    ...msg(`${head}\n${body}${reserves}${heldText(announce.held)}`, [
+    ...msg(`${head}${needs}\n${body}${reserves}${heldText(announce.held)}`, [
       ...answerButtons(announce.raidId, announce.standing),
       ...reservesButtons,
       link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
@@ -110,6 +112,9 @@ export function raidAnnounced(announce: IAnnounce): IOutMessage {
       note: `${announce.status === "confirmed" ? "Raid confirmed" : "Raid proposed, not confirmed yet"}${communityNote(announce.community)}`,
       lines: [
         { label: "When", value: whenPlain(announce) },
+        ...(announce.needs === undefined
+          ? []
+          : [{ label: "Gear", value: announce.needs }]),
         { label: "You", value: ASK[announce.standing].short },
         ...reservesCardLines(announce.reserves),
         ...heldCardLines(announce.held),
@@ -239,6 +244,31 @@ export function raidDeclined(
       lines: [
         { label: "When", value: whenPlain(view) },
         ...(late === "" ? [] : [{ label: "Note", value: late.trim() }]),
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}
+
+/*
+ * The raid's gear bar stands in the way of the player's yes: what it asks for, where the player stands, and that
+ * a leader can let them in. No yes button, since a yes changes nothing; they can still say they can't make it.
+ */
+export function raidGearNeeded(
+  view: ICardBase & { needs: string; why: string }
+): IOutMessage {
+  const head = `**${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.`;
+
+  return {
+    ...msg(`${head}\n${view.why}`, [
+      link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+    ]),
+    card: {
+      title: view.name,
+      note: `${view.needs}${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        { label: "You", value: view.why },
       ],
       thumb: thumbOf(view.raidKey),
     },

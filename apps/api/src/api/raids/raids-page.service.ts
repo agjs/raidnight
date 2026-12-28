@@ -9,6 +9,7 @@ import {
   signupsFor,
 } from "./raids-detail.service";
 import { raidRecordOf } from "./raids-past.service";
+import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
 import { removalOf, removedFrom } from "./raids-removals.service";
 import { picksOf } from "./raids-picks.service";
 import {
@@ -108,6 +109,43 @@ async function removedForLeaders(member: Member, raid: RaidRow) {
   }));
 }
 
+function isLeader(member: Member): boolean {
+  return member.role === ROLE.leader || member.role === ROLE.admin;
+}
+
+// The raid's gear bar, the viewer's own gear against it, and for the leaders the players under it.
+async function gearViewFor(
+  member: Member,
+  raid: RaidRow,
+  chars: ICharacterRow[],
+  mine: ICharacterRow | undefined
+) {
+  const bar = gearBarOfRaid(raid);
+
+  if (bar === null) {
+    return { bar: null, mine: null, below: [] };
+  }
+
+  const check = mine ? await gearCheckFor(raid, mine) : null;
+
+  return {
+    bar,
+    mine:
+      mine && check && check.verdict !== "none"
+        ? {
+            name: mine.firstName,
+            score: check.gear.verified ? check.gear.score : null,
+            itemLevel: check.gear.verified ? check.gear.itemLevel : null,
+            verified: check.gear.verified,
+            verdict: check.verdict,
+            letIn: check.letIn,
+            asked: check.turnedAway,
+          }
+        : null,
+    below: isLeader(member) ? await belowBarOf(raid, chars) : [],
+  };
+}
+
 /** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
 export async function raidPageFor(member: Member, raid: RaidRow) {
   const { def, bosses, leaderName } = await raidDetail(raid);
@@ -175,6 +213,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
     })),
     me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
     removed: await removedForLeaders(member, raid),
+    gear: await gearViewFor(member, raid, chars, mine),
     // once the raid is over: how many played and what happened to the viewer
     record: await raidRecordOf(raid, member),
   };

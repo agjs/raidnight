@@ -3,8 +3,10 @@ import { placeLate, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
+  forgetTurnaway,
   getSetting,
   refreshCard,
+  refuseBelowBar,
   refuseRemoved,
   type ICharacterRow,
   type RaidRow,
@@ -44,6 +46,11 @@ export async function setStanding(
     await refuseRemoved(raid.id, userId);
   }
 
+  // a raid's gear bar turns a new yes away, and says why; a leader can let the player in
+  if (answer === "in") {
+    await refuseBelowBar(raid, character);
+  }
+
   const cutoff = await getSetting<number>(
     raid.communityId,
     "lateCancelHours",
@@ -57,6 +64,11 @@ export async function setStanding(
     now,
     cutoff
   );
+
+  if (answer === "in") {
+    await forgetTurnaway(raid.id, userId);
+  }
+
   const settled = await settledAtOf(raid.id);
   const mine = await rosterEntry(raid.id, character.id);
   const leavesPlace =

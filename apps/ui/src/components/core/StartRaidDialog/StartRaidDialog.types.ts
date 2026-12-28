@@ -1,6 +1,6 @@
 import type { SyntheticEvent } from "react";
 
-import type { IStartOptions } from "@/lib/raid/Raid.types";
+import type { IGearStep, IStartOptions } from "@/lib/raid/Raid.types";
 
 export interface IStartRaidDialogProps {
   onClose: () => void;
@@ -28,11 +28,20 @@ export interface IStartRaidLength {
   onSelect: () => void;
 }
 
+/** The gear the raid asks for: the steps to pick from and the one chosen. */
+export interface IStartRaidGear {
+  steps: IGearStep[];
+  value: number | null;
+  onChange: (score: number | null) => void;
+}
+
 export interface IStartRaidDialogView {
   raids: IStartRaidOption[];
   time: IStartRaidTime | null;
   lengths: IStartRaidLength[];
   lengthNote: string;
+  /** Null until the steps are read. */
+  gear: IStartRaidGear | null;
   isDiscordNoteShown: boolean;
   submitLabel: string;
   isSubmitDisabled: boolean;

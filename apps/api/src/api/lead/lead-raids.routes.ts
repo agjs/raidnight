@@ -23,6 +23,7 @@ import {
   startTimes,
 } from "./lead-schedule.service";
 import { proposeRaid } from "./lead.service";
+import { defaultGearMinOf, gearStepFrom } from "./lead-gear.service";
 import { UUID } from "../../lib/ids/uuid";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { requireRole, viewerPlugin } from "../../middleware/viewer";
@@ -45,6 +46,11 @@ export const leadRaidsRoutes = new Elysia({
         lengthHours: body.lengthHours ?? null,
         options: body.options ?? 1,
         startsAt: body.startsAt ?? null,
+        // not said: the bar of the leader's default preset, the way a new raid has always taken its defaults
+        gearMin:
+          body.gearMin === undefined
+            ? await defaultGearMinOf(actor.defaultPresetSlug)
+            : gearStepFrom(body.gearMin),
       });
     },
     {
@@ -57,6 +63,8 @@ export const leadRaidsRoutes = new Elysia({
         options: t.Optional(t.Integer({ minimum: 1, maximum: 3 })),
         // the start the leader picked; with it the raid is confirmed at once
         startsAt: t.Optional(t.Nullable(t.Number())),
+        // the gear bar: the score of one of the named steps, null for none; left out: the leader's default
+        gearMin: t.Optional(t.Nullable(t.Number())),
       }),
       response: { 200: RaidCreatedResponse, ...LEAD_ERRORS },
       detail: { tags: ["Lead"] },

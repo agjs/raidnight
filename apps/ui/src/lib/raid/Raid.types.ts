@@ -129,8 +129,52 @@ export interface IRaidPlan {
   yourRemoval?: IRemoval | null;
   /** The players a leader took out of this raid. Only leaders get the list. */
   removed?: IRemovedPlayer[];
+  /** The raid's gear bar, the viewer's own gear against it, and for leaders the players under it. */
+  gear?: IRaidGear;
   /** Only once the raid is over: how many played, and what happened to the viewer there. */
   record?: IRaidRecord | null;
+}
+
+/** One step of the gear bar: its name, the gear score it asks for, and what that means in a line. */
+export interface IGearStep {
+  name: string;
+  score: number;
+  about: string;
+}
+
+/** The viewer's own gear against a raid's bar. */
+export interface IMyGear {
+  /** The character's name. */
+  name: string;
+  score: number | null;
+  itemLevel: number | null;
+  /** Battle.net confirmed the character: only then can its gear be measured. */
+  verified: boolean;
+  verdict: "ok" | "below" | "unmeasured";
+  /** A leader let the viewer in despite the bar. */
+  letIn: boolean;
+  /** The viewer asked to join and the bar turned them away: the leaders see it. */
+  asked: boolean;
+}
+
+/** A player under a raid's gear bar, as its leaders list them. */
+export interface IBelowBarPlayer {
+  id: string;
+  name: string;
+  cls: ClassName;
+  score: number | null;
+  verified: boolean;
+  /** Signed up before the bar stood where it stands; false: the bar turned their sign-up away. */
+  signedUp: boolean;
+}
+
+export interface IRaidGear {
+  /** Null when the raid asks for nothing. */
+  bar: IGearStep | null;
+  /** Null when the raid has no bar or the viewer has no character here. */
+  mine: IMyGear | null;
+  /** Empty for everyone who does not lead. */
+  below: IBelowBarPlayer[];
 }
 
 /** A leader's removal of a player from a raid: who did it, and the reason they gave, if any. */

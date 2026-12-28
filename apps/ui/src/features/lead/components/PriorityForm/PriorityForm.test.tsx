@@ -53,7 +53,14 @@ const VIEW: IPriorityFormView = {
     }
   ],
   minimums: {
-    gearMinText: "",
+    gearSteps: [
+      {
+        name: "Dungeon blues",
+        score: 720,
+        about: "All rares, item level 58 and up"
+      }
+    ],
+    gearMin: null,
     noShowsText: "2",
     waitSpots: 1,
     waitMax: 10,

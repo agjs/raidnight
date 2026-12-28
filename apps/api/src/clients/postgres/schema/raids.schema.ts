@@ -242,6 +242,40 @@ export const raidRemovals = pgTable(
   (table) => [primaryKey({ columns: [table.raidId, table.userId] })]
 );
 
+/*
+ * A player whose sign-up a raid's gear bar turned away: who, with which character, and the score and the bar at
+ * that moment. A leader who lets the player in anyway marks the row (let_in_at, let_in_by_user_id); from then on
+ * the bar does not apply to that player in that raid. One row per player per raid; a later try updates it.
+ */
+export const raidGearTurnaways = pgTable(
+  "raid_gear_turnaways",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    // the character's gear score when they tried; null when no gear was on record
+    score: integer("score"),
+    barScore: integer("bar_score").notNull(),
+    letInAt: timestamp("let_in_at", { mode: "date", withTimezone: true }),
+    letInByUserId: uuid("let_in_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.userId] })]
+);
+
 // The per-boss plan. role "out" means sitting out that boss.
 export const planEntries = pgTable(
   "plan_entries",

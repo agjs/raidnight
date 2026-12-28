@@ -4,13 +4,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/classnames/cn";
 import { usePlayers } from "@/lib/community/Community.queries";
 import { roleOfSpec } from "@/lib/game/specs";
-import type { IRosterPlayer } from "@/lib/raid/Raid.types";
 
 import { playerPath } from "@/components/core/ProfilePage/ProfilePage.utils";
 
 import type {
   ILineUpProps,
-  ILineUpView
+  ILineUpView,
+  IRemoving
 } from "@/features/raid/components/LineUp/LineUp.types";
 import {
   currentBossIndex,
@@ -39,7 +39,7 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
   const mode = lineUpMode(params.get("view"));
   const canEdit =
     editRole !== null && (editRole === "leader" || mode === "groups");
-  const [removing, setRemoving] = useState<IRosterPlayer | null>(null);
+  const [removing, setRemoving] = useState<IRemoving | null>(null);
   const lineUpEdit = useLineUpEdit(
     canEdit,
     plan.raid.id,
@@ -134,6 +134,8 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
         })
       : [],
     removed: leads ? (plan.removed ?? []) : [],
+    belowBar: leads ? (plan.gear?.below ?? []) : [],
+    onRemove: setRemoving,
     removing,
     onCloseRemoving: () => {
       setRemoving(null);

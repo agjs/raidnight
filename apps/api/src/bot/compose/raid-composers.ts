@@ -1,5 +1,6 @@
 import { shortageFor, shortNotice } from "../../api/lead";
-import { removalOf } from "../../api/raids";
+import { gearCheckFor, removalOf } from "../../api/raids";
+import { gearNeedLine } from "../../lib/gear/gear-bar";
 import { siteLinks } from "../core/links";
 import {
   heldLinesFor,
@@ -57,6 +58,15 @@ export async function composeAnnouncement({
   }
 
   const { standing, counted } = await standingFor(info.raid, character);
+  const gear = await gearCheckFor(info.raid, character);
+
+  // the raid's gear bar stands in the way of this player's yes: their card says what it asks for
+  if (standing !== "in" && gear.blocked) {
+    return {
+      message: await raidCard(info, player, character, site, nowMs),
+    };
+  }
+
   const confirmed = row.kind === "raid-confirmed";
   // reserves are open for players who are signed up: said in the same message
   const open = confirmed && counted && reservesUnlocked(info.raid, nowMs);
@@ -73,6 +83,7 @@ export async function composeAnnouncement({
       community: info.community,
       raidKey: info.raid.raidKey,
       reserves: open ? info.raid.reserveLimit : undefined,
+      needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       timeZone: player.timeZone,
       now: nowMs,
     }),

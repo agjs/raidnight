@@ -9,4 +9,8 @@ export interface IRaidPageDialogsProps {
   onCloseEnd: () => void;
   isAddonOpen: boolean;
   onCloseAddon: () => void;
+  isGearOpen: boolean;
+  onCloseGear: () => void;
+  /** The score of the step the raid's gear bar stands on; null for none. */
+  gearScore: number | null;
 }

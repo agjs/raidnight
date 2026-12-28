@@ -8,6 +8,7 @@ import type {
 } from "@/components/core/ProfilePage/ProfilePage.types";
 import {
   communityHeading,
+  formatItemLevel,
   formatScore,
   hasText,
   talentTreesText
@@ -30,6 +31,7 @@ export function useProfilePageView({
   const game = profile.game;
   const gear = game?.gear ?? [];
   const score = game?.score;
+  const itemLevel = game?.itemLevel;
 
   return {
     hasGear: gear.length > 0,
@@ -38,6 +40,14 @@ export function useProfilePageView({
     communityTitle: communityHeading(community),
     scoreText:
       score === null || score === undefined ? null : formatScore(score),
+    // shown only beside a score: on its own the number says little
+    itemLevelText:
+      score === null ||
+      score === undefined ||
+      itemLevel === null ||
+      itemLevel === undefined
+        ? null
+        : formatItemLevel(itemLevel),
     talents: pageTalents(game),
     showVerifyLink: own === true && profile.verified !== true
   };

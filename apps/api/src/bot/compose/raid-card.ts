@@ -1,11 +1,13 @@
 import { SETTLE_HOURS } from "../../api/lead";
-import { removalOf, type ICharacterRow } from "../../api/raids";
+import { gearCheckFor, removalOf, type ICharacterRow } from "../../api/raids";
+import { gearNeedLine, gearRefusalText } from "../../lib/gear/gear-bar";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { heldLinesFor, planFor, standingFor } from "../data/data";
 import { type IPlayer, type IRaidInfo } from "../data/data.types";
 import {
   raidAnnounced,
   raidDeclined,
+  raidGearNeeded,
   raidRemoved,
   raidSigned,
   raidStandby,
@@ -68,8 +70,24 @@ export async function raidCard(
   }
 
   if (standing !== "in") {
+    const gear = await gearCheckFor(raid, character);
+
+    // the raid's gear bar stands in the way: the card says what it asks for instead of asking for an answer
+    if (gear.blocked && gear.bar !== null) {
+      return raidGearNeeded({
+        ...base,
+        needs: gearNeedLine(gear.bar),
+        why: gearRefusalText({
+          name: character.firstName,
+          bar: gear.bar,
+          gear: gear.gear,
+        }),
+      });
+    }
+
     return raidAnnounced({
       ...base,
+      needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       status: raid.status === "confirmed" ? "confirmed" : "proposed",
       standing,
       held: await heldLinesFor(raid.id),

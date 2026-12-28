@@ -4,6 +4,7 @@ import { prioritiesOf } from "../lead";
 import {
   characterRows,
   factsFor,
+  gearBlockedIdsOf,
   getSetting,
   raidDetail,
   signupsFor,
@@ -77,6 +78,15 @@ export async function startReplacement(
       facts,
       weights,
       minimums,
+      gearBlockedIds: await gearBlockedIdsOf(
+        raid,
+        chars,
+        new Set(
+          signups
+            .filter((signup) => signup.answer === "in")
+            .map((signup) => signup.character.id)
+        )
+      ),
     })
   );
 

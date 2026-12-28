@@ -22,6 +22,7 @@ import {
   composeReplacementOffer,
 } from "./raid-composers";
 import {
+  composeLetIn,
   composeRaidCard,
   composeRaidChange,
   composeRemoval,
@@ -56,6 +57,7 @@ const COMPOSERS = new Map<string, ComposeHandler>([
   ["raid-restored", composeRaidChange],
   ["raid-removed", composeRemoval],
   ["raid-added-back", composeRemoval],
+  ["raid-let-in", composeLetIn],
   ["spot-offer", composeSpotOffer],
   ["replacement-offer", composeReplacementOffer],
   ["sale-vote", composeSaleVote],

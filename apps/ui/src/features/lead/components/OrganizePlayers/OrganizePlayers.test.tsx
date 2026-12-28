@@ -23,7 +23,9 @@ describe("OrganizePlayers", () => {
             lineUpPath: "/raids/raid-1/line-up",
             lineUpLabel: "Line-up",
             isFirstOpen: false,
-            onCloseFirst: doNothing
+            onCloseFirst: doNothing,
+            gear: null,
+            onCloseGear: doNothing
           }}
         />
       </MemoryRouter>

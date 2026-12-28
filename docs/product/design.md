@@ -60,6 +60,14 @@ page; they cannot sign themself back up. Their soft reserves and holds stop coun
 was removed, with the reasons, under the line-up, and any leader can add a player back: signed up again, reserves and
 holds restored, and told on Discord. It works until the raid is ended or cancelled.
 
+## The gear a raid asks for
+
+A raid can ask for a minimum of gear, picked by a leader as one of three named steps (dungeon blues, 0.5 set or
+equal, raid-geared) or none. Everyone sees what the raid needs. A player whose character is under it, or whose gear
+is not on record, is not signed up by their own yes: they are told why, with their score and the raid's, and a leader
+can let them in for that raid. Raising the bar drops nobody; the leaders see who is under it and decide. Replacement
+offers go only to players the bar lets in. The steps, the numbers and each case are in [the gear bar](gear-bar.md).
+
 ## Soft reserves
 
 Players reserve up to a set number of items per raid, seeing only items their character can use. Reserves lock when the
@@ -93,6 +101,8 @@ and by the arrows on a raid's page, which step through every raid in date order.
 - Raids reset weekly. The planner does not offer a second run of the same raid to a character in the same reset week
   unless a leader allows it.
 - Gear score uses the GearScoreLite formula the game's gear score addons use: each worn item's level, quality and
-  slot. It is stored only when every worn item's level is known.
+  slot. Item levels come from our own item table. A worn item the table does not know is counted as the average of
+  the character's other items, and the number of such items is kept beside the score. The average item level is
+  stored with it.
 
 For what the app needs to run, see [development/running-the-app.md](../development/running-the-app.md).

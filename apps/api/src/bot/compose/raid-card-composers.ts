@@ -5,6 +5,7 @@ import { SKIP_REASON } from "./compose.constants";
 import { raidInfoOf, skip } from "./compose.utils";
 import { nonEmptyText } from "../core/text";
 import { raidCard } from "./raid-card";
+import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import {
   A_LEADER,
   CANCEL_KEEPS,
@@ -155,13 +156,56 @@ export async function composeRemoval({
 
   const by = typeof row.payload.by === "string" ? row.payload.by : A_LEADER;
   const back = row.payload.restored === true ? ` ${RESTORE_BACK}` : "";
-  const lead = `${by} added you back to **${info.name}**.${back}`;
 
   return {
-    message: {
-      ...card,
-      content: `${lead}\n${card.content}`,
-      card: card.card ? { ...card.card, text: lead } : undefined,
-    },
+    message: underLead(
+      card,
+      `${by} added you back to **${info.name}**.${back}`
+    ),
+  };
+}
+
+// A card with one line over it saying what a leader just did.
+function underLead(card: IOutMessage, lead: string): IOutMessage {
+  return {
+    ...card,
+    content: `${lead}\n${card.content}`,
+    card: card.card ? { ...card.card, text: lead } : undefined,
+  };
+}
+
+/*
+ * A leader let the player in despite the raid's gear bar. The notice is their card for the raid as it stands now,
+ * under one line saying who let them in.
+ */
+export async function composeLetIn({
+  row,
+  player,
+  character,
+  site,
+  nowMs,
+}: IComposeContext): Promise<Composed> {
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
+    return skip(SKIP_REASON.raidGone);
+  }
+
+  if (!character) {
+    return skip(SKIP_REASON.noCharacter);
+  }
+
+  if (info.raid.status !== "proposed" && info.raid.status !== "confirmed") {
+    return skip(SKIP_REASON.raidOver);
+  }
+
+  const by = typeof row.payload.by === "string" ? row.payload.by : A_LEADER;
+  const card = await raidCard(info, player, character, site, nowMs);
+
+  return {
+    message: underLead(
+      card,
+      `${by} let you in to **${info.name}**. You are signed up.`
+    ),
   };
 }

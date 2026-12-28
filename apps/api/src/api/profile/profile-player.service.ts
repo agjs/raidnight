@@ -110,6 +110,7 @@ function gameViewOf(
     supplies: suppliesOf(known),
     recipes: known.length,
     score: worn.some((item) => item.stats !== null) ? character.score : null,
+    itemLevel: worn.length > 0 ? character.itemLevel : null,
     readAt: worn[0]?.syncedAt.toISOString() ?? null,
   };
 }
@@ -131,6 +132,7 @@ export async function gameViews(
         avatarUrl: schema.characters.avatarUrl,
         talents: schema.characters.talents,
         score: schema.characters.gearScore,
+        itemLevel: schema.characters.gearItemLevel,
       })
       .from(schema.characters)
       .where(inArray(schema.characters.id, characterIds)),

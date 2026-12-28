@@ -57,6 +57,8 @@ export interface IGameView {
   recipes: number;
   /** Gear score as the game's addons count it, worked out from what the game says the character wears. */
   score: number | null;
+  /** The average item level of the worn items, beside the score. */
+  itemLevel: number | null;
   readAt: string | null;
 }
 
@@ -120,6 +122,7 @@ export interface ICharacterGameRow {
   avatarUrl: string | null;
   talents: IGameView["talents"] | null;
   score: number | null;
+  itemLevel: number | null;
 }
 
 /** What a player profile adds to a character's own row: professions, game data, community facts. */
