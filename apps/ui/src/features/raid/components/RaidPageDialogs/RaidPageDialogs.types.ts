@@ -5,6 +5,8 @@ export interface IRaidPageDialogsProps {
   played: boolean;
   isCantOpen: boolean;
   onCloseCant: () => void;
+  isEndOpen: boolean;
+  onCloseEnd: () => void;
   isAddonOpen: boolean;
   onCloseAddon: () => void;
 }

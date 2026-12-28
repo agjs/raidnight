@@ -11,8 +11,10 @@ import {
   rowsOf
 } from "@/lib/loot/loot";
 
+import { useReserveBoard } from "@/features/raid/Raid.board.queries";
 import type { ILootNavItem } from "@/features/raid/components/LootNav/index";
 import {
+  BOARD_ICON,
   COPY,
   FILTERS,
   KIND_ICONS
@@ -22,6 +24,7 @@ import type {
   ILootTabView
 } from "@/features/raid/components/LootTab/LootTab.types";
 import {
+  reserveCount,
   sectionsOf,
   shownRows
 } from "@/features/raid/components/LootTab/LootTab.utils";
@@ -32,9 +35,13 @@ export function useLootTab({
   loot,
   character,
   reserves,
-  canHold
+  canHold,
+  opensOnReserves
 }: ILootTabProps): ILootTabView | null {
   const { data: specs } = useSpecs();
+  const { data: board } = useReserveBoard(plan.raid.id);
+  // leaders and helpers come here to see who reserved what; a member comes to pick, until reserves lock
+  const [isBoard, setBoard] = useState(opensOnReserves || reserves.locked);
   const [filter, setFilter] = useState<LootFilter>("suggested");
   const [holding, setHolding] = useState<LootRow | null>(null);
   const [selling, setSelling] = useState<LootRow | null>(null);
@@ -56,11 +63,22 @@ export function useLootTab({
     label: option.label,
     icon: option.icon,
     count: rowsFor(rows, option.id).length,
-    isOn: filter === option.id,
+    isOn: !isBoard && filter === option.id,
     onSelect: () => {
+      setBoard(false);
       setFilter(option.id);
     }
   }));
+  const boardItem: ILootNavItem = {
+    key: "board",
+    label: COPY.board,
+    icon: BOARD_ICON,
+    count: reserveCount(board),
+    isOn: isBoard,
+    onSelect: () => {
+      setBoard(true);
+    }
+  };
   const allKinds: ILootNavItem = {
     key: "all",
     label: COPY.allKinds,
@@ -83,8 +101,9 @@ export function useLootTab({
   }));
 
   return {
-    filterItems,
-    kindItems: [allKinds, ...oneKind],
+    isBoard,
+    filterItems: [boardItem, ...filterItems],
+    kindItems: isBoard ? [] : [allKinds, ...oneKind],
     query,
     onQueryChange: setQuery,
     viewMode,

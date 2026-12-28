@@ -1,6 +1,8 @@
 // The signed-out landing page: what the planner is for, and how to start.
 import { Link } from "react-router-dom";
 
+import { ADDON_URL } from "@/lib/addon/Addon.constants";
+
 import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
@@ -141,9 +143,18 @@ function Landing() {
           <ul className='m-0 grid max-w-[520px] list-none gap-5 p-0 max-[900px]:mx-auto'>
             {creedItems}
           </ul>
-          <p className='mx-0 mt-7 mb-0 text-[15.5px] max-[900px]:text-center'>
+          <p className='mx-0 mt-7 mb-0 flex flex-wrap gap-x-7 gap-y-2 text-[15.5px] max-[900px]:justify-center'>
             <LinkButton variant='link' to={LANDING_COPY.howPath}>
               {LANDING_COPY.howLink}
+              <Icon name='open' size={14} />
+            </LinkButton>
+            <LinkButton
+              variant='link'
+              href={ADDON_URL}
+              target='_blank'
+              rel='noreferrer'
+            >
+              {LANDING_COPY.addonLink}
               <Icon name='open' size={14} />
             </LinkButton>
           </p>

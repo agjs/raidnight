@@ -1,6 +1,7 @@
 /*
  * The raid screen: header with the raid's status, the Line-up and Loot and reserves tabs.
- * /raid/:raidId (line-up) and /raid/:raidId/loot. The arrows step through every scheduled raid, in date order.
+ * /raid/:raidId (line-up) and /raid/:raidId/loot. The arrows step through every raid, past ones included, in date
+ * order. A raid that has started stays the raid until it is ended; after that its page is the record of the night.
  */
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
 import { RaidAttendance } from "@/features/raid/components/RaidAttendance/index";
@@ -29,8 +30,11 @@ export function RaidPage() {
         plan={plan}
         characterName={view.character.firstName}
         played={view.played}
+        live={view.live}
         standing={view.standing}
         hasStepper={view.hasStepper}
+        hasPrevious={view.hasPrevious}
+        hasNext={view.hasNext}
         onPrevious={view.onPrevious}
         onNext={view.onNext}
         isAnswerPending={view.isAnswerPending}
@@ -38,7 +42,7 @@ export function RaidPage() {
         onAnswerIn={view.onAnswerIn}
         onAnswerOut={view.onAnswerOut}
       />
-      {view.isLeader && (
+      {view.hasRequestsToAnswer && (
         <RequestsToAnswer requests={view.requests} plan={plan} />
       )}
       <div className='mb-[22px] flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule'>
@@ -56,10 +60,14 @@ export function RaidPage() {
             canOrganize={view.can.plan}
             onOpenAddon={view.onOpenAddon}
             onCopyInvite={view.onCopyInvite}
+            onEnd={view.onEnd}
           />
         )}
       </div>
-      <HoldsNotice holds={plan.holds} loot={view.loot} />
+      {/* on the loot tab the held items sit with the loot list, below the choice of what to show */}
+      {view.hasHoldsNotice && (
+        <HoldsNotice holds={plan.holds} loot={view.loot} />
+      )}
       {/* one frame for both tabs: the tab's own two columns on the left, the same panel on the right */}
       {view.attendanceRaid && (
         <RaidAttendance raid={view.attendanceRaid} raidId={view.raidId} />
@@ -79,6 +87,8 @@ export function RaidPage() {
         character={view.character}
         reserves={view.reserves}
         canHold={view.canHold}
+        ended={view.played}
+        opensOnReserves={view.opensOnReserves}
         editRole={view.editRole}
         requests={view.requests}
         isLeader={view.isLeader}
@@ -89,6 +99,8 @@ export function RaidPage() {
         played={view.played}
         isCantOpen={view.isCantOpen}
         onCloseCant={view.onCloseCant}
+        isEndOpen={view.isEndOpen}
+        onCloseEnd={view.onCloseEnd}
         isAddonOpen={view.isAddonOpen}
         onCloseAddon={view.onCloseAddon}
       />

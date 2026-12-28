@@ -6,6 +6,7 @@ import type { IRaidInfo, IRosterPlayer } from "@/lib/raid/Raid.types";
 import {
   currentBossIndex,
   hasPickOn,
+  isOver,
   lineUpMode,
   lineUpNote,
   needTextOf,
@@ -139,5 +140,15 @@ describe("lineUp utils", () => {
     expect(lineUpNote(raid)).toBe(
       "This line-up is provisional: it changes with every answer until Sun 27 Dec, 18:00, then everyone is told their place."
     );
+  });
+});
+
+describe("isOver", () => {
+  test("only a raid with a record is over", () => {
+    expect(isOver({ record: { lineUp: 10, played: null, mine: null } })).toBe(
+      true
+    );
+    expect(isOver({ record: null })).toBe(false);
+    expect(isOver({})).toBe(false);
   });
 });

@@ -236,8 +236,9 @@ export async function reopenLineup(
 
 /**
  * Ends a raid that has started: it becomes "done", which is what attendance records count, and every player in
- * the line-up is asked whether they came. Also run by the job booked for the raid's planned end; whichever comes
- * first does it, the other finds the raid already done and does nothing.
+ * the line-up is asked whether they came. A leader ends it when the night is over. The job booked for the grace
+ * after the planned end ends one nobody ended; whichever comes first does it, the other finds the raid already
+ * done and does nothing.
  */
 export async function endRaid(
   raid: RaidRow,

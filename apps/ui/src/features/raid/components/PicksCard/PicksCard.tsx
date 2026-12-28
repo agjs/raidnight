@@ -73,7 +73,7 @@ export function PicksCard(props: IPicksCardProps) {
           {suggestedList}
         </>
       )}
-      {foot.kind === "browse" ? (
+      {foot.kind === "browse" && (
         <p className='mt-3.5 mb-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13.5px] text-muted'>
           <Button variant='link' onClick={onPickFromLoot}>
             {foot.linkLabel}
@@ -81,7 +81,8 @@ export function PicksCard(props: IPicksCardProps) {
           </Button>
           <span>{foot.note}</span>
         </p>
-      ) : (
+      )}
+      {foot.kind === "note" && (
         <p className='mt-3 mb-0 text-[12.5px] leading-[1.45] text-dim'>
           {foot.note}
         </p>

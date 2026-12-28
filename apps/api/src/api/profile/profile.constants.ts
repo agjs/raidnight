@@ -23,6 +23,3 @@ export const MAX_CHARACTERS = 12;
 
 /** How far back an availability override still counts as this week's. */
 export const OVERRIDE_LOOKBACK_DAYS = 7;
-
-/** Raids that started this many hours ago still show as the next ones. */
-export const UPCOMING_GRACE_HOURS = 3;

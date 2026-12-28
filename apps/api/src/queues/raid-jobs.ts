@@ -6,12 +6,12 @@ import { finishDrop } from "../api/standing";
 import { db } from "../clients/postgres/connection";
 import * as schema from "../clients/postgres/schema";
 import { uuidOf } from "../lib/ids/ids";
+import { autoEndMs } from "../lib/raid-span/raid-span";
 import { nowMs } from "../lib/time/now";
+import { enqueue } from "./runner";
 import { runWeeklyCheckFor } from "./weekly";
 
 const HOUR_MS = 3_600_000;
-// A job that runs near its booked time acts; one booked for a time that has moved does nothing.
-const JOB_WINDOW_MS = 30 * 60_000;
 const SETTLE_SLACK_MS = 60_000;
 
 // The raid a job names, if it still exists.
@@ -24,7 +24,12 @@ async function scheduledRaidOf(raidId: unknown) {
   return raid ?? null;
 }
 
-// After a raid: every rostered player is asked whether they came. A moved or hand-ended raid is left alone.
+/*
+ * After a raid: it is ended and every rostered player is asked whether they came. A leader who ends the raid does
+ * this first; a raid nobody ended is ended here once the grace after its planned end has passed. A job that runs
+ * earlier than that (one booked for the planned end, or for a time the raid has moved from) ends nothing and books
+ * itself again for the right moment, so a raid still being played is never ended under its players.
+ */
 export async function askAttendance(
   payload: Record<string, unknown>
 ): Promise<void> {
@@ -34,9 +39,11 @@ export async function askAttendance(
     return;
   }
 
-  const endsAt = raid.startsAt.getTime() + raid.lengthHours * HOUR_MS;
+  const endsAt = autoEndMs(raid);
 
-  if (endsAt > nowMs() + JOB_WINDOW_MS) {
+  if (endsAt > nowMs()) {
+    await enqueue("attendance-ask", { raidId: raid.id }, new Date(endsAt));
+
     return;
   }
 

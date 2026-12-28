@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { LootRow } from "@/lib/loot/loot";
 
 import {
+  reserveCount,
   sectionsOf,
   shownRows
 } from "@/features/raid/components/LootTab/LootTab.utils";
@@ -74,5 +75,22 @@ describe("sectionsOf", () => {
       expect(sections[0]?.heading).toBeNull();
       expect(sections[0]?.rows).toEqual([hood, helm, ring]);
     }
+  });
+});
+
+describe("reserveCount", () => {
+  test("counts every pick of every player; nothing until the reserves arrive", () => {
+    expect(reserveCount(undefined)).toBe(0);
+    expect(
+      reserveCount({
+        locked: false,
+        items: [],
+        players: [
+          { characterId: "a", name: "Ada", standby: false, itemIds: [1, 2] },
+          { characterId: "b", name: "Bo", standby: true, itemIds: [1] },
+          { characterId: "c", name: "Cy", standby: false, itemIds: [] }
+        ]
+      })
+    ).toBe(3);
   });
 });

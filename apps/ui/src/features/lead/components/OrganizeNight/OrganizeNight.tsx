@@ -1,4 +1,6 @@
-// Step 4: the night of the raid. Start it, or cancel it with the players told.
+// Step 4: the night of the raid. Cancel it before it starts, with the players told, or end it once it is played.
+import { EndRaidDialog } from "@/components/core/EndRaidDialog/index";
+
 import { CancelRaidDialog } from "@/features/lead/components/CancelRaidDialog/index";
 import { SECTION_TITLES } from "@/features/lead/components/Organize/Organize.constants";
 import { OrganizeActions } from "@/features/lead/components/OrganizeActions/index";
@@ -17,6 +19,9 @@ export function OrganizeNight(props: IOrganizeNightProps) {
       how={null}
     >
       <OrganizeActions actions={view.actions} />
+      {view.endRaid !== null && (
+        <EndRaidDialog raid={view.endRaid} onClose={view.onCloseEnd} />
+      )}
       {view.cancelRaid !== null && (
         <CancelRaidDialog
           raid={view.cancelRaid}

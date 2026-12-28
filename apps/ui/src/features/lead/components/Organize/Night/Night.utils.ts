@@ -42,12 +42,6 @@ export function nightState(
   return [plainPart(`Starts ${startsText(days)}${NIGHT_COPY.reserves}`)];
 }
 
-export function endedText(asked: number): string {
-  const word = asked === 1 ? "player" : "players";
-
-  return `Raid ended. ${String(asked)} ${word} asked if they came.`;
-}
-
 export function cancelledText(told: number): string {
   const word = told === 1 ? "player" : "players";
 

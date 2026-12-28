@@ -22,7 +22,16 @@ export interface IRaidPageView {
   requests: IBossRequest[];
   /** This raid as the raid list names it, while its attendance tab is open. */
   attendanceRaid: IRaidRef | undefined;
+  /** The raid is over: ended by a leader, or by the planner after the grace. Its page is a record. */
   played: boolean;
+  /** The held items are shown above the tab's content. The loot tab places them itself. */
+  hasHoldsNotice: boolean;
+  /** A leader, on a raid that is not over: boss requests are theirs to answer. */
+  hasRequestsToAnswer: boolean;
+  /** The raid has started and nobody has ended it yet. */
+  live: boolean;
+  /** Opens the drawer that ends the raid. Null unless the raid is live and the viewer leads it. */
+  onEnd: (() => void) | null;
   isLeader: boolean;
   /** Leader or admin, and the raid has not started: holds can be set and removed. */
   canHold: boolean;
@@ -30,6 +39,8 @@ export interface IRaidPageView {
   standing: RaidStanding;
   /** More than one raid to step through. */
   hasStepper: boolean;
+  hasPrevious: boolean;
+  hasNext: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onSelectTab: (tab: RaidTab) => void;
@@ -40,6 +51,11 @@ export interface IRaidPageView {
   isCantOpen: boolean;
   onOpenCant: () => void;
   onCloseCant: () => void;
+  isEndOpen: boolean;
+  onOpenEnd: () => void;
+  onCloseEnd: () => void;
+  /** The loot tab opens on everyone's reserves whatever the lock: the viewer leads or helps. */
+  opensOnReserves: boolean;
   isAddonOpen: boolean;
   onOpenAddon: () => void;
   /** Copies the invite link that opens this raid. Null for everyone who does not have the community's invite. */

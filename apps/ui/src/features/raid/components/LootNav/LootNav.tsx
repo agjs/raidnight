@@ -43,14 +43,18 @@ export function LootNav(props: ILootNavProps) {
       <div className={NAV_LIST} role='group' aria-label={COPY.showLabel}>
         {filters}
       </div>
-      <div className='ml-2.5 max-[999px]:hidden'>
-        <Cap as='h3' gap='sm' lead='always'>
-          {COPY.kind}
-        </Cap>
-      </div>
-      <div className={NAV_LIST} role='group' aria-label={COPY.kindLabel}>
-        {kinds}
-      </div>
+      {kinds.length > 0 && (
+        <>
+          <div className='ml-2.5 max-[999px]:hidden'>
+            <Cap as='h3' gap='sm' lead='always'>
+              {COPY.kind}
+            </Cap>
+          </div>
+          <div className={NAV_LIST} role='group' aria-label={COPY.kindLabel}>
+            {kinds}
+          </div>
+        </>
+      )}
     </aside>
   );
 }

@@ -49,12 +49,29 @@ is recorded as on time or late.
 ## Soft reserves
 
 Players reserve up to a set number of items per raid, seeing only items their character can use. Reserves lock when the
-raid starts. A leader sees who reserved what when loot drops.
+raid starts.
+
+Reserves are open: every member of the raid's community sees who reserved what, on the raid's Loot and reserves tab
+under Reserves; leaders and helpers land there. It reads by boss (each reserved item and who reserved it, in the order they did, with held items and
+items for sale) or by player (each player's picks, and who has picked nothing). Once reserves lock the tab opens on
+it, and after the raid it stays as the record of how the reserves stood.
 
 ## Attendance and the night's record
 
 Players confirm attendance after the raid, and a leader can mark or correct anyone. The in-game addon can add the
 night's record: [docs/addon/what-it-does.md](../addon/what-it-does.md).
+
+## A raid in progress, and past raids
+
+A raid that has started stays the raid on the Raids page, with its line-up, reserves, loot and the leader's tools,
+until a leader ends it (End raid, on the raid's page and under Organize; a drawer asks first, because ending cannot
+be undone). The planned length never ends it: raid nights run over. Once it has started nobody answers yes or no to it
+any more. A raid that nobody ended is ended by the planner six hours after its planned end. Either way the
+players in the line-up are then asked whether they came, and the next raid takes its place.
+
+An ended raid keeps its page, read-only: the final line-up per boss, everyone's reserves, who got what when the addon
+report recorded it, and how many played. Every member finds past raids under the raid week (Past raids, newest first)
+and by the arrows on a raid's page, which step through every raid in date order.
 
 ## Game facts the planner uses
 

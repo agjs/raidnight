@@ -12,7 +12,8 @@ export const LANDING_COPY = {
   creedHeadlineSecond: "not a second job.",
   stepLabel: "Step",
   howLink: "Read how it all works",
-  howPath: "/how-it-works"
+  howPath: "/how-it-works",
+  addonLink: "Get the in-game addon"
 } as const;
 
 export const LANDING_STEPS = [

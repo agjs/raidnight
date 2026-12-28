@@ -7,10 +7,11 @@ export interface IPicksCardRow {
   wantedBy: string;
 }
 
-/** Below the picks: a way to the loot while it is open to you, or a line saying how the lock stands. */
+/** Below the picks: a way to the loot while it is open to you, a line saying how the lock stands, or nothing. */
 export type PicksCardFoot =
   | { kind: "browse"; linkLabel: string; note: string }
-  | { kind: "note"; note: string };
+  | { kind: "note"; note: string }
+  | { kind: "none" };
 
 export interface IPicksCardProps {
   raidId: string;

@@ -1680,6 +1680,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raids/{id}/reserves/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every player's soft reserves on a raid, by item and by player */
+        get: operations["getApiRaidsByIdReservesAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/past-raids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The community's ended raids, newest first */
+        get: operations["getApiPast-raids"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/raids/{id}/unanswered": {
         parameters: {
             query?: never;
@@ -3951,6 +3985,11 @@ export interface operations {
                                 };
                             };
                         } | null;
+                        record: ({
+                            lineUp: number;
+                            played: (number | null) | null;
+                            mine: string | null;
+                        } | null) | null;
                     };
                     "multipart/form-data": {
                         raid: {
@@ -4120,6 +4159,11 @@ export interface operations {
                                 };
                             };
                         } | null;
+                        record: ({
+                            lineUp: number;
+                            played: (number | null) | null;
+                            mine: string | null;
+                        } | null) | null;
                     };
                     "text/plain": {
                         raid: {
@@ -4289,6 +4333,11 @@ export interface operations {
                                 };
                             };
                         } | null;
+                        record: ({
+                            lineUp: number;
+                            played: (number | null) | null;
+                            mine: string | null;
+                        } | null) | null;
                     };
                 };
             };
@@ -14634,6 +14683,181 @@ export interface operations {
                             cls: string;
                         }[];
                     }[];
+                };
+            };
+        };
+    };
+    getApiRaidsByIdReservesAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        limit: number;
+                        locked: boolean;
+                        players: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            standby: boolean;
+                            itemIds: number[];
+                        }[];
+                        items: {
+                            id: number;
+                            name: string;
+                            quality: string;
+                            bossPosition: number;
+                            bossName: string;
+                            reservedBy: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                            }[];
+                            heldFor: ({
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                            } | null) | null;
+                            sale: ({
+                                status: "voting" | "for_sale" | "rejected" | "sold";
+                                price: number;
+                                buyer: (string | null) | null;
+                            } | null) | null;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        limit: number;
+                        locked: boolean;
+                        players: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            standby: boolean;
+                            itemIds: number[];
+                        }[];
+                        items: {
+                            id: number;
+                            name: string;
+                            quality: string;
+                            bossPosition: number;
+                            bossName: string;
+                            reservedBy: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                            }[];
+                            heldFor: ({
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                            } | null) | null;
+                            sale: ({
+                                status: "voting" | "for_sale" | "rejected" | "sold";
+                                price: number;
+                                buyer: (string | null) | null;
+                            } | null) | null;
+                        }[];
+                    };
+                    "text/plain": {
+                        limit: number;
+                        locked: boolean;
+                        players: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            standby: boolean;
+                            itemIds: number[];
+                        }[];
+                        items: {
+                            id: number;
+                            name: string;
+                            quality: string;
+                            bossPosition: number;
+                            bossName: string;
+                            reservedBy: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                            }[];
+                            heldFor: ({
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                            } | null) | null;
+                            sale: ({
+                                status: "voting" | "for_sale" | "rejected" | "sold";
+                                price: number;
+                                buyer: (string | null) | null;
+                            } | null) | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "getApiPast-raids": {
+        parameters: {
+            query?: {
+                limit?: string | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        total: number;
+                        raids: {
+                            raidId: string;
+                            key: string;
+                            name: string;
+                            startsAt: string;
+                            lineUp: number;
+                            played: (number | null) | null;
+                            mine: (string | null) | null;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        total: number;
+                        raids: {
+                            raidId: string;
+                            key: string;
+                            name: string;
+                            startsAt: string;
+                            lineUp: number;
+                            played: (number | null) | null;
+                            mine: (string | null) | null;
+                        }[];
+                    };
+                    "text/plain": {
+                        total: number;
+                        raids: {
+                            raidId: string;
+                            key: string;
+                            name: string;
+                            startsAt: string;
+                            lineUp: number;
+                            played: (number | null) | null;
+                            mine: (string | null) | null;
+                        }[];
+                    };
                 };
             };
         };

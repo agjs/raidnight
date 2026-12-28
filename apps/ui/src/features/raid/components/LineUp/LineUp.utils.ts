@@ -1,7 +1,12 @@
 import type { RaidRole } from "@/lib/game/Game.types";
 import { ROLE_NAME } from "@/lib/game/specs";
 import type { IRaidLoot } from "@/lib/loot/loot.types";
-import type { IBoss, IRaidInfo, IRosterPlayer } from "@/lib/raid/Raid.types";
+import type {
+  IBoss,
+  IRaidInfo,
+  IRaidPlan,
+  IRosterPlayer
+} from "@/lib/raid/Raid.types";
 import { noteFor } from "@/lib/raid/groups";
 import { shortDate } from "@/lib/time/dates";
 
@@ -145,6 +150,11 @@ export function roleGroupsOf(
     need: need[spec.needKey],
     members: membersOf(players, spec.roles, bossIndex)
   }));
+}
+
+/** Whether the raid is over: only an ended raid has a record. */
+export function isOver(plan: Pick<IRaidPlan, "record">): boolean {
+  return plan.record !== null && plan.record !== undefined;
 }
 
 /** The one line under the boss strip that says how the line-up behaves right now. Null when nothing needs saying. */

@@ -1,4 +1,11 @@
 export const COPY = {
+  live: "In progress",
+  over: "Raid over",
+  youPlayed: "You played",
+  youWereLate: "You played, late",
+  youMissed: "You did not come",
+  youCancelled: "You cancelled in time",
+  youBenched: "You were on the bench",
   timeConfirmed: "Time confirmed",
   waitingForTime: "Waiting for a leader to pick the time",
   placesFinal: "Places are final",

@@ -125,6 +125,18 @@ export interface IRaidPlan {
   /** Items held for players in this raid, shown above the tabs. */
   holds: IHold[];
   yourStanding: Standing;
+  /** Only once the raid is over: how many played, and what happened to the viewer there. */
+  record?: IRaidRecord | null;
+}
+
+/** What is on record for an ended raid, as one member sees it. */
+export interface IRaidRecord {
+  /** How many were in the line-up. */
+  lineUp: number;
+  /** How many came. Null until attendance is marked. */
+  played: number | null;
+  /** The viewer's own outcome, as the server words it; null when they were not in the raid. */
+  mine: string | null;
 }
 
 export interface IBossRequest {
@@ -220,7 +232,7 @@ export interface IRaidRef {
   status: RaidStatus | "done";
   date: string;
   start: string;
-  /** Whether the raid's start is in the past. */
+  /** Whether the raid is over: ended by a leader or by the planner. A raid in progress is not. */
   finished: boolean;
 }
 

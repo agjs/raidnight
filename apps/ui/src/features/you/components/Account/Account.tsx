@@ -1,6 +1,8 @@
 /**
  * One list: what each thing is and how it stands on the left, the one thing you can do about it on the right.
  */
+import { ADDON_URL } from "@/lib/addon/Addon.constants";
+
 import { ClassIcon } from "@/components/core/ClassIcon/index";
 import { Verified } from "@/components/core/Verified/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
@@ -117,6 +119,22 @@ export function AccountView({ view }: { view: IAccountView }) {
           <LinkButton variant='steel' size='small' href={COPY.howPath}>
             <Icon name='open' />
             {COPY.howRead}
+          </LinkButton>
+        </div>
+        <div className={ROW}>
+          <span className={ROW_GROW}>
+            <b className={ROW_B}>{COPY.addonTitle}</b>
+            <small className={ROW_SMALL}>{COPY.addonHint}</small>
+          </span>
+          <LinkButton
+            variant='steel'
+            size='small'
+            href={ADDON_URL}
+            target='_blank'
+            rel='noreferrer'
+          >
+            <Icon name='open' />
+            {COPY.addonGet}
           </LinkButton>
         </div>
 

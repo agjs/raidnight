@@ -2,7 +2,9 @@
  * The in-game addon, for the people who run the raid: copy the plan into the game before the raid, paste the
  * addon's report back after it. A report is read first and saved only when the leader has seen what it changes.
  */
-import { Button } from "@/components/ui/Button/index";
+import { ADDON_URL } from "@/lib/addon/Addon.constants";
+
+import { Button, LinkButton } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
 import { Dialog, DrawerFoot } from "@/components/ui/Dialog/index";
 import { Field, Textarea } from "@/components/ui/Field/index";
@@ -26,9 +28,20 @@ export function AddonDialog(props: IAddonDialogProps) {
       <h2 id='addon-title' className='mt-0 mb-1.5 flex-none pr-9 text-[24px]'>
         {COPY.title}
       </h2>
-      <p className='mt-0 mb-[18px] flex-none text-[16px] leading-[1.6] text-fg-soft'>
+      <p className='mt-0 mb-2 flex-none text-[16px] leading-[1.6] text-fg-soft'>
         {raid.name}
         {COPY.subtitle}
+      </p>
+      <p className='mt-0 mb-[18px] flex-none'>
+        <LinkButton
+          variant='link'
+          href={ADDON_URL}
+          target='_blank'
+          rel='noreferrer'
+        >
+          {COPY.get}
+          <Icon name='open' size={14} />
+        </LinkButton>
       </p>
 
       <div className='flex-none'>

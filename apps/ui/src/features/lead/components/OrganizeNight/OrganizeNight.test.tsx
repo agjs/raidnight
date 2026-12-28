@@ -25,6 +25,8 @@ describe("OrganizeNight", () => {
             }
           ],
           cancelRaid: null,
+          endRaid: null,
+          onCloseEnd: doNothing,
           onCloseCancel: doNothing,
           onCancelled: doNothing
         }}

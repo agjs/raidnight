@@ -56,7 +56,13 @@ export function usePicksPanel({
       picked,
       suggested,
       emptyText: isEmpty ? emptyText : null,
-      foot: cardFoot(plan.raid, reserves, inLootTab, picked.length > 0),
+      foot: cardFoot(
+        plan.raid,
+        reserves,
+        inLootTab,
+        picked.length > 0,
+        plan.record !== null && plan.record !== undefined
+      ),
       onPickFromLoot
     },
     isLeadingShown: isLeader && (isLeaderCardShown || Boolean(leaderExtra)),

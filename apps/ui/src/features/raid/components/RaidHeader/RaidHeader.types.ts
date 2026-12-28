@@ -6,8 +6,12 @@ export interface IRaidHeaderProps {
   plan: IRaidPlan;
   characterName: string;
   played: boolean;
+  /** Started and not ended yet. */
+  live: boolean;
   standing: RaidStanding;
   hasStepper: boolean;
+  hasPrevious: boolean;
+  hasNext: boolean;
   onPrevious: () => void;
   onNext: () => void;
   isAnswerPending: boolean;

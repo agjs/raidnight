@@ -65,7 +65,13 @@ const plan: IRaidPlan = {
 describe("RaidSeals", () => {
   test("lists the raid's state and the player's own night", () => {
     const html = renderToStaticMarkup(
-      <RaidSeals plan={plan} characterName='Ann' played={false} standing='in' />
+      <RaidSeals
+        plan={plan}
+        characterName='Ann'
+        played={false}
+        live={false}
+        standing='in'
+      />
     );
 
     expect(html).toContain("<span><i></i>Waiting for a leader");
@@ -86,6 +92,7 @@ describe("RaidSeals", () => {
         plan: benched,
         characterName: "Bo",
         played: false,
+        live: false,
         standing: "in"
       })
     ).toBe("You are on standby");

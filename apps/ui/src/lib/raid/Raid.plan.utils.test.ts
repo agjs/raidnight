@@ -85,7 +85,8 @@ describe("toRaidPlan", () => {
         ],
         holds: [],
         requests: [],
-        me: { characterId: "ch1", standing: "in", picks: [], plan: {} }
+        me: { characterId: "ch1", standing: "in", picks: [], plan: {} },
+        record: { lineUp: 1, played: 1, mine: "attended" }
       },
       raidInfoOf(raid, { guideUrl: null, requires: [] })
     );
@@ -96,6 +97,7 @@ describe("toRaidPlan", () => {
     expect(plan.players[0]?.pinned).toEqual([false, true]);
     expect(plan.players[0]?.isYou).toBe(true);
     expect(plan.bench).toEqual([{ id: "ch2", name: "Bo", cls: "Mage" }]);
+    expect(plan.record).toEqual({ lineUp: 1, played: 1, mine: "attended" });
     expect(plan.bosses[1]?.changes[0]?.text).toBe("comes in");
     expect(plan.yourStanding).toBe("in");
     expect(plan.fillSummary).toBe("1 of 40");

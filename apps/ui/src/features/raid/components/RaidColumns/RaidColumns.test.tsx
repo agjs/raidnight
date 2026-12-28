@@ -49,6 +49,8 @@ describe("RaidColumns", () => {
         <MemoryRouter>
           <RaidColumns
             tab='week'
+            ended={false}
+            opensOnReserves={false}
             plan={plan}
             loot={undefined}
             character={{

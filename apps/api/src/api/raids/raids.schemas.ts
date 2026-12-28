@@ -236,6 +236,13 @@ export const RaidPageResponse = t.Object({
   ),
   requests: t.Array(RequestView),
   me: t.Union([MyView, t.Null()]),
+  record: t.Nullable(
+    t.Object({
+      lineUp: Type.Integer(),
+      played: t.Nullable(Type.Integer()),
+      mine: NullableString,
+    })
+  ),
 });
 
 const SaleStatus = t.Union([

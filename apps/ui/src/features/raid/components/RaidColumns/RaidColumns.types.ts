@@ -15,6 +15,10 @@ export interface IRaidColumnsProps {
   character: ICharacter;
   reserves: IReserveState;
   canHold: boolean;
+  /** The raid is over: its page is a record, with nothing left to ask for or decide. */
+  ended: boolean;
+  /** The loot tab opens on everyone's reserves whatever the lock. */
+  opensOnReserves: boolean;
   editRole: "leader" | "helper" | null;
   requests: IBossRequest[];
   isLeader: boolean;

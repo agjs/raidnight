@@ -6,6 +6,8 @@ export interface IRaidSealsProps {
   plan: IRaidPlan;
   characterName: string;
   played: boolean;
+  /** Started and not ended yet. */
+  live: boolean;
   standing: RaidStanding;
 }
 

@@ -10,6 +10,7 @@ export const COPY = {
   title: "The Raid Night addon",
   subtitle:
     ": the line-up and reserves in game, and the night's record back here.",
+  get: "Get the addon",
   before: "Before the raid",
   copyIntro: "Copy the plan, then in game type",
   planCommand: "/rn plan",

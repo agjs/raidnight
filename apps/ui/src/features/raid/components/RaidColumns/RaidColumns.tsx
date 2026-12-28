@@ -25,6 +25,7 @@ export function RaidColumns(props: IRaidColumnsProps) {
             character={props.character}
             reserves={reserves}
             canHold={props.canHold}
+            opensOnReserves={props.opensOnReserves}
           />
         ) : (
           <LineUp
@@ -43,6 +44,7 @@ export function RaidColumns(props: IRaidColumnsProps) {
         reserves={reserves}
         requests={props.requests}
         isLeader={props.isLeader}
+        ended={props.ended}
         canChange={view.canChange}
         onPickFromLoot={props.onPickFromLoot}
       />

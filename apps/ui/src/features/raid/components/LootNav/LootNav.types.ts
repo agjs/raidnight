@@ -3,7 +3,8 @@ import type { KindId, LootFilter } from "@/lib/loot/loot";
 import type { IconName } from "@/components/ui/Icon/index";
 
 export interface ILootNavItem {
-  key: LootFilter | KindId;
+  /** A loot filter, a kind of item, or "board": everyone's reserves in place of the loot list. */
+  key: LootFilter | KindId | "board";
   label: string;
   icon: IconName;
   count: number;
