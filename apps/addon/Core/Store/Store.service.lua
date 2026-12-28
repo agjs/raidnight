@@ -94,3 +94,30 @@ function Store.clearPlan()
   Store.db.plan = nil
   Store.db.planFrom = nil
 end
+
+-- ---------- test mode ----------
+
+---@type RaidNightSaved?
+local setAside -- the saved data, while test mode works on something else
+
+-- Sets the saved data aside and works in memory instead: the same settings, no plan, nothing recorded. Nothing
+-- done from here on reaches RaidNightDB, so a reload or a logout saves the data as it was.
+function Store.startScratch()
+  if setAside then
+    return
+  end
+  setAside = Store.db
+  local scratch = Store.fresh()
+  for key, value in pairs(setAside.settings) do
+    scratch.settings[key] = value
+  end
+  Store.db = scratch
+end
+
+-- Forgets the scratch data and works on the saved data again.
+function Store.endScratch()
+  if setAside then
+    Store.db = setAside
+    setAside = nil
+  end
+end

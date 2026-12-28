@@ -29,3 +29,21 @@ describe("Window.actions", function()
     noErrors()
   end)
 end)
+
+describe("Window.actions in test mode", function()
+  it("carries out a step of the Test tab, and warns about the report of a test", function()
+    local ns = start({ members = {} })
+    SlashCmdList.RAIDNIGHT("test")
+    local Actions = ns.module("UI.Window.Actions")
+    Actions.run({ type = "test", step = "kill" })
+    expect(#ns.module("Core.Store").session().pulls).toBe(1)
+    Actions.run({ type = "export" })
+    local hint
+    for _, object in ipairs(require("wow-mock").registry.frames) do
+      local text = object._kind == "FontString" and rawget(object, "_text")
+      hint = hint or (text and tostring(text):find("test record", 1, true) and text)
+    end
+    expect(hint).toBe("A test record: do not paste it on the site.")
+    noErrors()
+  end)
+end)

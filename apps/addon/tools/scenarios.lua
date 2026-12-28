@@ -73,4 +73,29 @@ function Helpers.night()
   return ns
 end
 
+-- A copy of a table with nothing shared, to compare the saved data before and after.
+function Helpers.copy(value)
+  if type(value) ~= "table" then
+    return value
+  end
+  local out = {}
+  for key, entry in pairs(value) do
+    out[Helpers.copy(key)] = Helpers.copy(entry)
+  end
+  return out
+end
+
+-- What the addon did to the game that other players would notice: chat, addon messages, invites, group moves and
+-- loot handed out, as one count.
+function Helpers.reachedTheGame()
+  local registry = mock.registry
+  return #registry.said + #registry.sent + #registry.invited + #registry.moved + #registry.given
+end
+
+-- What the window shows right now on a tab, as text.
+function Helpers.tabText(ns, tab)
+  ns.module("UI.Window").show(tab)
+  return ns.module("UI.Views").text(ns.module("UI.Views").build(tab, ns.module("UI.Window.Context").read()))
+end
+
 return Helpers

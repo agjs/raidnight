@@ -16,7 +16,7 @@ local Views = ns.module("UI.Views")
 local buttons = {}
 
 ---@param frame ForeverFrame
----@param tab { id: RaidNightTab, label: string }
+---@param tab RaidNightTabSpec
 ---@param left number
 ---@param onPick fun(id: RaidNightTab)
 ---@return RaidNightTabButton
@@ -49,12 +49,15 @@ function Tabs.build(frame, onPick)
   end
 end
 
+-- Marks the tab in use. The Test tab is there only while `testing`.
 ---@param current RaidNightTab
-function Tabs.mark(current)
+---@param testing boolean
+function Tabs.mark(current, testing)
   for i = 1, #Views.TABS do
     local tab = Views.TABS[i]
     local button = buttons[tab.id]
     local on = tab.id == current
+    button:SetShown(testing or not tab.testOnly)
     Widgets.textColor(button.label, on and Style.COLOR.brass or Style.COLOR.muted)
     button.line:SetShown(on)
   end

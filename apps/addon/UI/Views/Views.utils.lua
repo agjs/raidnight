@@ -24,7 +24,12 @@ end
 ---@return RaidNightRow[]
 function Views.build(tab, ctx)
   local view = Views[tab] or Views.raid
-  return view(ctx)
+  if not ctx.testing then
+    return (tab == "test" and Views.raid or view)(ctx)
+  end
+  local rows = view(ctx)
+  table.insert(rows, 1, { kind = "heading", text = Views.TEST_BANNER })
+  return rows
 end
 
 -- All visible text of rows, one row per line: what tests read.

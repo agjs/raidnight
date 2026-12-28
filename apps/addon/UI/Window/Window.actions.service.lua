@@ -20,6 +20,8 @@ local Desk = ns.module("Features.LootDesk")
 local Sync = ns.module("Features.Sync")
 ---@type FeaturesGroups
 local Groups = ns.module("Features.Groups")
+---@type FeaturesTestMode
+local TestMode = ns.module("Features.TestMode")
 
 ---@param ok boolean
 ---@param message string?
@@ -40,7 +42,9 @@ local HANDLERS = {
       Text.say(err --[[@as string]])
       return
     end
-    TextPanel.open("export", text, "Press Ctrl+C to copy, then paste it on the raid's page.", "Done")
+    local hint = TestMode.on() and "A test record: do not paste it on the site."
+      or "Press Ctrl+C to copy, then paste it on the raid's page."
+    TextPanel.open("export", text, hint, "Done")
   end,
   share = function()
     local ok, err = Sync.share()
@@ -88,6 +92,10 @@ local HANDLERS = {
   finish = function()
     Recorder.finish()
     Text.say("This raid night is finished. Its report stays on the Report tab.")
+  end,
+  ---@param action RaidNightTestAction
+  test = function(action)
+    TestMode.run(action.step)
   end,
 }
 

@@ -29,6 +29,8 @@ local Events = ns.module("Core.Events")
 local Scheduler = ns.module("Core.Scheduler")
 ---@type FeaturesLootDesk
 local Desk = ns.module("Features.LootDesk")
+---@type FeaturesTestMode
+local TestMode = ns.module("Features.TestMode")
 
 ---@type ForeverFrame?
 local frame
@@ -36,11 +38,18 @@ local frame
 local currentTab = "raid"
 
 function Window.refresh()
-  if not frame or not frame:IsShown() or TextPanel.mode() then
+  if not frame or not frame:IsShown() then
     return
   end
-  Tabs.mark(currentTab)
-  Rows.draw(Views.build(currentTab, Context.read()))
+  local testing = TestMode.on()
+  if currentTab == "test" and not testing then
+    currentTab = "raid" -- the Test tab went away with test mode
+  end
+  Frame.markTesting(testing)
+  Tabs.mark(currentTab, testing)
+  if not TextPanel.mode() then
+    Rows.draw(Views.build(currentTab, Context.read()))
+  end
 end
 
 local function refreshSoon()

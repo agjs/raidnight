@@ -12,6 +12,8 @@ local Store = ns.module("Core.Store")
 
 ---@type string
 local NAME = "RaidNightWindow"
+---@type ForeverFontString
+local titleText
 
 ---@param frame ForeverFrame
 local function savePosition(frame)
@@ -57,10 +59,17 @@ end
 
 ---@param frame ForeverFrame
 local function title(frame)
-  local text = Widgets.fontString(frame, "GameFontNormalLarge")
-  text:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -14)
-  text:SetText("Raid Night")
-  Widgets.textColor(text, Style.COLOR.ivory)
+  titleText = Widgets.fontString(frame, "GameFontNormalLarge")
+  titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -14)
+  titleText:SetText("Raid Night")
+  Widgets.textColor(titleText, Style.COLOR.ivory)
+end
+
+-- The title says so while test mode is on, whatever the window shows below it.
+---@param testing boolean
+function Frame.markTesting(testing)
+  titleText:SetText(testing and "Raid Night: test mode" or "Raid Night")
+  Widgets.textColor(titleText, testing and Style.COLOR.brass or Style.COLOR.ivory)
 end
 
 ---@param frame ForeverFrame

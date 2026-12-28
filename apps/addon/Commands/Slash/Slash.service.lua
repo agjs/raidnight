@@ -77,6 +77,16 @@ local COMMANDS = {
     ns.module("Features.PlanInUse").clear()
     Text.say("The plan is forgotten.")
   end,
+  test = function()
+    local TestMode = ns.module("Features.TestMode")
+    local ok, err = TestMode.toggle()
+    say(ok, err)
+    if TestMode.on() then
+      ns.module("UI.Window").show("test")
+    else
+      ns.module("UI.Window").refresh()
+    end
+  end,
   help = function()
     Text.say("version " .. ns.version)
     for i = 1, #Slash.HELP do

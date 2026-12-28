@@ -1,4 +1,4 @@
--- Events: one frame for game events, plus internal topics ("plan", "session", "loot") for state changes.
+-- Events: one frame for game events, plus internal topics ("plan", "session", "loot", "roster") for state changes.
 -- A handler that fails is reported to the game's error handler and the others still run.
 local _, ns = ...
 ---@alias RaidNightTopic "plan"|"session"|"loot"|"roster"
@@ -13,6 +13,8 @@ local gameHandlers = {}
 local topicHandlers = {}
 ---@type ForeverFrame
 local frame = CreateFrame("Frame")
+---@type fun(event: string)?
+local diverted -- while set (test mode), game events go to this function and not to the handlers
 
 ---@param err any
 local function report(err)
@@ -54,6 +56,10 @@ local function withoutSecrets(...)
 end
 
 frame:SetScript("OnEvent", function(_, event, ...)
+  if diverted then
+    diverted(event)
+    return
+  end
   local list = gameHandlers[event]
   if not list then
     return
@@ -84,6 +90,23 @@ function Events.on(event, fn)
     end
   end
   list[#list + 1] = fn
+end
+
+-- Test mode: while `fn` is given, the handlers hear nothing from the game. `fn` gets the name of each game event
+-- instead, and the handlers hear only what Events.pretend tells them. Nil puts the game back.
+---@param fn fun(event: string)?
+function Events.divert(fn)
+  diverted = fn
+end
+
+-- Tells the handlers of a game event that it happened, without the game.
+---@param event string
+---@param ... any
+function Events.pretend(event, ...)
+  local list = gameHandlers[event]
+  if list then
+    run(list, event, ...)
+  end
 end
 
 -- Internal pub/sub between the features and the window.

@@ -18,6 +18,8 @@ local Current = ns.module("Features.PlanInUse")
 local Desk = ns.module("Features.LootDesk")
 ---@type FeaturesGroups
 local Groups = ns.module("Features.Groups")
+---@type FeaturesTestMode
+local TestMode = ns.module("Features.TestMode")
 
 ---@return RaidNightViewContext
 function Context.read()
@@ -41,6 +43,8 @@ function Context.read()
     info = Desk.info,
     receiver = Desk.receiver,
     version = ns.version,
+    testing = TestMode.on(),
+    test = TestMode.status(),
   }
 end
 

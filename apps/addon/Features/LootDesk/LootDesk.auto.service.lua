@@ -1,10 +1,8 @@
 -- LootDesk: going through a boss's loot for the master looter. One item at a time: roll, hand the item to the
--- winner, wait until it has left the loot window, then the next. It works only while the loot is open, because the
--- open window is the only thing that says what is still there to hand out.
+-- winner, wait until it has left the loot window, then the next. It works only while the loot is open.
 --
--- It runs for the loot that is open when the master looter clicks "Hand out this loot", or for every loot when they
--- turned that on with /rn auto. A hand-over cannot be taken back, so each step needs proof, and without it the item
--- waits for the leader's click:
+-- It runs for the loot that is open when the master looter clicks "Hand out this loot", or for every loot after
+-- /rn auto. A hand-over cannot be taken back, so each step needs proof, and without it the item waits for a click:
 --   * the plan is one this player pasted, never one that was sent over the raid;
 --   * a roll's result is of this corpse (LootDesk.corpse.service.lua), and gives its item once;
 --   * a held item goes out once for a corpse, and an item the game did not hand over in time is not tried again;
@@ -16,8 +14,6 @@ local Desk = ns.module("Features.LootDesk")
 local Auto = ns.module("Features.LootDesk.auto")
 ---@type FeaturesLootDeskRules
 local Rules = ns.module("Features.LootDesk.rules")
----@type FeaturesLootDeskDrops
-local Drops = ns.module("Features.LootDesk.drops")
 ---@type FeaturesLootDeskCorpse
 local Corpse = ns.module("Features.LootDesk.corpse")
 ---@type ServicesApi
@@ -92,13 +88,6 @@ local function whyNoRoll()
   return nil
 end
 
----@param itemId integer
----@return string
-local function nameOf(itemId)
-  local drop = Drops.find(Desk.drops, itemId)
-  return drop and drop.name or "An item"
-end
-
 -- Whether to wait for the item given last. One that does not leave the window in time is the leader's from then on:
 -- it may still arrive, so giving it again could hand a second copy to the same player.
 ---@return boolean
@@ -110,7 +99,7 @@ local function isWaiting()
   if state and itemId then
     Desk.leave(itemId)
     if state == "refused" then
-      tell(nameOf(itemId) .. " did not reach " .. receiver .. " in time: give it by click on the Loot tab.")
+      tell(Desk.dropName(itemId) .. " did not reach " .. receiver .. " in time: give it by click on the Loot tab.")
     end
   end
   return false
@@ -287,6 +276,12 @@ local function onLootChanged()
     local winner = Desk.waitingWinner()
     tell(winner and ("Open the loot again to give " .. winner .. " the item and go on.") or nil)
   end
+end
+
+-- Forgets what was under way: test mode swaps the raid and the saved data under the desk.
+function Auto.reset()
+  skipped, told, run, boss = {}, {}, nil, nil
+  Scheduler.cancel("loot-auto")
 end
 
 function Auto.init()

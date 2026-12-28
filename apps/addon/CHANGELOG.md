@@ -5,6 +5,21 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- Test mode: `/rn test` gives you a pretend raid to try everything on, alone and outside a group. It is built from
+  your loaded plan, or from a small sample raid when you have none. A Test tab lets the missing players join, a
+  ready check finish, the next boss die, its loot drop and the players roll. Sort the groups, the rolls, handing out
+  loot, the invites and the report all work on it as on a raid night.
+- Nothing of a test reaches the game: no chat line, no invite, no group move, no loot. What the raid would have
+  read is shown in your own chat, marked `[Test]`. Your plan and your night's record are left as they were, and the
+  site refuses the report of a test.
+- Handing out loot can be tried in test mode too: **Hand out this loot** and `/rn auto` work on the pretend raid. Two
+  more steps on the Test tab show the rare cases: a hand-over the game does not carry out, as with full bags, and
+  the same loot dropping from another corpse. `/rn auto` typed in test mode lasts only for the test.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

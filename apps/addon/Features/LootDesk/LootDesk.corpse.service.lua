@@ -41,6 +41,11 @@ local function changed(isOpen)
   Corpse.token = Corpse.token + 1
 end
 
+-- The loot window was put aside without the game saying so: test mode starts or ends.
+function Corpse.reset()
+  changed(false)
+end
+
 -- Listens first, so the rest of the desk sees the new opening when it hears of it.
 function Corpse.init()
   Events.on("LOOT_OPENED", function()

@@ -61,6 +61,14 @@ local function onRoster()
   wasInGroup = inGroup
 end
 
+-- Forgets what is under way and which group the player was in: test mode calls this when it swaps the world
+-- under the addon, so that nothing of one world is carried on in the other.
+function Sync.reset()
+  wasInGroup = false
+  Scheduler.cancel("ask")
+  Sync.stopSharing()
+end
+
 function Sync.init()
   Api.registerPrefix(Sync.PREFIX)
   Events.on("CHAT_MSG_ADDON", onAddonMessage)

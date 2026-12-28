@@ -69,7 +69,11 @@ function Views.report(ctx)
   numbers(rows, Views.summary(session))
   add(rows, { kind = "gap" })
   add(rows, { kind = "action", text = "Copy the report for the site", action = { type = "export" } })
-  add(rows, { kind = "note", text = "Paste it on the raid's page. Attendance and loot fill themselves in." })
+  add(rows, {
+    kind = "note",
+    text = ctx.testing and "A test record: do not paste it on the site."
+      or "Paste it on the raid's page. Attendance and loot fill themselves in.",
+  })
   if ctx.recording then
     add(rows, { kind = "gap" })
     add(rows, { kind = "action", text = "Finish this raid night", action = { type = "finish" } })

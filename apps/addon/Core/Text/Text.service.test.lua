@@ -20,4 +20,15 @@ describe("Text.say", function()
     rawset(_G, "print", before)
     expect(Text.plain(printed[1])).toBe("Raid Night: Plan loaded.")
   end)
+
+  it("marks a line about what test mode did", function()
+    local printed = {}
+    local before = print
+    rawset(_G, "print", function(line)
+      printed[#printed + 1] = line
+    end)
+    Text.sayAsTest("Raid chat: hello.")
+    rawset(_G, "print", before)
+    expect(Text.plain(printed[1])).toBe("Raid Night: [Test] Raid chat: hello.")
+  end)
 end)

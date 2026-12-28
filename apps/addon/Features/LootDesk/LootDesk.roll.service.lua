@@ -129,6 +129,12 @@ local function rollerName(roll, name)
   return Rules.memberNamed(Api.members(), name)
 end
 
+-- Drops the roll that is going on, without a result and without a word.
+function Rolls.cancel()
+  rollToken = rollToken + 1
+  Desk.roll = nil
+end
+
 ---@param _ string
 ---@param text string?
 local function onSystemMessage(_, text)

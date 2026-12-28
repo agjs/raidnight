@@ -139,6 +139,13 @@ function Groups.sort(bossNumber)
   return true
 end
 
+-- Ends a sort that is going on, without a word.
+function Groups.stop()
+  if run then
+    finish()
+  end
+end
+
 ---@return boolean
 function Groups.running()
   return run ~= nil

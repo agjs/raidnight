@@ -14,6 +14,7 @@ local PARTS = {
   "Features.Sync",
   "Features.Tooltip",
   "Features.Groups",
+  "Features.TestMode",
   "UI.Window",
 }
 

@@ -41,6 +41,9 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
 **After the raid.** `/rn report`, copy, and paste it into the same **Addon** drawer on the raid's page. The site shows
 what the report would change, and saves it when you agree: attendance for the players who were meant to play, and the loot.
 
+**Before your first raid.** `/rn test` starts test mode: a pretend raid to try all of the above on, alone. Nothing
+of it reaches the game or your saved data. See [Install and commands](install-and-commands.md#test-mode).
+
 ## What it does not do
 
 - It does not talk to the internet. Addons cannot; text you copy is the only thing that moves.

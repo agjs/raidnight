@@ -81,6 +81,14 @@ function Desk.info(itemId)
   }
 end
 
+-- What a dropped item is called, for a sentence about it.
+---@param itemId integer
+---@return string
+function Desk.dropName(itemId)
+  local drop = Drops.find(Desk.drops, itemId)
+  return drop and drop.name or "An item"
+end
+
 -- The finished roll for an item, if there is one.
 ---@param itemId integer
 ---@return RaidNightDeskResult?
@@ -158,10 +166,21 @@ local function onLootOpened()
   Events.emit("loot")
 end
 
-function Desk.init()
+-- Points the desk at the saved data in use and drops a roll that is going on: at start-up, and when test mode
+-- swaps the data under the addon.
+function Desk.reload()
   Desk.drops = Store.db.desk.drops
   -- The saved results are the ones this desk wrote (LootDesk.roll.service.lua), `how` included, so the shapes agree.
   Desk.results = Store.db.desk.results --[[@as table<integer, RaidNightDeskResult>]]
+  leftUnknown = {}
+  Desk.forgetGiven()
+  Corpse.reset()
+  Rolls.cancel()
+  Auto.reset()
+end
+
+function Desk.init()
+  Desk.reload()
   Corpse.init()
   Events.on("LOOT_OPENED", onLootOpened)
   Rolls.init()

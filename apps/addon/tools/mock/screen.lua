@@ -19,12 +19,15 @@ local function buttons(text)
 end
 
 -- Click the one visible button whose text contains `text`. Fails when there is none, or more than one.
-function screen.click(text)
+-- With `nth`, click that one of several, counted from the top of the window.
+function screen.click(text, nth)
   local found = buttons(text)
-  if #found ~= 1 then
+  if nth and not found[nth] then
+    error("there is no visible button number " .. nth .. " that contains " .. string.format("%q", text), 2)
+  elseif not nth and #found ~= 1 then
     error(#found .. " visible buttons contain " .. string.format("%q", text), 2)
   end
-  found[1]:Click()
+  found[nth or 1]:Click()
 end
 
 function screen.hasButton(text)

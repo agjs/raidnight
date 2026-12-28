@@ -147,12 +147,12 @@ function Desk.give(itemId)
   if not Api.canGiveLoot() then
     return false, "Open the loot as master looter to hand it out, or trade it to " .. receiver .. "."
   end
-  if isOnItsWay(itemId) then
-    return false, "That item was just handed out. Wait a moment before giving another one."
-  end
   local slot, copies = slotOf(itemId)
   if not slot then
     return false, "That item is no longer in the loot window."
+  end
+  if isOnItsWay(itemId) then
+    return false, "That item was just handed out. Wait a moment before giving another one."
   end
   -- the receiver must be one member of the raid, and the candidate the game offers must be that same member
   local isReceiver = Rules.candidateTest(Api.members(), receiver)

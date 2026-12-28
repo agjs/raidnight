@@ -12,7 +12,7 @@ local printed = scenarios.printed
 describe("start-up", function()
   it("loads, greets and registers its commands", function()
     start()
-    expect(printed("version 0.2.0 loaded")).toBe(true)
+    expect(printed("version 0.3.0 loaded")).toBe(true)
     expect(type(SlashCmdList.RAIDNIGHT)).toBe("function")
     expect(SLASH_RAIDNIGHT2).toBe("/rn")
     noErrors()

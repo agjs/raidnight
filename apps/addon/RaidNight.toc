@@ -2,7 +2,7 @@
 ## Title: Raid Night
 ## Notes: The in-game side of raidnight.party. Paste your raid's plan to see the line-up and the reserves in game, run reserve rolls and hand out loot. It records who was there, the boss fights and the loot, and gives you one text to paste back on the site.
 ## Author: Raid Night
-## Version: 0.2.0
+## Version: 0.3.0
 ## X-Website: https://raidnight.party
 ## X-License: MIT
 ## X-Curse-Project-ID: 1906900
@@ -42,6 +42,9 @@ Services\Api\Api.meter.service.lua
 Services\Api\Api.tooltip.service.lua
 Services\Api\Api.compression.service.lua
 Services\Api\Api.diagnose.service.lua
+Services\Api\Api.pretend.service.lua
+Services\Api\Api.pretendGroup.service.lua
+Services\Api\Api.pretendLoot.service.lua
 
 Features\Plan\Plan.types.lua
 Features\Plan\Plan.constants.lua
@@ -113,12 +116,17 @@ Features\Groups\Groups.constants.lua
 Features\Groups\Groups.wanted.utils.lua
 Features\Groups\Groups.pass.utils.lua
 Features\Groups\Groups.service.lua
+Features\TestMode\TestMode.constants.lua
+Features\TestMode\TestMode.world.utils.lua
+Features\TestMode\TestMode.service.lua
+Features\TestMode\TestMode.night.service.lua
 
 UI\Views\Views.constants.lua
 UI\Views\Views.utils.lua
 UI\Views\Views.raid.utils.lua
 UI\Views\Views.loot.utils.lua
 UI\Views\Views.report.utils.lua
+UI\Views\Views.testmode.utils.lua
 UI\Window\Window.constants.lua
 UI\Window\Window.widgets.ui.lua
 UI\Window\Window.frame.ui.lua

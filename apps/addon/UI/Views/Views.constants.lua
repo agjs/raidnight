@@ -1,6 +1,6 @@
 -- The window's tabs, in the order they are drawn: each id names the view that fills it.
 local _, ns = ...
----@alias RaidNightTab "raid"|"loot"|"report"
+---@alias RaidNightTab "raid"|"loot"|"report"|"test"
 ---@alias RaidNightRowKind "heading"|"line"|"note"|"action"|"gap"
 ---@alias RaidNightActionType
 ---| "import"
@@ -14,6 +14,7 @@ local _, ns = ...
 ---| "give"
 ---| "handOut"
 ---| "finish"
+---| "test"
 
 -- What a click on an action row asks for. The subclasses carry what their action needs.
 ---@class RaidNightAction
@@ -30,6 +31,9 @@ local _, ns = ...
 
 ---@class RaidNightItemAction: RaidNightAction
 ---@field item number
+
+---@class RaidNightTestAction: RaidNightAction
+---@field step RaidNightTestStep
 
 ---@class RaidNightRow
 ---@field kind RaidNightRowKind
@@ -57,14 +61,29 @@ local _, ns = ...
 ---@field info fun(itemId: number): RaidNightDeskInfo
 ---@field receiver fun(itemId: number): string?
 ---@field version string
+---@field testing boolean? test mode is on
+---@field test RaidNightTestStatus? what the Test tab shows
 
 -- The context once a plan is known to be loaded.
 ---@class RaidNightPlanContext: RaidNightViewContext
 ---@field plan RaidNightPlan
 ---@field index RaidNightPlanIndex
 
+---@class RaidNightTabSpec
+---@field id RaidNightTab
+---@field label string
+---@field testOnly boolean? shown only while test mode is on
+
 ---@class UIViews
----@field TABS { id: RaidNightTab, label: string }[]
+---@field TABS RaidNightTabSpec[]
+---@field TEST_BANNER string
 local Views = ns.module("UI.Views")
 
-Views.TABS = { { id = "raid", label = "Raid" }, { id = "loot", label = "Loot" }, { id = "report", label = "Report" } }
+Views.TABS = {
+  { id = "raid", label = "Raid" },
+  { id = "loot", label = "Loot" },
+  { id = "report", label = "Report" },
+  { id = "test", label = "Test", testOnly = true },
+}
+-- The first row of every tab while test mode is on.
+Views.TEST_BANNER = "Test mode: nothing here is real"

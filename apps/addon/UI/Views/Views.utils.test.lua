@@ -19,6 +19,22 @@ describe("Views.TABS", function()
       ids[index] = tab.id
       expect(type(Views[tab.id])).toBe("function")
     end
-    expect(ids).toEqual({ "raid", "loot", "report" })
+    expect(ids).toEqual({ "raid", "loot", "report", "test" })
+  end)
+
+  it("keeps the Test tab for test mode", function()
+    expect(Views.TABS[4].testOnly).toBe(true)
+    expect(Views.text(Views.build("test", { plan = nil }))).toContain("No raid plan yet")
+  end)
+end)
+
+describe("Views.build in test mode", function()
+  it("says so in the first row of every tab", function()
+    for _, tab in ipairs(Views.TABS) do
+      local rows = Views.build(tab.id, views.context(ns, { testing = true }))
+      expect(rows[1]).toEqual({ kind = "heading", text = "Test mode: nothing here is real" })
+    end
+    expect(Views.text(Views.build("raid", views.context(ns)))).toContain("The Barrow Deeps")
+    expect(Views.build("raid", views.context(ns))[1].text).toBe("The Barrow Deeps")
   end)
 end)

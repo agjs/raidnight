@@ -15,4 +15,5 @@ Slash.HELP = {
   "/rn quiet: stop or start saying rolls and winners in raid chat",
   "/rn check: list what this game client lets the addon do",
   "/rn clear: forget the loaded plan",
+  "/rn test: start or stop test mode, a pretend raid to try everything on alone",
 }
