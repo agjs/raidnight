@@ -13,8 +13,8 @@ import {
   changedIds,
   EditError,
   groupNumbers,
+  newProblems,
   playingOf,
-  problemsOf,
   withPins,
 } from "../../lib/lineup-edit/lineup-edit";
 import {
@@ -59,6 +59,9 @@ export function planChange(
     skipped: outcomes.flatMap((outcome) =>
       outcome.kind === "skipped" ? [outcome.reason] : []
     ),
+    skippedBosses: outcomes.flatMap((outcome) =>
+      outcome.kind === "skipped" ? [outcome.boss] : []
+    ),
   };
 }
 
@@ -100,17 +103,13 @@ export function planChangeOrNull(
   }
 }
 
-// The breaks a change would cause: new problems only, prefixed with the boss name after the first boss.
+// The breaks a change would cause: problems that are new or worse, prefixed with the boss name after the first boss.
 export function breaksOf(plan: IPlan): string[] {
-  return plan.perBoss.flatMap((planned, index) => {
-    const before = problemsOf(planned.before, planned.boss.needs);
-
-    return problemsOf(planned.after, planned.boss.needs)
-      .filter((problem) => !before.includes(problem))
-      .map((problem) =>
-        index === 0 ? problem : `${planned.boss.name}: ${problem}`
-      );
-  });
+  return plan.perBoss.flatMap((planned, index) =>
+    newProblems(planned.before, planned.after, planned.boss.needs).map(
+      (problem) => (index === 0 ? problem : `${planned.boss.name}: ${problem}`)
+    )
+  );
 }
 
 export function bossAt(ed: IEditor, bossPosition: number): IBossInfo {
@@ -125,7 +124,7 @@ export function bossAt(ed: IEditor, bossPosition: number): IBossInfo {
 
 type IBossOutcome =
   | { kind: "planned"; plan: IPlannedBoss }
-  | { kind: "skipped"; reason: string }
+  | { kind: "skipped"; boss: string; reason: string }
   | { kind: "untouched" };
 
 interface IBossStep {
@@ -164,7 +163,11 @@ function planBossChange(
       throw err;
     }
 
-    return { kind: "skipped", reason: `${boss.name}: ${err.message}` };
+    return {
+      kind: "skipped",
+      boss: boss.name,
+      reason: `${boss.name}: ${err.message}`,
+    };
   }
 
   return {

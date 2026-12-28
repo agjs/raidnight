@@ -1,10 +1,6 @@
-import { and, eq } from "drizzle-orm";
-import { type ICharacterRow, ROLE_LABEL } from "../../api/raids";
-import { db } from "../../clients/postgres/connection";
-import * as schema from "../../clients/postgres/schema";
+import { type ICharacterRow, planRows, ROLE_LABEL } from "../../api/raids";
 import { ROLES } from "../../lib/roles/roles.constants";
 import { type IPlanView } from "../messages/spots.types";
-import { isPresent } from "../core/text";
 import { type IRaidInfo } from "./data.types";
 import { raidInfo } from "./raids";
 
@@ -14,7 +10,7 @@ interface IPlanEntry {
   role: string;
 }
 
-// The player's line for a raid: role, the bosses they play and sit, and guide links. Null when not on the roster.
+// The player's line for a raid: role, and the bosses they play and sit. Null when not on the roster.
 export async function planFor(
   raidId: string,
   character: ICharacterRow
@@ -25,15 +21,9 @@ export async function planFor(
     return null;
   }
 
-  const entries = await db()
-    .select()
-    .from(schema.planEntries)
-    .where(
-      and(
-        eq(schema.planEntries.raidId, raidId),
-        eq(schema.planEntries.characterId, character.id)
-      )
-    );
+  // the line-up as the raid page shows it: a leader's move to another role is the role the player is told
+  const plan = await planRows(raidId);
+  const entries = plan.filter((row) => row.characterId === character.id);
 
   return entries.length === 0
     ? null
@@ -63,9 +53,6 @@ export function planView(
     role,
     play: playedBosses.map((boss) => boss.name),
     sit: sitBosses.map((boss) => boss.name),
-    guides: playedBosses.flatMap((boss) =>
-      isPresent(boss.guide) ? [{ boss: boss.name, url: boss.guide }] : []
-    ),
   };
 }
 

@@ -1,4 +1,6 @@
 import { shortageFor, shortNotice } from "../../api/lead";
+import { gearCheckFor, removalOf } from "../../api/raids";
+import { gearNeedLine } from "../../lib/gear/gear-bar";
 import { siteLinks } from "../core/links";
 import {
   heldLinesFor,
@@ -16,6 +18,7 @@ import {
 } from "../messages/raid-asks";
 import { raidReminder, spotOffer, replacementOffer } from "../messages/spots";
 import { type Composed, type IComposeContext } from "./compose.types";
+import { raidCard } from "./raid-card";
 import { idOf, raidInfoOf, reservesUnlocked, skip } from "./compose.utils";
 import { SKIP_REASON } from "./compose.constants";
 
@@ -47,7 +50,23 @@ export async function composeAnnouncement({
     return skip(SKIP_REASON.raidOver);
   }
 
+  // a player a leader took out of the raid is not asked again: their card says where they stand
+  if ((await removalOf(info.raid.id, player.id)) !== null) {
+    return {
+      message: await raidCard(info, player, character, site, nowMs),
+    };
+  }
+
   const { standing, counted } = await standingFor(info.raid, character);
+  const gear = await gearCheckFor(info.raid, character);
+
+  // the raid's gear bar stands in the way of this player's yes: their card says what it asks for
+  if (standing !== "in" && gear.blocked) {
+    return {
+      message: await raidCard(info, player, character, site, nowMs),
+    };
+  }
+
   const confirmed = row.kind === "raid-confirmed";
   // reserves are open for players who are signed up: said in the same message
   const open = confirmed && counted && reservesUnlocked(info.raid, nowMs);
@@ -64,6 +83,7 @@ export async function composeAnnouncement({
       community: info.community,
       raidKey: info.raid.raidKey,
       reserves: open ? info.raid.reserveLimit : undefined,
+      needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       timeZone: player.timeZone,
       now: nowMs,
     }),

@@ -13,6 +13,8 @@ import { leadRoutes } from "../api/lead/lead.routes";
 import { lineupRoutes } from "../api/lineup/lineup.routes";
 import { meRoutes } from "../api/profile/profile.routes";
 import { raidRoutes } from "../api/raids/raids.routes";
+import { gearBarRoutes } from "../api/gear-bar/gear-bar.routes";
+import { removalRoutes } from "../api/removals/removals.routes";
 import { saleRoutes } from "../api/sales/sales.routes";
 import { wclRoutes } from "../api/wcl/wcl.routes";
 import { webRoutes } from "../api/web/web.routes";
@@ -35,6 +37,8 @@ export const app = new Elysia({ name: "app" })
   .use(leadRoutes)
   .use(adminRoutes)
   .use(lineupRoutes)
+  .use(removalRoutes)
+  .use(gearBarRoutes)
   .use(wclRoutes)
   .use(addonRoutes)
   .use(webRoutes);

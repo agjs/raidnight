@@ -128,6 +128,8 @@ export interface IProposalInput {
   lengthHours: number | null;
   options: number;
   startsAt?: number | null;
+  // the gear bar the raid starts with: the score of a step, or null for none
+  gearMin: number | null;
 }
 
 // Minimums as they may have been saved: snapshots from before longestWaitSpots have no such key.

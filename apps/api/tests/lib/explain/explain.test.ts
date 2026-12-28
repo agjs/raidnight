@@ -114,6 +114,39 @@ describe("explainRoster: the answer comes only from the stored record, and names
     expect(e.numbers).toContainEqual({ label: "Attended", value: "1 of 3" });
   });
 
+  test("up to three sit-outs get a line each; more are counted by reason", () => {
+    const sit = {
+      id: "2",
+      group: "damage" as const,
+      rule: "quota" as const,
+      quotaLeft: 2,
+      score: 2,
+    };
+    const long = (count: number): IStoredRoster => ({
+      ...rec,
+      bosses: Array.from({ length: 6 }, (_, index) => ({
+        index,
+        name: `Boss ${index + 1}`,
+        sitting: index < count ? ["2"] : [],
+        sits: index < count ? [sit] : [],
+      })),
+    });
+    const three = must(explainRoster(long(3), "2", "Hyjal Summit"), "three");
+
+    expect(
+      three.paragraphs.filter((line) => line.startsWith("Boss "))
+    ).toHaveLength(3);
+
+    const five = must(explainRoster(long(5), "2", "Hyjal Summit"), "five");
+
+    expect(five.paragraphs.some((line) => line.startsWith("Boss "))).toBe(
+      false
+    );
+    expect(five.paragraphs).toContain(
+      "5 bosses: there were more damage players than places, and it was your turn each time."
+    );
+  });
+
   test("someone who is not on the roster has no explanation", () => {
     expect(explainRoster(rec, "99", "The Barrow Deeps")).toBeNull();
   });

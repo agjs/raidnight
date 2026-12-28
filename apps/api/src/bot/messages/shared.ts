@@ -68,10 +68,3 @@ export const answerButtons = (
         act(cid("st", raidId, "in"), "I can make it", true),
         act(cid("st", raidId, "out"), "Can't make it"),
       ];
-
-// "Tank on Vashj, Healer on Kael" style list with the boss names, joined in words.
-export function listWords(items: string[]): string {
-  return items.length <= 1
-    ? (items[0] ?? "")
-    : `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
-}

@@ -1,6 +1,7 @@
 import type { RaidRole } from "@/lib/game/Game.types";
+import type { IRosterPlayer } from "@/lib/raid/Raid.types";
 
-import type { LineUpAction } from "@/features/raid/Raid.types";
+import type { LineUpChange, LineUpGroup } from "@/features/raid/Raid.types";
 
 /** Who may change the line-up: leaders move anyone, helpers only move between in-game groups. */
 export type EditRole = "leader" | "helper";
@@ -20,7 +21,7 @@ export interface IPartyPlace {
 /** Where a dragged player was dropped. */
 export type DropTarget =
   | { kind: "player"; id: string; party?: IPartyPlace | undefined }
-  | { kind: "role"; role: RaidRole }
+  | { kind: "role"; group: LineUpGroup }
   | { kind: "out" }
   | { kind: "party"; number: number; full: boolean };
 
@@ -47,11 +48,13 @@ export interface ILineUpEdit {
   over: string | null;
   setOver: (key: string | null) => void;
   drop: (target: DropTarget) => void;
+  /** Opens the drawer that takes this player out of the raid. Only set for a leader. */
+  onRemove?: (player: IRosterPlayer) => void;
 }
 
 /** A drop either changes the line-up, is refused because the group is full, or does nothing. */
 export type ILineUpDrop =
-  | { kind: "change"; action: LineUpAction }
+  | { kind: "change"; action: LineUpChange }
   | { kind: "full"; number: number }
   | { kind: "none" };
 

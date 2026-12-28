@@ -21,3 +21,20 @@ export function isText(value: string | null | undefined): value is string {
 export function capitalise(text: string): string {
   return text === "" ? text : text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** The most names a line carries one by one; the copy rule in docs/product/design.md. */
+const NAMED_AT_MOST = 3;
+
+/**
+ * Names for one line: up to three in full, then how many more ("Ann, Bo, Cy and 4 more"). Every screen that
+ * names people or things in a sentence shortens its list here.
+ */
+export function namesOrMore(names: string[]): string {
+  if (names.length <= NAMED_AT_MOST) {
+    return names.join(", ");
+  }
+
+  const shown = names.slice(0, NAMED_AT_MOST).join(", ");
+
+  return `${shown} and ${String(names.length - NAMED_AT_MOST)} more`;
+}

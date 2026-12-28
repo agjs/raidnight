@@ -3,8 +3,11 @@ import { placeLate, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
+  forgetTurnaway,
   getSetting,
   refreshCard,
+  refuseBelowBar,
+  refuseRemoved,
   type ICharacterRow,
   type RaidRow,
 } from "../raids";
@@ -38,6 +41,16 @@ export async function setStanding(
     throw ApiErrors.conflict("this raid was cancelled");
   }
 
+  // a player a leader took out of this raid comes back only when a leader adds them back
+  if (answer === "in") {
+    await refuseRemoved(raid.id, userId);
+  }
+
+  // a raid's gear bar turns a new yes away, and says why; a leader can let the player in
+  if (answer === "in") {
+    await refuseBelowBar(raid, character);
+  }
+
   const cutoff = await getSetting<number>(
     raid.communityId,
     "lateCancelHours",
@@ -51,6 +64,11 @@ export async function setStanding(
     now,
     cutoff
   );
+
+  if (answer === "in") {
+    await forgetTurnaway(raid.id, userId);
+  }
+
   const settled = await settledAtOf(raid.id);
   const mine = await rosterEntry(raid.id, character.id);
   const leavesPlace =
@@ -174,7 +192,7 @@ async function followRoster(input: {
   }
 
   if (answer === "out") {
-    await removeFromRaid(raid.id, character.id);
+    await clearPlace(raid.id, character.id);
 
     return;
   }
@@ -190,7 +208,8 @@ async function followRoster(input: {
   }
 }
 
-async function removeFromRaid(
+/** Takes a player's rows out of a raid's line-up and roster. Their place is not offered to anyone by this. */
+export async function clearPlace(
   raidId: string,
   characterId: string
 ): Promise<void> {

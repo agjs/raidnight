@@ -1480,6 +1480,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead/raids/{id}/players/{characterId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdRemove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/players/{characterId}/add-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdAdd-back"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/gear-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiLeadGear-steps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/gear-bar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdGear-bar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/players/{characterId}/let-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdLet-in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/raids/{id}/log-report": {
         parameters: {
             query?: never;
@@ -2907,6 +2987,7 @@ export interface operations {
                                 }[];
                                 recipes: number;
                                 score: (number | null) | null;
+                                itemLevel: (number | null) | null;
                                 readAt: (string | null) | null;
                             } | null) | null;
                             memberSince: (string | null) | null;
@@ -2985,6 +3066,7 @@ export interface operations {
                                 }[];
                                 recipes: number;
                                 score: (number | null) | null;
+                                itemLevel: (number | null) | null;
                                 readAt: (string | null) | null;
                             } | null) | null;
                             memberSince: (string | null) | null;
@@ -3063,6 +3145,7 @@ export interface operations {
                                 }[];
                                 recipes: number;
                                 score: (number | null) | null;
+                                itemLevel: (number | null) | null;
                                 readAt: (string | null) | null;
                             } | null) | null;
                             memberSince: (string | null) | null;
@@ -3984,7 +4067,44 @@ export interface operations {
                                     protected: boolean;
                                 };
                             };
+                            removed: ({
+                                by: string;
+                                reason: string | null;
+                                at: string;
+                            } | null) | null;
                         } | null;
+                        removed: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            by: string;
+                            reason: string | null;
+                            at: string;
+                        }[];
+                        gear: {
+                            bar: ({
+                                name: string;
+                                score: number;
+                                about: string;
+                            } | null) | null;
+                            mine: ({
+                                name: string;
+                                score: (number | null) | null;
+                                itemLevel: (number | null) | null;
+                                verified: boolean;
+                                verdict: "ok" | "below" | "unmeasured";
+                                letIn: boolean;
+                                asked: boolean;
+                            } | null) | null;
+                            below: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                                score: (number | null) | null;
+                                verified: boolean;
+                                signedUp: boolean;
+                            }[];
+                        };
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4158,7 +4278,44 @@ export interface operations {
                                     protected: boolean;
                                 };
                             };
+                            removed: ({
+                                by: string;
+                                reason: string | null;
+                                at: string;
+                            } | null) | null;
                         } | null;
+                        removed: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            by: string;
+                            reason: string | null;
+                            at: string;
+                        }[];
+                        gear: {
+                            bar: ({
+                                name: string;
+                                score: number;
+                                about: string;
+                            } | null) | null;
+                            mine: ({
+                                name: string;
+                                score: (number | null) | null;
+                                itemLevel: (number | null) | null;
+                                verified: boolean;
+                                verdict: "ok" | "below" | "unmeasured";
+                                letIn: boolean;
+                                asked: boolean;
+                            } | null) | null;
+                            below: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                                score: (number | null) | null;
+                                verified: boolean;
+                                signedUp: boolean;
+                            }[];
+                        };
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4332,7 +4489,44 @@ export interface operations {
                                     protected: boolean;
                                 };
                             };
+                            removed: ({
+                                by: string;
+                                reason: string | null;
+                                at: string;
+                            } | null) | null;
                         } | null;
+                        removed: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            by: string;
+                            reason: string | null;
+                            at: string;
+                        }[];
+                        gear: {
+                            bar: ({
+                                name: string;
+                                score: number;
+                                about: string;
+                            } | null) | null;
+                            mine: ({
+                                name: string;
+                                score: (number | null) | null;
+                                itemLevel: (number | null) | null;
+                                verified: boolean;
+                                verdict: "ok" | "below" | "unmeasured";
+                                letIn: boolean;
+                                asked: boolean;
+                            } | null) | null;
+                            below: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                                score: (number | null) | null;
+                                verified: boolean;
+                                signedUp: boolean;
+                            }[];
+                        };
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -9635,18 +9829,21 @@ export interface operations {
                     lengthHours?: ((string | number) | null) | null;
                     options?: string | number;
                     startsAt?: (number | null) | null;
+                    gearMin?: (number | null) | null;
                 };
                 "multipart/form-data": {
                     raidKey: string;
                     lengthHours?: ((string | number) | null) | null;
                     options?: string | number;
                     startsAt?: (number | null) | null;
+                    gearMin?: (number | null) | null;
                 };
                 "text/plain": {
                     raidKey: string;
                     lengthHours?: ((string | number) | null) | null;
                     options?: string | number;
                     startsAt?: (number | null) | null;
+                    gearMin?: (number | null) | null;
                 };
             };
         };
@@ -12965,8 +13162,11 @@ export interface operations {
                             };
                             title: string;
                             hint: string;
+                            note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                     "multipart/form-data": {
@@ -12997,8 +13197,11 @@ export interface operations {
                             };
                             title: string;
                             hint: string;
+                            note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                     "text/plain": {
@@ -13029,8 +13232,11 @@ export interface operations {
                             };
                             title: string;
                             hint: string;
+                            note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                 };
@@ -13132,8 +13338,9 @@ export interface operations {
                     bossPosition: number;
                     characterId: string;
                     action: {
-                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear";
+                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear" | "place";
                         role?: "tank" | "healer" | "melee" | "ranged";
+                        group?: "tank" | "healer" | "damage";
                         party?: number;
                         with?: string;
                         swapWith?: string;
@@ -13144,8 +13351,9 @@ export interface operations {
                     bossPosition: number;
                     characterId: string;
                     action: {
-                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear";
+                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear" | "place";
                         role?: "tank" | "healer" | "melee" | "ranged";
+                        group?: "tank" | "healer" | "damage";
                         party?: number;
                         with?: string;
                         swapWith?: string;
@@ -13156,8 +13364,9 @@ export interface operations {
                     bossPosition: number;
                     characterId: string;
                     action: {
-                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear";
+                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear" | "place";
                         role?: "tank" | "healer" | "melee" | "ranged";
+                        group?: "tank" | "healer" | "damage";
                         party?: number;
                         with?: string;
                         swapWith?: string;
@@ -13173,6 +13382,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13189,6 +13399,7 @@ export interface operations {
                         }[];
                     };
                     "multipart/form-data": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13205,6 +13416,7 @@ export interface operations {
                         }[];
                     };
                     "text/plain": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13367,6 +13579,627 @@ export interface operations {
                         /** @constant */
                         ok: true;
                         restored: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdPlayersByCharacterIdRemove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+                "multipart/form-data": {
+                    reason?: string;
+                };
+                "text/plain": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        offered: number;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        offered: number;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        offered: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "postApiLeadRaidsByIdPlayersByCharacterIdAdd-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        restored: number;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        restored: number;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        restored: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "getApiLeadGear-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        steps: {
+                            name: string;
+                            score: number;
+                            about: string;
+                        }[];
+                        defaultScore: (number | null) | null;
+                    };
+                    "multipart/form-data": {
+                        steps: {
+                            name: string;
+                            score: number;
+                            about: string;
+                        }[];
+                        defaultScore: (number | null) | null;
+                    };
+                    "text/plain": {
+                        steps: {
+                            name: string;
+                            score: number;
+                            about: string;
+                        }[];
+                        defaultScore: (number | null) | null;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "postApiLeadRaidsByIdGear-bar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    score: (number | null) | null;
+                };
+                "multipart/form-data": {
+                    score: (number | null) | null;
+                };
+                "text/plain": {
+                    score: (number | null) | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        bar: ({
+                            name: string;
+                            score: number;
+                            about: string;
+                        } | null) | null;
+                        below: number;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        bar: ({
+                            name: string;
+                            score: number;
+                            about: string;
+                        } | null) | null;
+                        below: number;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        bar: ({
+                            name: string;
+                            score: number;
+                            about: string;
+                        } | null) | null;
+                        below: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "postApiLeadRaidsByIdPlayersByCharacterIdLet-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
                     };
                 };
             };
@@ -14112,6 +14945,7 @@ export interface operations {
                             }[];
                             recipes: number;
                             score: (number | null) | null;
+                            itemLevel: (number | null) | null;
                             readAt: (string | null) | null;
                         } | null) | null;
                         memberSince: (string | null) | null;
@@ -14177,6 +15011,7 @@ export interface operations {
                             }[];
                             recipes: number;
                             score: (number | null) | null;
+                            itemLevel: (number | null) | null;
                             readAt: (string | null) | null;
                         } | null) | null;
                         memberSince: (string | null) | null;
@@ -14242,6 +15077,7 @@ export interface operations {
                             }[];
                             recipes: number;
                             score: (number | null) | null;
+                            itemLevel: (number | null) | null;
                             readAt: (string | null) | null;
                         } | null) | null;
                         memberSince: (string | null) | null;

@@ -32,6 +32,11 @@ export interface IRaidPageView {
   live: boolean;
   /** Opens the drawer that ends the raid. Null unless the raid is live and the viewer leads it. */
   onEnd: (() => void) | null;
+  /** Opens the drawer that sets the gear this raid asks for. Null unless the viewer leads a raid that is not over. */
+  onGear: (() => void) | null;
+  isGearOpen: boolean;
+  onOpenGear: () => void;
+  onCloseGear: () => void;
   isLeader: boolean;
   /** Leader or admin, and the raid has not started: holds can be set and removed. */
   canHold: boolean;

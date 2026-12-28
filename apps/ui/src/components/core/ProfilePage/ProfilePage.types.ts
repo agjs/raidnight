@@ -14,6 +14,8 @@ export interface IProfilePageView {
   readAt: string | null;
   communityTitle: string;
   scoreText: string | null;
+  /** The average item level of the worn gear, to one decimal; null when there is none. */
+  itemLevelText: string | null;
   talents: IProfileTalentView[];
   showVerifyLink: boolean;
 }

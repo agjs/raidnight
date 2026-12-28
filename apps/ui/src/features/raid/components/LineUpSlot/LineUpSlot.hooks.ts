@@ -55,18 +55,36 @@ function slotEditing(
   const id = player.id;
   const { key, dnd } = slotDrag(edit, props);
   const isOpen = edit.menu?.id === id;
+  // picked up only: a drop over it falls through to the row it sits in
+  const source = {
+    draggable: dnd.draggable,
+    onDragStart: dnd.onDragStart,
+    onDragEnd: dnd.onDragEnd
+  };
 
   return {
     pinned: player.pinned?.[edit.bossIndex] === true,
     onPick: () => {
       edit.pick(id);
     },
-    dnd: drag ? dnd : undefined,
+    dnd: dndFor(drag, dnd, source),
     over: edit.over === key,
     lifted: edit.drag === id,
     menu:
       isOpen && edit.menu !== null ? { edit, withId: edit.menu.withId } : null
   };
+}
+
+function dndFor<Full, Source>(
+  drag: boolean | "source",
+  full: Full,
+  source: Source
+): Full | Source | undefined {
+  if (drag === "source") {
+    return source;
+  }
+
+  return drag ? full : undefined;
 }
 
 export function useLineUpSlot(props: ILineUpSlotProps): ILineUpSlotView {

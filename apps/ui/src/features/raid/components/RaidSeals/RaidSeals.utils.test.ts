@@ -218,4 +218,49 @@ describe("an ended raid", () => {
       sealsOf(props({ standing: "ask", live: true })).map((seal) => seal.key)
     ).not.toContain("ask");
   });
+
+  test("a raid with a gear bar says what it needs to everyone, settled for a viewer whose gear is enough", () => {
+    const bar = {
+      name: "0.5 set or equal",
+      score: 780,
+      about: "Best dungeon gear, with some epics"
+    };
+    const mine = {
+      name: "Me",
+      score: 762,
+      itemLevel: 61.4,
+      verified: true,
+      verdict: "below" as const,
+      letIn: false,
+      asked: false
+    };
+    const gearSeal = (gear: IRaidSealsProps["plan"]["gear"], played = false) =>
+      sealsOf(props({ plan: plan([], { gear }), played })).find(
+        (seal) => seal.key === "gear"
+      );
+
+    expect(gearSeal({ bar, mine, below: [] })).toEqual({
+      key: "gear",
+      className: "",
+      text: "Needs: 0.5 set or equal · gear score 780"
+    });
+    expect(
+      gearSeal({ bar, mine: { ...mine, verdict: "ok" }, below: [] })?.className
+    ).toBe("g");
+    expect(
+      gearSeal({ bar, mine: { ...mine, letIn: true }, below: [] })?.className
+    ).toBe("g");
+    // a player the bar turns away is not asked whether they can come
+    expect(
+      sealsOf(
+        props({
+          plan: plan([], { gear: { bar, mine, below: [] } }),
+          standing: "ask"
+        })
+      ).map((seal) => seal.key)
+    ).not.toContain("ask");
+    // no bar, or a raid that is over: nothing to say
+    expect(gearSeal({ bar: null, mine: null, below: [] })).toBeUndefined();
+    expect(gearSeal({ bar, mine, below: [] }, true)).toBeUndefined();
+  });
 });

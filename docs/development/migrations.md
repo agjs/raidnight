@@ -48,6 +48,34 @@ server uses in place:
 
 `usual_slots` is not in the Drizzle schema any more, so `db:generate` will not drop it on its own.
 
+## 0003: a raid can ask for a minimum of gear
+
+One new table and three new columns; nothing is changed or copied, and there is no second step.
+
+- `raid_gear_turnaways`: a player whose sign-up a raid's gear bar turned away (who, the score and the bar at that
+  moment), and a leader's "let them in anyway" on the same row.
+- `characters.gear_item_level` and `characters.gear_unknown_items`: the average item level beside the gear score, and
+  how many worn items had no known level. Empty and 0 until the new server works the scores out, which it does when it
+  starts.
+- `character_equipment.inventory_type`: how a worn item is worn, in Battle.net's word. Empty on rows read before; the
+  item table answers for those.
+- The bar itself needs no column: it is `priorities.minimums.gearMin`, which a raid already has.
+- The old server never reads the new table or columns, and its inserts leave them at their defaults, so it keeps
+  working beside the new one.
+- For the minutes both run, the old server takes a yes the bar would turn away, and when it reads a character's gear
+  itself it clears the score the new server has just stored. The new server stores it again after each read of that
+  character's gear and every time it starts.
+
+## 0002: a leader can take a player out of a raid
+
+One new table, `raid_removals`: one row per player a leader removed from a raid, with the reason, who removed them, and
+the soft reserves and holds the player had there (so that adding them back restores them). Nothing is changed or
+copied, and there is no second step.
+
+- The old server never reads or writes the table, so it keeps working beside the new one.
+- For the minutes both run, the old server does not know a player was removed and would take their yes again. The new
+  server refuses it from then on.
+
 ## 0001: usual times by the quarter of an hour
 
 Usual raid times were one row per hour (`usual_slots`: user, weekday, hour, in UTC). They are now one row per quarter

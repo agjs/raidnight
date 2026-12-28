@@ -1,3 +1,4 @@
+import { namesOrMore } from "@/lib/format/Text.utils";
 import type { IBossRequest, IRaidInfo } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
@@ -12,7 +13,6 @@ import type {
 } from "@/features/lead/components/Organize/Organize.types";
 import {
   boldPart,
-  joinNames,
   plainPart
 } from "@/features/lead/components/Organize/Organize.utils";
 
@@ -36,7 +36,7 @@ export function waitingText(waiting: IWaiting): string {
 
   const askedToday = waiting.askable === 0 ? ` ${PLAYERS_COPY.askedToday}` : "";
 
-  return `. Usually free, no answer yet: ${joinNames(waiting.names)}.${askedToday}`;
+  return `. Usually free, no answer yet: ${namesOrMore(waiting.names)}.${askedToday}`;
 }
 
 export function requestsWaitText(asks: number): string {
@@ -86,7 +86,7 @@ export function unreachableText(unreachable: string[]): string {
     return "";
   }
 
-  return ` ${PLAYERS_COPY.cannotReach} ${joinNames(unreachable)} ${PLAYERS_COPY.onDiscord}`;
+  return ` ${PLAYERS_COPY.cannotReach} ${namesOrMore(unreachable)} ${PLAYERS_COPY.onDiscord}`;
 }
 
 export function signupState(

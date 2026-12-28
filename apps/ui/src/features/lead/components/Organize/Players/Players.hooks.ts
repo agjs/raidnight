@@ -34,6 +34,7 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
   const reopen = useReopenLineupMutation();
   const toast = useToast();
   const [isFirstOpen, setFirstOpen] = useState(false);
+  const [isGearOpen, setGearOpen] = useState(false);
 
   const { raid } = plan;
   const signed = plan.players.length + plan.bench.length;
@@ -113,6 +114,21 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
     });
   }
 
+  // the gear the raid asks for: a leader's to set until the raid starts
+  if (!started) {
+    actions.push({
+      key: "gear",
+      variant: "steel",
+      size: "small",
+      icon: "layers",
+      label: PLAYERS_COPY.gear,
+      isDisabled: false,
+      onClick: () => {
+        setGearOpen(true);
+      }
+    });
+  }
+
   if (raid.settled && raid.canReopen && !started) {
     actions.push({
       key: "reopen",
@@ -146,6 +162,10 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
     lineUpPath: `/raid/${encodeURIComponent(raid.id)}`,
     lineUpLabel: lineUpLabel(asks),
     isFirstOpen,
-    onCloseFirst
+    onCloseFirst,
+    gear: isGearOpen ? { raid, current: plan.gear?.bar?.score ?? null } : null,
+    onCloseGear: () => {
+      setGearOpen(false);
+    }
   };
 }

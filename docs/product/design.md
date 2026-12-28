@@ -13,6 +13,36 @@ to do by hand in chat.
   settled it, so a player can ask "why?" and get a concrete answer.
 - **We own the data.** Players, attendance and loot live in our database. The running app calls no outside loot service.
 
+## How the planner words things
+
+Every text a person reads (a Discord card, a reply, a toast, a notice) follows one rule:
+**count the usual, name only the exceptions, and never list more than three things.**
+
+- One idea per line, and a line fits on one line of its surface: a toast, a card row, a menu row.
+- A message does not repeat what its card already shows, and does not carry links the raid page has.
+- Plain, short sentences. No exclamation marks, no emoji.
+
+| Where | Not this | This |
+| --- | --- | --- |
+| Toast after a move over several bosses | one clause for every boss | `Oxhide heals on 8 bosses. Each is a tank short.` |
+| The same, one boss | | `Oxhide heals on Chillhowl. It is a tank short.` |
+| The same, some bosses short | | `Oxhide heals on 8 bosses. 6 are a tank short.` |
+| The same, a few bosses short | | `Oxhide heals on 8 bosses. Chillhowl and Amethrax are a tank short.` |
+| Weekly check, the same times each day | seven identical rows | `Every day · 22:00 to 02:00` |
+| Weekly check, a week that differs | | `Mon to Fri · 20:00 to 23:00`, `Sat and Sun · 14:00 to 23:00` |
+| A player's place, on every boss | all 13 boss names | `You play: all 13 bosses` |
+| A player's place, with sit-outs | | `You play: 11 of 13 bosses`, `You sit out: Bandalar and Anara Chillwind` |
+| More than three sit-outs | | `You sit out: 5 bosses` |
+| Status reply | role, then 13 names | `Hyjal Summit, Sunday 22:30. You are signed up as Ranged, on all 13 bosses.` |
+| A leader's move, told to the player | the first boss only, or every boss | `Vexa changed your place in Hyjal Summit: moved from tank to healer on 8 bosses.` |
+
+An evening that runs past midnight is one span on the evening's day (`22:00 to 02:00`), not a piece on each
+side of midnight. Fight guides are linked from each boss on the raid page, not from Discord messages. The detail
+that a short line leaves out stays one step away: the raid page behind "Open the raid", or the tooltip of a menu row.
+
+The lists are shortened in one place on each side, so no message writes its own: `apps/api/src/lib/words/words.ts`
+for the server and the bot, `namesOrMore` in `apps/ui/src/lib/format/Text.utils.ts` for the web app.
+
 ## Communities
 
 - A person signs in with Discord once. They can belong to several communities, each with its own role: admin, leader,
@@ -35,6 +65,10 @@ to do by hand in chat.
 - Sit-outs are assigned by the system and spread out. Players who are not in for a boss can ask to be added; a leader
   answers.
 - Groups for the in-game raid are suggested per boss, and a leader can move anyone.
+- A leader can put a player in any role their class can play, whatever the player listed: a Priest who listed only
+  shadow can be asked to heal, a Warrior cannot. The move says when the role is not one the player listed, and the
+  player is told the role they are asked to play. The planner itself, replacements and start-time suggestions only
+  ever use the roles players listed.
 - Fairness rules combine per-player facts (recent time benched, attendance, roles they can fill, and optionally gear
   score and log results). A leader's priorities weight these facts for each raid. Presets cover the common stances, and
   a leader can change them.
@@ -45,6 +79,24 @@ to do by hand in chat.
 When a player drops out, a replacement is offered the spot by direct message, from the best-ranked eligible players,
 one at a time or several at once depending on how close the raid is. Leaders are told when nobody is found. Each drop
 is recorded as on time or late.
+
+## A leader removes a player from a raid
+
+A leader can take a player out of one raid, from the player's menu in the line-up, and give a reason. The player is
+then out of that raid entirely: no place on any boss, not on standby, not signed up. Their place opens the way it does
+when a player drops out, but it is the leader's decision, so it is never a late cancel and never counts against the
+player. The player is told on Discord which raid, who removed them and the reason, and reads the same on the raid's
+page; they cannot sign themself back up. Their soft reserves and holds stop counting and are kept. The leaders see who
+was removed, with the reasons, under the line-up, and any leader can add a player back: signed up again, reserves and
+holds restored, and told on Discord. It works until the raid is ended or cancelled.
+
+## The gear a raid asks for
+
+A raid can ask for a minimum of gear, picked by a leader as one of three named steps (dungeon blues, 0.5 set or
+equal, raid-geared) or none. Everyone sees what the raid needs. A player whose character is under it, or whose gear
+is not on record, is not signed up by their own yes: they are told why, with their score and the raid's, and a leader
+can let them in for that raid. Raising the bar drops nobody; the leaders see who is under it and decide. Replacement
+offers go only to players the bar lets in. The steps, the numbers and each case are in [the gear bar](gear-bar.md).
 
 ## Soft reserves
 
@@ -79,6 +131,8 @@ and by the arrows on a raid's page, which step through every raid in date order.
 - Raids reset weekly. The planner does not offer a second run of the same raid to a character in the same reset week
   unless a leader allows it.
 - Gear score uses the GearScoreLite formula the game's gear score addons use: each worn item's level, quality and
-  slot. It is stored only when every worn item's level is known.
+  slot. Item levels come from our own item table. A worn item the table does not know is counted as the average of
+  the character's other items, and the number of such items is kept beside the score. The average item level is
+  stored with it.
 
 For what the app needs to run, see [development/running-the-app.md](../development/running-the-app.md).

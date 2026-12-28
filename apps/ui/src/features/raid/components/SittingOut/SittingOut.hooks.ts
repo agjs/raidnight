@@ -11,6 +11,8 @@ export function useSittingOut({
 
   return {
     isShown: players.length > 0 || isDropTarget,
-    zoneEdit: isLeaderEdit && isGroupsView ? edit : null
+    // a leader drops a player here in either view; in the roles view a frame is only picked up
+    zoneEdit: isLeaderEdit ? edit : null,
+    slotDrag: isGroupsView || (isLeaderEdit ? ("source" as const) : false)
   };
 }

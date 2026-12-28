@@ -196,11 +196,71 @@ const MyPlanSeat = t.Object({
   protected: t.Boolean(),
 });
 
+// A leader's removal of a player from this raid: who did it, the reason they gave, and when.
+const RemovalView = t.Object({
+  by: t.String(),
+  reason: NullableString,
+  at: t.String(),
+});
+
 const MyView = t.Object({
   characterId: t.String(),
   standing: StandingLiteral,
   picks: t.Array(Type.Integer()),
   plan: t.Record(t.String(), MyPlanSeat),
+  // set when a leader took the viewer out of this raid: they cannot sign up again themself
+  removed: t.Nullable(RemovalView),
+});
+
+// One step of the gear bar: its name, the gear score it asks for and what that means.
+const GearBarView = t.Object({
+  name: t.String(),
+  score: t.Number(),
+  about: t.String(),
+});
+
+// The viewer's own gear against the raid's bar.
+const MyGearView = t.Object({
+  name: t.String(),
+  score: t.Nullable(t.Number()),
+  itemLevel: t.Nullable(t.Number()),
+  verified: t.Boolean(),
+  verdict: t.Union([
+    t.Literal("ok"),
+    t.Literal("below"),
+    t.Literal("unmeasured"),
+  ]),
+  // a leader let the viewer in despite the bar
+  letIn: t.Boolean(),
+  // the viewer asked to join and the bar turned them away: the leaders see it
+  asked: t.Boolean(),
+});
+
+const BelowBarView = t.Object({
+  characterId: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  score: t.Nullable(t.Number()),
+  verified: t.Boolean(),
+  signedUp: t.Boolean(),
+});
+
+const GearView = t.Object({
+  // the raid's gear bar; null when it has none
+  bar: t.Nullable(GearBarView),
+  // null when the raid has no bar or the viewer has no character here
+  mine: t.Nullable(MyGearView),
+  // the players under the bar; empty for everyone who does not lead
+  below: t.Array(BelowBarView),
+});
+
+const RemovedPlayerView = t.Object({
+  characterId: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  by: t.String(),
+  reason: NullableString,
+  at: t.String(),
 });
 
 export const RaidPageResponse = t.Object({
@@ -236,6 +296,9 @@ export const RaidPageResponse = t.Object({
   ),
   requests: t.Array(RequestView),
   me: t.Union([MyView, t.Null()]),
+  // the players a leader took out of this raid; empty for everyone who does not lead
+  removed: t.Array(RemovedPlayerView),
+  gear: GearView,
   record: t.Nullable(
     t.Object({
       lineUp: Type.Integer(),

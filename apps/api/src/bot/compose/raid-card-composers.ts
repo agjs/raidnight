@@ -5,10 +5,18 @@ import { SKIP_REASON } from "./compose.constants";
 import { raidInfoOf, skip } from "./compose.utils";
 import { nonEmptyText } from "../core/text";
 import { raidCard } from "./raid-card";
-import { CANCEL_KEEPS, RESTORE_BACK, RESTORE_NONE } from "../../api/raids";
+import { type IOutMessage } from "../../clients/discord/discord-transport.types";
+import {
+  A_LEADER,
+  CANCEL_KEEPS,
+  removalOf,
+  RESTORE_BACK,
+  RESTORE_NONE,
+} from "../../api/raids";
 
 /*
- * The player's card for a raid, and the notices that replace it when the raid is cancelled or restored.
+ * The player's card for a raid, and the notices that replace it when the raid is cancelled or restored, or when
+ * a leader takes the player out of it or adds them back.
  */
 
 /*
@@ -105,4 +113,99 @@ function changeText(
   }
 
   return `${at} was cancelled by ${by}.\n${CANCEL_KEEPS}`;
+}
+
+/*
+ * A leader removed the player, or added them back. Either notice replaces the player's card for the raid: the
+ * first is the card of a removed player, the second their card as it stands again, under one line saying who
+ * added them back. A notice the other one has overtaken before it went out is not sent.
+ */
+export async function composeRemoval({
+  row,
+  player,
+  character,
+  site,
+  nowMs,
+}: IComposeContext): Promise<Composed> {
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
+    return skip(SKIP_REASON.raidGone);
+  }
+
+  if (!character) {
+    return skip(SKIP_REASON.noCharacter);
+  }
+
+  if (info.raid.status !== "proposed" && info.raid.status !== "confirmed") {
+    return skip(SKIP_REASON.raidOver);
+  }
+
+  const removed = (await removalOf(info.raid.id, player.id)) !== null;
+  const card = await raidCard(info, player, character, site, nowMs, {
+    kept: row.payload.kept === true,
+  });
+
+  if (row.kind === "raid-removed") {
+    return removed ? { message: card } : skip("the player was added back");
+  }
+
+  if (removed) {
+    return skip("the player was removed again");
+  }
+
+  const by = typeof row.payload.by === "string" ? row.payload.by : A_LEADER;
+  const back = row.payload.restored === true ? ` ${RESTORE_BACK}` : "";
+
+  return {
+    message: underLead(
+      card,
+      `${by} added you back to **${info.name}**.${back}`
+    ),
+  };
+}
+
+// A card with one line over it saying what a leader just did.
+function underLead(card: IOutMessage, lead: string): IOutMessage {
+  return {
+    ...card,
+    content: `${lead}\n${card.content}`,
+    card: card.card ? { ...card.card, text: lead } : undefined,
+  };
+}
+
+/*
+ * A leader let the player in despite the raid's gear bar. The notice is their card for the raid as it stands now,
+ * under one line saying who let them in.
+ */
+export async function composeLetIn({
+  row,
+  player,
+  character,
+  site,
+  nowMs,
+}: IComposeContext): Promise<Composed> {
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
+    return skip(SKIP_REASON.raidGone);
+  }
+
+  if (!character) {
+    return skip(SKIP_REASON.noCharacter);
+  }
+
+  if (info.raid.status !== "proposed" && info.raid.status !== "confirmed") {
+    return skip(SKIP_REASON.raidOver);
+  }
+
+  const by = typeof row.payload.by === "string" ? row.payload.by : A_LEADER;
+  const card = await raidCard(info, player, character, site, nowMs);
+
+  return {
+    message: underLead(
+      card,
+      `${by} let you in to **${info.name}**. You are signed up.`
+    ),
+  };
 }

@@ -39,5 +39,8 @@ describe("addonPreview utils", () => {
   test("names what was left out", () => {
     expect(leftOutText("Left out:", [])).toBeNull();
     expect(leftOutText("Left out:", ["A", "B"])).toBe("Left out: A, B.");
+    expect(leftOutText("Left out:", ["A", "B", "C", "D", "E"])).toBe(
+      "Left out: A, B, C and 2 more."
+    );
   });
 });

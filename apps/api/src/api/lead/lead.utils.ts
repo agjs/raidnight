@@ -5,6 +5,7 @@ import { type IStoredMinimums } from "./lead.types";
 import { weightsOf, type RaidRow } from "../raids";
 import { ApiErrors } from "../../lib/errors";
 import { requireFirst } from "../../lib/collections/require";
+import { gearMinOf } from "../../lib/gear/gear-bar";
 import { DEFAULT_MINIMUMS } from "../../lib/priorities/priorities.constants";
 import { type IMinimums } from "../../lib/priorities/priorities.types";
 import { BUILTIN_PRESETS, checkWeights } from "../../lib/priorities/priorities";
@@ -22,6 +23,8 @@ export function isRole(value: string): value is Role {
 export function minimumsOf(stored: IStoredMinimums): IMinimums {
   return {
     ...stored,
+    // the gear minimum is one of the named steps: a number from before the steps reads as the step it reaches
+    gearMin: gearMinOf(stored.gearMin),
     longestWaitSpots:
       stored.longestWaitSpots ?? DEFAULT_MINIMUMS.longestWaitSpots,
   };

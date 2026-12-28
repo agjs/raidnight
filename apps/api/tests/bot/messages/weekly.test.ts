@@ -67,8 +67,9 @@ describe("weekly", () => {
     );
 
     expect(m.content).toContain("**Wed** 20:00 to 23:30");
-    expect(m.content).toContain("**Thu** 22:30 to midnight");
-    expect(m.content).toContain("**Fri** 00:00 to 01:15");
+    // an evening that runs past midnight is one span on the evening's day
+    expect(m.content).toContain("**Thu** 22:30 to 01:15");
+    expect(m.content).not.toContain("**Fri**");
     expect(m.card?.lines).toContainEqual({
       label: "Wed",
       value: "20:00 to 23:30",

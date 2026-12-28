@@ -16,6 +16,7 @@ describe("RoleGroup", () => {
   test("fills the places nobody has with open ones", () => {
     const html = renderToStaticMarkup(
       <RoleGroup
+        group='tank'
         label='Tanks'
         openRole='tank'
         need={2}

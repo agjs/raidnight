@@ -133,7 +133,7 @@ async function insertProposal(
         presetSlug: "balanced",
         priorities: {
           weights: { ...balanced.weights },
-          minimums: DEFAULT_MINIMUMS,
+          minimums: { ...DEFAULT_MINIMUMS, gearMin: input.gearMin },
         },
       })
       .returning(),

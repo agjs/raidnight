@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { refreshRoster } from "./lead-roster.service";
 import { runRoster } from "./lead-roster-run.service";
 import { type IPrioritiesInput, type IPrioritySnapshot } from "./lead.types";
-import { weightsFrom } from "./lead.utils";
+import { prioritiesOf, weightsFrom } from "./lead.utils";
 import { raidById } from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
@@ -52,7 +52,21 @@ export async function setPriorities(
   body: IPrioritiesInput
 ) {
   const raid = await raidById(raidId, actor);
-  const snapshot = await snapshotFor(body);
+  const picked = await snapshotFor(body);
+  /*
+   * The gear bar is the raid's own, set where the raid is set up and on its page. A preset says who plays first; its
+   * gear minimum is only what a new raid starts with, so picking a preset never moves the bar of a raid that has one.
+   */
+  const snapshot =
+    picked.presetSlug === null
+      ? picked
+      : {
+          ...picked,
+          minimums: {
+            ...picked.minimums,
+            gearMin: prioritiesOf(raid).minimums.gearMin,
+          },
+        };
 
   await db()
     .update(schema.scheduledRaids)

@@ -6,6 +6,7 @@ import type { SyntheticEvent } from "react";
 
 import { cn } from "@/lib/classnames/cn";
 
+import { GearStepPick } from "@/components/core/GearStepPick/index";
 import {
   COPY,
   TITLE_ID
@@ -135,6 +136,21 @@ export function StartRaidDialogView({ view }: IStartRaidDialogViewProps) {
           {view.lengthNote}
         </p>
       </section>
+      {view.gear !== null && (
+        <section className={SECTION}>
+          <Cap as='h3' gap='md'>
+            {COPY.gearSection}{" "}
+            <span className='ml-2 font-bold tracking-[.08em] text-dim'>
+              {COPY.optional}
+            </span>
+          </Cap>
+          <GearStepPick
+            steps={view.gear.steps}
+            value={view.gear.value}
+            onChange={view.gear.onChange}
+          />
+        </section>
+      )}
       {view.isDiscordNoteShown && (
         <p
           className={cn(

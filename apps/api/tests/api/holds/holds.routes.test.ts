@@ -669,7 +669,7 @@ describe("what the bot says about holds", () => {
       name: RAID_NAME,
       startsAt: 0,
       site: SITE,
-      plan: { role: "Healer", play: [], sit: [], guides: [] },
+      plan: { role: "Healer", play: [], sit: [] },
       held: [line],
     });
 

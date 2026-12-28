@@ -79,7 +79,7 @@ describe("the usual times the Monday check shows", () => {
     );
   });
 
-  test("an evening past midnight is shown on both days it touches", async () => {
+  test("an evening past midnight is stored on both days it touches and shown as one evening", async () => {
     const quill = await userIdOf("Quill");
 
     await saveWeek(quill, CPH, [
@@ -87,9 +87,13 @@ describe("the usual times the Monday check shows", () => {
       [3, 0, 75],
     ]);
 
-    expect(rangesText(await usualRanges(quill, CPH, NOW))).toBe(
-      "**Wed** 22:30 to midnight\n**Thu** 00:00 to 01:15"
-    );
+    const ranges = await usualRanges(quill, CPH, NOW);
+
+    expect(ranges).toEqual([
+      { day: "Wed", from: 1350, until: 1440 },
+      { day: "Thu", from: 0, until: 75 },
+    ]);
+    expect(rangesText(ranges)).toBe("**Wed** 22:30 to 01:15");
   });
 
   test("a zone half an hour off UTC reads back the times it was given", async () => {

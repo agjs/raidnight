@@ -1,7 +1,11 @@
 import { selfAttendance } from "../../api/attendance";
 import { decideOffer } from "../../api/loot";
 import { setStanding } from "../../api/standing";
-import { type ICharacterRow } from "../../api/raids";
+import {
+  removalOf,
+  turnAwayIfBelow,
+  type ICharacterRow,
+} from "../../api/raids";
 import { raidCard } from "../compose/raid-card";
 import { uuidArg } from "../core/custom-id";
 import { siteLinks } from "../core/links";
@@ -68,6 +72,22 @@ export const handleStanding: ButtonHandler = async (call) => {
     pressedAt !== null &&
     info.raid.movedAt !== null &&
     pressedAt < info.raid.movedAt.getTime()
+  ) {
+    return update(await raidCard(info, viewer, character, deps.site, nowMs));
+  }
+
+  // a yes from a player a leader removed changes nothing: the card says only a leader can add them back
+  if (
+    standing === "in" &&
+    (await removalOf(info.raid.id, player.id)) !== null
+  ) {
+    return update(await raidCard(info, viewer, character, deps.site, nowMs));
+  }
+
+  // a yes the raid's gear bar turns away: the try is kept for the leaders, and the card says what the raid asks for
+  if (
+    standing === "in" &&
+    (await turnAwayIfBelow(info.raid, character)) !== null
   ) {
     return update(await raidCard(info, viewer, character, deps.site, nowMs));
   }

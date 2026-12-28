@@ -12,3 +12,9 @@ export interface IDayChoice {
   date: string;
   label: string;
 }
+
+/** One row of the usual times: the days that share the same times, and those times. */
+export interface IWeekRow {
+  days: string;
+  times: string;
+}

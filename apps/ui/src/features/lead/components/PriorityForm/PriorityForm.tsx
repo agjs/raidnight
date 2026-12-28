@@ -1,11 +1,12 @@
 // The priorities form: the presets, the factor steppers, a saved preset of your own, and a preview of who comes in.
 import { cn } from "@/lib/classnames/cn";
 
+import { GearStepPick } from "@/components/core/GearStepPick/index";
 import { RaidSwitch } from "@/components/core/RaidSwitch/index";
 import { Button } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
 import { Card } from "@/components/ui/Card/index";
-import { Field, Input } from "@/components/ui/Field/index";
+import { Field, FieldGroup, Input } from "@/components/ui/Field/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { RowBox, RowMeta, RowName, RowText } from "@/components/ui/Row/index";
 import { SectionTitle } from "@/components/ui/SectionTitle/index";
@@ -222,16 +223,14 @@ export function PriorityFormView({ view }: IPriorityFormViewProps) {
           </div>
           <div className={BOX}>
             <div className={STACK}>
-              <Field>
+              <FieldGroup>
                 {COPY.gearMinLabel}
-                <Input
-                  variant='number'
-                  min={0}
-                  placeholder={COPY.off}
-                  value={view.minimums.gearMinText}
+                <GearStepPick
+                  steps={view.minimums.gearSteps}
+                  value={view.minimums.gearMin}
                   onChange={view.minimums.onGearMinChange}
                 />
-              </Field>
+              </FieldGroup>
               <Field>
                 {COPY.noShowsLabel}
                 <Input

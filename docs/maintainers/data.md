@@ -10,10 +10,18 @@ What each file in `data/` is, and which ones are built and never edited.
 - `data/seed/consumables.json`: what each spec brings to a raid and its enchants, built by
   `tools/consumables.py` (the enchants come from the pages `tools/bis.py` fetched). Never edit; rebuild.
 - `data/seed/recipes.json`: what every crafting recipe makes, built by `tools/recipes.py`. Never edit; rebuild.
+- `data/seed/item-levels.json`: the item level, quality and inventory type of every gear item we can name, by item
+  id, built by `tools/items.py` for one named client build (the `build` field). The server reads it from the file
+  when it scores gear; it is not loaded into the database. Never edit; rebuild.
 
 ## Known gaps and assumptions
 
 - Which classes can use an item is worked out from armour and weapon type using Classic rules. This
   assumes Forever kept those rules.
 - Tier tokens and class-only items have no class list from the source. `check` lists them.
+- The item table holds about 10,400 gear items of roughly 15,800: the client's base tables lack the items the game
+  server sends on demand, and the two other sources add only the gear they describe. An old quest or world item a
+  player wears may be missing; the score then counts it as the average of their other items, and the server logs its
+  id (`gear_scores.unknown_items`). Never fill the gap from the older game's tables: about one level-50+ item in
+  forty has another level there.
 - Some bosses have no loot listed yet, and Hyjal Summit has items the source cannot tie to a boss.

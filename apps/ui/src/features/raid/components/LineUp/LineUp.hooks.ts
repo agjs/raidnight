@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { cn } from "@/lib/classnames/cn";
 import { usePlayers } from "@/lib/community/Community.queries";
+import { roleOfSpec } from "@/lib/game/specs";
 
 import { playerPath } from "@/components/core/ProfilePage/ProfilePage.utils";
 
 import type {
   ILineUpProps,
-  ILineUpView
+  ILineUpView,
+  IRemoving
 } from "@/features/raid/components/LineUp/LineUp.types";
 import {
   currentBossIndex,
@@ -18,6 +21,7 @@ import {
   needTextOf,
   roleGroupsOf,
   sizeMark,
+  standbyOf,
   yourNoteFor
 } from "@/features/raid/components/LineUp/LineUp.utils";
 import { useLineUpEdit } from "@/features/raid/components/LineUp/LineUpEdit.hooks";
@@ -35,7 +39,8 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
   const mode = lineUpMode(params.get("view"));
   const canEdit =
     editRole !== null && (editRole === "leader" || mode === "groups");
-  const edit = useLineUpEdit(
+  const [removing, setRemoving] = useState<IRemoving | null>(null);
+  const lineUpEdit = useLineUpEdit(
     canEdit,
     plan.raid.id,
     bossIndex,
@@ -44,6 +49,10 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
     plan.players,
     (id) => boss?.parties.find((party) => party.members.includes(id))?.number
   );
+
+  // a leader, on a raid that is not over, can take a player out of it and sees who waits and who was removed
+  const leads = editRole === "leader";
+  const edit = leads ? { ...lineUpEdit, onRemove: setRemoving } : lineUpEdit;
 
   if (boss === undefined) {
     return null;
@@ -115,6 +124,23 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
       (player) => (player.slots[bossIndex] ?? "out") === "out"
     ),
     // an ended raid's line-up is the record: there is nothing to say about how it behaves
+    standby: leads
+      ? standbyOf(plan, (id) => {
+          const spec = everyone?.find(
+            (candidate) => candidate.characterId === id
+          )?.spec;
+
+          return spec === undefined ? undefined : roleOfSpec(spec);
+        })
+      : [],
+    removed: leads ? (plan.removed ?? []) : [],
+    belowBar: leads ? (plan.gear?.below ?? []) : [],
+    onRemove: setRemoving,
+    removing,
+    onCloseRemoving: () => {
+      setRemoving(null);
+    },
+    raid: plan.raid,
     howText: isOver(plan) ? null : lineUpNote(plan.raid),
     showEditBar: !nobody
   };

@@ -7,7 +7,7 @@ import { forgetShared } from "@/lib/session/Session.record";
 import type {
   ILineUpResult,
   ILineUpUndo,
-  LineUpAction
+  LineUpChange
 } from "@/features/raid/Raid.types";
 
 export function useLineUpChangeMutation() {
@@ -18,7 +18,7 @@ export function useLineUpChangeMutation() {
       raidId: string,
       bossIndex: number,
       characterId: string,
-      action: LineUpAction,
+      action: LineUpChange,
       later: boolean
     ]) => {
       const result: ILineUpResult = await unwrap(

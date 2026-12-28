@@ -9,14 +9,21 @@ export function useStartRaidMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ([raidKey, lengthHours, startsAt]: [
+    mutationFn: ([raidKey, lengthHours, startsAt, gearMin]: [
       raidKey: string,
       lengthHours: number | null,
-      startsAt?: number | null
+      startsAt?: number | null,
+      // the gear bar: a step's score, null for none; left out, the raid takes the leader's default
+      gearMin?: number | null
     ]) =>
       unwrap(
         apiClient.POST("/api/lead/raids", {
-          body: { raidKey, lengthHours, startsAt: startsAt ?? null }
+          body: {
+            raidKey,
+            lengthHours,
+            startsAt: startsAt ?? null,
+            ...(gearMin === undefined ? {} : { gearMin })
+          }
         })
       ),
     onSuccess: () => {
@@ -36,6 +43,29 @@ export function useEndRaidMutation() {
       unwrap(
         apiClient.POST("/api/lead/raids/{id}/end", {
           params: { path: { id: raidId } }
+        })
+      ),
+    onSuccess: () => {
+      forgetShared();
+
+      return queryClient.invalidateQueries();
+    }
+  });
+}
+
+/** A leader puts a raid's gear bar on a step; null takes it away. Nobody signed up is dropped. */
+export function useSetGearBarMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ([raidId, score]: [
+      raidId: string,
+      score: number | null
+    ]) =>
+      unwrap(
+        apiClient.POST("/api/lead/raids/{id}/gear-bar", {
+          params: { path: { id: raidId } },
+          body: { score }
         })
       ),
     onSuccess: () => {
