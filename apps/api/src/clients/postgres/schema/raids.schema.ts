@@ -264,6 +264,8 @@ export const raidGearTurnaways = pgTable(
     // the character's gear score when they tried; null when no gear was on record
     score: integer("score"),
     barScore: integer("bar_score").notNull(),
+    // the yes that was turned away was a tentative one: kept, so letting the player in signs them up as tentative
+    tentative: boolean("tentative").notNull().default(false),
     letInAt: timestamp("let_in_at", { mode: "date", withTimezone: true }),
     letInByUserId: uuid("let_in_by_user_id").references(() => users.id, {
       onDelete: "set null",

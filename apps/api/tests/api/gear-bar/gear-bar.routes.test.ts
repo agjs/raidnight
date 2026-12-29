@@ -593,6 +593,38 @@ describe("a leader lets a player in anyway", () => {
     expect(await answerOf("Mirel")).toBe("in");
   });
 
+  test("a tentative yes the bar turned away comes in as tentative when a leader lets the player in", async () => {
+    // Cass steps out and loses the verification, so the bar turns the next yes away
+    expect(await statusOf(answer("Cass", "out"))).toBe(200);
+    await db()
+      .update(schema.characters)
+      .set({ verifiedAt: null })
+      .where(eq(schema.characters.id, idOf("Cass")));
+
+    const refused = await call("POST", `${raidPath()}/standing`, {
+      token: await tokenFor("Cass"),
+      body: { answer: "in", tentative: true },
+    });
+
+    expect(refused.status).toBe(409);
+    expect(await statusOf(letIn("Cass"))).toBe(200);
+
+    const [row] = await db()
+      .select({
+        answer: schema.raidAnswers.answer,
+        tentative: schema.raidAnswers.tentative,
+      })
+      .from(schema.raidAnswers)
+      .where(
+        and(
+          eq(schema.raidAnswers.raidId, onyxia),
+          eq(schema.raidAnswers.characterId, idOf("Cass"))
+        )
+      );
+
+    expect(must(row, "the answer")).toEqual({ answer: "in", tentative: true });
+  });
+
   test("a player a leader removed is added back, not let in", async () => {
     const removed = await call(
       "POST",

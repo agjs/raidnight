@@ -97,7 +97,7 @@ export const handleStanding: ButtonHandler = async (call) => {
   // a yes the raid's gear bar turns away: the try is kept for the leaders, and the card says what the raid asks for
   if (
     standing === "in" &&
-    (await turnAwayIfBelow(info.raid, character)) !== null
+    (await turnAwayIfBelow(info.raid, character, tentative)) !== null
   ) {
     return update(await raidCard(info, viewer, character, deps.site, nowMs));
   }

@@ -15,6 +15,7 @@ import {
   gearOfCharacters,
   raidDetail,
   removalOf,
+  turnedAwayTentative,
   whenOf,
   type ICharacterRow,
   type RaidRow,
@@ -210,7 +211,10 @@ export async function letInToRaid(
 
   const { def } = await raidDetail(raid);
 
-  await signUpByLeader(raid, character, now);
+  // the yes the bar turned away may have been a tentative one: the player comes in the way they asked to
+  const tentative = await turnedAwayTentative(raid.id, character.userId);
+
+  await signUpByLeader(raid, character, now, tentative);
 
   const score = await passBar(raid, actor, character, now);
 

@@ -929,5 +929,19 @@ describe("0006: a yes can be tentative", () => {
         "SELECT count(*) AS n FROM raid_answers WHERE answer = 'out' AND NOT tentative"
       )
     ).toBeGreaterThan(0);
+
+    // 0007, on the same database: a turned-away try written without the new column is not a tentative one
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO raid_gear_turnaways (raid_id, user_id, character_id, bar_score)
+        SELECT raid_id, user_id, character_id, 780 FROM raid_answers LIMIT 1
+      `)
+    );
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_gear_turnaways WHERE NOT tentative"
+      )
+    ).toBe(1);
   });
 });
