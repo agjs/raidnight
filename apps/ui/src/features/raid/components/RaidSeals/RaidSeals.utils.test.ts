@@ -149,6 +149,25 @@ describe("sealsOf", () => {
     expect(byKey.get("out")?.text).toBe("You said you can't make it");
   });
 
+  test("open places are said once: the count of a shortage that only counts them is left out", () => {
+    const short = plan([], {
+      raid: {
+        ...raid,
+        size: 40,
+        shortage: { level: "critical", summary: "39 of 40 places still open" }
+      }
+    });
+    const seals = sealsOf(props({ plan: short }));
+
+    expect(seals.find((s) => s.key === "shortage")).toBeUndefined();
+    // the spots line carries the warning the shortage had
+    expect(seals.find((s) => s.key === "spots")).toEqual({
+      key: "spots",
+      className: "r",
+      text: "1 of 40 spots filled"
+    });
+  });
+
   test("says places are final once settled", () => {
     const settled = plan([], { raid: { ...raid, settled: true } });
     const places = sealsOf(props({ plan: settled })).find(
