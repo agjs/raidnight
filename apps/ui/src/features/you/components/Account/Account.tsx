@@ -4,6 +4,7 @@
 import { ADDON_URL } from "@/lib/addon/Addon.constants";
 
 import { ClassIcon } from "@/components/core/ClassIcon/index";
+import { RaidTimesDialog } from "@/components/core/RaidTimesDialog/index";
 import { Verified } from "@/components/core/Verified/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
@@ -89,10 +90,15 @@ export function AccountView({ view }: { view: IAccountView }) {
             <b className={ROW_B}>{COPY.usualTimes}</b>
             <small className={ROW_SMALL}>{view.usualTimesText}</small>
           </span>
-          <LinkButton variant='steel' size='small' to='/raid'>
+          <Button
+            variant='steel'
+            size='small'
+            disabled={view.times === null}
+            onClick={view.times?.onOpen}
+          >
             <Icon name='times' />
-            {COPY.changeOnWeek}
-          </LinkButton>
+            {COPY.changeTimes}
+          </Button>
         </div>
         {view.messages !== null && (
           <div className={ROW}>
@@ -162,6 +168,12 @@ export function AccountView({ view }: { view: IAccountView }) {
           </Button>
         </div>
       </div>
+      {view.times?.isOpen === true && (
+        <RaidTimesDialog
+          usual={view.times.usual}
+          onClose={view.times.onClose}
+        />
+      )}
       {view.isLeaving && (
         <LeaveCommunity
           community={view.community}

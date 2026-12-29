@@ -7,6 +7,8 @@
  *  - "Not this day" under a date takes you out for that one day only.
  *  - Raids after this week are listed under it as "Later"; the ended ones under those, as "Past raids".
  */
+import { RaidTimesDialog } from "@/components/core/RaidTimesDialog/index";
+
 import { PastRaids } from "@/features/raid/components/PastRaids/index";
 import { WeekDayColumn } from "@/features/raid/components/WeekDayColumn/index";
 import { WeekDayHead } from "@/features/raid/components/WeekDayHead/index";
@@ -19,7 +21,6 @@ import {
 import type { IWeekGridProps } from "@/features/raid/components/WeekGrid/WeekGrid.types";
 import { WeekHeader } from "@/features/raid/components/WeekHeader/index";
 import { WeekLater } from "@/features/raid/components/WeekLater/index";
-import { WeekTimesDialog } from "@/features/raid/components/WeekTimesDialog/index";
 
 export function WeekGrid(props: IWeekGridProps) {
   const layout = useWeekGridLayout(props);
@@ -76,7 +77,7 @@ export function WeekGrid(props: IWeekGridProps) {
       <PastRaids />
 
       {editing.isEditing && (
-        <WeekTimesDialog usual={props.usual} onClose={editing.closeEditor} />
+        <RaidTimesDialog usual={props.usual} onClose={editing.closeEditor} />
       )}
     </section>
   );

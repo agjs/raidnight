@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 export const menuVariants = cva("rounded-[12px] bg-panel p-1.5 text-left", {
   variants: {
     floating: {
-      true: "min-h-0 overflow-y-auto overscroll-contain border border-rule shadow-[0_12px_32px_rgba(0,0,0,.45)]",
+      true: "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain border border-rule shadow-[0_12px_32px_rgba(0,0,0,.45)]",
       false: ""
     }
   },

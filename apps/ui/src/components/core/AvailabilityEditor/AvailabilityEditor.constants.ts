@@ -31,13 +31,13 @@ export const AVAILABILITY_COPY = {
 } as const;
 
 export const AVAILABILITY_CLASS = {
-  editor: "max-w-[560px]",
+  editor: "@container max-w-[560px]",
   row: "grid min-h-[60px] grid-cols-[44px_116px_minmax(0,1fr)] items-center gap-x-4 border-t border-hairline first:border-t-0 max-[560px]:grid-cols-[44px_92px_minmax(0,1fr)] max-[560px]:gap-x-3",
   day: "text-[16px] text-muted max-[560px]:text-[15px]",
   dayOn: "text-fg",
-  // the length ("3 hours") is left out on a phone and in a drawer, where the row is narrow
+  // the length ("3 hours") is left out wherever the editor is too narrow for it: a phone, a drawer
   times:
-    "flex items-center gap-2.5 max-[560px]:gap-2 [&>small]:ml-1.5 [&>small]:text-[13px] [&>small]:whitespace-nowrap [&>small]:text-dim max-[560px]:[&>small]:hidden [.modal_&>small]:hidden",
+    "flex items-center gap-2.5 max-[560px]:gap-2 [&>small]:ml-1.5 [&>small]:text-[13px] [&>small]:whitespace-nowrap [&>small]:text-dim @max-[500px]:[&>small]:hidden",
   to: "text-[14px] text-dim",
   off: "text-[14px] text-dim",
   // inside a drawer a paragraph is set looser

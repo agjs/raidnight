@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import type { ClassName } from "@/lib/game/Game.types";
+import type { IUsualSlot } from "@/lib/time/Time.types";
 
 export interface IAccountProps {
   community: string;
@@ -39,6 +40,13 @@ export interface IAccountView {
   battlenetTitle: string;
   battlenetText: string;
   usualTimesText: string;
+  /** The drawer that edits the usual raid times. Null until the times are loaded. */
+  times: {
+    usual: IUsualSlot[];
+    isOpen: boolean;
+    onOpen: () => void;
+    onClose: () => void;
+  } | null;
   messages: IAccountMessagesView | null;
   onSignOut: () => void;
   onLeave: () => void;
