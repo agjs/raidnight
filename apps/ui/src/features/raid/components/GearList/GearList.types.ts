@@ -12,6 +12,8 @@ export interface IGearListProps {
 export interface IGearRow {
   id: string;
   name: string;
+  /** The player's profile, opened by their name. Null while it is not known. */
+  to: string | null;
   cls: ClassName;
   /** Their score and how they stand: "Gear score 762 · asked to join". */
   line: string;

@@ -19,6 +19,7 @@ describe("RemovedListView", () => {
         rows={[
           {
             id: "c1",
+            to: null,
             name: "Quill",
             cls: "Warlock",
             line: "Removed by Vexa · Too many healers",
