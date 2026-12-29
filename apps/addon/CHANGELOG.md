@@ -20,6 +20,13 @@ release notes, so write it for players.
 - Nothing of a test reaches the game: no chat line, no invite, no group move, no loot. What the raid would have
   read is shown in your own chat, marked `[Test]`. Your plan and your night's record are left as they were, and the
   site refuses the report of a test.
+- Deaths. The report now says how often each player died in every boss fight, wipes included, so the site's Record
+  tab can show real deaths. A player who is brought back and dies again counts twice; a hunter feigning death and
+  pets do not count. The addon takes the deaths from the game's damage meter, or from the game's death events when
+  the meter does not list them. `/rn check` has a new row, **Deaths in boss fights**, that says which of the two
+  your client offers. When it offers neither, or hides a death during a fight, the report has no deaths for that
+  fight and the site shows none: no number is better than a wrong one.
+- The Report tab shows **Deaths** as a sixth count once a fight has counted them.
 
 ### Changed
 
@@ -34,6 +41,8 @@ release notes, so write it for players.
   - The box you paste a plan into shows when it has the keyboard, and says in one line what to do.
 - Shorter button names: **Invite**, **End the roll**, **Give to** a player, **Copy the report**.
 - The line beside the window's title names the plan and its next boss.
+- A wipe and the kill right after it on the same boss each get their own damage and healing numbers. Before, a wipe
+  could be given the numbers of the kill.
 
 ## [0.2.0] - 2026-12-28
 

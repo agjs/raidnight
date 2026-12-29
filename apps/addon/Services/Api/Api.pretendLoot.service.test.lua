@@ -19,7 +19,12 @@ local function start()
     loot = { { slot = 1, link = shard, quality = 4 }, { slot = 2, link = crown, quality = 4 } },
     buffs = {},
     fights = {
-      { name = "Chillhowl", seconds = 300, totals = { dmg = { { "Torvald Ironbrook", 9 } }, heal = {}, taken = {} } },
+      {
+        name = "Chillhowl",
+        seconds = 300,
+        totals = { dmg = { { "Torvald Ironbrook", 9 } }, heal = {}, taken = {} },
+        died = { { "Sella Brightwater", 1 } },
+      },
     },
     ahead = 0,
     held = { chat = 0, addon = 0, invites = 0, moves = 0, given = 0 },
@@ -123,5 +128,8 @@ describe("the pretend meter", function()
     expect(Api.meterSessions()).toEqual({ { id = 1, name = "Chillhowl", seconds = 300 } })
     expect(Api.meterTotals(1, "dmg")).toEqual({ { "Torvald Ironbrook", 9 } })
     expect(Api.meterTotals(2, "dmg")).toBeNil()
+    expect(Api.meterDeaths(1)).toEqual({ { "Sella Brightwater", 1 } })
+    expect(Api.meterDeaths(2)).toBeNil()
+    expect(Api.countsDeathEvents()).toBe(false)
   end)
 end)

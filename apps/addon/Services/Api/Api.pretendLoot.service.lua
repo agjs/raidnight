@@ -120,3 +120,16 @@ function answers.meterTotals(sessionId, kind)
   local fight = world().fights[sessionId]
   return fight and fight.totals[kind] or nil
 end
+
+-- The pretend meter counts deaths, so no death event is waited for.
+---@param sessionId integer
+---@return [string, number][]?
+function answers.meterDeaths(sessionId)
+  local fight = world().fights[sessionId]
+  return fight and fight.died or nil
+end
+
+---@return boolean
+function answers.countsDeathEvents()
+  return false
+end

@@ -39,6 +39,7 @@ Services\Api\Api.chat.service.lua
 Services\Api\Api.addon.service.lua
 Services\Api\Api.loot.service.lua
 Services\Api\Api.meter.service.lua
+Services\Api\Api.deaths.service.lua
 Services\Api\Api.tooltip.service.lua
 Services\Api\Api.look.service.lua
 Services\Api\Api.compression.service.lua
@@ -66,6 +67,7 @@ Features\Session\Session.types.lua
 Features\Session\Session.constants.lua
 Features\Session\Session.record.utils.lua
 Features\Session\Session.people.utils.lua
+Features\Session\Session.deaths.utils.lua
 Features\Session\Session.pulls.utils.lua
 Features\Session\Session.meter.utils.lua
 Features\Session\Session.checks.utils.lua

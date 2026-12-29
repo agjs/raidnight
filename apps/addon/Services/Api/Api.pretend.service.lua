@@ -15,6 +15,7 @@
 ---@field name string
 ---@field seconds number
 ---@field totals table<RaidNightMeterKind, [string, number][]>
+---@field died [string, number][]? a row for each death, as the meter lists them
 
 ---@class RaidNightHeldBack
 ---@field chat integer

@@ -29,6 +29,22 @@ describe("Views.report", function()
     expect(views.button(blocks, "Finish this raid night").style).toBe("danger")
   end)
 
+  it("shows deaths only when a fight counted them", function()
+    local session = Session.new("raid-1", 1000)
+    local members = fixtures.members()
+    Session.pullStart(session, 501, "Chillhowl", members, 1100)
+    members[3].dead = true
+    Session.pullEnd(session, 501, false, members, 1400)
+    -- someone lay dead at the end, and that is no count
+    expect(Views.text(Views.report(views.context(ns, { session = session })))).toContain("Kills  0")
+    expect(Views.text(Views.report(views.context(ns, { session = session }))):find("Deaths", 1, true)).toBeNil()
+    local pull = Session.pullStart(session, 501, "Chillhowl", members, 1500, true)
+    Session.death(pull, "Quill Greymantle", true)
+    Session.death(pull, "Quill Greymantle", true)
+    Session.pullEnd(session, 501, true, members, 1800)
+    expect(Views.text(Views.report(views.context(ns, { session = session })))).toContain("Deaths  2")
+  end)
+
   it("counts a wipe as a fight and not as a kill", function()
     local session = Session.new("raid-1", 1000)
     Session.pullStart(session, 501, "Chillhowl", fixtures.members(), 1100)

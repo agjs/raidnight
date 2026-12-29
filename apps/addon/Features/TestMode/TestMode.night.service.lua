@@ -84,7 +84,7 @@ local function fight(world, plan, number, seconds, kill)
   local index = Current.index --[[@as RaidNightPlanIndex]]
   Events.pretend("ENCOUNTER_START", id, name, 3, size)
   world.ahead = world.ahead + seconds
-  world.fights[#world.fights + 1] = World.fight(plan, index, world.members, name, seconds)
+  world.fights[#world.fights + 1] = World.fight(plan, index, world.members, name, seconds, kill)
   -- at a kill the last player of the raid lies dead; at a wipe everyone does
   markDead(world.members, not kill, size)
   Events.pretend("ENCOUNTER_END", id, name, 3, size, kill and 1 or 0)

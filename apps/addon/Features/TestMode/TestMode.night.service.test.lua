@@ -53,6 +53,26 @@ describe("the steps of a test night", function()
     noErrors()
   end)
 
+  it("count every death of a fight, which is not who lay dead at its end", function()
+    local ns, TestMode = start()
+    local Session, members = ns.module("Features.Session"), ns.module("Services.Api").members()
+    TestMode.run("wipe")
+    mock.advance(5)
+    TestMode.run("kill")
+    mock.advance(5)
+    local session = ns.module("Core.Store").session()
+    local wipe, kill = session.pulls[1].died, session.pulls[2].died
+    -- the wipe kills all eleven, and the second player twice
+    expect(wipe[Session.key(members[2].name)]).toBe(2)
+    expect(wipe[Session.key(members[1].name)]).toBe(1)
+    expect(kill).toEqual({ [Session.key(members[10].name)] = 1, [Session.key(members[11].name)] = 1 })
+    local deaths, counted = Session.deaths(session)
+    expect({ deaths, counted }).toEqual({ 14, 2 })
+    local Report = ns.module("Features.Report")
+    expect(Report.summary(Report.build(session, nil, nil, "0")).deaths).toBe(14)
+    noErrors()
+  end)
+
   it("go through the bosses in the plan's order, and say when all are down", function()
     local ns, TestMode = start()
     for _ = 1, 3 do

@@ -27,7 +27,7 @@ local GAME = {
   "GetRaidRosterInfo", "GetServerTime", "GiveMasterLoot", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid",
   "IsMasterLooter", "SetRaidSubgroup", "SwapRaidSubgroup",
   "SendChatMessage", "TooltipDataProcessor", "UnitClass", "UnitExists", "UnitIsConnected", "UnitIsDeadOrGhost",
-  "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT", "RAID_CLASS_COLORS",
+  "UnitIsFeignDeath", "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "UnitTokenFromGUID", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT", "RAID_CLASS_COLORS",
   "LOOT_ITEM_MULTIPLE", "LOOT_ITEM", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE",
   "LOOT_ITEM_PUSHED_SELF",
 }

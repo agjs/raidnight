@@ -43,6 +43,12 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
     winners who are not one player of the raid. It starts no roll while `/rn quiet` keeps rolls out of raid chat.
 - Everything is recorded without anyone doing anything: who was in the group and when, each boss fight, who was dead at
   the end, ready checks (flask and food), the game's own damage and healing totals, and who got which item.
+- Deaths are counted for each boss fight, wipes and kills alike: how often each player died. Someone who is brought
+  back and dies again counts twice. A hunter feigning death does not count, and neither do pets. The count comes from
+  the game's damage meter, or from the game's death events when the meter does not list deaths. `/rn check` says
+  which one your client offers in the row **Deaths in boss fights**. Who was dead when a fight ended is never used
+  as a count. When the game offers no way to count, or hides a death during a fight, the report has no deaths for
+  that fight and the site shows none.
 
 **After the raid.** `/rn report`, copy, and paste it into the same **Addon** drawer on the raid's page. The site shows
 what the report would change, and saves it when you agree: attendance for the players who were meant to play, and the loot.

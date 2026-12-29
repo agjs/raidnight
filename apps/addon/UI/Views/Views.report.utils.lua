@@ -15,6 +15,7 @@ local add = Parts.add
 ---@field kills number
 ---@field loot number
 ---@field checks number
+---@field deaths number? nil when no fight counted deaths
 -- The night in numbers, counted straight from the session: cheap enough to redraw on every change.
 ---@param session RaidNightSession
 ---@return RaidNightNightSummary
@@ -29,22 +30,32 @@ function Views.summary(session)
       end
     end
   end
-  return { people = #session.order, pulls = finished, kills = kills, loot = #session.loot, checks = #session.checks }
+  local deaths, counted = Session.deaths(session)
+  return {
+    people = #session.order,
+    pulls = finished,
+    kills = kills,
+    loot = #session.loot,
+    checks = #session.checks,
+    deaths = counted > 0 and deaths or nil,
+  }
 end
 
 ---@param summary RaidNightNightSummary
 ---@return RaidNightBlock
 local function numbers(summary)
-  return {
-    kind = "stats",
-    items = {
-      { label = "Players seen", value = tostring(summary.people) },
-      { label = "Boss fights", value = tostring(summary.pulls) },
-      { label = "Kills", value = tostring(summary.kills) },
-      { label = "Handed out", value = tostring(summary.loot) },
-      { label = "Ready checks", value = tostring(summary.checks) },
-    },
+  local items = {
+    { label = "Players seen", value = tostring(summary.people) },
+    { label = "Boss fights", value = tostring(summary.pulls) },
+    { label = "Kills", value = tostring(summary.kills) },
+    { label = "Handed out", value = tostring(summary.loot) },
+    { label = "Ready checks", value = tostring(summary.checks) },
   }
+  -- deaths only when the game let them be counted: no number is better than a wrong one
+  if summary.deaths then
+    table.insert(items, 4, { label = "Deaths", value = tostring(summary.deaths) })
+  end
+  return { kind = "stats", items = items }
 end
 
 ---@param ctx RaidNightViewContext

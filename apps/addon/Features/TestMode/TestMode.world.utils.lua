@@ -164,14 +164,31 @@ function World.drops(plan, kill)
   return slots
 end
 
--- What the meter holds for one fight: damage for everyone but the healers, healing for those.
+-- Who dies in a pretend fight, a row for each death. A wipe kills everyone, and the second player twice: they
+-- were brought back and fell again. At a kill the last two players die once each.
+---@param members RaidNightPretendMember[]
+---@param kill boolean
+---@return [string, number][]
+function World.deaths(members, kill)
+  local rows = {}
+  for i = kill and math.max(1, #members - 1) or 1, #members do
+    rows[#rows + 1] = { members[i].name, 1 }
+  end
+  if not kill and members[2] then
+    rows[#rows + 1] = { members[2].name, 1 }
+  end
+  return rows
+end
+
+-- What the meter holds for one fight: damage for everyone but the healers, healing for those, and who died.
 ---@param plan RaidNightPlan
 ---@param index RaidNightPlanIndex
 ---@param members RaidNightPretendMember[]
 ---@param bossName string
 ---@param seconds number
+---@param kill boolean
 ---@return RaidNightPretendFight
-function World.fight(plan, index, members, bossName, seconds)
+function World.fight(plan, index, members, bossName, seconds, kill)
   local totals = { dmg = {}, heal = {}, taken = {} }
   for i = 1, #members do
     local name = members[i].name
@@ -180,7 +197,7 @@ function World.fight(plan, index, members, bossName, seconds)
     totals[kind][#totals[kind] + 1] = { name, seconds * (900 - i * 12) }
     totals.taken[#totals.taken + 1] = { name, seconds * (60 + i) }
   end
-  return { name = bossName, seconds = seconds, totals = totals }
+  return { name = bossName, seconds = seconds, totals = totals, died = World.deaths(members, kill) }
 end
 
 ---@param roll RaidNightRoll

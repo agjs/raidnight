@@ -4,7 +4,8 @@
 --   { v = 1, raid = <raid id or nil>, start, last,
 --     people = { [key] = { name, class, first, last } }, order = { key, ... },
 --     pulls = { { e = encounter id, name, t = start, d = seconds, kill, present = { key, ... }, dead = { key, ... },
---                 dmg = { [key] = amount }, heal = {...}, taken = {...} }, ... },
+--                 dmg = { [key] = amount }, heal = {...}, taken = {...},
+--                 died = { [key] = how often they died }, left out when deaths could not be counted }, ... },
 --     checks = { { t, rows = { { key, flask = bool, food = bool }, ... } }, ... },
 --     loot = { { i = item id, name, t, to = key, how, e = encounter id, rolls = { { key, roll }, ... } }, ... } }
 --
@@ -38,6 +39,8 @@
 ---@field dmg table<string, number>?
 ---@field heal table<string, number>?
 ---@field taken table<string, number>?
+---@field died table<string, number>? how often each person died; nil when that is not known
+---@field diedUnsure boolean? only while the pull is open: a death may have been missed
 
 ---@class RaidNightAward
 ---@field i number
