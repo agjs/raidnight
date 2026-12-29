@@ -17,7 +17,7 @@ export const RAID_KEYS = {
       withCharacterId
     ] as const,
   loot: (raidId: string) => ["loot", raidId] as const,
-  awards: (raidId: string) => ["awards", raidId] as const,
+  record: (raidId: string) => ["record", raidId] as const,
   reserveBoard: (raidId: string) => ["reserve-board", raidId] as const,
   pastRaids: (limit: number) => ["past-raids", limit] as const
 };

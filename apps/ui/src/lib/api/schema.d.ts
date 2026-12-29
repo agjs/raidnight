@@ -1624,6 +1624,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raids/{id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiRaidsByIdRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog": {
         parameters: {
             query?: never;
@@ -14811,6 +14827,301 @@ export interface operations {
             };
         };
     };
+    getApiRaidsByIdRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        hasReport: boolean;
+                        night: {
+                            killed: number;
+                            bosses: number;
+                            tries: number;
+                            seconds: (number | null) | null;
+                            items: number;
+                        };
+                        players: {
+                            name: string;
+                            cls: (string | null) | null;
+                            characterId: (string | null) | null;
+                        }[];
+                        whole: {
+                            fights: number;
+                            metered: number;
+                            rows: {
+                                player: number;
+                                damage: number;
+                                dps: number;
+                                healing: number;
+                                hps: number;
+                                taken: number;
+                                deaths: number;
+                            }[];
+                        };
+                        bosses: {
+                            key: string;
+                            name: string;
+                            killed: boolean;
+                            tries: number;
+                            killSeconds: (number | null) | null;
+                            deaths: number;
+                            numbers: {
+                                fights: number;
+                                metered: number;
+                                rows: {
+                                    player: number;
+                                    damage: number;
+                                    dps: number;
+                                    healing: number;
+                                    hps: number;
+                                    taken: number;
+                                    deaths: number;
+                                }[];
+                            };
+                        }[];
+                        loot: {
+                            itemId: number;
+                            itemName: string;
+                            playerName: string;
+                            characterId: (string | null) | null;
+                            cls: (string | null) | null;
+                            how: string;
+                            roll: (number | null) | null;
+                            rolls: {
+                                name: string;
+                                roll: number;
+                            }[];
+                            bossKey: (string | null) | null;
+                            bossName: (string | null) | null;
+                            gear: boolean;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        hasReport: boolean;
+                        night: {
+                            killed: number;
+                            bosses: number;
+                            tries: number;
+                            seconds: (number | null) | null;
+                            items: number;
+                        };
+                        players: {
+                            name: string;
+                            cls: (string | null) | null;
+                            characterId: (string | null) | null;
+                        }[];
+                        whole: {
+                            fights: number;
+                            metered: number;
+                            rows: {
+                                player: number;
+                                damage: number;
+                                dps: number;
+                                healing: number;
+                                hps: number;
+                                taken: number;
+                                deaths: number;
+                            }[];
+                        };
+                        bosses: {
+                            key: string;
+                            name: string;
+                            killed: boolean;
+                            tries: number;
+                            killSeconds: (number | null) | null;
+                            deaths: number;
+                            numbers: {
+                                fights: number;
+                                metered: number;
+                                rows: {
+                                    player: number;
+                                    damage: number;
+                                    dps: number;
+                                    healing: number;
+                                    hps: number;
+                                    taken: number;
+                                    deaths: number;
+                                }[];
+                            };
+                        }[];
+                        loot: {
+                            itemId: number;
+                            itemName: string;
+                            playerName: string;
+                            characterId: (string | null) | null;
+                            cls: (string | null) | null;
+                            how: string;
+                            roll: (number | null) | null;
+                            rolls: {
+                                name: string;
+                                roll: number;
+                            }[];
+                            bossKey: (string | null) | null;
+                            bossName: (string | null) | null;
+                            gear: boolean;
+                        }[];
+                    };
+                    "text/plain": {
+                        hasReport: boolean;
+                        night: {
+                            killed: number;
+                            bosses: number;
+                            tries: number;
+                            seconds: (number | null) | null;
+                            items: number;
+                        };
+                        players: {
+                            name: string;
+                            cls: (string | null) | null;
+                            characterId: (string | null) | null;
+                        }[];
+                        whole: {
+                            fights: number;
+                            metered: number;
+                            rows: {
+                                player: number;
+                                damage: number;
+                                dps: number;
+                                healing: number;
+                                hps: number;
+                                taken: number;
+                                deaths: number;
+                            }[];
+                        };
+                        bosses: {
+                            key: string;
+                            name: string;
+                            killed: boolean;
+                            tries: number;
+                            killSeconds: (number | null) | null;
+                            deaths: number;
+                            numbers: {
+                                fights: number;
+                                metered: number;
+                                rows: {
+                                    player: number;
+                                    damage: number;
+                                    dps: number;
+                                    healing: number;
+                                    hps: number;
+                                    taken: number;
+                                    deaths: number;
+                                }[];
+                            };
+                        }[];
+                        loot: {
+                            itemId: number;
+                            itemName: string;
+                            playerName: string;
+                            characterId: (string | null) | null;
+                            cls: (string | null) | null;
+                            how: string;
+                            roll: (number | null) | null;
+                            rolls: {
+                                name: string;
+                                roll: number;
+                            }[];
+                            bossKey: (string | null) | null;
+                            bossName: (string | null) | null;
+                            gear: boolean;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getApiCatalog: {
         parameters: {
             query?: never;
@@ -15668,6 +15979,7 @@ export interface operations {
                             lineUp: number;
                             played: (number | null) | null;
                             mine: (string | null) | null;
+                            recorded: boolean;
                         }[];
                     };
                     "multipart/form-data": {
@@ -15680,6 +15992,7 @@ export interface operations {
                             lineUp: number;
                             played: (number | null) | null;
                             mine: (string | null) | null;
+                            recorded: boolean;
                         }[];
                     };
                     "text/plain": {
@@ -15692,6 +16005,7 @@ export interface operations {
                             lineUp: number;
                             played: (number | null) | null;
                             mine: (string | null) | null;
+                            recorded: boolean;
                         }[];
                     };
                 };

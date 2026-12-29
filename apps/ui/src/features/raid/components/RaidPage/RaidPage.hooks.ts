@@ -15,7 +15,7 @@ import { useCopyInvite } from "@/components/core/CopyInvite/CopyInvite.hooks";
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
-import { useRaidLoot } from "@/features/raid/Raid.queries";
+import { useRaidLoot, useRaidRecord } from "@/features/raid/Raid.queries";
 import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import type { IRaidPageView } from "@/features/raid/components/RaidPage/RaidPage.types";
 import {
@@ -63,6 +63,9 @@ export function useRaidNavigation(
       step(following);
     },
     onSelectTab,
+    onOpenRecord: () => {
+      onSelectTab("record");
+    },
     pickRequests,
     onPickFromLoot: () => {
       setPickRequests((count) => count + 1);
@@ -152,7 +155,10 @@ export function useRaidPage(): IRaidPageView | null {
   const can = permissionsOf(session);
   const listed = raids?.find((raid) => raid.raidId === raidId);
   const played = listed?.finished === true;
-  const tab = tabOf(tabParam, can.attendance && played);
+  // a raid that is over has a record to open, and so has one whose report a leader pasted before ending it
+  const { data: record } = useRaidRecord(raidId);
+  const hasRecord = played || record?.hasReport === true;
+  const tab = tabOf(tabParam, can.attendance && played, hasRecord);
   const navigation = useRaidNavigation(raidId, tab, raids ?? []);
   const answer = useRaidAnswer(raidId);
   const dialogs = useRaidDialogs();
@@ -181,7 +187,8 @@ export function useRaidPage(): IRaidPageView | null {
     requests: requests ?? [],
     attendanceRaid: tab === "attendance" ? listed : undefined,
     played,
-    hasHoldsNotice: tab !== "loot",
+    hasRecord,
+    hasHoldsNotice: tab !== "loot" && tab !== "record",
     hasRequestsToAnswer: session.isLeader && !played,
     live,
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,

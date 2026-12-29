@@ -20,6 +20,7 @@ describe("RaidTabs", () => {
         tab='loot'
         picks={1}
         limit={2}
+        hasRecord={false}
         hasAttendance={false}
         onSelect={noop}
       />
@@ -27,6 +28,24 @@ describe("RaidTabs", () => {
 
     expect(html).toContain('aria-selected="true"');
     expect(html).toContain("<span>1 of 2</span>");
+    expect(html).not.toContain("Attendance");
+    expect(html).not.toContain("Record");
+  });
+
+  test("offers the record once the raid has one", () => {
+    const html = renderToStaticMarkup(
+      <RaidTabs
+        label='Raid sections'
+        tab='record'
+        picks={0}
+        limit={2}
+        hasRecord
+        hasAttendance={false}
+        onSelect={noop}
+      />
+    );
+
+    expect(html).toContain("Record");
     expect(html).not.toContain("Attendance");
   });
 });

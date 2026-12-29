@@ -121,9 +121,19 @@ be undone). The planned length never ends it: raid nights run over. Once it has 
 any more. A raid that nobody ended is ended by the planner six hours after its planned end. Either way the
 players in the line-up are then asked whether they came, and the next raid takes its place.
 
-An ended raid keeps its page, read-only: the final line-up per boss, everyone's reserves, who got what when the addon
-report recorded it, and how many played. Every member finds past raids under the raid week (Past raids, newest first)
-and by the arrows on a raid's page, which step through every raid in date order.
+An ended raid keeps its page, read-only: the final line-up per boss, everyone's reserves, and how many played. Every
+member finds past raids under the raid week (Past raids, newest first) and by the arrows on a raid's page, which step
+through every raid in date order.
+
+The **Record** tab of a raid's page is the night as the addon's report tells it, open to every member once the raid is
+over or a leader has pasted the report: the night in one line, the bosses in the order they were fought (tries, kill
+time, deaths), a table of damage and a table of healing, and the loot by boss with how each item was won. Choosing a
+boss shows that boss's fights and loot. A player is in one table: with the healers when they healed more than they
+hurt. DPS and HPS are the amount over the time the player was in the fights the game's meter measured, tries
+included; a death is a player who was down when a boss died. Things that are not in the raid's loot table (crafting
+materials, recipes, crystals) sit under one closed line, "Other items". The order of a table is by amount and
+nothing more: the record never marks a player as good or bad. A past raid with a record says "Recorded" in the list
+and opens on it.
 
 ## Game facts the planner uses
 

@@ -6,7 +6,9 @@ import {
   AddonPlanResponse,
   AddonReportResponse,
   RaidAwardsResponse,
+  RaidRecordResponse,
 } from "./addon.schemas";
+import { raidRecord } from "./addon-record.service";
 import { addonPlan, addonReport, raidAwards } from "./addon.service";
 import { raidById } from "../raids";
 import { UUID } from "../../lib/ids/uuid";
@@ -58,6 +60,20 @@ export const addonRoutes = new Elysia({ name: "addonRoutes", prefix: "/api" })
     {
       params: t.Object({ id: UUID }),
       response: { 200: RaidAwardsResponse, ...ADDON_ERRORS },
+      detail: { tags: ["Addon"] },
+    }
+  )
+  // The record is open to every member of the community, as the awards are.
+  .get(
+    "/raids/:id/record",
+    async ({ viewer, params }) => {
+      requireRole(viewer, ROLE.member);
+
+      return raidRecord(await raidById(params.id, viewer));
+    },
+    {
+      params: t.Object({ id: UUID }),
+      response: { 200: RaidRecordResponse, ...ADDON_ERRORS },
       detail: { tags: ["Addon"] },
     }
   );

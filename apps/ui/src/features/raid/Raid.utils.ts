@@ -8,8 +8,6 @@ import { AWARD_HOWS } from "@/features/raid/Raid.constants";
 import type {
   IAddonReportBody,
   IAddonReportView,
-  IAwardsBody,
-  ILootAward,
   IPastRaids,
   IPastRaidsBody,
   IReserveBoard,
@@ -37,10 +35,6 @@ export function toAddonReportView(view: IAddonReportBody): IAddonReportView {
     })),
     loot: view.loot.map((l) => ({ ...l, how: awardHowOf(l.how) }))
   };
-}
-
-export function toAwards(rows: IAwardsBody): ILootAward[] {
-  return rows.map((r) => ({ ...r, how: awardHowOf(r.how) }));
 }
 
 export const awardHowOf = (value: string): AwardHow =>
@@ -89,7 +83,8 @@ export function toPastRaids(body: IPastRaidsBody): IPastRaids {
       date: localDate(new Date(raid.startsAt)),
       lineUp: raid.lineUp,
       played: raid.played,
-      mine: raid.mine
+      mine: raid.mine,
+      recorded: raid.recorded
     }))
   };
 }

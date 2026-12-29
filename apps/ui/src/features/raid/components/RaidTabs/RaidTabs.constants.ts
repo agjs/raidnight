@@ -4,5 +4,6 @@ export const COPY = {
   loot: "Loot",
   of: " of ",
   week: "Week",
+  record: "Record",
   attendance: "Attendance"
 } as const;

@@ -17,6 +17,7 @@ import {
   writeLeaderPreset,
 } from "./dev-seed/dev-seed.people";
 import { writePastRaids } from "./dev-seed/dev-seed.past-raids";
+import { writeSampleRecord } from "./dev-seed/dev-seed.record";
 import { writeUpcomingRaids } from "./dev-seed/dev-seed.upcoming";
 import { writeBarrowRaid } from "./dev-seed/dev-seed.barrow";
 import { userIdOf } from "./dev-seed/dev-seed.context";
@@ -138,6 +139,8 @@ export async function devSeed(
   // the sample characters' gear scores come from what they wear, by the code a real character's come from
   await recomputeGearScores();
   await planSignedUpRaids(signedUpRaids);
+  // the last past raid gets the addon's report, saved the way a leader's pasted one is
+  await writeSampleRecord();
 
   log(`dev community: ${JSON.stringify(await countSampleRows())}`);
   log("dev users: Brakk admin, Vexa leader, Mendra helper, Quill member");

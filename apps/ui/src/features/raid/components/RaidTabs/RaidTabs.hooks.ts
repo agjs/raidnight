@@ -15,6 +15,7 @@ export function useRaidTabs({ tab, onSelect }: IRaidTabsProps) {
     lineUp: itemFor("lineup"),
     loot: itemFor("loot"),
     week: itemFor("week"),
+    record: itemFor("record"),
     attendance: itemFor("attendance")
   };
 }

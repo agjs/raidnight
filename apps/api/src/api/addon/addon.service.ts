@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { NOT_A_REPORT } from "./addon.constants";
 import { type IReportView } from "./addon.types";
@@ -6,7 +6,7 @@ import { planRows, raidDetail, type PlanRow, type RaidRow } from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { pack, unpack } from "../../lib/addon/addon-format";
-import { outcomeOf, readReport } from "../../lib/addon/addon-report";
+import { isHow, outcomeOf, readReport } from "../../lib/addon/addon-report";
 import { buildPlan } from "../../lib/addon/addon";
 import { type IAddonReport, type IOutcome } from "../../lib/addon/addon.types";
 import { ApiErrors } from "../../lib/errors";
@@ -22,7 +22,7 @@ function toDate(seconds: number): Date {
 }
 
 // The raid's line-up as the addon needs it: who is in, what they play, and whether they are benched.
-async function rosterOf(raid: RaidRow) {
+export async function rosterOf(raid: RaidRow) {
   return db()
     .select({
       id: schema.characters.id,
@@ -369,14 +369,15 @@ async function saveReport(input: {
   });
 }
 
-// Who got what in a raid, newest last.
-export async function raidAwards(raid: RaidRow) {
+// A raid's awards as the table keeps them, oldest first.
+export async function raidAwardRows(raidId: string) {
   const rows = await db()
     .select({
       itemId: schema.lootAwards.itemId,
       itemName: schema.lootAwards.itemName,
       characterId: schema.lootAwards.characterId,
       playerName: schema.lootAwards.playerName,
+      bossId: schema.lootAwards.bossId,
       how: schema.lootAwards.how,
       rolls: schema.lootAwards.rolls,
       boss: schema.bosses.name,
@@ -384,11 +385,28 @@ export async function raidAwards(raid: RaidRow) {
     })
     .from(schema.lootAwards)
     .leftJoin(schema.bosses, eq(schema.bosses.id, schema.lootAwards.bossId))
-    .where(and(eq(schema.lootAwards.raidId, raid.id)))
+    .where(eq(schema.lootAwards.raidId, raidId))
     .orderBy(asc(schema.lootAwards.awardedAt));
 
+  // a word this version does not know reads as plain looting, as it does in a pasted report
   return rows.map((row) => ({
     ...row,
+    how: isHow(row.how) ? row.how : ("looted" as const),
+  }));
+}
+
+// Who got what in a raid, newest last.
+export async function raidAwards(raid: RaidRow) {
+  const rows = await raidAwardRows(raid.id);
+
+  return rows.map((row) => ({
+    itemId: row.itemId,
+    itemName: row.itemName,
+    characterId: row.characterId,
+    playerName: row.playerName,
+    how: row.how,
+    rolls: row.rolls,
+    boss: row.boss,
     awardedAt: row.awardedAt.toISOString(),
   }));
 }

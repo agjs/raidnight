@@ -32,6 +32,8 @@ describe("tabOf", () => {
     expect(tabOf("attendance", false)).toBe("lineup");
     expect(tabOf(undefined, true)).toBe("lineup");
     expect(tabOf("nope", true)).toBe("lineup");
+    expect(tabOf("record", false, true)).toBe("record");
+    expect(tabOf("record", true, false)).toBe("lineup");
   });
 });
 

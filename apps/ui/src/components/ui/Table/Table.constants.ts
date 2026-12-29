@@ -13,7 +13,7 @@ const CELLS =
 
 /**
  * Every table: small-caps headers and hairlines between rows. `roster` is a table of people whose rows open;
- * `plain` is the list. `size='lead'` is the large text of a table that is nearly empty. A table sits in a frame
+ * `plain` is the list; `even` is a list whose columns after the name are equally wide, so two of them line up. `size='lead'` is the large text of a table that is nearly empty. A table sits in a frame
  * of its own that scrolls sideways: on a phone no heading is cut and a roster keeps each cell on one line.
  */
 /**
@@ -37,7 +37,9 @@ export const tableVariants = cva("w-full border-collapse", {
   variants: {
     variant: {
       roster: `table-fixed max-[900px]:table-auto ${NAME_STAYS} [&_tbody_tr]:cursor-pointer [&_tbody_tr:focus-visible_td]:bg-panel [&_tbody_tr:hover_td]:bg-panel [&_td]:overflow-hidden [&_td]:text-ellipsis ${CELLS}`,
-      plain: CELLS
+      plain: CELLS,
+      // tables that sit beside or under one another and must line up: a name, an amount, then even columns
+      even: `table-fixed [&_td:first-child]:overflow-hidden [&_td:first-child]:text-ellipsis [&_td:first-child]:whitespace-nowrap [&_th:first-child]:w-[28%] [&_th:not(:first-child)]:text-right [&_th:nth-child(2)]:w-[21%] ${CELLS}`
     },
     size: {
       md: "max-[800px]:text-[14px]",
@@ -79,3 +81,36 @@ export const tableCellVariants = cva("", {
 
 /** A dim note after the words of a cell. */
 export const tableNoteVariants = cva("ml-2.5 text-[12.5px] text-dim");
+
+/**
+ * The button a heading is when its column sorts the table: the heading's own letters, and an arrow once the table
+ * is sorted by it (`down` largest first, `up` smallest first). The arrow hangs past the letters, so a heading lines
+ * up with its column whether or not the table is sorted by it.
+ */
+export const tableSortVariants = cva(
+  "relative inline-flex cursor-pointer items-center border-0 bg-transparent p-0 [letter-spacing:inherit] text-inherit uppercase [font:inherit] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg [&_.ico]:absolute [&_.ico]:size-3",
+  {
+    variants: {
+      sort: {
+        off: "[&_.ico]:invisible",
+        down: "text-fg [&_.ico]:rotate-90",
+        up: "text-fg [&_.ico]:-rotate-90"
+      },
+      // the arrow hangs after the letters of a text column and before those of a number column, towards the table
+      num: {
+        true: "[&_.ico]:right-full",
+        false: "[&_.ico]:left-full"
+      }
+    },
+    defaultVariants: { sort: "off", num: false }
+  }
+);
+
+/** An amount with a thin bar under it: as wide as its cell for the largest in the column, shorter for the rest. */
+export const tableAmountVariants = cva(
+  "relative block pb-[5px] text-right font-semibold text-fg tabular-nums"
+);
+
+export const tableAmountBarVariants = cva(
+  "absolute right-0 bottom-0 h-[2px] min-w-px rounded-full bg-rule-strong"
+);

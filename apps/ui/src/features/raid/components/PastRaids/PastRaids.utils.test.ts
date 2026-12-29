@@ -12,7 +12,8 @@ const raid: IPastRaid = {
   date: "2026-12-27",
   lineUp: 10,
   played: 9,
-  mine: "attended"
+  mine: "attended",
+  recorded: false
 };
 
 describe("toPastRow", () => {
@@ -24,6 +25,13 @@ describe("toPastRow", () => {
       meta: "Sun 27 Dec · 9 of 10 played",
       mine: "You played"
     });
+  });
+
+  test("marks a night the addon recorded and opens it on its record", () => {
+    const row = toPastRow({ ...raid, recorded: true });
+
+    expect(row.meta).toBe("Sun 27 Dec · 9 of 10 played · Recorded");
+    expect(row.to).toBe("/raid/r%201/record");
   });
 
   test("says nothing of the reader when they were not in it or nothing is on record", () => {

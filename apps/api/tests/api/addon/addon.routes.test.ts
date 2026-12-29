@@ -526,6 +526,48 @@ describe("the addon's report", () => {
     ).toMatchObject({ checks: 1, flasks: 1, food: 1 });
   });
 
+  test("every member can open the record the report left; nobody without a session", async () => {
+    const path = `/api/raids/${encodeURIComponent(raidId)}/record`;
+    const res = await call("GET", path, { token: quill });
+
+    expect(res.status).toBe(200);
+    expect(pathOf(res.body, "hasReport")).toBe(true);
+    expect(pathOf(res.body, "night")).toMatchObject({
+      killed: 1,
+      bosses: 9,
+      tries: 1,
+      seconds: 240,
+      // the one item handed out is not in this raid's loot table: it is listed, and not counted as gear
+      items: 0,
+    });
+    expect(pathOf(res.body, "bosses", "0")).toMatchObject({
+      name: must(plan.bosses.at(0), BOSS_ONE).n,
+      killed: true,
+      tries: 1,
+      killSeconds: 240,
+      deaths: 1,
+    });
+    // the stranger is not on the roster and is still in the record, by the name and class the report gave
+    expect(listOf(pathOf(res.body, "players")).at(-1)).toEqual({
+      name: "A Passing Stranger",
+      cls: "Hunter",
+      characterId: null,
+    });
+    expect(pathOf(res.body, "whole")).toMatchObject({ fights: 1, metered: 1 });
+    expect(pathOf(res.body, "whole", "rows", "0")).toMatchObject({
+      damage: 70000,
+      dps: 292,
+      deaths: 1,
+    });
+    expect(pathOf(res.body, "loot", "0")).toMatchObject({
+      itemName: "Shard of the Scale",
+      how: "reserve",
+      roll: 71,
+      gear: false,
+    });
+    expect(await statusOf(call("GET", path))).toBe(401);
+  });
+
   test("saving a corrected report replaces the first, it does not add to it", async () => {
     const res = await send(
       report((draft) => {
@@ -646,5 +688,77 @@ describe("the addon's report", () => {
         plan.players.some((player) => player.id === mark.characterId)
       )
     ).toBe(true);
+  });
+});
+
+describe("the sample night's record", () => {
+  test("the last past raid of the sample has a record, and the list of past raids says so", async () => {
+    const past = await call("GET", "/api/past-raids?limit=3", { token: quill });
+    const raids = listOf(pathOf(past.body, "raids"));
+    const last = must(raids.at(0), "the last past raid");
+
+    expect(raids.map((raid) => pathOf(raid, "recorded"))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    const res = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(textOf(pathOf(last, "raidId"), "the raid id"))}/record`,
+      { token: quill }
+    );
+
+    expect(pathOf(res.body, "night")).toMatchObject({
+      killed: 6,
+      bosses: 9,
+      tries: 12,
+      items: 9,
+    });
+    expect(pathOf(res.body, "whole")).toMatchObject({
+      fights: 12,
+      metered: 11,
+    });
+    const loot = listOf(pathOf(res.body, "loot"));
+
+    expect(loot.filter((award) => pathOf(award, "gear") === false).length).toBe(
+      3
+    );
+    // every way of getting an item is in the sample, and the stranger won one
+    const ways = new Set(loot.map((award) => pathOf(award, "how")));
+
+    expect(
+      ["given", "held", "looted", "reserve", "roll"].every((how) =>
+        ways.has(how)
+      )
+    ).toBe(true);
+    expect(
+      loot.some(
+        (award) =>
+          pathOf(award, "playerName") === "Sellsword" &&
+          pathOf(award, "characterId") === null
+      )
+    ).toBe(true);
+  });
+
+  test("a raid with no report has an empty record", async () => {
+    const past = await call("GET", "/api/past-raids?limit=3", { token: quill });
+    const bare = must(
+      listOf(pathOf(past.body, "raids")).at(1),
+      "a past raid with no report"
+    );
+    const res = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(textOf(pathOf(bare, "raidId"), "the raid id"))}/record`,
+      { token: quill }
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      hasReport: false,
+      players: [],
+      bosses: [],
+      loot: [],
+      whole: { fights: 0, metered: 0, rows: [] },
+    });
   });
 });

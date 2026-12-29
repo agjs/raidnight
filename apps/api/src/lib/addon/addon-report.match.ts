@@ -10,7 +10,7 @@ const onlyLetters = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 // A first name identifies someone only when no one else on the roster shares it.
-function uniqueFirstNames(roster: IRosterChar[]): [string, IRosterChar][] {
+function uniqueFirstNames<T extends IRosterChar>(roster: T[]): [string, T][] {
   return [...groupBy(roster, (character) => fold(character.firstName))].flatMap(
     ([firstName, sharing]) => {
       const only = sharing.length === 1 ? sharing.at(0) : undefined;
@@ -21,9 +21,9 @@ function uniqueFirstNames(roster: IRosterChar[]): [string, IRosterChar][] {
 }
 
 // Finds the roster character a report name belongs to: by the id from the plan, else by full name, else by a first name nobody shares.
-export function rosterMatcher(
-  roster: IRosterChar[]
-): (person: IReportPerson) => IRosterChar | null {
+export function rosterMatcher<T extends IRosterChar>(
+  roster: T[]
+): (person: IReportPerson) => T | null {
   const byId = new Map(roster.map((character) => [character.id, character]));
   const byFullName = new Map(
     roster.map((character) => [

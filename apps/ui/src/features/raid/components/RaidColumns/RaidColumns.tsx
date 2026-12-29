@@ -1,6 +1,5 @@
 import { Loading } from "@/components/core/Loading/index";
 
-import { Awards } from "@/features/raid/components/Awards/index";
 import { LineUp } from "@/features/raid/components/LineUp/index";
 import { LootTab } from "@/features/raid/components/LootTab/index";
 import { useRaidColumns } from "@/features/raid/components/RaidColumns/RaidColumns.hooks";
@@ -17,7 +16,6 @@ export function RaidColumns(props: IRaidColumnsProps) {
       hidden={view.isHidden}
     >
       <div className='min-w-0'>
-        {view.isLoot && <Awards raidId={plan.raid.id} loot={loot} />}
         {view.isLoot ? (
           <LootTab
             key={props.pickRequests}

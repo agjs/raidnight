@@ -8,10 +8,6 @@ import type { AwardHow, BossSlot } from "@/lib/raid/Raid.types";
 export type IAddonReportBody =
   IPaths["/api/lead/raids/{id}/addon-report"]["post"]["responses"][200]["content"]["application/json"];
 
-/** The server's list of a raid's awards. */
-export type IAwardsBody =
-  IPaths["/api/raids/{id}/awards"]["get"]["responses"][200]["content"]["application/json"];
-
 export interface IAddonReportView {
   saved: boolean;
   summary: {
@@ -38,18 +34,6 @@ export interface IAddonReportView {
   }[];
   /** Names the addon saw in the raid group that are not on this raid's roster. */
   strangers: string[];
-}
-
-export interface ILootAward {
-  itemId: number;
-  itemName: string;
-  /** Null when the player is not on the raid's roster. */
-  characterId: string | null;
-  playerName: string;
-  how: AwardHow;
-  rolls: { name: string; roll: number }[];
-  boss: string | null;
-  awardedAt: string;
 }
 
 /** One thing a leader can do to a player's place on one boss. */
@@ -152,6 +136,8 @@ export interface IPastRaid {
   played: number | null;
   /** The reader's own outcome there, as the server words it; null when they were not in it. */
   mine: string | null;
+  /** The addon's report was pasted for it. */
+  recorded: boolean;
 }
 
 export interface IPastRaids {
