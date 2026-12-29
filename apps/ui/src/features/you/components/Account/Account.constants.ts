@@ -14,7 +14,7 @@ export const COPY = {
   raidingHeading: "Raiding",
   usualTimes: "Your usual raid times",
   plannedAround: "Raids are planned around them.",
-  changeOnWeek: "Change on the Week tab",
+  changeTimes: "Change them",
   discordMessages: "Discord messages",
   messagesOff: "Off. Your leaders see that the bot cannot reach you.",
   messagesOn: "On. The bot tells you about raids, your spot and your reserves.",

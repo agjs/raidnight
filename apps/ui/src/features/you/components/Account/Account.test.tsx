@@ -15,6 +15,7 @@ const VIEW: IAccountView = {
   battlenetTitle: COPY.notVerified,
   battlenetText: COPY.unverifiedHint,
   usualTimesText: " Raids are planned around them.",
+  times: null,
   messages: null,
   onSignOut: () => undefined,
   onLeave: () => undefined,

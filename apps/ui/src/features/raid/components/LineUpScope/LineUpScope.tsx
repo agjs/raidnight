@@ -9,7 +9,7 @@ export function LineUpScope(props: ILineUpScopeProps) {
   const view = useLineUpScope(props);
 
   return (
-    <div className='mt-0.5 mb-2 border-b border-hairline pb-2'>
+    <div className='mx-1 mt-0.5 mb-2 border-b border-hairline pb-2'>
       <Tabs bar aria-label={COPY.label}>
         <Tab
           on={view.thisOn}

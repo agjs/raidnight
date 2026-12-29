@@ -1,17 +1,17 @@
 /**
- * "My raid times": the usual days, edited in a dialog. Each change saves on its own.
+ * "My raid times": the usual days, edited in a drawer. Each change saves on its own. Opened from the Week tab and
+ * from the account page.
  */
 import { AvailabilityEditor } from "@/components/core/AvailabilityEditor/index";
+import { COPY } from "@/components/core/RaidTimesDialog/RaidTimesDialog.constants";
+import { useRaidTimesTitleId } from "@/components/core/RaidTimesDialog/RaidTimesDialog.hooks";
+import type { IRaidTimesDialogProps } from "@/components/core/RaidTimesDialog/RaidTimesDialog.types";
 import { Button } from "@/components/ui/Button/index";
 import { Dialog, DrawerFoot } from "@/components/ui/Dialog/index";
 import { Icon } from "@/components/ui/Icon/index";
 
-import { COPY } from "@/features/raid/components/WeekGrid/WeekGrid.constants";
-import { useWeekTimesTitleId } from "@/features/raid/components/WeekTimesDialog/WeekTimesDialog.hooks";
-import type { IWeekTimesDialogProps } from "@/features/raid/components/WeekTimesDialog/WeekTimesDialog.types";
-
-export function WeekTimesDialog({ usual, onClose }: IWeekTimesDialogProps) {
-  const titleId = useWeekTimesTitleId();
+export function RaidTimesDialog({ usual, onClose }: IRaidTimesDialogProps) {
+  const titleId = useRaidTimesTitleId();
 
   return (
     <Dialog labelledBy={titleId} onClose={onClose}>
@@ -21,10 +21,10 @@ export function WeekTimesDialog({ usual, onClose }: IWeekTimesDialogProps) {
             id={titleId}
             className='my-0 p-0 text-[28px] leading-[1.1] tracking-[-.03em]'
           >
-            {COPY.myRaidTimes}
+            {COPY.title}
           </h2>
           <p className='mt-1 mb-0 text-[16px] leading-[1.6] text-muted'>
-            {COPY.timesSubtitle}
+            {COPY.subtitle}
           </p>
         </div>
       </header>
@@ -39,4 +39,4 @@ export function WeekTimesDialog({ usual, onClose }: IWeekTimesDialogProps) {
   );
 }
 
-export default WeekTimesDialog;
+export default RaidTimesDialog;

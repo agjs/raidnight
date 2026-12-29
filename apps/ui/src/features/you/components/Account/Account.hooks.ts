@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useCalendar } from "@/lib/calendar/Calendar.queries";
 import type { IOwnCharacter } from "@/lib/character/Character.types";
 import { classColour } from "@/lib/game/classes";
 import { useMyReach } from "@/lib/reach/Reach.queries";
@@ -41,7 +42,9 @@ function battlenetTitleFor(anyVerified: boolean, allVerified: boolean): string {
 export function useAccount({ community }: IAccountProps): IAccountView {
   const { data: page } = useMyPage();
   const { data: characters } = useMyCharacters();
+  const { data: calendar } = useCalendar();
   const [isLeaving, setLeaving] = useState(false);
+  const [isEditingTimes, setEditingTimes] = useState(false);
   const play = usePlayCharacterMutation();
   const signOut = useSignOutMutation();
   const messages = useSetMessagesOffMutation();
@@ -84,6 +87,19 @@ export function useAccount({ community }: IAccountProps): IAccountView {
     battlenetTitle: battlenetTitleFor(anyVerified, allVerified),
     battlenetText: allVerified ? COPY.verifiedHint : COPY.unverifiedHint,
     usualTimesText: `${page === undefined ? "" : `${hoursAWeek(page.usualMinutes)}.`} ${COPY.plannedAround}`,
+    times:
+      calendar === undefined
+        ? null
+        : {
+            usual: calendar.usual,
+            isOpen: isEditingTimes,
+            onOpen: () => {
+              setEditingTimes(true);
+            },
+            onClose: () => {
+              setEditingTimes(false);
+            }
+          },
     messages: messagesView,
     onSignOut: () => {
       signOut.mutate([]);

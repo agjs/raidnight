@@ -32,7 +32,6 @@ export const COPY = {
   raidWeekOf: "Raid week of",
   thisWeek: "This week",
   myRaidTimes: "My raid times",
-  timesSubtitle: "Your usual days. Each change saves.",
   done: "Done",
   today: "Today",
   to: "to",
@@ -51,4 +50,3 @@ export const COPY = {
 export const DOT_SEPARATOR = " · ";
 export const PREVIOUS_SYMBOL = "‹";
 export const NEXT_SYMBOL = "›";
-export const TIMES_TITLE_ID = "times-title";
