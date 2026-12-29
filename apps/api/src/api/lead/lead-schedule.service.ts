@@ -1,6 +1,6 @@
 import { and, eq, gt } from "drizzle-orm";
 
-import { candidateTable } from "./lead-roster.service";
+import { candidateTable, freeByQuarter } from "./lead-roster.service";
 import { ASSUMED_HOURS, LOOKBACK_HOURS } from "./lead.constants";
 import { type IBookedRaid, type IStartTimesQuery } from "./lead.types";
 import { confirmRaid } from "./lead.service";
@@ -50,6 +50,10 @@ export async function startTimes(actor: Member, query: IStartTimesQuery) {
   );
   const except = optionalNumber(query.except);
   const takenBy = takenByFor(booked, except, hours * HOUR_MS);
+  const quarters = await freeByQuarter(
+    { communityId: actor.communityId, raidKey: def.key, lengthHours: hours },
+    actor.timeZone
+  );
 
   return {
     timeZone: table.timeZone,
@@ -60,6 +64,11 @@ export async function startTimes(actor: Member, query: IStartTimesQuery) {
       free: row.free,
       filled: row.filled,
       taken: takenBy(row.start),
+    })),
+    // every quarter-hour start, in order of time: the count for the exact time a leader picks
+    quarters: quarters.map((quarter) => ({
+      ...quarter,
+      taken: takenBy(quarter.start),
     })),
   };
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Item levels for the gear score. Standard library only.
 Does: builds one table of every gear item we can name: its item level, its quality and where it is worn.
-Reads: data/raw/client-items/ (fetch), data/raw/wowtbc-bis/ (fetched by tools/bis.py), data/seed/loot.json.
+Reads: data/raw/client-items/ (fetch), data/raw/wowtbc-bis/ (fetched by tools/bis.py), data/seed/loot.json,
+       data/item-level-additions.json (kept by hand).
 Writes: data/raw/client-items/ (fetch, created if missing) and data/seed/item-levels.json.
 
   python3 tools/items.py latest   print the newest client build wago.tools has for this game; changes nothing
@@ -19,6 +20,10 @@ Three sources, the first that knows an item wins:
   2. the "gearData" block of the best-in-slot pages tools/bis.py fetched (run `python3 tools/bis.py fetch` first);
   3. the item levels in data/seed/loot.json (the raid loot).
 Where an item is worn comes from the client's Item table whenever the item is there.
+
+After the three sources come the reviewed additions in data/item-level-additions.json: worn gear no source describes,
+each with its level, quality and a note saying how the level was established. An addition never overrides a source,
+and `check` fails when a source has since learned the item with another level or quality.
 
 `sample` writes apps/api/src/clients/postgres/dev-seed/dev-seed.gear.json from the same best-in-slot pages: for
 each spec three whole characters (dungeon rares, the best gear before raids, raid gear), so a developer sees real
@@ -42,6 +47,7 @@ RAW = os.path.join(ROOT, "data", "raw", "client-items", BUILD)
 RAW_BIS = os.path.join(ROOT, "data", "raw", "wowtbc-bis")
 LOOT = os.path.join(ROOT, "data", "seed", "loot.json")
 SEED = os.path.join(ROOT, "data", "seed", "item-levels.json")
+ADDITIONS = os.path.join(ROOT, "data", "item-level-additions.json")
 TABLE_URL = "https://wago.tools/db2/{table}/csv?build={build}"
 LATEST_URL = "https://wago.tools/api/builds/{product}/latest"
 TABLES = ["Item", "ItemSparse"]
@@ -52,7 +58,8 @@ SAMPLE_STEPS = {"pre-raid-realistic": "blues", "pre-raid": "pre-raid", "t1": "ra
 WORN_SLOT = {"finger 1": "finger_1", "finger 2": "finger_2", "trinket 1": "trinket_1", "trinket 2": "trinket_2",
              "weapon": "main_hand", "off hand": "off_hand"}
 SOURCE = ("game client item tables, build " + BUILD + " (wago.tools CSV exports); "
-          "wowtbc.gg BiS lists (gearData); wowtbc.gg loot tables")
+          "wowtbc.gg BiS lists (gearData); wowtbc.gg loot tables; "
+          "reviewed additions (data/item-level-additions.json)")
 # Item.ClassID: weapon and armour.
 GEAR_CLASSES = {"2", "4"}
 # Item.InventoryType values that are not gear a score counts: none, shirt, bag, tabard, ammo, quiver.
@@ -150,7 +157,22 @@ def loot_items():
     return out
 
 
-def build():
+def additions():
+    """The reviewed additions: id -> (level, quality). Exits on an entry that is not complete."""
+    with open(ADDITIONS, encoding="utf-8") as f:
+        entries = json.load(f)["items"]
+    out = {}
+    for key, entry in entries.items():
+        level, quality = entry.get("level"), QUALITY.get(entry.get("quality"))
+        named = all(isinstance(entry.get(field), str) and entry[field].strip() for field in ("what", "source", "reviewed"))
+        if not (key.isdigit() and isinstance(level, int) and 0 < level <= MAX_LEVEL and quality is not None and named):
+            sys.exit(f"{os.path.relpath(ADDITIONS, ROOT)}: item {key} needs level, quality, what, source and reviewed")
+        out[int(key)] = (level, quality)
+    return out
+
+
+def source_tables():
+    """(where the client says each gear item is worn, the table the three sources give, how many items each gave)."""
     worn, facts = client_items()
     table, counts = {}, {"client": 0, "pages": 0, "loot": 0}
     for item_id, (level, quality) in facts.items():
@@ -163,6 +185,19 @@ def build():
                 continue
             table[item_id] = [level, quality, where]
             counts[name] += 1
+    return worn, table, counts
+
+
+def build():
+    worn, table, counts = source_tables()
+    counts["additions"] = 0
+    for item_id, (level, quality) in additions().items():
+        if item_id in table:
+            continue  # a source knows it now: the source wins, and `check` says whether the addition can go
+        if item_id not in worn:
+            sys.exit(f"addition {item_id} is not worn gear in the client's Item table for {BUILD}")
+        table[item_id] = [level, quality, worn[item_id]]
+        counts["additions"] += 1
     lines = [f' "{item_id}": {json.dumps(table[item_id], separators=(",", ":"))}' for item_id in sorted(table)]
     head = json.dumps({"build": BUILD, "columns": ["item level", "quality", "inventory type"], "source": SOURCE},
                       indent=1, sort_keys=True)
@@ -171,7 +206,8 @@ def build():
         # one item per line, in id order: a rebuild changes only the lines that changed
         f.write(head[:-2] + ',\n "items": {\n ' + ",\n ".join(lines) + "\n }\n}\n")
     print(f"built {os.path.relpath(SEED, ROOT)}: {len(table)} items "
-          f"({counts['client']} client, {counts['pages']} pages, {counts['loot']} loot)")
+          f"({counts['client']} client, {counts['pages']} pages, {counts['loot']} loot, "
+          f"{counts['additions']} additions)")
 
 
 def sample():
@@ -217,6 +253,15 @@ def check():
             problems.append(f"raid loot item {item_id} is not in the table")
         elif (row[0], row[1]) != (level, quality):
             problems.append(f"item {item_id}: table {row[:2]}, loot.json {[level, quality]}")
+    _, sourced, _ = source_tables()
+    for item_id, (level, quality) in additions().items():
+        known, row = sourced.get(item_id), items.get(str(item_id))
+        if known is not None and known[:2] != [level, quality]:
+            problems.append(f"addition {item_id} says {[level, quality]}, a source says {known[:2]}: remove the addition")
+        elif known is not None:
+            print(f"  note: addition {item_id} is now known to a source and can be removed")
+        elif row is None or row[:2] != [level, quality]:
+            problems.append(f"addition {item_id} is not in the table: run `python3 tools/items.py build`")
     print(f"items: {len(items)}; build {data.get('build')}; {os.path.getsize(SEED)} bytes")
     by_quality = {}
     for row in items.values():

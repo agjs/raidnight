@@ -8,6 +8,8 @@ export interface IAddonDialogProps {
   raid: IRaidInfo;
   started: boolean;
   onClose: () => void;
+  /** The report was saved. The drawer closes itself first. */
+  onSaved: () => void;
 }
 
 export interface IAddonPlanCopy {

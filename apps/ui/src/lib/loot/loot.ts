@@ -13,3 +13,4 @@ export * from "@/lib/loot/loot.survey";
 export * from "@/lib/loot/loot.rows";
 export * from "@/lib/loot/loot.tooltip";
 export * from "@/lib/loot/loot.card";
+export { dropLine, whatWords } from "@/lib/loot/loot.text";

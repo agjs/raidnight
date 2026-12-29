@@ -150,6 +150,31 @@ async function fillRaid(scratch: Scratch): Promise<void> {
   );
 }
 
+// One boss with one item a player soft-reserved, written the way a server before 0005 writes them.
+async function fillLoot(scratch: Scratch): Promise<void> {
+  await scratch.db.execute(
+    sql.raw(
+      `INSERT INTO bosses (raid_key, position, name, need_tanks, need_healers, need_damage) VALUES ('deeps', 1, 'The Deep One', 2, 4, 14)`
+    )
+  );
+  await scratch.db.execute(
+    sql.raw(
+      `INSERT INTO items (id, name, quality, slot, classes, stats) VALUES (1, 'Deep Helm', 'epic', 'head', '["priest"]', '{}')`
+    )
+  );
+  await scratch.db.execute(
+    sql.raw(
+      `INSERT INTO boss_drops (boss_id, item_id) SELECT id, 1 FROM bosses`
+    )
+  );
+  await scratch.db.execute(
+    sql.raw(`
+      INSERT INTO soft_reserves (raid_id, character_id, item_id)
+      SELECT r.id, ch.id, 1 FROM scheduled_raids r, characters ch LIMIT 1
+    `)
+  );
+}
+
 /*
  * Forty players with the evenings real players keep, in UTC as the old table held them: runs of whole hours,
  * some past midnight into the next weekday, one player free around the clock on a day, and the corners
@@ -796,5 +821,86 @@ describe("0004: the bot's reach is written down", () => {
          WHERE u.home_server_joined_at IS NULL AND o.discord_error_code IS NULL`
       )
     ).toBe(1);
+  });
+});
+
+describe("0005: a raid's loot holds every drop", () => {
+  test("items, drops and reserves a release before wrote stay as they were, with nothing in the new table", async () => {
+    const scratch = await scratchDatabase("loot");
+
+    await atSchemaAfter(scratch, 5);
+    await fillRaid(scratch);
+    await fillLoot(scratch);
+    await migrateDatabase(scratch.url);
+
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM "drizzle"."__drizzle_migrations"`
+      )
+    ).toBe(journalEntries().length);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM items i
+         JOIN boss_drops d ON d.item_id = i.id
+         JOIN soft_reserves s ON s.item_id = i.id
+         WHERE i.name = 'Deep Helm' AND i.slot = 'head' AND i.faction IS NULL`
+      )
+    ).toBe(1);
+    expect(
+      await numberOf(scratch, `SELECT count(*) AS n FROM raid_extra_drops`)
+    ).toBe(0);
+  });
+
+  test("a server of the release before keeps loading its loot the way it did", async () => {
+    const scratch = await scratchDatabase("lootold");
+
+    await atSchemaAfter(scratch, 5);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+    // its statements name neither the new column nor the new table
+    await fillLoot(scratch);
+
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM items WHERE faction IS NULL`
+      )
+    ).toBe(1);
+  });
+
+  test("the new table takes a trash drop and an item seen at a boss", async () => {
+    const scratch = await scratchDatabase("lootnew");
+
+    await atSchemaAfter(scratch, 5);
+    await fillRaid(scratch);
+    await fillLoot(scratch);
+    await migrateDatabase(scratch.url);
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO items (id, name, quality, slot, classes, stats, faction)
+        VALUES (2, 'Deep Plans', 'epic', 'recipe', '[]', '{}', NULL), (3, 'Deep Head', 'epic', 'quest', '[]', '{}', 'horde')
+      `)
+    );
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO raid_extra_drops (raid_key, item_id, section) VALUES ('deeps', 2, 'Trash')
+      `)
+    );
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO raid_extra_drops (raid_key, item_id, boss_id, seen, times_seen, last_seen_at)
+        SELECT 'deeps', 3, id, true, 2, now() FROM bosses
+      `)
+    );
+
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM raid_extra_drops e JOIN items i ON i.id = e.item_id
+         WHERE (e.section = 'Trash' AND NOT e.seen) OR (e.seen AND e.boss_id IS NOT NULL AND i.faction = 'horde')`
+      )
+    ).toBe(2);
   });
 });

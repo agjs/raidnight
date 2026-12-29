@@ -87,6 +87,7 @@ export const PastRaidsResponseSchema = t.Object({
       lineUp: t.Number(),
       played: t.Nullable(t.Number()),
       mine: t.Nullable(t.String()),
+      recorded: t.Boolean(),
     })
   ),
 });

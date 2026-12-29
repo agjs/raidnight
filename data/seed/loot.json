@@ -1,6 +1,64 @@
 {
  "game": "WoW: Forever",
  "items": {
+  "15410": {
+   "added": {
+    "confidence": "likely",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 2; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": null,
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_misc_monsterscales_07",
+   "id": 15410,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=15410",
+   "name": "Scale of Onyxia",
+   "quality": "rare",
+   "set": null,
+   "slot": "material",
+   "stats": {},
+   "type": null
+  },
+  "16665": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Tracker Stillwind; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "hunter"
+   ],
+   "icon": "inv_misc_book_11",
+   "id": 16665,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=16665",
+   "name": "Tome of Tranquilizing Shot",
+   "quality": "uncommon",
+   "set": null,
+   "slot": "other",
+   "stats": {
+    "other_stats": {
+     "classes": [
+      "Hunter"
+     ],
+     "min_level": 60
+    },
+    "secondary_stats": {
+     "use_1": "Teaches Tranquilizing Shot."
+    }
+   },
+   "type": "class tome"
+  },
   "17064": {
    "bind": "bop",
    "classes": [
@@ -177,6 +235,34 @@
    },
    "type": "cloth"
   },
+  "17966": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 37; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_misc_bag_22",
+   "id": 17966,
+   "ilvl": 55,
+   "link": "https://www.wowhead.com/forever/item=17966",
+   "name": "Onyxia Hide Backpack",
+   "quality": "uncommon",
+   "set": null,
+   "slot": "bag",
+   "stats": {},
+   "type": "18 slot"
+  },
   "18202": {
    "bind": "bop",
    "classes": [
@@ -317,6 +403,131 @@
      "attack_power": 22,
      "attack_power_vs_humanoids": 27,
      "crit": 1
+    }
+   },
+   "type": null
+  },
+  "18291": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Barrow Deeps guide, trash drops; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_scroll_05",
+   "id": 18291,
+   "ilvl": 65,
+   "link": "https://www.wowhead.com/forever/item=18291",
+   "name": "Schematic: Force Reactive Disk",
+   "quality": "rare",
+   "set": null,
+   "slot": "recipe",
+   "stats": {
+    "secondary_stats": {
+     "use_1": "Teaches you how to make a Force Reactive Disk."
+    }
+   },
+   "type": "engineering"
+  },
+  "18422": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 21; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "faction": "horde",
+   "icon": "inv_misc_head_dragon_01",
+   "id": 18422,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=18422",
+   "name": "Head of Onyxia",
+   "quality": "epic",
+   "set": null,
+   "slot": "quest",
+   "stats": {
+    "other_stats": {
+     "min_level": 60
+    }
+   },
+   "type": null
+  },
+  "18423": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 20; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "faction": "alliance",
+   "icon": "inv_misc_head_dragon_01",
+   "id": 18423,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=18423",
+   "name": "Head of Onyxia",
+   "quality": "epic",
+   "set": null,
+   "slot": "quest",
+   "stats": {
+    "other_stats": {
+     "min_level": 60
+    }
+   },
+   "type": null
+  },
+  "18705": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 13; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "hunter"
+   ],
+   "icon": "spell_holy_dispelmagic",
+   "id": 18705,
+   "ilvl": 71,
+   "link": "https://www.wowhead.com/forever/item=18705",
+   "name": "Mature Black Dragon Sinew",
+   "quality": "epic",
+   "set": null,
+   "slot": "quest",
+   "stats": {
+    "other_stats": {
+     "classes": [
+      "Hunter"
+     ],
+     "min_level": 60
     }
    },
    "type": null
@@ -476,6 +687,66 @@
    },
    "type": "staff"
   },
+  "22890": {
+   "added": {
+    "confidence": "likely",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 1; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": null,
+   "classes": [
+    "mage"
+   ],
+   "icon": "inv_misc_book_07",
+   "id": 22890,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=22890",
+   "name": "Tome of Frost Ward V",
+   "quality": "rare",
+   "set": null,
+   "slot": "other",
+   "stats": {
+    "other_stats": {
+     "classes": [
+      "Mage"
+     ],
+     "min_level": 60
+    },
+    "secondary_stats": {
+     "use_1": "Teaches Frost Ward (Rank 5)."
+    }
+   },
+   "type": "class tome"
+  },
+  "22891": {
+   "added": {
+    "confidence": "likely",
+    "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 1; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": null,
+   "classes": [
+    "warlock"
+   ],
+   "icon": "inv_misc_book_07",
+   "id": 22891,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=22891",
+   "name": "Grimoire of Shadow Ward IV",
+   "quality": "rare",
+   "set": null,
+   "slot": "other",
+   "stats": {
+    "other_stats": {
+     "classes": [
+      "Warlock"
+     ],
+     "min_level": 60
+    },
+    "secondary_stats": {
+     "use_1": "Teaches Shadow Ward (Rank 4)."
+    }
+   },
+   "type": "class tome"
+  },
   "266151": {
    "bind": "bop",
    "classes": [
@@ -566,6 +837,36 @@
    },
    "type": "staff"
   },
+  "266436": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Hyjal Summit boss guides: any boss can drop it; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "priest",
+    "shaman"
+   ],
+   "icon": null,
+   "id": 266436,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=266436",
+   "name": "Undying Leaf",
+   "quality": "legendary",
+   "set": null,
+   "slot": "quest",
+   "stats": {
+    "other_stats": {
+     "classes": [
+      "Priest",
+      "Shaman",
+      "Druid"
+     ]
+    }
+   },
+   "type": null
+  },
   "269027": {
    "bind": "bop",
    "classes": [
@@ -598,6 +899,41 @@
     }
    },
    "type": "sword"
+  },
+  "272403": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Ancient of Decay, with its stats; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "warrior"
+   ],
+   "icon": "inv_belt_33",
+   "id": 272403,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=272403",
+   "name": "Valiant's Waistguard",
+   "quality": "epic",
+   "set": null,
+   "slot": "waist",
+   "stats": {
+    "other_stats": {
+     "classes": [
+      "Warrior"
+     ],
+     "min_level": 60
+    },
+    "primary_stats": {
+     "agility": 24,
+     "stamina": 11,
+     "strength": 14
+    },
+    "special_stats": {
+     "armor": 385
+    }
+   },
+   "type": "plate"
   },
   "276786": {
    "bind": "bop",
@@ -636,6 +972,146 @@
     }
    },
    "type": "sword"
+  },
+  "277172": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Chillhowl; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_jewelcrafting_gem_10",
+   "id": 277172,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=277172",
+   "name": "Corrupted Chillhowl Shard",
+   "quality": "rare",
+   "set": null,
+   "slot": "quest",
+   "stats": {},
+   "type": null
+  },
+  "277174": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Khalith the Dreadspinner; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_misc_gem_x4_rare_cut_blue",
+   "id": 277174,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=277174",
+   "name": "Corrupted Dreadspinner Shard",
+   "quality": "rare",
+   "set": null,
+   "slot": "quest",
+   "stats": {},
+   "type": null
+  },
+  "277175": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Elder Tangleclaw; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_misc_uncutgemsuperior6",
+   "id": 277175,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=277175",
+   "name": "Corrupted Tangleclaw Shard",
+   "quality": "rare",
+   "set": null,
+   "slot": "quest",
+   "stats": {},
+   "type": null
+  },
+  "277178": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Well of Sorrow; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_jewelcrafting_gem_42",
+   "id": 277178,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=277178",
+   "name": "Corrupted Sorrowful Shard",
+   "quality": "rare",
+   "set": null,
+   "slot": "quest",
+   "stats": {},
+   "type": null
+  },
+  "277179": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for Amethrax; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "jewelcrafting_cut-standart-gem_color1",
+   "id": 277179,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=277179",
+   "name": "Corrupted Amethrax Shard",
+   "quality": "rare",
+   "set": null,
+   "slot": "quest",
+   "stats": {},
+   "type": null
   },
   "278202": {
    "bind": "bop",
@@ -11842,6 +12318,90 @@
    },
    "type": "cloth"
   },
+  "279308": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "The raid's leader saw it looted in the Barrow Deeps; Talents Forever's guide says the trash drops these recipes; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_scroll_06",
+   "id": 279308,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=279308",
+   "name": "Plans: Ironwood Blade",
+   "quality": "epic",
+   "set": null,
+   "slot": "recipe",
+   "stats": {},
+   "type": "blacksmithing"
+  },
+  "279311": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Barrow Deeps guide: the trash drops recipes for crafted raid gear, naming this one; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_scroll_06",
+   "id": 279311,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=279311",
+   "name": "Plans: Evergreen Shield",
+   "quality": "epic",
+   "set": null,
+   "slot": "recipe",
+   "stats": {},
+   "type": "blacksmithing"
+  },
+  "279319": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Barrow Deeps guide: the trash drops recipes for crafted raid gear, naming this one; id, quality and class limits from the game client's item table, build 1.60.1.71619"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_scroll_06",
+   "id": 279319,
+   "ilvl": null,
+   "link": "https://www.wowhead.com/forever/item=279319",
+   "name": "Pattern: Cloak of Earth and Sky",
+   "quality": "epic",
+   "set": null,
+   "slot": "recipe",
+   "stats": {},
+   "type": "tailoring"
+  },
   "279482": {
    "bind": "bop",
    "classes": [
@@ -12770,6 +13330,41 @@
    },
    "type": null
   },
+  "279519": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's Hyjal Summit guide, trash drops: at least two sources list it; id and tooltip from that page"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "ability_druid_forceofnature",
+   "id": 279519,
+   "ilvl": 65,
+   "link": "https://www.wowhead.com/forever/item=279519",
+   "name": "Gift of Cenarius",
+   "quality": "epic",
+   "set": null,
+   "slot": "other",
+   "stats": {
+    "other_stats": {
+     "min_level": 60
+    },
+    "secondary_stats": {
+     "use_1": "Receive Cenarius' Gift for 5 min. (30 min cooldown)"
+    }
+   },
+   "type": "toy"
+  },
   "280205": {
    "bind": "bop",
    "classes": [
@@ -13132,6 +13727,41 @@
    },
    "type": null
   },
+  "280603": {
+   "added": {
+    "confidence": "confirmed",
+    "source": "Talents Forever's boss guide for The Wild King, id and tooltip from the same page"
+   },
+   "bind": "bop",
+   "classes": [
+    "druid",
+    "hunter",
+    "mage",
+    "paladin",
+    "priest",
+    "rogue",
+    "shaman",
+    "warlock",
+    "warrior"
+   ],
+   "icon": "inv_mount_mossmanegroverunner",
+   "id": 280603,
+   "ilvl": 60,
+   "link": "https://www.wowhead.com/forever/item=280603",
+   "name": "Mossmane Groverunner",
+   "quality": "epic",
+   "set": null,
+   "slot": "mount",
+   "stats": {
+    "other_stats": {
+     "min_level": 60
+    },
+    "secondary_stats": {
+     "use_1": "Teaches you how to summon this mount."
+    }
+   },
+   "type": null
+  },
   "291869": {
    "bind": "bop",
    "classes": [
@@ -13168,6 +13798,15 @@
    "type": null
   }
  },
+ "not_loot": [
+  14343,
+  14344,
+  16202,
+  16203,
+  16204,
+  20725,
+  274030
+ ],
  "raids": [
   {
    "bosses": [
@@ -13183,7 +13822,8 @@
       278615,
       278616,
       278656,
-      278657
+      278657,
+      277172
      ],
      "name": "Chillhowl",
      "order": 1,
@@ -13202,7 +13842,8 @@
       278960,
       278961,
       278962,
-      278963
+      278963,
+      277175
      ],
      "name": "Elder Tangleclaw",
      "order": 2,
@@ -13221,7 +13862,8 @@
       278936,
       278938,
       278939,
-      278942
+      278942,
+      277174
      ],
      "name": "Khalith the Dreadspinner",
      "order": 3,
@@ -13240,7 +13882,8 @@
       278930,
       278931,
       278932,
-      278933
+      278933,
+      277178
      ],
      "name": "Well of Sorrow",
      "order": 4,
@@ -13259,7 +13902,8 @@
       278918,
       278919,
       278920,
-      278921
+      278921,
+      277179
      ],
      "name": "Amethrax",
      "order": 5,
@@ -13324,7 +13968,6 @@
       278979,
       278980,
       278981,
-      278987,
       279037,
       279038,
       279039,
@@ -13364,6 +14007,7 @@
       278973,
       278974,
       278986,
+      278987,
       278988,
       278989,
       278990,
@@ -13380,7 +14024,7 @@
      ]
     }
    ],
-   "fetched": "2026-12-23",
+   "fetched": "2026-12-29",
    "guide": "https://talentsforever.com/raids/barrow-deeps",
    "key": "barrow-deeps",
    "name": "The Barrow Deeps",
@@ -13390,7 +14034,11 @@
       278992,
       279511,
       279512,
-      278991
+      278991,
+      18291,
+      279308,
+      279311,
+      279319
      ],
      "name": "Trash"
     }
@@ -13523,7 +14171,8 @@
       278511,
       279484,
       279485,
-      279486
+      279486,
+      272403
      ],
      "name": "Ancient of Decay",
      "order": 5,
@@ -13655,7 +14304,8 @@
       278451,
       279040,
       279041,
-      279042
+      279042,
+      16665
      ],
      "name": "Tracker Stillwind",
      "order": 10,
@@ -13738,7 +14388,8 @@
       278427,
       278477,
       278478,
-      280207
+      280207,
+      280603
      ],
      "name": "The Wild King",
      "order": 13,
@@ -13746,11 +14397,17 @@
      "requires": []
     }
    ],
-   "fetched": "2026-12-23",
+   "fetched": "2026-12-29",
    "guide": "https://talentsforever.com/raids/hyjal-summit",
    "key": "hyjal-summit",
    "name": "Hyjal Summit",
    "other_drops": [
+    {
+     "items": [
+      266436
+     ],
+     "name": "Any boss"
+    },
     {
      "items": [
       279514,
@@ -13758,7 +14415,8 @@
       279516,
       279517,
       279518,
-      279513
+      279513,
+      279519
      ],
      "name": "Trash"
     }
@@ -13790,7 +14448,14 @@
       278553,
       279031,
       279032,
-      279033
+      279033,
+      17966,
+      18422,
+      18423,
+      18705,
+      15410,
+      22890,
+      22891
      ],
      "name": "Onyxia",
      "order": 1,
@@ -13798,7 +14463,7 @@
      "requires": []
     }
    ],
-   "fetched": "2026-12-23",
+   "fetched": "2026-12-29",
    "guide": "https://talentsforever.com/raids/onyxias-lair",
    "key": "onyxias-lair",
    "name": "Onyxia's Lair",
@@ -13809,5 +14474,5 @@
    "size": 40
   }
  ],
- "source": "wowtbc.gg loot tables"
+ "source": "wowtbc.gg loot tables; data/loot-additions.json for the drops those lack, each with its own source"
 }

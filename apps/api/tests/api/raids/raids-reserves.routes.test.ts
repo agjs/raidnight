@@ -136,3 +136,136 @@ describe("loot and soft reserves", () => {
     expect(r.status).toBe(404);
   });
 });
+
+describe("every drop is loot: what is not gear, and the trash", () => {
+  const SHARD = 277172;
+  const TRASH_PLANS = 279308;
+  const BACKPACK = 17966;
+  const HORDE_HEAD = 18422;
+  const ALLIANCE_HEAD = 18423;
+
+  async function lootOf(raidId: string) {
+    const loot = await api.api
+      .raids({ id: raidId })
+      .loot.get(signedInAs(quill));
+
+    return must(loot.data, "the loot").items;
+  }
+
+  async function clearPicks(): Promise<void> {
+    await db()
+      .delete(schema.softReserves)
+      .where(eq(schema.softReserves.raidId, barrow));
+  }
+
+  test("a quest item stands with its boss, usable by all and never a suggestion", async () => {
+    const items = await lootOf(barrow);
+    const shard = must(
+      items.find((item) => item.id === SHARD),
+      "the shard"
+    );
+
+    expect(shard).toMatchObject({
+      name: "Corrupted Chillhowl Shard",
+      slot: "quest",
+      category: "other",
+      bossName: "Chillhowl",
+      bossPosition: 1,
+      fromBoss: true,
+      seen: false,
+      canUse: true,
+      best: false,
+      bestInSlot: false,
+      score: 0,
+      stats: {},
+    });
+  });
+
+  test("the trash is the last section, after every boss", async () => {
+    const items = await lootOf(barrow);
+    const trash = items.filter((item) => !item.fromBoss);
+    const lastBoss = Math.max(
+      ...items.filter((item) => item.fromBoss).map((item) => item.bossPosition)
+    );
+
+    expect(trash.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(trash.map((item) => item.bossName))).toEqual(
+      new Set(["Trash"])
+    );
+    expect(trash.every((item) => item.bossPosition === lastBoss + 1)).toBe(
+      true
+    );
+    expect(trash.map((item) => item.name)).toContain("Barrow Bastion");
+    expect(trash.map((item) => item.name)).toContain("Plans: Ironwood Blade");
+  });
+
+  test("a quest item and a trash drop are reserved and given back like any item", async () => {
+    await clearPicks();
+    const first = await api.api
+      .raids({ id: barrow })
+      .reserves.post({ itemId: SHARD }, signedInAs(quill));
+    const second = await api.api
+      .raids({ id: barrow })
+      .reserves.post({ itemId: TRASH_PLANS }, signedInAs(quill));
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(second.data?.picks).toEqual([SHARD, TRASH_PLANS]);
+    const after = await lootOf(barrow);
+    const mine = after.filter((item) => item.reservedByMe);
+
+    expect(new Set(mine.map((item) => item.id))).toEqual(
+      new Set([SHARD, TRASH_PLANS])
+    );
+    expect(
+      await statusOf(
+        api.api
+          .raids({ id: barrow })
+          .reserves({ itemId: TRASH_PLANS })
+          .delete(undefined, signedInAs(quill))
+      )
+    ).toBe(200);
+    await clearPicks();
+  });
+
+  test("Onyxia's head and backpack are hers, and a character sees only its own side's head", async () => {
+    const onyxia = await raidIdOf(quill, "onyxias-lair", "confirmed");
+    const items = await lootOf(onyxia);
+    const heads = items.filter((item) => item.name === "Head of Onyxia");
+
+    expect(heads.map((item) => item.id)).toEqual([HORDE_HEAD]);
+    expect(must(heads.at(0), "the head")).toMatchObject({
+      slot: "quest",
+      bossName: "Onyxia",
+      canUse: true,
+    });
+    expect(
+      must(
+        items.find((item) => item.id === BACKPACK),
+        "the backpack"
+      )
+    ).toMatchObject({ slot: "bag", type: "18 slot", quality: "uncommon" });
+    expect(
+      await statusOf(
+        api.api
+          .raids({ id: onyxia })
+          .reserves.post({ itemId: ALLIANCE_HEAD }, signedInAs(quill))
+      )
+    ).toBe(404);
+    expect(
+      await statusOf(
+        api.api
+          .raids({ id: onyxia })
+          .reserves.post({ itemId: HORDE_HEAD }, signedInAs(quill))
+      )
+    ).toBe(200);
+    expect(
+      await statusOf(
+        api.api
+          .raids({ id: onyxia })
+          .reserves({ itemId: HORDE_HEAD })
+          .delete(undefined, signedInAs(quill))
+      )
+    ).toBe(200);
+  });
+});

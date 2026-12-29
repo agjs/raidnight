@@ -39,6 +39,14 @@ export interface ISeat {
   party?: number | undefined;
 }
 
+// An approved boss request: who plays the boss, in which role, and who sits it out for them (null: nobody).
+export interface IBossRequestSeat {
+  bossId: number;
+  characterId: string;
+  role: Role;
+  replacesCharacterId: string | null;
+}
+
 /** Where seating left the player on the chosen boss (null: no place there), and whether the role still has room. */
 export interface ISeated {
   role: Role | null;

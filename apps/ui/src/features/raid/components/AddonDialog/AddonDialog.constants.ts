@@ -26,7 +26,7 @@ export const COPY = {
   read: "Read the report",
   save: "Save it",
   close: "Close",
-  saved: "Report saved. Attendance and loot are filled in.",
+  saved: "Report saved. The record is filled in.",
   planCopied: "Plan copied:",
   pasteHint: "In game, type /rn plan and paste it.",
   copyFailed: "Could not copy the plan.",

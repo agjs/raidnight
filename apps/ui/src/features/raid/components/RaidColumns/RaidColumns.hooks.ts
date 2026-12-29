@@ -5,7 +5,7 @@ export function useRaidColumns({ tab, plan, ended }: IRaidColumnsProps) {
   const sideTab: "lineup" | "loot" = isLoot ? "loot" : "lineup";
 
   return {
-    isHidden: tab === "attendance" || tab === "week",
+    isHidden: tab === "attendance" || tab === "week" || tab === "record",
     isLoot,
     sideTab,
     canChange: plan.yourStanding !== "out" && !ended

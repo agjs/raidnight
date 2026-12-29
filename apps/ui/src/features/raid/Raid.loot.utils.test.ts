@@ -31,6 +31,8 @@ const item = (over: Partial<Item>): Item => ({
   bestInSlot: false,
   bossPosition: 1,
   bossName: "Gatekeeper",
+  fromBoss: true,
+  seen: false,
   reservedBy: [],
   hold: null,
   sale: null,
@@ -171,5 +173,42 @@ describe("lockActionOf", () => {
     expect(lockActionOf(true)).toBe("lock");
     expect(lockActionOf(false)).toBe("open");
     expect(lockActionOf(null)).toBe("auto");
+  });
+});
+
+describe("toRaidLoot: what is not gear, the trash, and items seen in a raid", () => {
+  const head = item({ id: 2, name: "Head", slot: "quest", stats: {} });
+  const plans = item({
+    id: 3,
+    name: "Plans",
+    slot: "recipe",
+    bossPosition: 3,
+    bossName: "Trash",
+    fromBoss: false
+  });
+  const odd = item({ id: 4, name: "Odd", quality: "unknown", seen: true });
+  const result = toRaidLoot("r1", loot([head, odd, plans]));
+
+  test("the trash is a group after the bosses, and its items say so", () => {
+    expect(result.bosses.map((boss) => boss.bossName)).toEqual([
+      "Gatekeeper",
+      "Trash"
+    ]);
+    expect(result.bosses[1]?.items[0]?.fromGroup).toBe(true);
+    expect(result.bosses[0]?.items[0]?.fromGroup).toBeUndefined();
+  });
+
+  test("a seen item is marked, and a quality no table told us is kept as unknown", () => {
+    const seen = result.bosses[0]?.items[1];
+
+    expect(seen?.seen).toBe(true);
+    expect(seen?.quality).toBe("unknown");
+    expect(result.bosses[0]?.items[0]?.seen).toBeUndefined();
+  });
+
+  test("a quality the game has is kept as it is", () => {
+    const common = toRaidLoot("r1", loot([item({ quality: "common" })]));
+
+    expect(common.bosses[0]?.items[0]?.quality).toBe("common");
   });
 });

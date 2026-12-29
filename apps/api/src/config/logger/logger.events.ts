@@ -20,6 +20,7 @@ export const LOG_EVENTS = [
   "server.started",
   "weekly_checks.failed",
   "lead.roster_refresh_failed",
+  "loot.seen_in_raid",
   "bot.inbound.failed",
   "bot.error_reply.failed",
   "bot.outbox.failed",

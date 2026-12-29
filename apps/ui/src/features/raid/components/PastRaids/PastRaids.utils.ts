@@ -17,9 +17,16 @@ export function playedText(raid: IPastRaid): string {
 export function toPastRow(raid: IPastRaid): IPastRaidRow {
   return {
     key: raid.raidId,
-    to: `/raid/${encodeURIComponent(raid.raidId)}`,
+    // a night with a record opens on it; one without opens on its line-up
+    to: raid.recorded
+      ? `/raid/${encodeURIComponent(raid.raidId)}/record`
+      : `/raid/${encodeURIComponent(raid.raidId)}`,
     name: raid.name,
-    meta: `${shortDate(raid.date)}${COPY.separator}${playedText(raid)}`,
+    meta: [
+      shortDate(raid.date),
+      playedText(raid),
+      ...(raid.recorded ? [COPY.recorded] : [])
+    ].join(COPY.separator),
     mine: raid.mine === null ? null : (MINE[raid.mine] ?? null)
   };
 }

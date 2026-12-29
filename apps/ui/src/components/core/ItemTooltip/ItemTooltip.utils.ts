@@ -70,3 +70,11 @@ export function tipLeft(
     Math.min(anchorLeft ?? TIP_EDGE, viewportWidth - TIP_WIDTH_WITH_EDGE)
   );
 }
+
+/** A tooltip opens above its name when the name is in the lower half of the window: under it there is less room. */
+export function tipGoesAbove(
+  anchorTop: number | undefined,
+  windowHeight: number
+): boolean {
+  return (anchorTop ?? 0) > windowHeight / 2;
+}

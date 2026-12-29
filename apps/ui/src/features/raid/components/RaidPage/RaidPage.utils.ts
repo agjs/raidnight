@@ -4,13 +4,21 @@ import type { ISession } from "@/lib/session/Session.types";
 import type { RaidStanding } from "@/features/raid/components/AnswerActions/index";
 import type { RaidTab } from "@/features/raid/components/RaidTabs/index";
 
-/** The tab named in the address. Attendance only opens for those who may mark it, once the raid is over. */
+/**
+ * The tab named in the address. The record opens once the raid is over or has a report; attendance only for those
+ * who may mark it, once the raid is over.
+ */
 export function tabOf(
   param: string | undefined,
-  hasAttendance: boolean
+  hasAttendance: boolean,
+  hasRecord = false
 ): RaidTab {
   if (param === "loot" || param === "week") {
     return param;
+  }
+
+  if (param === "record" && hasRecord) {
+    return "record";
   }
 
   if (param === "attendance" && hasAttendance) {

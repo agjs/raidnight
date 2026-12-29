@@ -52,7 +52,8 @@ export function useAddonPlanCopy(raidId: string): IAddonPlanCopy {
 export function useAddonReport({
   raid,
   started,
-  onClose
+  onClose,
+  onSaved
 }: IAddonDialogProps): IAddonReport {
   const toast = useToast();
   const send = useSendAddonReportMutation();
@@ -72,6 +73,7 @@ export function useAddonReport({
 
         toast(COPY.saved);
         onClose();
+        onSaved();
       },
       onError: (failure) => {
         setPreview(null);

@@ -48,6 +48,20 @@ server uses in place:
 
 `usual_slots` is not in the Drizzle schema any more, so `db:generate` will not drop it on its own.
 
+## 0005: a raid's loot holds every drop
+
+One new table and one new column; nothing is changed or copied, and there is no second step.
+
+- `raid_extra_drops`: what drops in a raid outside a boss's own list. A row is either from the loot data (a group
+  named in `section`: `Trash`, `Any boss`) or an item a raid's report recorded that the loot data lacks (`seen`, with
+  the boss it came from, how many times and when last). The game data load rewrites the first kind and keeps the
+  second until the loot data lists the item for that raid.
+- `items.faction`: `alliance` or `horde` for an item only one side can loot. Empty for every row that exists.
+- The old server never reads either, so it keeps working beside the new one.
+- For the minutes both run, the old server lists the new items of a boss as well (quest items, bags and recipes are
+  ordinary rows of `items` and `boss_drops`, loaded by the new server), shows both sides' Head of Onyxia, and does
+  not list the trash.
+
 ## 0004: the bot's reach is written down
 
 Four new columns, all empty; nothing is changed or copied, and there is no second step.

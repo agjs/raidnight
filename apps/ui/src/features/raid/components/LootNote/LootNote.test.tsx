@@ -35,6 +35,6 @@ describe("LootNote", () => {
   });
 
   test("names the class for everything", () => {
-    expect(render("all", false)).toContain("reserve what a warrior can equip.");
+    expect(render("all", false)).toContain("reserve what a warrior can use.");
   });
 });

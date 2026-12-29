@@ -1,8 +1,8 @@
-import type { IRaidInfo, IStartOptions } from "@/lib/raid/Raid.types";
+import type { IRaidInfo, IStartCount } from "@/lib/raid/Raid.types";
 import { longDate } from "@/lib/time/dates";
 
 import {
-  HOUR_MS,
+  QUARTER_MS,
   WHEN_COPY
 } from "@/features/lead/components/Organize/Organize.constants";
 import type {
@@ -15,12 +15,14 @@ import {
   plainPart
 } from "@/features/lead/components/Organize/Organize.utils";
 
-/** The usual-hours row for the hour a picked time falls in. */
+/** The count for the quarter of an hour a picked time falls in: a raid at 22:30 is counted as one at 22:30. */
 export function startRowAt(
-  rows: IStartOptions["rows"],
+  quarters: IStartCount[],
   value: number
 ): IStartRow | undefined {
-  return rows.find((row) => row.start <= value && value < row.start + HOUR_MS);
+  return quarters.find(
+    (quarter) => quarter.start <= value && value < quarter.start + QUARTER_MS
+  );
 }
 
 /** Who already has a raid at this hour, or an empty text when nobody does. */

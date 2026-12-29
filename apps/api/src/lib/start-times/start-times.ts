@@ -123,12 +123,16 @@ function compareRows(first: IRankedTime, second: IRankedTime): number {
   return comparisons.find((difference) => difference !== 0) ?? 0;
 }
 
-// Every local start hour on each of `days` days from the day of `from`, as instants.
+/*
+ * Every local start on each of `days` days from the day of `from`, as instants: each of `hours`, at each of
+ * `minutes` past it (on the hour only unless told otherwise).
+ */
 export function candidateStarts(
   timeZone: string,
   from: number,
   days: number,
-  hours: readonly number[]
+  hours: readonly number[],
+  minutes: readonly number[] = [0]
 ): number[] {
   const today = localParts(timeZone, from);
   const starts: number[] = [];
@@ -136,13 +140,18 @@ export function candidateStarts(
   for (let dayOffset = 0; dayOffset < days; dayOffset++) {
     const day = addDays(today.year, today.month, today.day, dayOffset);
 
-    for (const hour of hours) {
+    const times = hours.flatMap((hour) =>
+      minutes.map((minute) => ({ hour, minute }))
+    );
+
+    for (const time of times) {
       const start = zonedToInstant(
         timeZone,
         day.year,
         day.month,
         day.day,
-        hour
+        time.hour,
+        time.minute
       );
 
       if (start > from) {

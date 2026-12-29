@@ -354,6 +354,10 @@ const LootItemView = t.Object({
   stats: t.Record(t.String(), t.Union([t.Number(), t.String()])),
   bossPosition: Type.Integer(),
   bossName: t.String(),
+  // false for what any boss or the trash drops: bossName is then that group's heading
+  fromBoss: t.Boolean(),
+  // recorded by a raid's report, not in the published loot table
+  seen: t.Boolean(),
   canUse: t.Boolean(),
   score: t.Number(),
   tag: NullableString,

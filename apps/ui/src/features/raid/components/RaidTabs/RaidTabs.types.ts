@@ -1,4 +1,4 @@
-export type RaidTab = "lineup" | "loot" | "week" | "attendance";
+export type RaidTab = "lineup" | "loot" | "week" | "record" | "attendance";
 
 export interface IRaidTabsProps {
   /** Names the tab list for screen readers. */
@@ -6,6 +6,8 @@ export interface IRaidTabsProps {
   tab: RaidTab;
   picks: number;
   limit: number;
+  /** The raid is over or has a report from the addon: its record can be opened. */
+  hasRecord: boolean;
   hasAttendance: boolean;
   onSelect: (tab: RaidTab) => void;
 }

@@ -6,7 +6,7 @@ import { useRaidTabs } from "@/features/raid/components/RaidTabs/RaidTabs.hooks"
 import type { IRaidTabsProps } from "@/features/raid/components/RaidTabs/RaidTabs.types";
 
 export function RaidTabs(props: IRaidTabsProps) {
-  const { lineUp, loot, week, attendance } = useRaidTabs(props);
+  const { lineUp, loot, week, record, attendance } = useRaidTabs(props);
 
   return (
     <Tabs bar role='tablist' aria-label={props.label}>
@@ -43,6 +43,17 @@ export function RaidTabs(props: IRaidTabsProps) {
         <Icon name='calendar' />
         {COPY.week}
       </Tab>
+      {props.hasRecord && (
+        <Tab
+          role='tab'
+          on={record.isOn}
+          aria-selected={record.isOn}
+          onClick={record.onSelect}
+        >
+          <Icon name='record' />
+          {COPY.record}
+        </Tab>
+      )}
       {props.hasAttendance && (
         <Tab
           role='tab'

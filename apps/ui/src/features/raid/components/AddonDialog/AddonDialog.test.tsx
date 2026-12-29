@@ -29,7 +29,12 @@ const raid: IRaidInfo = {
 function render(started: boolean): string {
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <AddonDialog raid={raid} started={started} onClose={noop} />
+      <AddonDialog
+        raid={raid}
+        started={started}
+        onClose={noop}
+        onSaved={noop}
+      />
     </QueryClientProvider>
   );
 }
