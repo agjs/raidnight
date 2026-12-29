@@ -56,7 +56,14 @@ export function useLootTab({
   }
 
   const spec = specs.find((candidate) => candidate.id === character.spec);
-  const inFilter = rowsFor(rows, filter);
+  // a search looks through every item of the raid, whatever list is open: a name typed is a name wanted
+  const isSearching = query.trim() !== "";
+  const inFilter = isSearching ? rows : rowsFor(rows, filter);
+  // the short lists (best in slot, suggested) are not the whole table: say how many more there are, and open them
+  const hidden =
+    isSearching || (filter !== "bis" && filter !== "suggested")
+      ? 0
+      : rowsFor(rows, "usable").length - inFilter.length;
   const shown = shownRows(inFilter, kind, query);
   const filterItems: ILootNavItem[] = FILTERS.map((option) => ({
     key: option.id,
@@ -113,7 +120,17 @@ export function useLootTab({
     filter,
     specName: `${spec?.name ?? ""} ${character.cls}`.trim(),
     sections: sectionsOf(shown, plan.bosses, kind, filter),
-    emptyText: query.trim() === "" ? COPY.nothing : COPY.noMatch,
+    emptyText: isSearching ? COPY.noMatch : COPY.nothing,
+    more:
+      hidden > 0
+        ? {
+            text: `${String(hidden)}${COPY.moreToReserve}`,
+            onShow: () => {
+              setKind("all");
+              setFilter("usable");
+            }
+          }
+        : null,
     rowContext: {
       raidId: plan.raid.id,
       cls: character.cls,
