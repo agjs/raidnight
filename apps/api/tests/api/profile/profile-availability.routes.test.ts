@@ -111,6 +111,21 @@ describe("availability", () => {
     expect(after.data?.slots).toEqual(before.data?.slots);
   });
 
+  test("the player's own record says whether usual times are set, so the site can ask for them once", async () => {
+    const before = await api.api.me["usual-times"].get(signedInAs(quill));
+    const slots = must(before.data?.slots, "the usual times");
+    const withTimes = await api.api.me.get(signedInAs(quill));
+
+    expect(withTimes.data?.usualTimesSet).toBe(true);
+
+    await api.api.me["usual-times"].put({ slots: [] }, signedInAs(quill));
+    const without = await api.api.me.get(signedInAs(quill));
+
+    expect(without.data?.usualTimesSet).toBe(false);
+
+    await api.api.me["usual-times"].put({ slots }, signedInAs(quill));
+  });
+
   test("a week's change is recorded and listed", async () => {
     const r = await api.api.me.overrides.post(
       { date: FIRST_DAY, from: 1140, until: 1260, available: true },

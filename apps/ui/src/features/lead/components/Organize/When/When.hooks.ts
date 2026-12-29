@@ -34,7 +34,7 @@ export function useWhen({ plan, startMs, started }: IWhenProps): IWhenView {
   const changed = value !== null && (!confirmed || value !== startMs);
   const past = value !== null && value <= currentTimeMs();
   const row =
-    value === null ? undefined : startRowAt(options?.rows ?? [], value);
+    value === null ? undefined : startRowAt(options?.quarters ?? [], value);
   const pool = options?.pool ?? 0;
   const canConfirm = changed && !past && takenText(row).length === 0;
 

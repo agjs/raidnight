@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
+  heldRole,
   orderCandidates,
+  roleInGroup,
+  rolesLike,
   reshuffleFor,
   timingFor,
 } from "../../../src/lib/replacement/replacement";
@@ -104,5 +107,47 @@ describe("reshuffleFor", () => {
         droppedId: "1",
       })
     ).toBeNull();
+  });
+});
+
+describe("heldRole", () => {
+  test("the role played on the most bosses, whatever the main role is", () => {
+    expect(heldRole(["healer", "healer", "out"], "ranged")).toBe("healer");
+    expect(heldRole(["tank", "melee", "melee", "out"], "tank")).toBe("melee");
+  });
+
+  test("the earliest boss decides a tie, and a player on no boss leaves their main role", () => {
+    expect(heldRole(["out", "melee", "tank"], "healer")).toBe("melee");
+    expect(heldRole(["out", "out"], "healer")).toBe("healer");
+    expect(heldRole([], "tank")).toBe("tank");
+  });
+});
+
+describe("roleInGroup", () => {
+  const rogue = {
+    mainRole: "melee",
+    secondRole: null,
+    switchOk: false,
+  } as const;
+  const druid = {
+    mainRole: "healer",
+    secondRole: "ranged",
+    switchOk: true,
+  } as const;
+
+  test("a player takes a damage place in their own role, never the leaver's", () => {
+    expect(roleInGroup(rogue, "damage")).toBe("melee");
+    expect(roleInGroup(druid, "damage")).toBe("ranged");
+    expect(roleInGroup(druid, "healer")).toBe("healer");
+  });
+
+  test("no role when the group is not one they play or may switch to", () => {
+    expect(roleInGroup(rogue, "tank")).toBeNull();
+    expect(roleInGroup({ ...druid, switchOk: false }, "damage")).toBeNull();
+  });
+
+  test("melee and ranged are one place; tank and healer are their own", () => {
+    expect(rolesLike("ranged")).toEqual(["melee", "ranged"]);
+    expect(rolesLike("tank")).toEqual(["tank"]);
   });
 });

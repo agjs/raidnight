@@ -12,6 +12,7 @@ import type { IItem } from "@/lib/loot/loot.types";
 import { TIP_GAP } from "@/components/core/ItemName/ItemName.constants";
 import {
   itemColour,
+  tipGoesAbove,
   tipLeft
 } from "@/components/core/ItemTooltip/ItemTooltip.utils";
 import { useDismissOnOutside } from "@/components/ui/Dialog/Dialog.hooks";
@@ -20,6 +21,7 @@ export interface IItemNameView {
   ref: RefObject<HTMLButtonElement | null>;
   tipRef: RefObject<HTMLDivElement | null>;
   open: boolean;
+  pinned: boolean;
   nameColour: string | undefined;
   tipStyle: CSSProperties | undefined;
   hoverOn: () => void;
@@ -46,6 +48,7 @@ export function useItemName(item: IItem): IItemNameView {
     ref,
     tipRef,
     open,
+    pinned,
     nameColour: itemColour(item.quality),
     tipStyle: open ? tipPosition(ref.current) : undefined,
     hoverOn: () => {
@@ -60,12 +63,15 @@ export function useItemName(item: IItem): IItemNameView {
   };
 }
 
-/** Under the name, at its left edge. The position is read only while the tooltip is open. */
+/**
+ * Under the name, at its left edge; above it when the name is in the lower half of the window, so the whole
+ * tooltip, and the link that ends a pinned one, stays on screen. The position is read only while it is open.
+ */
 function tipPosition(anchor: HTMLElement | null): CSSProperties {
   const rect = anchor?.getBoundingClientRect();
+  const left = tipLeft(rect?.left, window.innerWidth);
 
-  return {
-    left: tipLeft(rect?.left, window.innerWidth),
-    top: (rect?.bottom ?? 0) + TIP_GAP
-  };
+  return tipGoesAbove(rect?.top, window.innerHeight)
+    ? { left, bottom: window.innerHeight - (rect?.top ?? 0) + TIP_GAP }
+    : { left, top: (rect?.bottom ?? 0) + TIP_GAP };
 }

@@ -2,7 +2,12 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { recordVersion, settledAtOf } from "./lead-settle.service";
 import { runRoster } from "./lead-roster-run.service";
-import { TZ_FALLBACK } from "./lead.constants";
+import {
+  START_DAYS,
+  START_HOURS,
+  START_MINUTES,
+  TZ_FALLBACK,
+} from "./lead.constants";
 import { isRole } from "./lead.utils";
 import { type CandidateRaid, type IBossNeeds } from "./lead.types";
 import {
@@ -28,7 +33,10 @@ import {
   candidateStarts,
   rankStartTimes,
 } from "../../lib/start-times/start-times";
-import { type IPerson } from "../../lib/start-times/start-times.types";
+import {
+  type ICandidate,
+  type IPerson,
+} from "../../lib/start-times/start-times.types";
 import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 
@@ -42,31 +50,25 @@ async function bossesOf(raidKey: string) {
     .orderBy(asc(schema.bosses.position));
 }
 
-// The best start times for a proposed raid, ranked by fixed rules. Uses usual times only: no answers yet.
-export async function candidateTable(
+/*
+ * Who is free for a raid of this length at each start, from usual times and this week's changes: a player counts
+ * only when every quarter of an hour from the start to the end is free.
+ */
+async function freeAtStarts(
   raid: CandidateRaid,
-  leaderTz: string | null
-) {
-  const bosses = await bossesOf(raid.raidKey);
-  const needs = raidNeeds(bosses);
-  const timeZone = leaderTz ?? TZ_FALLBACK;
-  const now = nowMs();
-  const chars = await characterRows(raid.communityId);
+  chars: ICharacterRow[],
+  starts: number[],
+  now: number
+): Promise<ICandidate[]> {
   const userIds = [...new Set(chars.map((char) => char.userId))];
   const facts = await factsFor(raid.communityId, chars, now);
-  // raids start any time from late afternoon to late evening; a 23:00 start that runs past midnight is normal
-  const starts = candidateStarts(
-    timeZone,
-    now,
-    7,
-    [17, 18, 19, 20, 21, 22, 23]
-  );
   const availabilityByUser = await availability(
     userIds,
     now,
-    now + 8 * 24 * HOUR_MS
+    now + (START_DAYS + 1) * 24 * HOUR_MS
   );
-  const candidates = starts.map((start) => {
+
+  return starts.map((start) => {
     const span = { start, end: start + raid.lengthHours * HOUR_MS };
     const free: IPerson[] = chars.flatMap((char) => {
       const userAvailability = requireValue(
@@ -93,6 +95,50 @@ export async function candidateTable(
 
     return { start, free };
   });
+}
+
+/*
+ * How many players are free for the raid at every quarter-hour start of the coming week, in order of time:
+ * what the time picker says under a time a leader picks, whether or not it is on the hour.
+ */
+export async function freeByQuarter(
+  raid: CandidateRaid,
+  leaderTz: string | null
+): Promise<{ start: number; free: number }[]> {
+  const now = nowMs();
+  const chars = await characterRows(raid.communityId);
+  const starts = candidateStarts(
+    leaderTz ?? TZ_FALLBACK,
+    now,
+    START_DAYS,
+    START_HOURS,
+    START_MINUTES
+  );
+  const candidates = await freeAtStarts(raid, chars, starts, now);
+
+  return candidates
+    .map((candidate) => ({
+      start: candidate.start,
+      free: candidate.free.length,
+    }))
+    .sort((first, second) => first.start - second.start);
+}
+
+/*
+ * The best start times for a proposed raid, ranked by fixed rules. Uses usual times only: no answers yet.
+ * Suggestions are whole hours; the count for any other quarter is freeByQuarter's.
+ */
+export async function candidateTable(
+  raid: CandidateRaid,
+  leaderTz: string | null
+) {
+  const bosses = await bossesOf(raid.raidKey);
+  const needs = raidNeeds(bosses);
+  const timeZone = leaderTz ?? TZ_FALLBACK;
+  const now = nowMs();
+  const chars = await characterRows(raid.communityId);
+  const starts = candidateStarts(timeZone, now, START_DAYS, START_HOURS);
+  const candidates = await freeAtStarts(raid, chars, starts, now);
   const ranked = rankStartTimes(candidates, needs);
 
   return {

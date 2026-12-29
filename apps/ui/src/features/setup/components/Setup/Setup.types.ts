@@ -8,4 +8,6 @@ export interface ISetupData {
   specs: ISpec[];
   usual: IUsualSlot[];
   adding: boolean;
+  /** The step the flow opens on: the times step for a player who has a character but no usual times yet. */
+  startStep: number;
 }

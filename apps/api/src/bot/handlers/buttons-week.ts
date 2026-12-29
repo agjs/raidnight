@@ -1,7 +1,7 @@
 import { setDayThisWeek } from "../../api/availability";
 import { ApiErrors } from "../../lib/errors";
 import { QUARTER_MINUTES } from "../../lib/time/time.constants";
-import { clockArg } from "../core/custom-id";
+import { clockArg, intArg } from "../core/custom-id";
 import { LATEST_FROM, LATEST_UNTIL } from "../messages/weekly.constants";
 import {
   dayNotFree,
@@ -39,20 +39,32 @@ export const handleWeeklyCheck: ButtonHandler = ({ first, player, nowMs }) => {
 export const handleDayPick: ButtonHandler = ({ first, player, nowMs }) =>
   update(fromPicker(weekDay(player.timeZone, nowMs, first)));
 
+/*
+ * A start time, and optionally the quarter of the hour the end times should fall on ("Until :30"): the end
+ * picker for it. Without the quarter the end times fall on the start's own minute.
+ */
 export const handleFromPick: ButtonHandler = ({
   first,
   second,
+  third,
   player,
   nowMs,
 }) => {
   const day = weekDay(player.timeZone, nowMs, first);
   const from = clockArg(second);
+  const endMinute = third === undefined ? undefined : intArg(third);
 
-  if (from === null || from > LATEST_FROM || !onQuarter(from)) {
+  if (
+    from === null ||
+    from > LATEST_FROM ||
+    !onQuarter(from) ||
+    endMinute === null ||
+    (endMinute !== undefined && (endMinute >= 60 || !onQuarter(endMinute)))
+  ) {
     throw ApiErrors.conflict(OUT_OF_DATE);
   }
 
-  return update(untilPicker(day, from));
+  return update(untilPicker(day, from, endMinute));
 };
 
 export const handleUntilPick: ButtonHandler = async ({

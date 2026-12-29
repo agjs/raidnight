@@ -14,7 +14,7 @@ They use the Python standard library only.
 | `bis.py` | `data/seed/bis.json` | Best-in-slot lists per spec. Reads the two files above. |
 | `consumables.py` | `data/seed/consumables.json` | What each spec brings to a raid, and its enchants. |
 | `recipes.py` | `data/seed/recipes.json` | What every crafting recipe makes. |
-| `items.py` | `data/seed/item-levels.json` | The item level, quality and inventory type of gear items, for the gear score. Pinned to one client build; reads what `bis.py` fetched and `loot.json`. |
+| `items.py` | `data/seed/item-levels.json` | The item level, quality and inventory type of gear items, for the gear score. Pinned to one client build; reads what `bis.py` fetched, `loot.json` and the hand-kept `data/item-level-additions.json`. |
 
 ```sh
 python3 tools/loot.py all       # fetch, build, check

@@ -12,14 +12,18 @@ import {
 const HOUR = 3_600_000;
 const EVENING = Date.UTC(2027, 0, 4, 19, 0);
 
+const ROWS = [
+  { start: EVENING, free: 3, filled: false, taken: null },
+  { start: EVENING + HOUR, free: 0, filled: false, taken: null },
+  { start: EVENING + 2 * HOUR, free: 2, filled: true, taken: "Other raid" }
+];
+
 const OPTIONS: IStartOptions = {
   pool: 4,
   size: 10,
-  rows: [
-    { start: EVENING, free: 3, filled: false, taken: null },
-    { start: EVENING + HOUR, free: 0, filled: false, taken: null },
-    { start: EVENING + 2 * HOUR, free: 2, filled: true, taken: "Other raid" }
-  ]
+  rows: ROWS,
+  // the same starts, and the half hour after the first: one player more is free for a raid from 19:30
+  quarters: [...ROWS, { start: EVENING + HOUR / 2, free: 4, taken: null }]
 };
 
 describe("describePick", () => {
@@ -43,6 +47,14 @@ describe("describePick", () => {
     );
   });
 
+  test("counts a raid on the half hour as a raid on the half hour", () => {
+    expect(describePick(OPTIONS, EVENING + HOUR / 2, null)).toBe(
+      "4 of 4 players are usually free then."
+    );
+    // no count is known for a quarter the server did not send: nothing is said, not the hour's count
+    expect(describePick(OPTIONS, EVENING + HOUR / 4, null)).toBe("");
+  });
+
   test("says nobody is free when no one is", () => {
     expect(describePick(OPTIONS, EVENING + HOUR, null)).toBe(
       "Nobody is usually free then."
@@ -64,7 +76,7 @@ describe("findBestRow", () => {
 
 describe("takenBy", () => {
   test("treats an empty name as nobody", () => {
-    expect(takenBy({ start: 0, free: 0, filled: false, taken: "" })).toBeNull();
+    expect(takenBy({ start: 0, free: 0, taken: "" })).toBeNull();
   });
 });
 

@@ -1,9 +1,16 @@
 /**
- * One short message at the bottom of the screen, shown for a few seconds.
+ * One short message at the bottom of the screen, shown for a few seconds. A press on the message stays in it: it
+ * is never a press "outside" a menu or a tooltip that is open on the page, so its action runs with those left open.
  */
+import type { SyntheticEvent } from "react";
+
 import { ToastContext } from "@/components/ui/Toast/Toast.context";
 import { useToastNote } from "@/components/ui/Toast/Toast.hooks";
 import type { IToastProviderProps } from "@/components/ui/Toast/Toast.types";
+
+function keepPressInside(event: SyntheticEvent): void {
+  event.stopPropagation();
+}
 
 export function Toast({ children }: IToastProviderProps) {
   const { show, view } = useToastNote();
@@ -16,6 +23,8 @@ export function Toast({ children }: IToastProviderProps) {
         role='status'
         aria-live='polite'
         hidden={view.hidden}
+        onMouseDown={keepPressInside}
+        onPointerDown={keepPressInside}
       >
         {view.text}
         {view.action !== null && (

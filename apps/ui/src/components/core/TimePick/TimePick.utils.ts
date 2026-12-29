@@ -1,6 +1,9 @@
-import type { IStartOptions } from "@/lib/raid/Raid.types";
+import type { IStartCount, IStartOptions } from "@/lib/raid/Raid.types";
 
-import { COPY, HOUR_MS } from "@/components/core/TimePick/TimePick.constants";
+import {
+  COPY,
+  QUARTER_MS
+} from "@/components/core/TimePick/TimePick.constants";
 
 type StartRow = IStartOptions["rows"][number];
 
@@ -21,16 +24,21 @@ export function whenText(start: number): string {
   return `${dayOf(start)}, ${timeOf(start)}`;
 }
 
-/** The row for the hour a picked time falls in, from the usual hours players have set. */
+/**
+ * The count for the quarter of an hour a picked time falls in, from the usual times players have set. A raid at
+ * 22:30 is counted as a raid at 22:30: a player free from 22:15 counts for it, though not for 22:00.
+ */
 export function findRowAt(
-  rows: StartRow[],
+  quarters: IStartCount[],
   value: number
-): StartRow | undefined {
-  return rows.find((row) => row.start <= value && value < row.start + HOUR_MS);
+): IStartCount | undefined {
+  return quarters.find(
+    (quarter) => quarter.start <= value && value < quarter.start + QUARTER_MS
+  );
 }
 
-/** Who already has a raid at this hour, or null when nobody does. */
-export function takenBy(row: StartRow | undefined): string | null {
+/** Who already has a raid at this time, or null when nobody does. */
+export function takenBy(row: IStartCount | undefined): string | null {
   if (row?.taken === undefined || row.taken === null) {
     return null;
   }
@@ -52,7 +60,7 @@ export function describePick(
     return "";
   }
 
-  const row = findRowAt(options.rows, value);
+  const row = findRowAt(options.quarters ?? [], value);
   const taken = takenBy(row);
 
   if (taken !== null) {

@@ -3,6 +3,9 @@
 What each file in `data/` is, and which ones are built and never edited.
 
 - `data/raids.json`: hand-kept list of supported raids, sizes and boss order. Edit by hand.
+- `data/item-level-additions.json`: hand-kept list of worn gear that none of the item table's sources describes. Each
+  entry gives the level, the quality, what the item is, how the level was established and when it was reviewed.
+  `tools/items.py` merges it last; a source that knows the item wins, and `check` fails if they disagree.
 - `data/raw/`: fetched source pages, kept locally and git-ignored. Never edit; re-fetch with the tools.
 - `data/seed/loot.json`: built from the two above by `tools/loot.py`. What the database is seeded from. Never edit; rebuild.
 - `data/seed/stat-weights.json`: the weight of each stat per spec, built by `tools/weights.py`. Never edit; rebuild.
@@ -23,5 +26,6 @@ What each file in `data/` is, and which ones are built and never edited.
   server sends on demand, and the two other sources add only the gear they describe. An old quest or world item a
   player wears may be missing; the score then counts it as the average of their other items, and the server logs its
   id (`gear_scores.unknown_items`). Never fill the gap from the older game's tables: about one level-50+ item in
-  forty has another level there.
+  forty has another level there. A logged item goes into `data/item-level-additions.json` only when its level can be
+  established from the tool's sources (for example a set piece whose slot has one level in every sibling set).
 - Some bosses have no loot listed yet, and Hyjal Summit has items the source cannot tie to a boss.

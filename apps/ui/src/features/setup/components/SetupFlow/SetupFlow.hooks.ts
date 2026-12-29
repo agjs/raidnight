@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { useCalendar } from "@/lib/calendar/Calendar.queries";
 import { useSaveCharacterMutation } from "@/lib/character/Character.mutations";
 import type { ICharacter } from "@/lib/character/Character.types";
 import { raidIdOf, raidOr } from "@/lib/raid/entry";
 
 import { useToast } from "@/components/ui/Toast/index";
 
-import { useFinishSetupMutation } from "@/features/setup/Setup.mutations";
+import {
+  useFinishSetupMutation,
+  useTimesLaterMutation
+} from "@/features/setup/Setup.mutations";
 import { COPY } from "@/features/setup/components/SetupFlow/SetupFlow.constants";
 import type {
   ISetupFlowProps,
@@ -27,8 +31,8 @@ import {
 import type { ISetupNavView } from "@/features/setup/components/SetupNav/SetupNav.types";
 
 /** The step, the character being edited, and whether the first step is ready to go on from. */
-export function useSetupProgress(initial: ICharacter) {
-  const [step, setStep] = useState(1);
+export function useSetupProgress(initial: ICharacter, startStep: number) {
+  const [step, setStep] = useState(startStep);
   const [draft, setDraft] = useState(initial);
   const [characterReady, setCharacterReady] = useState(false);
 
@@ -55,6 +59,7 @@ export function useSetupActions(
   const toast = useToast();
   const saveCharacter = useSaveCharacterMutation();
   const finishSetup = useFinishSetupMutation();
+  const timesLater = useTimesLaterMutation();
 
   const goForward = () => {
     if (step !== 1) {
@@ -89,6 +94,15 @@ export function useSetupActions(
     setStep((current) => previousStep(current));
   };
 
+  // the times step with no times set: the player says so themself, and is not asked again
+  const later = () => {
+    timesLater.mutate(undefined, {
+      onSuccess: () => {
+        setStep(() => 3);
+      }
+    });
+  };
+
   const finish = () => {
     finishSetup.mutate(undefined, {
       onSuccess: () => {
@@ -97,7 +111,7 @@ export function useSetupActions(
     });
   };
 
-  return { goForward, goBack, finish, toRaid: raidId !== null };
+  return { goForward, goBack, later, finish, toRaid: raidId !== null };
 }
 
 /** The view of the whole flow: the heading, the step's body, and the bar under it. */
@@ -105,9 +119,13 @@ export function useSetupFlow({
   initial,
   specs,
   usual,
-  adding
+  adding,
+  startStep
 }: ISetupFlowProps): ISetupFlowView {
-  const progress = useSetupProgress(initial);
+  const progress = useSetupProgress(initial, startStep);
+  const { data: calendar } = useCalendar();
+  // the times as they are now: the editor on the times step saves them as the player changes them
+  const hasTimes = (calendar?.usual ?? usual).length > 0;
   const { step, setStep, draft, setDraft, characterReady, setCharacterReady } =
     progress;
   const actions = useSetupActions(step, setStep, draft, adding);
@@ -119,7 +137,7 @@ export function useSetupFlow({
     onReady: setCharacterReady
   });
   const nav: ISetupNavView | null = showsNav(step, characterReady)
-    ? navFor(step, actions)
+    ? navFor(step, hasTimes, actions)
     : null;
 
   return {
@@ -169,13 +187,25 @@ function specNameOf(specs: ISetupFlowProps["specs"], spec: string): string {
 
 function navFor(
   step: number,
+  hasTimes: boolean,
   actions: ReturnType<typeof useSetupActions>
 ): ISetupNavView {
   return {
     onBack: step > 1 ? actions.goBack : null,
-    forward:
-      step < 3
-        ? { kind: "continue", onClick: actions.goForward }
-        : { kind: "finish", toRaid: actions.toRaid, onClick: actions.finish }
+    forward: forwardFor(step, hasTimes, actions)
   };
+}
+
+function forwardFor(
+  step: number,
+  hasTimes: boolean,
+  actions: ReturnType<typeof useSetupActions>
+): ISetupNavView["forward"] {
+  if (step === 3) {
+    return { kind: "finish", toRaid: actions.toRaid, onClick: actions.finish };
+  }
+
+  return step === 2 && !hasTimes
+    ? { kind: "later", onClick: actions.later }
+    : { kind: "continue", onClick: actions.goForward };
 }

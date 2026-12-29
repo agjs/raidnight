@@ -76,6 +76,7 @@ export function toRaidLoot(
       stats: i.stats,
       level: i.level,
       icon: i.icon,
+      link: i.link,
       ...(i.onlyClasses ? { only: i.onlyClasses.map((c) => classOf(c)) } : {}),
       ...(isText(i.uniqueEquipped) ? { unique: i.uniqueEquipped } : {}),
       ...survey

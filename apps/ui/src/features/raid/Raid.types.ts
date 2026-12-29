@@ -70,6 +70,15 @@ export type IAssignable =
 /** A change a leader sends: a move the menu offers, or a drop on a row, where the server picks the role. */
 export type LineUpChange = LineUpAction | { kind: "place"; group: LineUpGroup };
 
+/** One change as it is sent: the raid, the boss, the player, the change, and whether later bosses follow. */
+export type ILineUpChangeCall = [
+  raidId: string,
+  bossIndex: number,
+  characterId: string,
+  action: LineUpChange,
+  later: boolean
+];
+
 /** A move offered for one player on one boss, with what it leaves short. */
 export interface ILineUpOption {
   action: LineUpAction;
