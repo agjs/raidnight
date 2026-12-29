@@ -136,6 +136,15 @@ offers go only to players the bar lets in. The steps, the numbers and each case 
 Players reserve up to a set number of items per raid, seeing only items their character can use. Reserves lock when the
 raid starts.
 
+A raid's loot is every drop, not only the gear. A quest item, a bag, a mount, a recipe or a crafting material is
+reserved and held like a piece of gear, by every class unless the item names some; it is never a suggestion, since it
+is no upgrade. What the trash drops is the last section, `Trash`, after the bosses, and is reserved and held the same
+way. Each side sees its own copy of an item the game has twice (the Head of Onyxia).
+
+An item a raid's report records that the loot table lacks is kept for that raid from then on, under the boss it came
+from, marked `Seen in a raid`, and can be reserved. It is kept only when the report ties it to a boss, it is rare or
+better (or of a quality nothing we hold names), and it is not what an enchanter makes of gear.
+
 Reserves are open: every member of the raid's community sees who reserved what, on the raid's Loot and reserves tab
 under Reserves; leaders and helpers land there. It reads by boss (each reserved item and who reserved it, in the order they did, with held items and
 items for sale) or by player (each player's picks, and who has picked nothing). Once reserves lock the tab opens on

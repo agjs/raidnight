@@ -296,6 +296,45 @@ describe("who may read and set holds", () => {
   });
 });
 
+describe("what is not gear, and the trash, can be held", () => {
+  const SHARD = 277172;
+  const TRASH_PLANS = 279308;
+
+  test("a leader holds a quest item and a trash drop, and both read as held", async () => {
+    for (const itemId of [SHARD, TRASH_PLANS]) {
+      expect(
+        await statusOf(
+          setHold({
+            itemId,
+            characterId: idOf("Quill"),
+            reason: "collects them",
+          })
+        )
+      ).toBe(200);
+    }
+
+    const held = listOf(await holdsOn()).map((hold) => pathOf(hold, "itemId"));
+
+    expect(held).toContain(SHARD);
+    expect(held).toContain(TRASH_PLANS);
+    const loot = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(barrow)}/loot`,
+      { token: quill }
+    );
+    const plans = listOf(pathOf(loot.body, "items")).find(
+      (item) => pathOf(item, "id") === TRASH_PLANS
+    );
+
+    expect(pathOf(plans, "bossName")).toBe("Trash");
+    expect(pathOf(plans, "hold", "reason")).toBe("collects them");
+
+    for (const itemId of [SHARD, TRASH_PLANS]) {
+      expect(await statusOf(removeHold(itemId))).toBe(200);
+    }
+  });
+});
+
 describe("what a hold may name", () => {
   test("an item that does not drop in this raid is a 400", async () => {
     expect(

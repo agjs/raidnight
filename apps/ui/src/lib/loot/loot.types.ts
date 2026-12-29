@@ -47,7 +47,10 @@ export interface ISlotScore {
 export interface IItem {
   id: number;
   name: string;
-  quality: "epic" | "rare" | "uncommon" | "legendary";
+  /** "unknown" for an item only seen in a raid that no table describes. */
+  quality:
+    "epic" | "rare" | "uncommon" | "legendary" | "common" | "poor" | "unknown";
+  /** Where it is worn, or for what is not gear its kind: bag, quest, mount, recipe, material, other. */
   slot: string;
   type: string | null;
   ilvl: number | null;
@@ -63,6 +66,10 @@ export interface IItem {
   /** Capitalised class names when the item is limited to some classes. */
   only?: ClassName[];
   unique?: string;
+  /** Drops from the trash or from any boss, not from one boss: the name beside it is that group's. */
+  fromGroup?: true;
+  /** Recorded in a raid's report; the published loot table does not have it. */
+  seen?: true;
 }
 
 /** What the server works out for the signed-in character about one item. */

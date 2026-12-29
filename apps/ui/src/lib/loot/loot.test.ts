@@ -145,3 +145,62 @@ test("tooltip lines follow the game layout", () => {
   });
   expect(lines.at(-1)).toEqual({ kind: "muted", text: "Drops from Chillhowl" });
 });
+
+test("a bag's tooltip names its kind and size, and has no stat lines", () => {
+  const lines = tooltipLines(
+    item({ slot: "bag", type: "18 slot", ilvl: 55, stats: {} }),
+    "Onyxia"
+  );
+
+  expect(lines).toEqual([
+    { kind: "gold", text: "Item Level 55" },
+    { kind: "plain", text: "Binds when picked up" },
+    { kind: "split", left: "Bag", right: "18 slot" },
+    { kind: "plain", text: "Requires Level 60" },
+    { kind: "muted", text: "Drops from Onyxia" }
+  ]);
+  expect(kindOf(item({ slot: "bag" }))).toBe("other");
+});
+
+test("a recipe's tooltip carries what it teaches, and the trash is written small", () => {
+  const lines = tooltipLines(
+    item({
+      slot: "recipe",
+      type: "engineering",
+      stats: { use_1: "Teaches you how to make a Force Reactive Disk." },
+      fromGroup: true
+    }),
+    "Trash"
+  );
+
+  expect(lines).toContainEqual({
+    kind: "split",
+    left: "Recipe",
+    right: "Engineering"
+  });
+  expect(lines).toContainEqual({
+    kind: "green",
+    text: "Use: Teaches you how to make a Force Reactive Disk."
+  });
+  expect(lines.at(-1)).toEqual({ kind: "muted", text: "Drops from trash" });
+});
+
+test("an item only seen in a raid says so, and shows no kind it does not know", () => {
+  const lines = tooltipLines(
+    item({
+      slot: "other",
+      type: null,
+      ilvl: null,
+      bind: null,
+      level: null,
+      stats: {},
+      quality: "unknown",
+      seen: true
+    }),
+    "Chillhowl"
+  );
+
+  expect(lines).toEqual([
+    { kind: "muted", text: "Seen in a raid, from Chillhowl" }
+  ]);
+});

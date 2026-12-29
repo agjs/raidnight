@@ -22,6 +22,7 @@ export interface IItemRow {
   uniqueEquipped: string | null;
   link: string | null;
   icon: string | null;
+  faction: string | null;
   stats: Record<string, number | string>;
 }
 
@@ -68,6 +69,7 @@ export function flattenItem(id: number, raw: unknown): IItemRow {
     uniqueEquipped: textOrNull(other.unique_equipped),
     link: textOrNull(item.link),
     icon: textOrNull(item.icon),
+    faction: textOrNull(item.faction),
     stats: flatStats(stats),
   };
 }

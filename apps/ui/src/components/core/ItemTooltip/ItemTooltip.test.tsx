@@ -10,11 +10,14 @@ import {
 test("every quality has a colour and unknown ones are recognised", () => {
   expect(QUALITY_COLOUR.epic).toBe("#c77dff");
   expect(isKnownQuality("rare")).toBe(true);
-  expect(isKnownQuality("poor")).toBe(false);
+  expect(isKnownQuality("poor")).toBe(true);
+  expect(isKnownQuality("artifact")).toBe(false);
 });
 
 test("an unknown quality falls back to the page's default colour", () => {
-  expect(itemColour("poor")).toBe("#f5f2e9");
+  expect(itemColour("artifact")).toBe("#f5f2e9");
+  expect(itemColour("unknown")).toBe("#f5f2e9");
+  expect(itemColour("poor")).toBe("#9d9d9d");
   expect(itemColour("legendary")).toBe("#ff9a3d");
 });
 

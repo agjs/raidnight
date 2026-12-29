@@ -1,0 +1,374 @@
+{
+ "_about": "Drops the loot source lacks, kept by hand and reviewed. tools/loot.py merges them into data/seed/loot.json on every build, so a new fetch does not lose them. 'raid' is a key of data/raids.json; 'from' is one of its bosses, or a group every raid may have: 'Any boss' or 'Trash'. 'slot' is a gear slot, or for what is not gear: bag, quest, mount, recipe, material or other. 'classes' and 'faction' are left out when everyone can use the item. 'confidence' is confirmed (a source names the drop) or likely (recorded, but rare or doubtful). 'not_loot' lists items a raid's report may name that no boss drops: the server never adds those to a raid's loot.",
+ "items": [
+  {
+   "id": 17966,
+   "name": "Onyxia Hide Backpack",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "bag",
+   "quality": "uncommon",
+   "type": "18 slot",
+   "ilvl": 55,
+   "bind": "bop",
+   "icon": "inv_misc_bag_22",
+   "note": "The raid's leader saw it drop.",
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 37; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 18422,
+   "name": "Head of Onyxia",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "quest",
+   "quality": "epic",
+   "ilvl": 60,
+   "bind": "bop",
+   "icon": "inv_misc_head_dragon_01",
+   "faction": "horde",
+   "min_level": 60,
+   "note": "The Horde's head. One drops per kill and starts a quest with a choice of three epics. The raid's leader saw it drop.",
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 21; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 18423,
+   "name": "Head of Onyxia",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "quest",
+   "quality": "epic",
+   "ilvl": 60,
+   "bind": "bop",
+   "icon": "inv_misc_head_dragon_01",
+   "faction": "alliance",
+   "min_level": 60,
+   "note": "The Alliance's head: the guide gives the count, the client table the id.",
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 20; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 18705,
+   "name": "Mature Black Dragon Sinew",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "quest",
+   "quality": "epic",
+   "ilvl": 71,
+   "bind": "bop",
+   "icon": "spell_holy_dispelmagic",
+   "classes": [
+    "hunter"
+   ],
+   "min_level": 60,
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 13; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 15410,
+   "name": "Scale of Onyxia",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "material",
+   "quality": "rare",
+   "ilvl": 60,
+   "icon": "inv_misc_monsterscales_07",
+   "note": "Rare in the records. In the older game it is skinned from her, not looted.",
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 2; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "likely"
+  },
+  {
+   "id": 22890,
+   "name": "Tome of Frost Ward V",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "other",
+   "quality": "rare",
+   "type": "class tome",
+   "ilvl": 60,
+   "icon": "inv_misc_book_07",
+   "classes": [
+    "mage"
+   ],
+   "min_level": 60,
+   "use": "Teaches Frost Ward (Rank 5).",
+   "note": "Seen once. In the older game it is a world drop.",
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 1; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "likely"
+  },
+  {
+   "id": 22891,
+   "name": "Grimoire of Shadow Ward IV",
+   "raid": "onyxias-lair",
+   "from": "Onyxia",
+   "slot": "other",
+   "quality": "rare",
+   "type": "class tome",
+   "ilvl": 60,
+   "icon": "inv_misc_book_07",
+   "classes": [
+    "warlock"
+   ],
+   "min_level": 60,
+   "use": "Teaches Shadow Ward (Rank 4).",
+   "note": "Seen once. In the older game it is a world drop.",
+   "source": "Talents Forever's Onyxia's Lair guide, from the 56 kills players had recorded on Wowhead by 10 Dec 2026: in 1; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "likely"
+  },
+  {
+   "id": 277172,
+   "name": "Corrupted Chillhowl Shard",
+   "raid": "barrow-deeps",
+   "from": "Chillhowl",
+   "slot": "quest",
+   "quality": "rare",
+   "bind": "bop",
+   "icon": "inv_jewelcrafting_gem_10",
+   "note": "Each of the five bosses drops one for the whole raid; one player needs all five for the Brooch of the Wardens.",
+   "source": "Talents Forever's boss guide for Chillhowl; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 277175,
+   "name": "Corrupted Tangleclaw Shard",
+   "raid": "barrow-deeps",
+   "from": "Elder Tangleclaw",
+   "slot": "quest",
+   "quality": "rare",
+   "bind": "bop",
+   "icon": "inv_misc_uncutgemsuperior6",
+   "note": "Each of the five bosses drops one for the whole raid; one player needs all five for the Brooch of the Wardens.",
+   "source": "Talents Forever's boss guide for Elder Tangleclaw; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 277174,
+   "name": "Corrupted Dreadspinner Shard",
+   "raid": "barrow-deeps",
+   "from": "Khalith the Dreadspinner",
+   "slot": "quest",
+   "quality": "rare",
+   "bind": "bop",
+   "icon": "inv_misc_gem_x4_rare_cut_blue",
+   "note": "Each of the five bosses drops one for the whole raid; one player needs all five for the Brooch of the Wardens.",
+   "source": "Talents Forever's boss guide for Khalith the Dreadspinner; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 277178,
+   "name": "Corrupted Sorrowful Shard",
+   "raid": "barrow-deeps",
+   "from": "Well of Sorrow",
+   "slot": "quest",
+   "quality": "rare",
+   "bind": "bop",
+   "icon": "inv_jewelcrafting_gem_42",
+   "note": "Each of the five bosses drops one for the whole raid; one player needs all five for the Brooch of the Wardens.",
+   "source": "Talents Forever's boss guide for Well of Sorrow; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 277179,
+   "name": "Corrupted Amethrax Shard",
+   "raid": "barrow-deeps",
+   "from": "Amethrax",
+   "slot": "quest",
+   "quality": "rare",
+   "bind": "bop",
+   "icon": "jewelcrafting_cut-standart-gem_color1",
+   "note": "Each of the five bosses drops one for the whole raid; one player needs all five for the Brooch of the Wardens.",
+   "source": "Talents Forever's boss guide for Amethrax; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 18291,
+   "name": "Schematic: Force Reactive Disk",
+   "raid": "barrow-deeps",
+   "from": "Trash",
+   "slot": "recipe",
+   "quality": "rare",
+   "type": "engineering",
+   "ilvl": 65,
+   "bind": "bop",
+   "icon": "inv_scroll_05",
+   "use": "Teaches you how to make a Force Reactive Disk.",
+   "source": "Talents Forever's Barrow Deeps guide, trash drops; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 279308,
+   "name": "Plans: Ironwood Blade",
+   "raid": "barrow-deeps",
+   "from": "Trash",
+   "slot": "recipe",
+   "quality": "epic",
+   "type": "blacksmithing",
+   "bind": "bop",
+   "icon": "inv_scroll_06",
+   "note": "Seen looted in a raid. The report tied it to a boss; the guide says the trash drops these recipes.",
+   "source": "The raid's leader saw it looted in the Barrow Deeps; Talents Forever's guide says the trash drops these recipes; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 279311,
+   "name": "Plans: Evergreen Shield",
+   "raid": "barrow-deeps",
+   "from": "Trash",
+   "slot": "recipe",
+   "quality": "epic",
+   "type": "blacksmithing",
+   "bind": "bop",
+   "icon": "inv_scroll_06",
+   "source": "Talents Forever's Barrow Deeps guide: the trash drops recipes for crafted raid gear, naming this one; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 279319,
+   "name": "Pattern: Cloak of Earth and Sky",
+   "raid": "barrow-deeps",
+   "from": "Trash",
+   "slot": "recipe",
+   "quality": "epic",
+   "type": "tailoring",
+   "bind": "bop",
+   "icon": "inv_scroll_06",
+   "source": "Talents Forever's Barrow Deeps guide: the trash drops recipes for crafted raid gear, naming this one; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 272403,
+   "name": "Valiant's Waistguard",
+   "raid": "hyjal-summit",
+   "from": "Ancient of Decay",
+   "slot": "waist",
+   "quality": "epic",
+   "type": "plate",
+   "ilvl": 60,
+   "bind": "bop",
+   "icon": "inv_belt_33",
+   "classes": [
+    "warrior"
+   ],
+   "min_level": 60,
+   "stats": {
+    "special_stats": {
+     "armor": 385
+    },
+    "primary_stats": {
+     "strength": 14,
+     "agility": 24,
+     "stamina": 11
+    }
+   },
+   "source": "Talents Forever's boss guide for Ancient of Decay, with its stats; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 16665,
+   "name": "Tome of Tranquilizing Shot",
+   "raid": "hyjal-summit",
+   "from": "Tracker Stillwind",
+   "slot": "other",
+   "quality": "uncommon",
+   "type": "class tome",
+   "ilvl": 60,
+   "bind": "bop",
+   "icon": "inv_misc_book_11",
+   "classes": [
+    "hunter"
+   ],
+   "min_level": 60,
+   "use": "Teaches Tranquilizing Shot.",
+   "source": "Talents Forever's boss guide for Tracker Stillwind; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 280603,
+   "name": "Mossmane Groverunner",
+   "raid": "hyjal-summit",
+   "from": "The Wild King",
+   "slot": "mount",
+   "quality": "epic",
+   "ilvl": 60,
+   "bind": "bop",
+   "icon": "inv_mount_mossmanegroverunner",
+   "min_level": 60,
+   "use": "Teaches you how to summon this mount.",
+   "note": "The client's base table has no row for it, so its quality is the guide's.",
+   "source": "Talents Forever's boss guide for The Wild King, id and tooltip from the same page",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 266436,
+   "name": "Undying Leaf",
+   "raid": "hyjal-summit",
+   "from": "Any boss",
+   "slot": "quest",
+   "quality": "legendary",
+   "bind": "bop",
+   "classes": [
+    "priest",
+    "shaman",
+    "druid"
+   ],
+   "note": "For the legendary staff Taldramir, which asks for 25. The guide names no single boss.",
+   "source": "Talents Forever's Hyjal Summit boss guides: any boss can drop it; id, quality and class limits from the game client's item table, build 1.60.1.71619",
+   "confidence": "confirmed"
+  },
+  {
+   "id": 279519,
+   "name": "Gift of Cenarius",
+   "raid": "hyjal-summit",
+   "from": "Trash",
+   "slot": "other",
+   "quality": "epic",
+   "type": "toy",
+   "ilvl": 65,
+   "bind": "bop",
+   "icon": "ability_druid_forceofnature",
+   "min_level": 60,
+   "use": "Receive Cenarius' Gift for 5 min. (30 min cooldown)",
+   "note": "The client's base table has no name for it, so its quality is the guide's.",
+   "source": "Talents Forever's Hyjal Summit guide, trash drops: at least two sources list it; id and tooltip from that page",
+   "confidence": "confirmed"
+  }
+ ],
+ "not_loot": [
+  {
+   "id": 14343,
+   "name": "Small Brilliant Shard",
+   "why": "What an enchanter makes of raid gear, handed out like loot"
+  },
+  {
+   "id": 14344,
+   "name": "Large Brilliant Shard",
+   "why": "What an enchanter makes of raid gear, handed out like loot"
+  },
+  {
+   "id": 16202,
+   "name": "Lesser Eternal Essence",
+   "why": "What an enchanter makes of raid gear, handed out like loot"
+  },
+  {
+   "id": 16203,
+   "name": "Greater Eternal Essence",
+   "why": "What an enchanter makes of raid gear, handed out like loot"
+  },
+  {
+   "id": 16204,
+   "name": "Illusion Dust",
+   "why": "What an enchanter makes of raid gear, handed out like loot"
+  },
+  {
+   "id": 20725,
+   "name": "Nexus Crystal",
+   "why": "What an enchanter makes of raid gear, handed out like loot; seen in a raid's report"
+  },
+  {
+   "id": 274030,
+   "name": "Malleable Essence of Nature",
+   "why": "What an enchanter makes of raid gear, handed out like loot; seen in a raid's report"
+  }
+ ]
+}
