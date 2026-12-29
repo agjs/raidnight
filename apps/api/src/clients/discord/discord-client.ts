@@ -188,6 +188,21 @@ function errorCodeOf(body: unknown): number | undefined {
   return typeof code === "number" ? code : undefined;
 }
 
+const MAX_DETAIL = 600;
+
+// Discord's own account of a refused request, cut short for the log.
+function errorDetailOf(body: unknown): string | undefined {
+  const said = fieldOf(body, "errors") ?? fieldOf(body, "message");
+
+  return said === undefined || said === null
+    ? undefined
+    : JSON.stringify(said).slice(0, MAX_DETAIL);
+}
+
+function isMalformed(err: unknown): err is TransportError {
+  return err instanceof TransportError && err.status === BAD_REQUEST;
+}
+
 function idOf(body: unknown): string {
   const id = fieldOf(body, "id");
 
@@ -268,7 +283,8 @@ export class DiscordHttp implements ITransport {
       throw new TransportError(
         res.status,
         errorCodeOf(json),
-        `${method} ${path} failed with ${res.status}`
+        `${method} ${path} failed with ${res.status}`,
+        errorDetailOf(json)
       );
     }
 
@@ -276,29 +292,39 @@ export class DiscordHttp implements ITransport {
   }
 
   /*
-   * Sends the laid-out form, with the card's picture when there is one; if Discord says the request is malformed
-   * (400), sends the plain one instead, so a message is never lost to its layout.
+   * Sends the laid-out form, with the card's picture when there is one. If Discord says the request is malformed
+   * (400) it is sent again without the picture, and only then as plain text, so a message is never lost to its
+   * layout. A reply that updates a laid-out message cannot become plain text, so the step between matters.
    */
   private async laidOut(
     message: IOutMessage,
     send: (body: unknown, upload: IUpload | null) => Promise<unknown>
   ): Promise<unknown> {
     const upload = await this.pictureOf(message);
+    const tries: (() => Promise<unknown>)[] = [
+      () => send(toDiscordMessage(message, upload !== null), upload),
+      ...(upload === null
+        ? []
+        : [() => send(toDiscordMessage(message, false), null)]),
+    ];
 
-    try {
-      return await send(toDiscordMessage(message, upload !== null), upload);
-    } catch (err) {
-      if (!(err instanceof TransportError) || err.status !== BAD_REQUEST) {
-        throw err;
+    for (const attempt of tries) {
+      try {
+        return await attempt();
+      } catch (err) {
+        if (!isMalformed(err)) {
+          throw err;
+        }
+
+        logger.warn("Discord refused the laid-out message", {
+          event: "discord.laid_out_refused",
+          discordErrorCode: err.code ?? null,
+          detail: err.detail ?? null,
+        });
       }
-
-      logger.warn("Discord refused the laid-out message; sent it plain", {
-        event: "discord.laid_out_refused",
-        discordErrorCode: err.code ?? null,
-      });
-
-      return send(toPlainMessage(message), null);
     }
+
+    return send(toPlainMessage(message), null);
   }
 
   private async pictureOf(message: IOutMessage): Promise<IUpload | null> {

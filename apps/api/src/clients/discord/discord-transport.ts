@@ -2,11 +2,19 @@
 export class TransportError extends Error {
   readonly status: number;
   readonly code: number | undefined;
+  // what Discord said was wrong with the request: field paths and its own messages, never what was sent
+  readonly detail: string | undefined;
 
-  constructor(status: number, code: number | undefined, message: string) {
+  constructor(
+    status: number,
+    code: number | undefined,
+    message: string,
+    detail?: string
+  ) {
     super(message);
     this.status = status;
     this.code = code;
+    this.detail = detail;
   }
 }
 
