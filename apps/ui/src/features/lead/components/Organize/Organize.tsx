@@ -38,7 +38,6 @@ export function OrganizeView({ view }: IOrganizeViewProps) {
       <PageHero art='hero-lead'>
         <Cap gap='sm'>{view.communityName}</Cap>
         <h1>{ORGANIZE_COPY.heading}</h1>
-        <p>{ORGANIZE_COPY.intro}</p>
       </PageHero>
       <div className={RAID_BAR}>
         <OrganizeRaidTabs tabs={view.tabs} />

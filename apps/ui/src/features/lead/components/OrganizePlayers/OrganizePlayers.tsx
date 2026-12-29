@@ -25,10 +25,12 @@ export function OrganizePlayers(props: IOrganizePlayersProps) {
     >
       <OrganizeActions actions={view.actions} />
       {view.showInvite && <CopyInvite />}
-      <LinkButton variant='steel' size='small' to={view.lineUpPath}>
-        <Icon name='users' />
-        {view.lineUpLabel}
-      </LinkButton>
+      {props.inRaid !== true && (
+        <LinkButton variant='steel' size='small' to={view.lineUpPath}>
+          <Icon name='users' />
+          {view.lineUpLabel}
+        </LinkButton>
+      )}
       {view.gear !== null && (
         <GearBarDialog
           raid={view.gear.raid}

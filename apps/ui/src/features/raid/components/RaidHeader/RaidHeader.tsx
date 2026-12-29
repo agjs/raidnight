@@ -42,9 +42,6 @@ export function RaidHeader(props: IRaidHeaderProps) {
             ) : (
               <b>{COPY.noTime}</b>
             )}
-            {COPY.separator}
-            {plan.raid.size}
-            {COPY.players}
           </div>
           <RaidSeals
             plan={plan}

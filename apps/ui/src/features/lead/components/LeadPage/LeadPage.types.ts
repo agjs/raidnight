@@ -2,7 +2,6 @@ export type LeadSectionId = "players" | "crafting" | "rules";
 
 export interface ILeadSectionHeading {
   title: string;
-  line: string;
   art: string;
 }
 
@@ -13,7 +12,6 @@ export interface ILeadPageView {
   communityName: string;
   section: LeadSectionId;
   heading: ILeadSectionHeading;
-  headingLine: string;
 }
 
 export interface ILeadPageViewProps {

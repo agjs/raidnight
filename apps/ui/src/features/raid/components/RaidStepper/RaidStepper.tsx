@@ -8,7 +8,7 @@ export function RaidStepper(props: IRaidStepperProps) {
   const view = useRaidStepper(props);
 
   return (
-    <div className='mb-3 flex items-center gap-2'>
+    <div className='mb-2 flex items-center gap-2'>
       <NavButton
         disabled={!props.hasPrevious}
         onClick={view.onPrevious}

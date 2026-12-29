@@ -7,6 +7,7 @@ import {
   HEADER_BARE_CLASS,
   HEADER_CLASS,
   HEADER_WITH_ART_CLASS,
+  HERO_ART_CLASS,
   TEXT_CLASS
 } from "@/components/core/PageHero/PageHero.constants";
 import type { IPageHeroView } from "@/components/core/PageHero/PageHero.types";
@@ -25,6 +26,7 @@ export function usePageHero(art: string, wide: boolean): IPageHeroView {
       HEADER_CLASS,
       missing ? HEADER_BARE_CLASS : HEADER_WITH_ART_CLASS
     ),
+    artClass: HERO_ART_CLASS,
     textClass: cn(
       TEXT_CLASS,
       wide ? "max-w-[640px]" : "max-w-[470px]",

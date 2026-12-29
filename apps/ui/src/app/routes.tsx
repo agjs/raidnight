@@ -13,6 +13,7 @@ import { HOW_PATH } from "@/features/how-it-works/components/HowItWorks/HowItWor
 import { HowItWorks } from "@/features/how-it-works/components/HowItWorks/index";
 import { LeadPage } from "@/features/lead/components/LeadPage/index";
 import { Organize } from "@/features/lead/components/Organize/index";
+import { RunRaid } from "@/features/lead/components/RunRaid/index";
 import { SettingsPage } from "@/features/lead/components/SettingsPage/index";
 import { PlayerPage } from "@/features/player/components/PlayerPage/index";
 import { RaidPage } from "@/features/raid/components/RaidPage/index";
@@ -29,6 +30,11 @@ import { OuterGuard } from "@/app/router/OuterGuard";
 import { RaidLink } from "@/app/router/RaidLink";
 import { Start } from "@/app/router/Start";
 import { OLD_LINK_PATHS } from "@/app/router/routes.constants";
+
+// A stable function: the raid page calls it with what closes the drawer.
+function renderRunRaid(close: () => void) {
+  return <RunRaid onClose={close} />;
+}
 
 /** The pages inside one community: its own addresses, and the list of communities as one of its pages. */
 function communityRoutes(slug: string): RouteObject[] {
@@ -49,8 +55,14 @@ function communityRoutes(slug: string): RouteObject[] {
           children: [
             { path: "/calendar", element: <Navigate to='/raid' replace /> },
             { path: "/raid", element: <NextRaid /> },
-            { path: "/raid/:raidId", element: <RaidPage /> },
-            { path: "/raid/:raidId/:tab", element: <RaidPage /> },
+            {
+              path: "/raid/:raidId",
+              element: <RaidPage runDrawer={renderRunRaid} />
+            },
+            {
+              path: "/raid/:raidId/:tab",
+              element: <RaidPage runDrawer={renderRunRaid} />
+            },
             { path: "/me/:part?", element: <YourPage /> },
             { path: "/player/:who", element: <PlayerPage /> },
             { path: "/lead/:section?", element: <LeadPage /> },

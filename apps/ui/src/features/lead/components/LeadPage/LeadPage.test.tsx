@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  describeSectionLine,
   redirectTarget,
   resolveSection
 } from "@/features/lead/components/LeadPage/LeadPage.utils";
@@ -35,18 +34,5 @@ describe("redirectTarget", () => {
   test("stays on the page for the sections it owns", () => {
     expect(redirectTarget("rules", null)).toBeNull();
     expect(redirectTarget(undefined, null)).toBeNull();
-  });
-});
-
-describe("describeSectionLine", () => {
-  test("counts the roster in words for one player and in full otherwise", () => {
-    expect(describeSectionLine("players", 1)).toBe("One player so far.");
-    expect(describeSectionLine("players", 3)).toBe(
-      "Everyone who raids here: 3 players."
-    );
-  });
-
-  test("shows the section's own line for the other sections", () => {
-    expect(describeSectionLine("rules", 3)).toBe("How this community raids.");
   });
 });

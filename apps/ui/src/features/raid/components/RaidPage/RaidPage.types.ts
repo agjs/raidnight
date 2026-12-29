@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { ICharacter } from "@/lib/character/Character.types";
 import type { Permissions } from "@/lib/community/permissions";
 import type { IRaidLoot } from "@/lib/loot/loot.types";
@@ -38,10 +40,10 @@ export interface IRaidPageView {
   /** Opens the drawer that ends the raid. Null unless the raid is live and the viewer leads it. */
   onEnd: (() => void) | null;
   /** Opens the drawer that sets the gear this raid asks for. Null unless the viewer leads a raid that is not over. */
-  onGear: (() => void) | null;
-  isGearOpen: boolean;
-  onOpenGear: () => void;
-  onCloseGear: () => void;
+  /** Opens the leader's drawer for this raid; null for everyone else and once the raid is over. */
+  onRun: (() => void) | null;
+  isRunOpen: boolean;
+  onCloseRun: () => void;
   isLeader: boolean;
   /** Leader or admin, and the raid has not started: holds can be set and removed. */
   canHold: boolean;
@@ -77,4 +79,9 @@ export interface IRaidPageView {
   /** The row of tools beside the tabs has something in it: the leader's tools, or the raid's link for a member. */
   hasTools: boolean;
   onCloseAddon: () => void;
+}
+
+export interface IRaidPageProps {
+  /** A leader's controls for this raid, as a drawer: called with what closes it. */
+  runDrawer?: (close: () => void) => ReactNode;
 }

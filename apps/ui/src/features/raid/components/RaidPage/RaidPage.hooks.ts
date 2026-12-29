@@ -110,7 +110,7 @@ export function useRaidDialogs() {
   const [isCantOpen, setCantOpen] = useState(false);
   const [isAddonOpen, setAddonOpen] = useState(false);
   const [isEndOpen, setEndOpen] = useState(false);
-  const [isGearOpen, setGearOpen] = useState(false);
+  const [isRunOpen, setRunOpen] = useState(false);
 
   return {
     isCantOpen,
@@ -127,12 +127,12 @@ export function useRaidDialogs() {
     onCloseEnd: () => {
       setEndOpen(false);
     },
-    isGearOpen,
-    onOpenGear: () => {
-      setGearOpen(true);
+    isRunOpen,
+    onOpenRun: () => {
+      setRunOpen(true);
     },
-    onCloseGear: () => {
-      setGearOpen(false);
+    onCloseRun: () => {
+      setRunOpen(false);
     },
     isAddonOpen,
     onOpenAddon: () => {
@@ -206,7 +206,9 @@ export function useRaidPage(): IRaidPageView | null {
     live,
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,
     // the gear a raid asks for is a leader's to set, until the raid is over
-    onGear: editRole === "leader" ? dialogs.onOpenGear : null,
+    onRun: can.plan && !played ? dialogs.onOpenRun : null,
+    isRunOpen: dialogs.isRunOpen,
+    onCloseRun: dialogs.onCloseRun,
     // leaders and helpers come to this tab to see who reserved what; members to pick, until the lock
     opensOnReserves: can.attendance,
     isLeader: session.isLeader,

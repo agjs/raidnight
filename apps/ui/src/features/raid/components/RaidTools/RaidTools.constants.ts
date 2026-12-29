@@ -1,6 +1,6 @@
 export const COPY = {
   addon: "Addon",
   organize: "Organize this raid",
-  gear: "Gear needed",
+  run: "Run this raid",
   end: "End raid"
 } as const;

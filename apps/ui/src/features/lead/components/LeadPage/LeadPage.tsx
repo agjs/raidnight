@@ -40,7 +40,6 @@ export function LeadPageView({ view }: ILeadPageViewProps) {
       <PageHero art={view.heading.art}>
         <Cap gap='sm'>{view.communityName}</Cap>
         <h1>{view.heading.title}</h1>
-        <p>{view.headingLine}</p>
       </PageHero>
       <div className='mb-9'>
         <SectionBody section={view.section} />

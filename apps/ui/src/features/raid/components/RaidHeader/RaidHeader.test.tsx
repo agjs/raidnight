@@ -66,7 +66,7 @@ describe("RaidHeader", () => {
     ).replaceAll("<!-- -->", "");
 
     expect(html).toContain("<h1>Test raid</h1>");
-    expect(html).toContain("<b>No time set yet</b> · 20 players");
+    expect(html).toContain("<b>No time set yet</b>");
     expect(html).not.toContain("pf-acts");
     expect(html).not.toContain("raid-step");
   });
@@ -188,7 +188,8 @@ describe("RaidHeader", () => {
     const enough = renderWithGear({ verdict: "ok" }, "ask");
     const letIn = renderWithGear({ letIn: true }, "ask");
 
-    expect(enough).toContain("Needs: 0.5 set or equal · gear score 780");
+    // a bar the player clears is settled, so the heading does not repeat it
+    expect(enough).not.toContain("Needs: 0.5 set or equal");
     expect(enough).not.toContain("this raid needs 780");
     expect(enough).not.toContain("Ask to join");
     expect(letIn).not.toContain("Ask to join");

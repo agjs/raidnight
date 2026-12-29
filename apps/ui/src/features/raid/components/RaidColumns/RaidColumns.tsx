@@ -1,6 +1,9 @@
+import { cn } from "@/lib/classnames/cn";
+
 import { Loading } from "@/components/core/Loading/index";
 
 import { LineUp } from "@/features/raid/components/LineUp/index";
+import { LineUpSummary } from "@/features/raid/components/LineUpSummary/index";
 import { LootTab } from "@/features/raid/components/LootTab/index";
 import { useRaidColumns } from "@/features/raid/components/RaidColumns/RaidColumns.hooks";
 import type { IRaidColumnsProps } from "@/features/raid/components/RaidColumns/RaidColumns.types";
@@ -27,26 +30,44 @@ export function RaidColumns(props: IRaidColumnsProps) {
             opensOnReserves={props.opensOnReserves && props.pickRequests === 0}
           />
         ) : (
-          <LineUp
-            plan={plan}
-            loot={loot}
-            reserves={reserves}
-            editRole={props.editRole}
-          />
+          <>
+            {/* on a phone a reader gets the short list first; the full line-up opens from it */}
+            {view.isShort && (
+              <div className='min-[1000px]:hidden'>
+                <LineUpSummary plan={plan} onOpen={view.onOpenLineUp} />
+              </div>
+            )}
+            <div className={cn(view.isShort && "max-[999px]:hidden")}>
+              <LineUp
+                plan={plan}
+                loot={loot}
+                reserves={reserves}
+                editRole={props.editRole}
+              />
+            </div>
+          </>
         )}
         <Loading />
       </div>
-      <RaidSide
-        tab={view.sideTab}
-        plan={plan}
-        loot={loot}
-        reserves={reserves}
-        requests={props.requests}
-        isLeader={props.isLeader}
-        ended={props.ended}
-        canChange={view.canChange}
-        onPickFromLoot={props.onPickFromLoot}
-      />
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-7",
+          // on a phone a reader's reserves come before the line-up
+          view.isReader && "max-[999px]:order-first"
+        )}
+      >
+        <RaidSide
+          tab={view.sideTab}
+          plan={plan}
+          loot={loot}
+          reserves={reserves}
+          requests={props.requests}
+          isLeader={props.isLeader}
+          ended={props.ended}
+          canChange={view.canChange}
+          onPickFromLoot={props.onPickFromLoot}
+        />
+      </div>
     </div>
   );
 }
