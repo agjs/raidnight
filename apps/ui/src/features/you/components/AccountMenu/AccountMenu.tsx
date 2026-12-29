@@ -128,12 +128,14 @@ export function AccountMenu(props: IAccountMenuProps) {
               <RowBody icon='users' name={COPY.characters} />
             </RowLink>
             {props.communities !== undefined && (
-              <div className='mt-1 border-t border-hairline pt-1'>
-                <Cap gap='xs'>{COPY.community}</Cap>
+              <div className='mt-2.5 border-t border-hairline pt-3.5'>
+                <div className='px-2.5 pb-2'>
+                  <Cap gap='none'>{COPY.community}</Cap>
+                </div>
                 {props.communities(view.onClose)}
               </div>
             )}
-            <div className='mt-1 border-t border-hairline pt-1'>
+            <div className='mt-2.5 border-t border-hairline pt-2.5'>
               <Row
                 role='menuitem'
                 variant='menu'
