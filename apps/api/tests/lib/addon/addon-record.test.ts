@@ -88,6 +88,7 @@ function pull(change: Partial<IReportPull>): IReportPull {
     dmg: null,
     heal: null,
     taken: null,
+    died: null,
     ...change,
   };
 }
@@ -95,6 +96,7 @@ function pull(change: Partial<IReportPull>): IReportPull {
 /*
  * Well of Sorrow is fought first and dies at once, with no meter numbers. Chillhowl takes a wipe and a kill, both
  * measured; Quill sits the wipe out and is down at the kill. A third fight is on a boss the raid does not list.
+ * Only the Chillhowl fights counted deaths: three players die in the wipe, Mendra twice, and Quill dies in the kill.
  */
 const report: IAddonReport = {
   v: 1,
@@ -117,6 +119,11 @@ const report: IAddonReport = {
       d: 100,
       in: [1, 2, 5],
       dead: [1, 2, 5],
+      died: [
+        [1, 1],
+        [2, 2],
+        [5, 1],
+      ],
       dmg: [
         [1, 10_000],
         [5, 30_000],
@@ -129,6 +136,7 @@ const report: IAddonReport = {
       d: 300,
       kill: true,
       dead: [3],
+      died: [[3, 1]],
       dmg: [
         [1, 50_000],
         [3, 90_000],
@@ -217,7 +225,7 @@ describe("the record of a raid night", () => {
     });
   });
 
-  test("lists the bosses in the order they were fought, with tries, kill time and deaths at the kill", () => {
+  test("lists the bosses in the order they were fought, with tries, kill time and the deaths of every try", () => {
     expect(record.bosses.map(({ numbers: _numbers, ...boss }) => boss)).toEqual(
       [
         {
@@ -234,7 +242,8 @@ describe("the record of a raid night", () => {
           killed: true,
           tries: 2,
           killSeconds: 300,
-          deaths: 1,
+          // four in the wipe, one in the kill
+          deaths: 5,
         },
         {
           key: "name-alostwyrm",
@@ -266,9 +275,9 @@ describe("the record of a raid night", () => {
       damage: 60_000,
       dps: 150,
       taken: 250_000,
-      deaths: 0,
+      deaths: 1,
     });
-    // sat the wipe out: 90,000 over the kill's 300 seconds, and down when the boss died
+    // sat the wipe out: 90,000 over the kill's 300 seconds, and died once in it
     expect(rowOf(chillhowl, QUILL)).toMatchObject({
       damage: 90_000,
       dps: 300,
@@ -279,7 +288,8 @@ describe("the record of a raid night", () => {
     expect(rowOf(chillhowl, MENDRA)).toMatchObject({
       healing: 140_000,
       hps: 350,
-      deaths: 0,
+      // stood up again in the wipe and died a second time
+      deaths: 2,
     });
     expect(rowOf(chillhowl, STRANGER)).toMatchObject({
       damage: 180_000,
@@ -298,8 +308,50 @@ describe("the record of a raid night", () => {
     expect(must(record.bosses.at(0), WELL).numbers).toEqual({
       fights: 1,
       metered: 0,
+      deathFights: 0,
       rows: [],
     });
+  });
+
+  test("counts deaths only in the fights that counted them, and says how many those were", () => {
+    expect(record.whole.deathFights).toBe(2);
+    expect(must(record.bosses.at(1), CHILLHOWL).numbers.deathFights).toBe(2);
+    // the Well's kill counted no deaths: unknown, which the number 0 on the boss must not be read as
+    expect(must(record.bosses.at(0), WELL).numbers.deathFights).toBe(0);
+    expect(rowOf(record.whole, MENDRA)).toMatchObject({ deaths: 2 });
+  });
+
+  test("a report from an addon that counts no deaths has none, whoever was down at the end", () => {
+    const old = recordOf({
+      ...input,
+      report: {
+        ...report,
+        pulls: report.pulls.map((entry) => ({ ...entry, died: null })),
+      },
+    });
+
+    expect(old.whole.deathFights).toBe(0);
+    expect(old.whole.rows.map((row) => row.deaths)).toEqual([0, 0, 0, 0]);
+    expect(old.bosses.map((boss) => boss.deaths)).toEqual([0, 0, 0]);
+    expect(old.bosses.map((boss) => boss.numbers.deathFights)).toEqual([
+      0, 0, 0,
+    ]);
+  });
+
+  test("a report where every fight counted deaths says so", () => {
+    const full = recordOf({
+      ...input,
+      report: {
+        ...report,
+        pulls: report.pulls.map((entry) => ({
+          ...entry,
+          died: entry.died ?? [],
+        })),
+      },
+    });
+
+    expect(full.whole.deathFights).toBe(4);
+    expect(must(full.bosses.at(0), WELL)).toMatchObject({ deaths: 0 });
   });
 
   test("leaves out a player the meter said nothing about, and orders the rest by damage", () => {
@@ -372,6 +424,11 @@ describe("the record of a raid night", () => {
     });
     expect(empty.bosses).toEqual([]);
     expect(empty.players).toEqual([]);
-    expect(empty.whole).toEqual({ fights: 0, metered: 0, rows: [] });
+    expect(empty.whole).toEqual({
+      fights: 0,
+      metered: 0,
+      deathFights: 0,
+      rows: [],
+    });
   });
 });

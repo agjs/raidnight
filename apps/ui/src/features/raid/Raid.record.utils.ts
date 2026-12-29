@@ -23,6 +23,7 @@ function toNumbers(
   return {
     fights: numbers.fights,
     metered: numbers.metered,
+    deathFights: numbers.deathFights,
     rows: numbers.rows.map(({ player, ...row }) => ({
       ...row,
       key: String(player),

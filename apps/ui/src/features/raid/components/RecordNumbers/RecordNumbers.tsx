@@ -29,11 +29,13 @@ export function RecordNumbers(props: IRecordNumbersProps) {
               amountLabel={COPY.damage}
               rateLabel={COPY.dps}
               rows={view.damage}
+              showDeaths={view.showDeaths}
             />
             <RecordTable
               amountLabel={COPY.healing}
               rateLabel={COPY.hps}
               rows={view.healing}
+              showDeaths={view.showDeaths}
             />
           </div>
           <div className='mt-3 text-[12.5px] leading-[1.55] text-dim'>

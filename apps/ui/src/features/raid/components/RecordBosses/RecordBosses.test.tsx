@@ -21,7 +21,7 @@ const bosses: IRecordBoss[] = [
     tries: 1,
     killSeconds: 380,
     deaths: 0,
-    numbers: { fights: 1, metered: 0, rows: [] }
+    numbers: { fights: 1, metered: 0, deathFights: 0, rows: [] }
   },
   {
     key: "boss-1",
@@ -30,7 +30,7 @@ const bosses: IRecordBoss[] = [
     tries: 2,
     killSeconds: null,
     deaths: 0,
-    numbers: { fights: 2, metered: 2, rows: [] }
+    numbers: { fights: 2, metered: 2, deathFights: 0, rows: [] }
   }
 ];
 

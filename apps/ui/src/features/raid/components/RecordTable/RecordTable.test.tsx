@@ -31,7 +31,7 @@ const rows: IRecordTableRow[] = [
   }
 ];
 
-function render(tableRows: IRecordTableRow[]): string {
+function render(tableRows: IRecordTableRow[], showDeaths = true): string {
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity } }
   });
@@ -40,7 +40,12 @@ function render(tableRows: IRecordTableRow[]): string {
 
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
-      <RecordTable amountLabel='Damage' rateLabel='DPS' rows={tableRows} />
+      <RecordTable
+        amountLabel='Damage'
+        rateLabel='DPS'
+        rows={tableRows}
+        showDeaths={showDeaths}
+      />
     </QueryClientProvider>
   );
 }
@@ -60,6 +65,17 @@ describe("RecordTable", () => {
     expect(html).toContain('style="width:50%"');
     expect(html).toContain("1.39M");
     expect(html).toContain(">905<");
+  });
+
+  test("has a deaths column only when the fights counted deaths", () => {
+    expect(render(rows)).toContain("Deaths");
+    expect(render(rows).match(/<th[ >]/g)?.length).toBe(5);
+
+    const without = render(rows, false);
+
+    expect(without).not.toContain("Deaths");
+    expect(without.match(/<th[ >]/g)?.length).toBe(4);
+    expect(without.match(/<td[ >]/g)?.length).toBe(8);
   });
 
   test("shows someone who is not in the community in their class colour", () => {

@@ -76,6 +76,7 @@ export const RaidAwardsResponse = t.Array(
 const RecordNumbers = t.Object({
   fights: t.Number(),
   metered: t.Number(),
+  deathFights: t.Number(),
   rows: t.Array(
     t.Object({
       player: t.Number(),

@@ -235,6 +235,7 @@ function report(change: (draft: IReportDraft) => void = () => undefined) {
         kill: true,
         in: everyone,
         dead: [2],
+        died: [[2, 1]],
         dmg: [
           [1, 50000],
           [2, 70000],
@@ -566,7 +567,11 @@ describe("the addon's report", () => {
       cls: "Hunter",
       characterId: null,
     });
-    expect(pathOf(res.body, "whole")).toMatchObject({ fights: 1, metered: 1 });
+    expect(pathOf(res.body, "whole")).toMatchObject({
+      fights: 1,
+      metered: 1,
+      deathFights: 1,
+    });
     expect(pathOf(res.body, "whole", "rows", "0")).toMatchObject({
       damage: 70000,
       dps: 292,
