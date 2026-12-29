@@ -62,6 +62,18 @@ function signedCountOf(plan: IRaidPlan): number {
   return plan.players.length + plan.bench.length;
 }
 
+/** Full is settled; a critical shortage is red; anything else is still open. */
+function spotsTone(
+  isFull: boolean,
+  shortage: IRaidPlan["raid"]["shortage"]
+): string | undefined {
+  if (isFull) {
+    return "g";
+  }
+
+  return shortage?.level === "critical" ? "r" : undefined;
+}
+
 /** Where the raid is in its life: waiting for a time, confirmed, being played, or over. */
 function timeText(
   isConfirmed: boolean,
@@ -133,7 +145,7 @@ function timeSeals(
     time,
     {
       key: "spots",
-      className: classNames(signed >= size && "g"),
+      className: spotsTone(signed >= size, plan.raid.shortage),
       text:
         signed <= size
           ? `${String(signed)} of ${String(size)} spots filled`
@@ -152,6 +164,15 @@ function placesText(raid: IRaidPlan["raid"]): string {
     : COPY.placesNotFinal;
 }
 
+/** The shortage the server sends when no role is short: just how many places are open. */
+function isOpenPlacesCount(plan: IRaidPlan, summary: string): boolean {
+  const left = plan.raid.size - signedCountOf(plan);
+
+  return summary.startsWith(
+    `${String(left)} of ${String(plan.raid.size)} place`
+  );
+}
+
 function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
   if (played) {
     return [];
@@ -168,7 +189,8 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
     });
   }
 
-  if (shortage) {
+  // a shortage that only counts the open places repeats the spots line just before it, so it is left out
+  if (shortage && !isOpenPlacesCount(plan, shortage.summary)) {
     seals.push({
       key: "shortage",
       className: classNames(shortage.level === "critical" && "r"),
