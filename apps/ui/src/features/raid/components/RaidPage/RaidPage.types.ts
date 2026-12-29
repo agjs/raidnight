@@ -25,6 +25,8 @@ export interface IRaidPageView {
   attendanceRaid: IRaidRef | undefined;
   /** The raid is over: ended by a leader, or by the planner after the grace. Its page is a record. */
   played: boolean;
+  /** The raid is over or has a report from the addon: the Record tab is offered. */
+  hasRecord: boolean;
   /** For leaders, before the raid starts: the players the bot cannot message. Undefined for everyone else. */
   reach: IUnreachable | undefined;
   /** The held items are shown above the tab's content. The loot tab places them itself. */
@@ -52,6 +54,8 @@ export interface IRaidPageView {
   onPrevious: () => void;
   onNext: () => void;
   onSelectTab: (tab: RaidTab) => void;
+  /** Opens the Record tab: where a leader lands after saving the addon's report. */
+  onOpenRecord: () => void;
   onPickFromLoot: () => void;
   isAnswerPending: boolean;
   onAnswerIn: () => void;

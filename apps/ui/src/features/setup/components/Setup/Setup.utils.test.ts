@@ -4,7 +4,8 @@ import type { ICharacter } from "@/lib/character/Character.types";
 
 import {
   blankCharacter,
-  isAddingCharacter
+  isAddingCharacter,
+  startStepOf
 } from "@/features/setup/components/Setup/Setup.utils";
 
 const character: ICharacter = {
@@ -34,5 +35,16 @@ describe("blankCharacter", () => {
       secondSpec: null
     });
     expect(character.firstName).toBe("Bo");
+  });
+});
+
+describe("startStepOf", () => {
+  test("a player with a character and no usual times comes back to the times step", () => {
+    expect(startStepOf(true, false)).toBe(2);
+  });
+
+  test("everyone else starts at the character, and so does adding another one", () => {
+    expect(startStepOf(false, false)).toBe(1);
+    expect(startStepOf(true, true)).toBe(1);
   });
 });

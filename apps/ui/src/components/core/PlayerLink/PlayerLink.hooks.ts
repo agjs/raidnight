@@ -1,4 +1,5 @@
 import { usePlayers } from "@/lib/community/Community.queries";
+import type { ClassName } from "@/lib/game/Game.types";
 import { classColour } from "@/lib/game/classes";
 
 import type { IPlayerLinkView } from "@/components/core/PlayerLink/PlayerLink.types";
@@ -7,13 +8,17 @@ import { playerPath } from "@/components/core/ProfilePage/ProfilePage.utils";
 
 export function usePlayerLink(
   name: string,
-  characterId: string | null | undefined
+  characterId: string | null | undefined,
+  cls?: ClassName | null
 ): IPlayerLinkView {
   const { data: players } = usePlayers();
   const player = findPlayer(players ?? [], name, characterId);
 
   if (player === undefined) {
-    return { linked: false };
+    return {
+      linked: false,
+      colour: cls === null || cls === undefined ? undefined : classColour(cls)
+    };
   }
 
   return {

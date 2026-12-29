@@ -9,6 +9,7 @@ import type {
 import { toCharacter } from "@/lib/character/Character.utils";
 import { apiClient } from "@/lib/http/apiClient";
 import { SHARED_KEYS } from "@/lib/queries/Shared.constants";
+import { saidTimesLater } from "@/lib/session/Session.memory";
 import { fetchMyRecord } from "@/lib/session/Session.record";
 import type { ISession } from "@/lib/session/Session.types";
 import {
@@ -28,7 +29,9 @@ export const useSession = () =>
         return signedOutSession();
       }
 
-      return toSession(user, await unwrap(fetchMyRecord()));
+      const me = await unwrap(fetchMyRecord());
+
+      return toSession(user, me, saidTimesLater(me.user.id));
     }
   });
 

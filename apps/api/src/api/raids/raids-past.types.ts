@@ -13,4 +13,6 @@ export interface IPastRaid extends IRaidRecord {
   key: string;
   name: string;
   startsAt: string;
+  /** The addon's report was pasted for it: its page has the fights, the numbers and the loot. */
+  recorded: boolean;
 }

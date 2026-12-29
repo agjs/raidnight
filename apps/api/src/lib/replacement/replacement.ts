@@ -5,7 +5,46 @@ import {
   type Timing,
 } from "./replacement.types";
 import { groupOf } from "../roles/roles";
+import { ROLES } from "../roles/roles.constants";
 import { type Group, type Role } from "../roles/roles.types";
+
+/*
+ * The role a place opens for: the one the leaver played on the most bosses (the earliest boss on a tie), as the
+ * line-up stood with the leaders' moves on it. A leaver who played no boss leaves their main role open.
+ */
+export function heldRole(slots: readonly (Role | "out")[], main: Role): Role {
+  const played = slots.filter((slot) => slot !== "out");
+  const countOf = (role: Role) => played.filter((slot) => slot === role).length;
+
+  return (
+    played.reduce<Role | null>(
+      (best, role) =>
+        best === null || countOf(role) > countOf(best) ? role : best,
+      null
+    ) ?? main
+  );
+}
+
+// The role a player takes in a group: their main role when it is in the group, else a second role they may switch to.
+export function roleInGroup(
+  player: { mainRole: Role; secondRole: Role | null; switchOk: boolean },
+  group: Group
+): Role | null {
+  if (groupOf(player.mainRole) === group) {
+    return player.mainRole;
+  }
+
+  return player.switchOk &&
+    player.secondRole !== null &&
+    groupOf(player.secondRole) === group
+    ? player.secondRole
+    : null;
+}
+
+// Every role of the group a role belongs to: one open place is offered across them (melee and ranged are one group).
+export function rolesLike(role: Role): Role[] {
+  return ROLES.filter((other) => groupOf(other) === groupOf(role));
+}
 
 // Candidates who may be offered the spot, in the order they are asked.
 export function orderCandidates(all: Candidate[]): Candidate[] {

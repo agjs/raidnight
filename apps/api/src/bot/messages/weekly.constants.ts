@@ -7,6 +7,9 @@ export const LATEST_FROM = 1425;
 // The start times offered when a player says from when they are free, as minutes of the day: 16:00 to 23:00.
 export const PICKER_STARTS = [960, 1020, 1080, 1140, 1200, 1260, 1320, 1380];
 
+// The minutes of an hour a time can fall on: the pickers reach each of them.
+export const QUARTERS_OF_HOUR = [0, 15, 30, 45] as const;
+
 // Buttons per row in the start and end pickers.
 export const PICKER_BUTTONS_PER_ROW = 4;
 

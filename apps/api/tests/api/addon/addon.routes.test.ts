@@ -21,7 +21,16 @@ interface IRes {
 // A draft of the report the addon writes; the tests change single fields of it.
 interface IReportDraft {
   raid: string | null;
-  loot: { i: number; to: number; rolls: number[][] }[];
+  loot: {
+    i: number;
+    n: string;
+    t: number;
+    to: number;
+    how: string;
+    e?: number;
+    p?: number;
+    rolls: number[][];
+  }[];
   people: { id?: string }[];
 }
 
@@ -297,6 +306,10 @@ afterAll(async () => {
     .set({ startsAt })
     .where(eq(schema.scheduledRaids.id, raidId));
 
+  await db()
+    .delete(schema.raidExtraDrops)
+    .where(eq(schema.raidExtraDrops.seen, true));
+
   for (const table of [
     schema.addonReports,
     schema.lootAwards,
@@ -526,6 +539,48 @@ describe("the addon's report", () => {
     ).toMatchObject({ checks: 1, flasks: 1, food: 1 });
   });
 
+  test("every member can open the record the report left; nobody without a session", async () => {
+    const path = `/api/raids/${encodeURIComponent(raidId)}/record`;
+    const res = await call("GET", path, { token: quill });
+
+    expect(res.status).toBe(200);
+    expect(pathOf(res.body, "hasReport")).toBe(true);
+    expect(pathOf(res.body, "night")).toMatchObject({
+      killed: 1,
+      bosses: 9,
+      tries: 1,
+      seconds: 240,
+      // the one item handed out is not in this raid's loot table: it is listed, and not counted as gear
+      items: 0,
+    });
+    expect(pathOf(res.body, "bosses", "0")).toMatchObject({
+      name: must(plan.bosses.at(0), BOSS_ONE).n,
+      killed: true,
+      tries: 1,
+      killSeconds: 240,
+      deaths: 1,
+    });
+    // the stranger is not on the roster and is still in the record, by the name and class the report gave
+    expect(listOf(pathOf(res.body, "players")).at(-1)).toEqual({
+      name: "A Passing Stranger",
+      cls: "Hunter",
+      characterId: null,
+    });
+    expect(pathOf(res.body, "whole")).toMatchObject({ fights: 1, metered: 1 });
+    expect(pathOf(res.body, "whole", "rows", "0")).toMatchObject({
+      damage: 70000,
+      dps: 292,
+      deaths: 1,
+    });
+    expect(pathOf(res.body, "loot", "0")).toMatchObject({
+      itemName: "Shard of the Scale",
+      how: "reserve",
+      roll: 71,
+      gear: false,
+    });
+    expect(await statusOf(call("GET", path))).toBe(401);
+  });
+
   test("saving a corrected report replaces the first, it does not add to it", async () => {
     const res = await send(
       report((draft) => {
@@ -646,5 +701,238 @@ describe("the addon's report", () => {
         plan.players.some((player) => player.id === mark.characterId)
       )
     ).toBe(true);
+  });
+});
+
+describe("the sample night's record", () => {
+  test("the last past raid of the sample has a record, and the list of past raids says so", async () => {
+    const past = await call("GET", "/api/past-raids?limit=3", { token: quill });
+    const raids = listOf(pathOf(past.body, "raids"));
+    const last = must(raids.at(0), "the last past raid");
+
+    expect(raids.map((raid) => pathOf(raid, "recorded"))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    const res = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(textOf(pathOf(last, "raidId"), "the raid id"))}/record`,
+      { token: quill }
+    );
+
+    expect(pathOf(res.body, "night")).toMatchObject({
+      killed: 6,
+      bosses: 9,
+      tries: 12,
+      items: 9,
+    });
+    expect(pathOf(res.body, "whole")).toMatchObject({
+      fights: 12,
+      metered: 11,
+    });
+    const loot = listOf(pathOf(res.body, "loot"));
+
+    expect(loot.filter((award) => pathOf(award, "gear") === false).length).toBe(
+      3
+    );
+    // every way of getting an item is in the sample, and the stranger won one
+    const ways = new Set(loot.map((award) => pathOf(award, "how")));
+
+    expect(
+      ["given", "held", "looted", "reserve", "roll"].every((how) =>
+        ways.has(how)
+      )
+    ).toBe(true);
+    expect(
+      loot.some(
+        (award) =>
+          pathOf(award, "playerName") === "Sellsword" &&
+          pathOf(award, "characterId") === null
+      )
+    ).toBe(true);
+  });
+
+  test("a raid with no report has an empty record", async () => {
+    const past = await call("GET", "/api/past-raids?limit=3", { token: quill });
+    const bare = must(
+      listOf(pathOf(past.body, "raids")).at(1),
+      "a past raid with no report"
+    );
+    const res = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(textOf(pathOf(bare, "raidId"), "the raid id"))}/record`,
+      { token: quill }
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      hasReport: false,
+      players: [],
+      bosses: [],
+      loot: [],
+      whole: { fights: 0, metered: 0, rows: [] },
+    });
+  });
+});
+
+describe("every drop travels to the addon and back", () => {
+  const TRASH_PLANS = 279308;
+  const SHARD = 277172;
+  const NEXUS_CRYSTAL = 20725;
+  // an item of another raid, epic by the item table: the Barrow Deeps table lacks it
+  const STRAY_EPIC = 18205;
+  // no table knows this one at all
+  const UNKNOWN_RECIPE = 279309;
+  const WORLD_GREEN = 4777;
+
+  const seenRows = async () =>
+    db()
+      .select()
+      .from(schema.raidExtraDrops)
+      .where(eq(schema.raidExtraDrops.seen, true));
+
+  const lootLine = (
+    itemId: number,
+    name: string,
+    boss: boolean
+  ): IReportDraft["loot"][number] => ({
+    i: itemId,
+    n: name,
+    t: Math.floor(startsAt.getTime() / 1000) + 700,
+    to: 1,
+    how: "given",
+    // a line the addon cannot tie to a fight carries neither
+    ...(boss ? { e: 501, p: 1 } : {}),
+    rolls: [],
+  });
+
+  test("the plan carries a reserve on a trash drop and a hold on a quest item", async () => {
+    const board = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(raidId)}`,
+      { token: quill }
+    );
+    const me = textOf(
+      pathOf(board.body, "me", "characterId"),
+      "your character"
+    );
+
+    await db()
+      .insert(schema.softReserves)
+      .values({ raidId, characterId: me, itemId: TRASH_PLANS })
+      .onConflictDoNothing();
+    const leaders = await db()
+      .select({ id: schema.users.id })
+      .from(schema.users)
+      .where(eq(schema.users.displayName, "Mendra"));
+    const leader = must(leaders.at(0), "Mendra");
+
+    await db().insert(schema.itemHolds).values({
+      raidId,
+      characterId: me,
+      itemId: SHARD,
+      setByUserId: leader.id,
+    });
+    const fresh = planFrom(
+      textOf(pathOf(await bodyOf(planOf()), "text"), "the plan text")
+    );
+    const reserve = must(
+      fresh.reserves.find((entry) => entry.i === TRASH_PLANS),
+      "the reserve on the trash drop"
+    );
+    const hold = must(
+      fresh.holds.find((entry) => entry.i === SHARD),
+      "the hold on the shard"
+    );
+
+    expect(reserve.n).toBe("Plans: Ironwood Blade");
+    expect(
+      reserve.p.map((place) => must(fresh.players.at(place - 1), "who").id)
+    ).toEqual([me]);
+    expect(hold.n).toBe("Corrupted Chillhowl Shard");
+    expect(must(fresh.players.at(hold.p - 1), "the holder").id).toBe(me);
+    await db()
+      .delete(schema.softReserves)
+      .where(eq(schema.softReserves.itemId, TRASH_PLANS));
+    await db()
+      .delete(schema.itemHolds)
+      .where(eq(schema.itemHolds.itemId, SHARD));
+  });
+
+  test("reading a report keeps nothing; saving it keeps the boss drops the table lacks", async () => {
+    await db()
+      .delete(schema.raidExtraDrops)
+      .where(eq(schema.raidExtraDrops.seen, true));
+    const text = report((draft) => {
+      draft.loot = [
+        lootLine(TRASH_PLANS, "Plans: Ironwood Blade", true),
+        lootLine(STRAY_EPIC, "Eskhandar's Collar", true),
+        lootLine(UNKNOWN_RECIPE, "Plans: Forest Defender's Axe", true),
+        lootLine(UNKNOWN_RECIPE, "Plans: Forest Defender's Axe", true),
+        lootLine(NEXUS_CRYSTAL, "Nexus Crystal", true),
+        lootLine(WORLD_GREEN, "Ironwood Maul", true),
+        lootLine(279310, "Plans: Greenhammer", false),
+      ];
+    });
+
+    expect(await statusOf(send(text, false))).toBe(200);
+    expect(await seenRows()).toHaveLength(0);
+    expect(await statusOf(send(text, true))).toBe(200);
+    const rows = await seenRows();
+
+    expect(new Map(rows.map((row) => [row.itemId, row.timesSeen]))).toEqual(
+      new Map([
+        [STRAY_EPIC, 1],
+        [UNKNOWN_RECIPE, 2],
+      ])
+    );
+    expect(rows.every((row) => row.raidKey === "barrow-deeps")).toBe(true);
+    expect(rows.every((row) => row.bossId !== null)).toBe(true);
+  });
+
+  test("a seen item shows under its boss from then on, marked as seen, and is not a suggestion", async () => {
+    const loot = await call(
+      "GET",
+      `/api/raids/${encodeURIComponent(raidId)}/loot`,
+      { token: quill }
+    );
+    const items = listOf(pathOf(loot.body, "items"));
+    const recipe = items.find((item) => pathOf(item, "id") === UNKNOWN_RECIPE);
+    const collar = items.find((item) => pathOf(item, "id") === STRAY_EPIC);
+
+    expect(recipe).toMatchObject({
+      name: "Plans: Forest Defender's Axe",
+      seen: true,
+      fromBoss: true,
+      bossPosition: 1,
+      slot: "other",
+      quality: "unknown",
+      canUse: true,
+      best: false,
+    });
+    // the item table knows the collar: its quality is the table's
+    expect(collar).toMatchObject({ seen: true, quality: "epic" });
+    expect(items.filter((item) => pathOf(item, "seen") === true)).toHaveLength(
+      2
+    );
+  });
+
+  test("saving the report again counts each item once more, not twice", async () => {
+    const text = report((draft) => {
+      draft.loot = [
+        lootLine(UNKNOWN_RECIPE, "Plans: Forest Defender's Axe", true),
+      ];
+    });
+
+    expect(await statusOf(send(text, true))).toBe(200);
+    const rows = await seenRows();
+
+    expect(
+      must(
+        rows.find((row) => row.itemId === UNKNOWN_RECIPE),
+        "the recipe"
+      ).timesSeen
+    ).toBe(1);
   });
 });

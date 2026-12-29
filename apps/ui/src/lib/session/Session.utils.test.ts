@@ -38,6 +38,7 @@ const character = {
 
 const me: MeBody = {
   user,
+  usualTimesSet: true,
   character,
   characters: [character, { ...character, id: "ch2", verified: false }],
   communities: [
@@ -64,6 +65,7 @@ describe("toSession", () => {
     expect(toSession(user, me)).toEqual({
       signedIn: true,
       setupDone: true,
+      timesDue: false,
       isLeader: true,
       role: "admin",
       community: { slug: "night-watch", name: "Night Watch", crest: "wolf" },
@@ -89,6 +91,28 @@ describe("toSession", () => {
     expect(session.isLeader).toBe(false);
     expect(session.role).toBe("member");
     expect(session.community).toBeNull();
+  });
+});
+
+describe("usual times are due", () => {
+  const noTimes = { ...me, usualTimesSet: false };
+
+  test("a character without usual times: due, until the player says later", () => {
+    expect(toSession(user, noTimes).timesDue).toBe(true);
+    expect(toSession(user, noTimes, true).timesDue).toBe(false);
+  });
+
+  test("a server that does not say (older than the page) means nobody is asked", () => {
+    const { usualTimesSet: _unsaid, ...older } = me;
+
+    expect(toSession(user, older).timesDue).toBe(false);
+  });
+
+  test("never before the character exists, and never once times are set", () => {
+    expect(toSession(user, { ...noTimes, character: null }).timesDue).toBe(
+      false
+    );
+    expect(toSession(user, me).timesDue).toBe(false);
   });
 });
 

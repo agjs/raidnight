@@ -131,6 +131,13 @@ export const StartTimesResponse = t.Object({
       taken: t.Nullable(t.String()),
     })
   ),
+  quarters: t.Array(
+    t.Object({
+      start: t.Number(),
+      free: t.Number(),
+      taken: t.Nullable(t.String()),
+    })
+  ),
 });
 
 export const RaidTimesResponse = t.Object({

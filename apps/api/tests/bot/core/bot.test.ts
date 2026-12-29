@@ -595,6 +595,36 @@ describe("weekly check: one week only", () => {
     );
   });
 
+  test("the end picker moves the start or the end times to another quarter, and refuses anything else", async () => {
+    const { bot, transport } = botAt(clockBefore(barrow));
+    const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");
+
+    await press(bot, member.discordId, cid("wf", date, "2000"));
+    const first = must(transport.lastResponse(), LAST_REPLY).reply.message;
+
+    expect(ids(first)).toContain(cid("wf", date, "2030"));
+    expect(ids(first)).toContain(cid("wf", date, "2000", 30));
+
+    // "From 20:30": the end times follow the new start
+    await press(bot, member.discordId, cid("wf", date, "2030"));
+    const fromHalf = must(transport.lastResponse(), LAST_REPLY).reply.message;
+
+    expect(fromHalf.content).toContain("from 20:30");
+    expect(ids(fromHalf)).toContain(cid("wu", date, "2030", "2130"));
+
+    // "Until :00" from 20:30: whole hours, the first at least an hour on
+    await press(bot, member.discordId, cid("wf", date, "2030", 0));
+    const onHour = must(transport.lastResponse(), LAST_REPLY).reply.message;
+
+    expect(ids(onHour)).toContain(cid("wu", date, "2030", "2200"));
+    expect(ids(onHour)).not.toContain(cid("wu", date, "2030", "2100"));
+
+    await press(bot, member.discordId, cid("wf", date, "2030", 20));
+    expect(
+      must(transport.lastResponse(), LAST_REPLY).reply.message.content
+    ).toContain("out of date");
+  });
+
   test("a button sent before quarter hours, with whole hours, still saves", async () => {
     const { bot, transport } = botAt(clockBefore(barrow));
     const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");

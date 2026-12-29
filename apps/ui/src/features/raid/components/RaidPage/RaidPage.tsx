@@ -1,6 +1,6 @@
 /*
- * The raid screen: header with the raid's status, the Line-up and Loot and reserves tabs.
- * /raid/:raidId (line-up) and /raid/:raidId/loot. The arrows step through every raid, past ones included, in date
+ * The raid screen: header with the raid's status, the Line-up and Loot and reserves tabs, and the Record of a
+ * night that is over. /raid/:raidId (line-up), /raid/:raidId/loot and /raid/:raidId/record. The arrows step through every raid, past ones included, in date
  * order. A raid that has started stays the raid until it is ended; after that its page is the record of the night.
  */
 import { UnreachableLine } from "@/components/core/UnreachableLine/index";
@@ -12,6 +12,7 @@ import { RaidHeader } from "@/features/raid/components/RaidHeader/index";
 import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import { useRaidPage } from "@/features/raid/components/RaidPage/RaidPage.hooks";
 import { RaidPageDialogs } from "@/features/raid/components/RaidPageDialogs/index";
+import { RaidRecord } from "@/features/raid/components/RaidRecord/index";
 import { RaidTabs } from "@/features/raid/components/RaidTabs/index";
 import { RaidTools } from "@/features/raid/components/RaidTools/index";
 import { RaidWeek } from "@/features/raid/components/RaidWeek/index";
@@ -60,6 +61,7 @@ export function RaidPage() {
           tab={tab}
           picks={view.reserves.picks.length}
           limit={view.reserves.limit}
+          hasRecord={view.hasRecord}
           hasAttendance={view.can.attendance && view.played}
           onSelect={view.onSelectTab}
         />
@@ -82,6 +84,7 @@ export function RaidPage() {
       {view.attendanceRaid && (
         <RaidAttendance raid={view.attendanceRaid} raidId={view.raidId} />
       )}
+      {tab === "record" && <RaidRecord raidId={view.raidId} loot={view.loot} />}
       {tab === "week" && (
         <RaidWeek
           inRaid
@@ -114,6 +117,7 @@ export function RaidPage() {
         onCloseEnd={view.onCloseEnd}
         isAddonOpen={view.isAddonOpen}
         onCloseAddon={view.onCloseAddon}
+        onReportSaved={view.onOpenRecord}
         isGearOpen={view.isGearOpen}
         onCloseGear={view.onCloseGear}
         gearScore={plan.gear?.bar?.score ?? null}

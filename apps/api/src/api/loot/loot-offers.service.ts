@@ -17,6 +17,7 @@ import { lockRaidOffers } from "../../clients/postgres/locks";
 import * as schema from "../../clients/postgres/schema";
 import { requireFirst, requireValue } from "../../lib/collections/require";
 import { ApiErrors } from "../../lib/errors";
+import { rolesLike } from "../../lib/replacement/replacement";
 import { type Role } from "../../lib/roles/roles.types";
 import { nowMs } from "../../lib/time/now";
 import { queueMessages } from "../../queues/notify";
@@ -229,7 +230,7 @@ async function claimOffer(
           and(
             eq(schema.spotOffers.raidId, offer.raidId),
             eq(schema.spotOffers.kind, "replacement"),
-            eq(schema.spotOffers.role, role),
+            inArray(schema.spotOffers.role, rolesLike(role)),
             eq(schema.spotOffers.status, "open")
           )
         );

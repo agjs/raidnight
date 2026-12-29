@@ -1,4 +1,7 @@
-// An item's name in its quality colour. Hover or focus shows the tooltip; a click pins it until the next click.
+/*
+ * An item's name in its quality colour. Hover or focus shows the tooltip; a click or a tap pins it until the next
+ * one, and the pinned tooltip holds the link to the item database.
+ */
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/classnames/cn";
@@ -38,11 +41,20 @@ export function ItemName({ item, bossName, size, block }: IItemNameProps) {
         ? createPortal(
             <div
               ref={view.tipRef}
-              className={ITEM_NAME_CLASS.tip}
+              className={cn(
+                ITEM_NAME_CLASS.tip,
+                view.pinned
+                  ? ITEM_NAME_CLASS.tipPinned
+                  : ITEM_NAME_CLASS.tipHover
+              )}
               style={view.tipStyle}
               role='tooltip'
             >
-              <ItemTooltip item={item} bossName={bossName} />
+              <ItemTooltip
+                item={item}
+                bossName={bossName}
+                pinned={view.pinned}
+              />
             </div>,
             document.body
           )

@@ -4,6 +4,7 @@ import type { ISetupNavProps } from "@/features/setup/components/SetupNav/SetupN
 export interface ISetupNavModel {
   hasBack: boolean;
   isContinue: boolean;
+  isLater: boolean;
   finishLabel: string;
 }
 
@@ -14,6 +15,7 @@ export function useSetupNav({ view }: ISetupNavProps): ISetupNavModel {
   return {
     hasBack: view.onBack !== null,
     isContinue: view.forward.kind === "continue",
+    isLater: view.forward.kind === "later",
     finishLabel:
       view.forward.kind === "finish" && view.forward.toRaid
         ? COPY.finishRaid

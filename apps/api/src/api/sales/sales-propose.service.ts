@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { holdFor } from "../holds";
-import { type RaidRow } from "../raids";
+import { raidItems, type RaidRow } from "../raids";
 import { raidName } from "./sales-lookup.service";
 import { settle } from "./sales-votes.service";
 import { votersOf } from "./sales-voters.service";
@@ -88,26 +88,19 @@ export async function proposeSale(
   return { saleId: sale.id };
 }
 
-// The item must drop in this raid; the first matching drop is the one named.
+// The item must drop in this raid, from a boss or the trash.
 async function droppedItemOf(
   raid: RaidRow,
   itemId: number
 ): Promise<IDroppedItem> {
-  const [drop] = await db()
-    .select({ id: schema.items.id, name: schema.items.name })
-    .from(schema.bossDrops)
-    .innerJoin(schema.items, eq(schema.items.id, schema.bossDrops.itemId))
-    .innerJoin(schema.bosses, eq(schema.bosses.id, schema.bossDrops.bossId))
-    .where(
-      and(eq(schema.bosses.raidKey, raid.raidKey), eq(schema.items.id, itemId))
-    )
-    .limit(1);
+  const items = await raidItems(raid.raidKey);
+  const drop = items.find((item) => item.id === itemId);
 
   if (!drop) {
     throw ApiErrors.badRequest("that item does not drop in this raid");
   }
 
-  return drop;
+  return { id: drop.id, name: drop.name };
 }
 
 async function latestSaleOf(

@@ -9,6 +9,7 @@ import { Who, WhoName } from "@/components/ui/Who/index";
 
 import {
   Table,
+  TableAmount,
   TableBody,
   TableCell,
   TableHead,
@@ -68,6 +69,22 @@ function PlayerRows() {
   ));
 }
 
+const noop = () => undefined;
+
+function AmountRows() {
+  return SAMPLE_PLAYERS.slice(0, 3).map((player, index) => (
+    <TableRow key={player.name}>
+      <TableCell>{player.name}</TableCell>
+      <TableCell num>
+        <TableAmount
+          share={1 - index * 0.3}
+        >{`${String(24 - index * 7)}0k`}</TableAmount>
+      </TableCell>
+      <TableCell num>{955 - index * 120}</TableCell>
+    </TableRow>
+  ));
+}
+
 const meta = {
   title: "UI/Table",
   component: Table,
@@ -88,7 +105,7 @@ const meta = {
     )
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["plain", "roster"] },
+    variant: { control: "inline-radio", options: ["plain", "roster", "even"] },
     size: { control: "inline-radio", options: ["md", "lead"] }
   }
 } satisfies Meta<typeof Table>;
@@ -101,7 +118,7 @@ export const Default: IStory = {};
 
 /**
  * `plain` with a note, a number column and a `wide` column (a phone drops it); `roster`, whose rows open, with the
- * `go` arrow; and the `lead` size of a table that is nearly empty.
+ * `go` arrow; `even`, whose headings sort and whose amounts carry a bar; and the `lead` size of a table that is nearly empty.
  */
 export const AllVariants: IStory = {
   name: "All variants",
@@ -122,6 +139,26 @@ export const AllVariants: IStory = {
           </TableHead>
           <TableBody>
             <PlayerRows />
+          </TableBody>
+        </Table>
+      </Specimen>
+      <Specimen label='even: a heading that sorts, amounts with a bar' wide>
+        <Table variant='even'>
+          <TableHead>
+            <TableRow>
+              <TableHeaderCell sort='off' onSort={noop}>
+                Player
+              </TableHeaderCell>
+              <TableHeaderCell num sort='down' onSort={noop}>
+                Damage
+              </TableHeaderCell>
+              <TableHeaderCell num sort='off' onSort={noop}>
+                DPS
+              </TableHeaderCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            <AmountRows />
           </TableBody>
         </Table>
       </Specimen>

@@ -3,7 +3,10 @@ export const QUALITY_COLOUR = {
   epic: "#c77dff",
   rare: "#5aa9ff",
   uncommon: "#6fd58a",
-  legendary: "#ff9a3d"
+  legendary: "#ff9a3d",
+  common: "#f5f2e9",
+  poor: "#9d9d9d",
+  unknown: "#f5f2e9"
 } as const;
 
 /** The colour of an item name when its quality is not one the page knows. */

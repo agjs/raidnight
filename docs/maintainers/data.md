@@ -3,8 +3,15 @@
 What each file in `data/` is, and which ones are built and never edited.
 
 - `data/raids.json`: hand-kept list of supported raids, sizes and boss order. Edit by hand.
+- `data/item-level-additions.json`: hand-kept list of worn gear that none of the item table's sources describes. Each
+  entry gives the level, the quality, what the item is, how the level was established and when it was reviewed.
+  `tools/items.py` merges it last; a source that knows the item wins, and `check` fails if they disagree.
+- `data/loot-additions.json`: the drops the loot source lacks, because it lists gear only: quest items, bags, mounts,
+  recipes, materials, what the trash drops, and gear it misses. One entry per item with the boss or group it drops
+  from, where the fact comes from and how sure it is. Edit by hand; `tools/loot.py` merges it on every build. Its
+  `not_loot` list names what a raid's report may call loot that no boss drops (what an enchanter makes of gear).
 - `data/raw/`: fetched source pages, kept locally and git-ignored. Never edit; re-fetch with the tools.
-- `data/seed/loot.json`: built from the two above by `tools/loot.py`. What the database is seeded from. Never edit; rebuild.
+- `data/seed/loot.json`: built from the three above by `tools/loot.py`. What the database is seeded from. Never edit; rebuild.
 - `data/seed/stat-weights.json`: the weight of each stat per spec, built by `tools/weights.py`. Never edit; rebuild.
 - `data/seed/bis.json`: best-in-slot lists per spec, built by `tools/bis.py`. Never edit; rebuild.
 - `data/seed/consumables.json`: what each spec brings to a raid and its enchants, built by
@@ -23,5 +30,11 @@ What each file in `data/` is, and which ones are built and never edited.
   server sends on demand, and the two other sources add only the gear they describe. An old quest or world item a
   player wears may be missing; the score then counts it as the average of their other items, and the server logs its
   id (`gear_scores.unknown_items`). Never fill the gap from the older game's tables: about one level-50+ item in
-  forty has another level there.
-- Some bosses have no loot listed yet, and Hyjal Summit has items the source cannot tie to a boss.
+  forty has another level there. A logged item goes into `data/item-level-additions.json` only when its level can be
+  established from the tool's sources (for example a set piece whose slot has one level in every sibling set).
+- The loot source lists gear only. Everything else a raid drops is in `data/loot-additions.json`, and only what a
+  source names: the origin of most of the 28 epic recipes for crafted raid gear is not published yet, so three are
+  listed. When a raid's report records an item the table lacks, the server keeps it for that raid and logs
+  `loot.seen_in_raid` with the item ids; add those to `data/loot-additions.json` and rebuild.
+- An item that is not gear has its kind in place of a slot (bag, quest, mount, recipe, material, other) and no stats.
+- `other_drops` holds what belongs to no one boss: `Any boss` and `Trash`. The app lists them after the bosses.

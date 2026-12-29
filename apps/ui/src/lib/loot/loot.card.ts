@@ -4,7 +4,8 @@ import {
   effectLines,
   hasValue,
   isListed,
-  isNonEmpty
+  isNonEmpty,
+  whatWords
 } from "@/lib/loot/loot.text";
 import type { ICardLines, IItem } from "@/lib/loot/loot.types";
 
@@ -24,7 +25,7 @@ export function cardLines(item: IItem): ICardLines {
 function cardWhat(item: IItem): string {
   const level = hasValue(item.ilvl) ? `Item level ${String(item.ilvl)}` : "";
 
-  return [capitalise(item.slot), capitalise(item.type ?? ""), level]
+  return [...whatWords(item).map(capitalise), level]
     .filter(isNonEmpty)
     .join(" · ");
 }

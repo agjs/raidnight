@@ -15,6 +15,7 @@ export function signedOutSession(): ISession {
   return {
     signedIn: false,
     setupDone: false,
+    timesDue: false,
     isLeader: false,
     role: "member",
     community: null,
@@ -23,13 +24,22 @@ export function signedOutSession(): ISession {
   };
 }
 
-/** The session of a signed-in user, with the communities from their own record. */
-export function toSession(user: ISessionUser, me: MeBody): ISession {
+/**
+ * The session of a signed-in user, with the communities from their own record. `timesLater` is whether the
+ * player chose, on this device, to set their usual times later.
+ */
+export function toSession(
+  user: ISessionUser,
+  me: MeBody,
+  timesLater = false
+): ISession {
   const mine = me.communities.find((c) => c.slug === user.communitySlug);
 
   return {
     signedIn: true,
     setupDone: me.character !== null,
+    timesDue:
+      me.character !== null && me.usualTimesSet === false && !timesLater,
     isLeader: user.role === "leader" || user.role === "admin",
     role: user.role ?? "member",
     community: mine

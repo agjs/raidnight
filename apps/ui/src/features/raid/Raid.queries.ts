@@ -5,12 +5,12 @@ import { apiClient } from "@/lib/http/apiClient";
 
 import { RAID_KEYS } from "@/features/raid/Raid.constants";
 import { toRaidLoot } from "@/features/raid/Raid.loot.utils";
+import { toRaidRecord } from "@/features/raid/Raid.record.utils";
 import type {
   IAssignable,
   ILineUpOption,
   LineUpGroup
 } from "@/features/raid/Raid.types";
-import { toAwards } from "@/features/raid/Raid.utils";
 
 /** Leader: the moves for one player on one boss. Fetched when a menu opens; off until then. */
 export const useLineUpOptions = (
@@ -81,16 +81,16 @@ export const useRaidLoot = (raidId: string) =>
       )
   });
 
-export const useAwards = (raidId: string, enabled = true) =>
+/** The record of a raid night: the fights, what each player did in them, and who got what. */
+export const useRaidRecord = (raidId: string) =>
   useQuery({
-    queryKey: RAID_KEYS.awards(raidId),
+    queryKey: RAID_KEYS.record(raidId),
     queryFn: async () =>
-      toAwards(
+      toRaidRecord(
         await unwrap(
-          apiClient.GET("/api/raids/{id}/awards", {
+          apiClient.GET("/api/raids/{id}/record", {
             params: { path: { id: raidId } }
           })
         )
-      ),
-    enabled
+      )
   });

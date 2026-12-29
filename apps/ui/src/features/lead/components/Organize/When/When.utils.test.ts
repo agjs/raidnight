@@ -4,6 +4,7 @@ import type { IRaidInfo } from "@/lib/raid/Raid.types";
 
 import {
   HOUR_MS,
+  QUARTER_MS,
   WHEN_COPY
 } from "@/features/lead/components/Organize/Organize.constants";
 import type { IWhenNoteInput } from "@/features/lead/components/Organize/Organize.types";
@@ -15,7 +16,7 @@ import {
   whenState
 } from "@/features/lead/components/Organize/When/When.utils";
 
-const row = { start: HOUR_MS, free: 4, filled: false };
+const row = { start: HOUR_MS, free: 4 };
 
 const raid: IRaidInfo = {
   id: "r",
@@ -36,10 +37,10 @@ const raid: IRaidInfo = {
 };
 
 describe("startRowAt", () => {
-  test("finds the row for the hour", () => {
+  test("finds the count for the quarter of an hour, not for the hour around it", () => {
     expect(startRowAt([row], HOUR_MS)).toBe(row);
-    expect(startRowAt([row], 2 * HOUR_MS - 1)).toBe(row);
-    expect(startRowAt([row], 2 * HOUR_MS)).toBeUndefined();
+    expect(startRowAt([row], HOUR_MS + QUARTER_MS - 1)).toBe(row);
+    expect(startRowAt([row], HOUR_MS + QUARTER_MS)).toBeUndefined();
   });
 });
 

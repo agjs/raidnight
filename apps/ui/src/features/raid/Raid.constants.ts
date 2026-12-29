@@ -19,7 +19,7 @@ export const RAID_KEYS = {
   assignable: (raidId: string, group: string | null) =>
     ["assignable", raidId, group] as const,
   loot: (raidId: string) => ["loot", raidId] as const,
-  awards: (raidId: string) => ["awards", raidId] as const,
+  record: (raidId: string) => ["record", raidId] as const,
   reserveBoard: (raidId: string) => ["reserve-board", raidId] as const,
   pastRaids: (limit: number) => ["past-raids", limit] as const
 };
@@ -35,4 +35,11 @@ export const AWARD_HOWS = [
   "looted"
 ] as const;
 
-export const QUALITIES = ["epic", "rare", "uncommon", "legendary"] as const;
+export const QUALITIES = [
+  "epic",
+  "rare",
+  "uncommon",
+  "legendary",
+  "common",
+  "poor"
+] as const;
