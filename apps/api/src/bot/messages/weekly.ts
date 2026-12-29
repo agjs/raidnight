@@ -27,14 +27,14 @@ export function rangesText(ranges: IUsualRange[]): string {
 export function weeklyCheck(ranges: IUsualRange[], site: string): IOutMessage {
   if (ranges.length === 0) {
     return msg(
-      "You have no usual times yet. Set them on the website, then I can check them each week.",
-      [link(siteLinks.yourPage(site), "Set usual times")]
+      "You have not set your availability yet. Set it on the website, then I can check it each week.",
+      [link(siteLinks.yourPage(site), "Set availability")]
     );
   }
 
   return {
     ...msg(
-      `Weekly check. Your usual times:\n${rangesText(ranges)}\n\nIs anything different this week?`,
+      `Weekly check. Your availability:\n${rangesText(ranges)}\n\nIs anything different this week?`,
       [
         act(cid("wk", "keep"), "Nothing changed", true),
         act(cid("wk", "change"), "Change a day"),
@@ -42,7 +42,7 @@ export function weeklyCheck(ranges: IUsualRange[], site: string): IOutMessage {
     ),
     card: {
       title: "Is anything different this week?",
-      note: "Weekly check · your usual raid times",
+      note: "Weekly check · your availability",
       thumb: "bot-weekly.jpg",
       lines: weekRows(ranges).map((row) => ({
         label: row.days,

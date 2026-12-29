@@ -41,7 +41,7 @@ export const MOMENTS = [
   {
     where: "discord",
     title: "Monday: one question",
-    text: "One tap keeps your usual times.",
+    text: "One tap keeps your availability.",
     visual: {
       kind: "message",
       time: "Mon 08:00",
@@ -69,7 +69,7 @@ export const MOMENTS = [
           { text: "The Barrow Deeps", strong: true },
           { text: ": Sunday at 20:00.", strong: false }
         ],
-        [{ text: "Your usual hours fit. Can you come?", strong: false }]
+        [{ text: "It fits your availability. Can you come?", strong: false }]
       ],
       buttons: ["I can make it", "Can't make it"],
       primary: "I can make it"

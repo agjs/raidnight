@@ -94,6 +94,8 @@ const COMMAND_HANDLERS = new Map<string, CommandHandler>([
   ["raids", handleRaids],
   ["status", handleStatus],
   ["reserves", handleReserves],
+  ["availability", handleTimes],
+  // the command's old name, and the id on buttons of messages already sent
   ["times", handleTimes],
   ["why", handleWhy],
   ["cancel", handleCancel],

@@ -65,7 +65,7 @@ test("describes the picked time", () => {
     "4 of 1 player is usually free then."
   );
   expect(describePick({ ...options, pool: 0 }, 3 * HOUR, null)).toBe(
-    "Nobody has set their usual hours yet."
+    "Nobody has set their availability yet."
   );
 });
 

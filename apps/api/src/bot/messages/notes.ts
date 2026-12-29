@@ -37,7 +37,7 @@ export function somethingWentWrong(): IOutMessage {
 const MENU_BUTTONS = [
   act(cid("cm", "raids"), "Raids"),
   act(cid("cm", "status"), "Status"),
-  act(cid("cm", "times"), "Times"),
+  act(cid("cm", "times"), "Availability"),
   act(cid("cm", "help"), "Help"),
 ];
 

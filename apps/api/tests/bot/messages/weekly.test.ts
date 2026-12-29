@@ -34,7 +34,7 @@ describe("weekly", () => {
     const none = weeklyCheck([], site);
 
     expect(ids(none)).toEqual([]);
-    expect(labels(none)).toEqual(["Set usual times"]);
+    expect(labels(none)).toEqual(["Set availability"]);
   });
 
   test("day, from and until pickers carry the date and hours in their ids; pickers stay within 5 per row", () => {

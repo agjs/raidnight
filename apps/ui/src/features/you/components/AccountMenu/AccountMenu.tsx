@@ -49,8 +49,7 @@ export function AccountMenu(props: IAccountMenuProps) {
   return (
     <div className='relative flex items-center self-stretch' ref={view.boxRef}>
       <Button
-        variant='ghost'
-        size='text'
+        variant='quiet'
         aria-haspopup='menu'
         aria-expanded={view.open}
         aria-label={COPY.label}
@@ -62,9 +61,7 @@ export function AccountMenu(props: IAccountMenuProps) {
         >
           {props.firstName}
         </b>
-        <span className='ml-2 flex flex-none'>
-          <Icon name='chevron' size={13} turn='down' />
-        </span>
+        <Icon name='chevron' size={13} turn='down' />
       </Button>
       {view.open && (
         <Popover placement='bottom-end' width={MENU_WIDTH}>
