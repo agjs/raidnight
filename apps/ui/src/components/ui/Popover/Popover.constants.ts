@@ -12,7 +12,7 @@ export const MAX_HEIGHT = 480;
  * those classes beat the position the hook writes inline.
  */
 export const POPOVER_CLASS = {
-  box: "z-40 flex w-[320px] max-w-[92vw] flex-col",
+  box: "z-40 flex w-[340px] max-w-[92vw] flex-col",
   sheet:
     "max-[700px]:inset-x-2! max-[700px]:top-auto! max-[700px]:bottom-2! max-[700px]:max-h-[62vh]! max-[700px]:w-auto max-[700px]:max-w-none max-[700px]:transform-none!"
 } as const;
