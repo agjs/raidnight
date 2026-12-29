@@ -1641,6 +1641,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead/raids/{id}/players/{characterId}/tentative": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdTentative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/raids/{id}/log-report": {
         parameters: {
             query?: never;
@@ -4197,6 +4213,7 @@ export interface operations {
                         me: {
                             characterId: string;
                             standing: "in" | "out" | "free" | "busy";
+                            tentative: boolean;
                             picks: number[];
                             plan: {
                                 [key: string]: {
@@ -4219,6 +4236,7 @@ export interface operations {
                             reason: string | null;
                             at: string;
                         }[];
+                        tentative: string[];
                         gear: {
                             bar: ({
                                 name: string;
@@ -4408,6 +4426,7 @@ export interface operations {
                         me: {
                             characterId: string;
                             standing: "in" | "out" | "free" | "busy";
+                            tentative: boolean;
                             picks: number[];
                             plan: {
                                 [key: string]: {
@@ -4430,6 +4449,7 @@ export interface operations {
                             reason: string | null;
                             at: string;
                         }[];
+                        tentative: string[];
                         gear: {
                             bar: ({
                                 name: string;
@@ -4619,6 +4639,7 @@ export interface operations {
                         me: {
                             characterId: string;
                             standing: "in" | "out" | "free" | "busy";
+                            tentative: boolean;
                             picks: number[];
                             plan: {
                                 [key: string]: {
@@ -4641,6 +4662,7 @@ export interface operations {
                             reason: string | null;
                             at: string;
                         }[];
+                        tentative: string[];
                         gear: {
                             bar: ({
                                 name: string;
@@ -4915,12 +4937,15 @@ export interface operations {
             content: {
                 "application/json": {
                     answer: "in" | "out";
+                    tentative?: boolean;
                 };
                 "multipart/form-data": {
                     answer: "in" | "out";
+                    tentative?: boolean;
                 };
                 "text/plain": {
                     answer: "in" | "out";
+                    tentative?: boolean;
                 };
             };
         };
@@ -4932,16 +4957,19 @@ export interface operations {
                 content: {
                     "application/json": {
                         standing: "in" | "out";
+                        tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
                     };
                     "multipart/form-data": {
                         standing: "in" | "out";
+                        tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
                     };
                     "text/plain": {
                         standing: "in" | "out";
+                        tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
                     };
@@ -14757,16 +14785,19 @@ export interface operations {
                     bossPosition: number;
                     group?: "tank" | "healer" | "damage";
                     party?: number;
+                    tentative?: boolean;
                 };
                 "multipart/form-data": {
                     bossPosition: number;
                     group?: "tank" | "healer" | "damage";
                     party?: number;
+                    tentative?: boolean;
                 };
                 "text/plain": {
                     bossPosition: number;
                     group?: "tank" | "healer" | "damage";
                     party?: number;
+                    tentative?: boolean;
                 };
             };
         };
@@ -14793,6 +14824,131 @@ export interface operations {
                         ok: true;
                         role: "tank" | "healer" | "melee" | "ranged";
                         summary: string;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdPlayersByCharacterIdTentative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tentative: boolean;
+                };
+                "multipart/form-data": {
+                    tentative: boolean;
+                };
+                "text/plain": {
+                    tentative: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
                     };
                 };
             };

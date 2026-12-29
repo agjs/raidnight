@@ -7,6 +7,7 @@ import {
   planRows,
   raidDetail,
   signupsFor,
+  tentativeIn,
 } from "./raids-detail.service";
 import { raidRecordOf } from "./raids-past.service";
 import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
@@ -64,6 +65,7 @@ async function myStandingOf(
   return {
     characterId: mine.id,
     standing: standingOf(signup?.answer ?? null, signup?.free ?? false),
+    tentative: signup?.tentative ?? false,
     removed: removal
       ? { by: removal.by, reason: removal.reason, at: removal.at }
       : null,
@@ -213,6 +215,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
     })),
     me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
     removed: await removedForLeaders(member, raid),
+    tentative: await tentativeIn(raid.id),
     gear: await gearViewFor(member, raid, chars, mine),
     // once the raid is over: how many played and what happened to the viewer
     record: await raidRecordOf(raid, member),

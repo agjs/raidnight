@@ -21,6 +21,14 @@ export function Frame(props: IFrameProps) {
         <RoleIcon role={view.role} />
       </span>
       <span className={FRAME_CLASS.name}>{view.name}</span>
+      {view.tentative ? (
+        <span
+          className={FRAME_CLASS.maybe}
+          aria-label={FRAME_COPY.tentativeTitle}
+        >
+          {FRAME_COPY.tentative}
+        </span>
+      ) : null}
       {view.shown !== "" ? (
         <small className={FRAME_CLASS.small}>{view.shown}</small>
       ) : null}
@@ -40,6 +48,7 @@ export function Frame(props: IFrameProps) {
         type='button'
         className={view.rootClass}
         style={view.style}
+        title={view.title}
         onClick={view.onPick}
         {...view.dnd}
       >
@@ -49,7 +58,7 @@ export function Frame(props: IFrameProps) {
   }
 
   return (
-    <div className={view.rootClass} style={view.style}>
+    <div className={view.rootClass} style={view.style} title={view.title}>
       {body}
     </div>
   );

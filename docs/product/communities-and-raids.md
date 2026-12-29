@@ -63,3 +63,14 @@ player who swaps places with the mover. Every change is undoable as a whole.
 
 "Prepared" and "Crafted" have no data source yet, so they are hidden and their weights count for nothing. The one place
 that decides this is `NO_DATA_YET` in `apps/api/src/lib/priorities/priorities.constants.ts`.
+
+## Tentative
+
+A yes can be tentative: the player might come. It counts as a yes everywhere (the line-up, the fill, reserves), so
+nothing else changes; the line-up draws the player's frame pale with a dashed edge. A player gives it with
+"Tentative" on the raid page or on the bot's card, and makes it sure with "I can make it". A leader gives it for a
+player when signing them up into an open place, and marks anyone signed up as tentative or sure from their menu in
+the line-up. A tentative yes may overlap another raid, and taking it back is never a late cancel.
+
+Once the line-up is settled, a player with a sure yes cannot make it tentative themself (it would dodge the late
+cancel); a leader still can.

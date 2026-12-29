@@ -222,7 +222,10 @@ describe("standing from the buttons", () => {
     let r = must(transport.lastResponse(), LAST_REPLY);
 
     expect(r.reply.message.content).toContain("You said you can't make");
-    expect(ids(r.reply.message)).toEqual([cid("st", barrow.id, "in")]);
+    expect(ids(r.reply.message)).toEqual([
+      cid("st", barrow.id, "in"),
+      cid("st", barrow.id, "maybe"),
+    ]);
     const [row] = await db()
       .select()
       .from(schema.raidAnswers)
@@ -251,6 +254,49 @@ describe("standing from the buttons", () => {
       );
 
     expect(must(again, "again").answer).toBe("in");
+  });
+
+  test("tentative: saved as a yes that is not sure, and a sure yes after it clears the mark", async () => {
+    const { bot } = botAt(clockBefore(barrow));
+    const mine = () =>
+      db()
+        .select()
+        .from(schema.raidAnswers)
+        .where(
+          and(
+            eq(schema.raidAnswers.raidId, barrow.id),
+            eq(schema.raidAnswers.userId, member.id)
+          )
+        );
+
+    // from a no, a tentative yes is taken as given
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    const [maybe] = await mine();
+
+    expect(must(maybe, "maybe").answer).toBe("in");
+    expect(must(maybe, "maybe").tentative).toBe(true);
+
+    // taking a tentative yes back is never a late cancel
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
+    const [out] = await mine();
+
+    expect(must(out, "out").answer).toBe("out");
+    expect(must(out, "out").tentative).toBe(false);
+    expect(must(out, "out").lateCancel).toBe(false);
+
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    await press(bot, member.discordId, cid("st", barrow.id, "in"));
+    const [sure] = await mine();
+
+    expect(must(sure, "sure").answer).toBe("in");
+    expect(must(sure, "sure").tentative).toBe(false);
+
+    // Barrow Deeps is settled in the sample: a sure yes there cannot be softened, or it would dodge the late cancel
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    const [still] = await mine();
+
+    expect(must(still, "still").tentative).toBe(false);
   });
 
   test("a press on a raid that is gone is refused", async () => {

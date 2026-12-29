@@ -102,6 +102,19 @@ export function LineUpMenu(props: ILineUpMenuProps) {
             </small>
           </LineUpMenuRow>
         )}
+        {view.tentative !== null && (
+          <LineUpMenuRow
+            roleIcon={null}
+            iconName='help'
+            disabled={false}
+            onSelect={view.tentative.onSelect}
+          >
+            <b className='block text-[14.5px]'>{view.tentative.title}</b>
+            <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
+              {view.tentative.hint}
+            </small>
+          </LineUpMenuRow>
+        )}
         {view.remove !== null && (
           <LineUpMenuRow
             roleIcon={null}

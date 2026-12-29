@@ -27,10 +27,20 @@ export function AnswerActions(props: IAnswerActionsProps) {
           {COPY.cantMakeIt}
         </Button>
       )}
-      {!view.isIn && (
+      {view.offersTentative && (
+        <Button
+          variant='steel'
+          size='small'
+          disabled={props.isPending || view.isTentativePending}
+          onClick={view.onTentative}
+        >
+          {COPY.tentative}
+        </Button>
+      )}
+      {!view.isSure && (
         <Button
           size='small'
-          disabled={props.isPending}
+          disabled={props.isPending || view.isTentativePending}
           onClick={props.onAnswerIn}
         >
           <Icon name='tick' />

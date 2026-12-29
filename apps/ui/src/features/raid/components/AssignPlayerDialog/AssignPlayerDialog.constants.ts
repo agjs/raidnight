@@ -7,6 +7,8 @@ export const COPY = {
   anyRole: "Their own role",
   search: "Search by name",
   told: "They are told on Discord and can still say no.",
+  tentative: "Tentative",
+  tentativeHint: "They might come",
   finding: "Finding players",
   failed: "Could not load the players.",
   nobody: "Everyone who can play here is signed up.",

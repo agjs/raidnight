@@ -95,7 +95,8 @@ export function useLineUpSlot(props: ILineUpSlotProps): ILineUpSlotView {
     role,
     out,
     you: player.isYou,
-    note
+    note,
+    tentative: player.tentative === true
   };
 
   const onProfilePick =

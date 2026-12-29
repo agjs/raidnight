@@ -10,7 +10,9 @@ import {
   loot,
   msg,
   raidUrl,
+  signedButtons,
   standingButton,
+  tentativeButton,
   when,
 } from "./shared";
 
@@ -172,8 +174,14 @@ export function standingSaved(input: {
 
 // The player said yes and the line-up has not settled: they are signed up, and told when they hear their place.
 export function raidSigned(
-  view: ICardBase & { settlesAt: number | null; reserves?: number }
+  view: ICardBase & {
+    settlesAt: number | null;
+    reserves?: number;
+    tentative?: boolean;
+  }
 ): IOutMessage {
+  const signed =
+    view.tentative === true ? "signed up as tentative" : "signed up";
   const settles =
     view.settlesAt === null
       ? "Places are told once the line-up settles."
@@ -186,16 +194,16 @@ export function raidSigned(
 
   return {
     ...msg(
-      `You are signed up for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
+      `You are ${signed} for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
       [
-        standingButton(view.raidId, "in"),
+        ...signedButtons(view.raidId, view.tentative === true),
         ...reservesButtons,
         link(raidUrl(view.site, view.raidId), LABEL.openRaid),
       ]
     ),
     card: {
       title: view.name,
-      note: `You are signed up${communityNote(view.community)}`,
+      note: `You are ${signed}${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
         { label: "Your place", value: settles },
@@ -250,6 +258,7 @@ export function raidDeclined(
       `You said you can't make **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.${late}`,
       [
         standingButton(view.raidId, "out"),
+        tentativeButton(view.raidId),
         link(raidUrl(view.site, view.raidId), LABEL.openRaid),
       ]
     ),

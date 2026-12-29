@@ -23,8 +23,9 @@ export const READING_SCHEMA: {
     },
     answer: {
       type: "string",
-      enum: ["in", "out"],
-      description: "standing: in = can make it, out = can't make it",
+      enum: ["in", "out", "maybe"],
+      description:
+        "standing: in = can make it, out = can't make it, maybe = might make it (tentative)",
     },
     date: {
       type: "string",

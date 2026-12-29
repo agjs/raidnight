@@ -1,0 +1,1 @@
+ALTER TABLE "raid_answers" ADD COLUMN "tentative" boolean DEFAULT false NOT NULL;

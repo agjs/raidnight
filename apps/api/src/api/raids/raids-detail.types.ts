@@ -42,6 +42,7 @@ export interface ISignup {
   character: ICharacterRow;
   answer: "in" | "out" | null;
   answerLate: boolean;
+  tentative: boolean; // the yes is not sure yet
   free: boolean;
   pinned: "in" | "out" | null;
   counted: boolean; // on the roster list for planning

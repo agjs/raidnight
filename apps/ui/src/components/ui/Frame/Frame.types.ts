@@ -10,6 +10,8 @@ export interface IFrameProps {
   out?: boolean;
   you?: boolean;
   note?: string;
+  /** Their yes is not sure yet: a paler bar with a dashed edge, marked "tentative". */
+  tentative?: boolean;
   /** A leader pinned this place: a small brass mark. Shown only on leaders' edit screens. */
   pinned?: boolean;
   /** Makes the frame a button (the line-up edit menu opens from it). */

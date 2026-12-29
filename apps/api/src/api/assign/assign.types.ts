@@ -12,6 +12,8 @@ export interface IAssignPlace {
   // the row of the line-up; without one the player plays their own main role
   group?: Group | undefined;
   party?: number | undefined;
+  // the player might come: their yes is marked tentative
+  tentative?: boolean | undefined;
 }
 
 /** A member a leader can put in the place, with the role they would play there. */

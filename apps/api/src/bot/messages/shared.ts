@@ -51,6 +51,18 @@ export const raidUrl = siteLinks.raid;
 
 export const loot = siteLinks.loot;
 
+// A yes that is not sure yet.
+export const tentativeButton = (raidId: string) =>
+  act(cid("st", raidId, "maybe"), "Tentative");
+
+// The answers of a player who is signed up: a tentative one can make it sure, a sure one can make it tentative.
+export const signedButtons = (raidId: string, tentative: boolean) => [
+  tentative
+    ? act(cid("st", raidId, "in"), "I can make it", true)
+    : tentativeButton(raidId),
+  act(cid("st", raidId, "out"), "Can't make it"),
+];
+
 // standing is the player's current answer; the button offers the other one.
 export const standingButton = (raidId: string, standing: "in" | "out") =>
   standing === "in"
@@ -66,5 +78,6 @@ export const answerButtons = (
     ? [standingButton(raidId, standing)]
     : [
         act(cid("st", raidId, "in"), "I can make it", true),
+        tentativeButton(raidId),
         act(cid("st", raidId, "out"), "Can't make it"),
       ];

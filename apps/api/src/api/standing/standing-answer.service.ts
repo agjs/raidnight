@@ -4,6 +4,7 @@ import { type IStandingAnswer } from "./standing.types";
 import { type ITransaction } from "./standing-answer.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
+import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
 import { ApiErrors, isHttpError } from "../../lib/errors";
 import { isLateCancel } from "../../lib/standing/standing";
 import { HOUR_MS } from "../../lib/time/time.constants";
@@ -19,13 +20,17 @@ export async function writeStandingAnswer(
   userId: string,
   answer: IStandingAnswer,
   now: number,
-  cutoffHours: number
+  cutoffHours: number,
+  tentative = false
 ): Promise<boolean> {
   return db().transaction(async (tx) => {
     await lockPlayerAnswers(tx, userId);
 
     const [before] = await tx
-      .select({ answer: schema.raidAnswers.answer })
+      .select({
+        answer: schema.raidAnswers.answer,
+        tentative: schema.raidAnswers.tentative,
+      })
       .from(schema.raidAnswers)
       .where(
         and(
@@ -34,10 +39,21 @@ export async function writeStandingAnswer(
         )
       );
 
-    // a yes is a commitment, so it cannot be given to two raids at the same time, in any community
+    const isMaybe = answer === "in" && tentative;
+    const wasSure = before?.answer === "in" && !before.tentative;
+
+    // a sure yes with a settled place cannot be softened: or going tentative first would dodge the late cancel
+    if (isMaybe && wasSure && (await isSettled(tx, raid.id))) {
+      throw ApiErrors.conflict(
+        "The line-up is settled. Say you can't make it, or ask a leader to mark you tentative."
+      );
+    }
+
+    // a sure yes is a commitment, so it cannot be given to two raids at the same time, in any community
     if (
       answer === "in" &&
-      before?.answer !== "in" &&
+      !isMaybe &&
+      !wasSure &&
       (await clashingYes(tx, userId, raid))
     ) {
       throw ApiErrors.conflict(
@@ -49,7 +65,8 @@ export async function writeStandingAnswer(
       tx,
       raid,
       character,
-      before?.answer ?? null,
+      // a tentative yes was never a commitment, so taking it back is never late
+      wasSure ? "in" : null,
       answer,
       { now, cutoffHours }
     );
@@ -62,6 +79,7 @@ export async function writeStandingAnswer(
         characterId: character.id,
         answer,
         lateCancel: isLate,
+        tentative: isMaybe,
       })
       .onConflictDoUpdate({
         target: [schema.raidAnswers.raidId, schema.raidAnswers.userId],
@@ -69,6 +87,7 @@ export async function writeStandingAnswer(
           answer,
           characterId: character.id,
           lateCancel: isLate,
+          tentative: isMaybe,
           answeredAt: new Date(now),
         },
       });
@@ -78,13 +97,14 @@ export async function writeStandingAnswer(
 }
 
 /*
- * The yes a leader gives for a player. It keeps the rule every yes keeps: not to two raids at the same time.
- * The refusal is worded for the leader, who is the one reading it.
+ * The yes a leader gives for a player, sure or tentative. A sure one keeps the rule every yes keeps: not to two
+ * raids at the same time. The refusal is worded for the leader, who is the one reading it.
  */
 export async function signUpByLeader(
   raid: RaidRow,
   character: ICharacterRow,
-  now: number
+  now: number,
+  tentative = false
 ): Promise<void> {
   const cutoff = await getSetting<number>(
     raid.communityId,
@@ -99,7 +119,8 @@ export async function signUpByLeader(
       character.userId,
       "in",
       now,
-      cutoff
+      cutoff,
+      tentative
     );
   } catch (error: unknown) {
     if (isHttpError(error) && error.status === 409) {
@@ -150,6 +171,15 @@ async function isLateCancellation(
   );
 }
 
+async function isSettled(tx: ITransaction, raidId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ at: schema.scheduledRaids.settledAt })
+    .from(schema.scheduledRaids)
+    .where(eq(schema.scheduledRaids.id, raidId));
+
+  return Boolean(row?.at);
+}
+
 // Another confirmed raid at the same time that this player said yes to. Only whether there is one is told.
 async function clashingYes(
   tx: Pick<ITransaction, "select">,
@@ -172,6 +202,7 @@ async function clashingYes(
       and(
         eq(schema.raidAnswers.userId, userId),
         eq(schema.raidAnswers.answer, "in"),
+        eq(schema.raidAnswers.tentative, false),
         ne(schema.scheduledRaids.id, raid.id),
         eq(schema.scheduledRaids.status, "confirmed"),
         lt(schema.scheduledRaids.startsAt, new Date(end)),
@@ -182,4 +213,37 @@ async function clashingYes(
   return rows.some(
     (row) => row.startsAt.getTime() + row.lengthHours * HOUR_MS > start
   );
+}
+
+/*
+ * A leader marks a signed-up player's yes as tentative, or as sure again. Only a yes can be either: it says
+ * whether there was one to mark.
+ */
+export async function markTentative(
+  raid: RaidRow,
+  characterId: string,
+  mark: { tentative: boolean; byUserId: string }
+): Promise<boolean> {
+  const { tentative, byUserId } = mark;
+  const rows = await db()
+    .update(schema.raidAnswers)
+    .set({ tentative })
+    .where(
+      and(
+        eq(schema.raidAnswers.raidId, raid.id),
+        eq(schema.raidAnswers.characterId, characterId),
+        eq(schema.raidAnswers.answer, "in")
+      )
+    )
+    .returning({ userId: schema.raidAnswers.userId });
+
+  void auditLogService.record({
+    userId: byUserId,
+    communityId: raid.communityId,
+    action: AUDIT_ACTIONS.RAID_PLAYER_TENTATIVE,
+    resource: `raid:${raid.id}`,
+    metadata: { characterId, tentative },
+  });
+
+  return rows.length > 0;
 }

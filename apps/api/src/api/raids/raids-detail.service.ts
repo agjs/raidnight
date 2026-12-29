@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { busyElsewhere, freeFor } from "./raids-availability.service";
 import { pinOf } from "./raids-detail.utils";
 import { slotOf } from "./raids-roles.utils";
@@ -110,11 +110,28 @@ export async function signupsFor(
       character,
       answer,
       answerLate: Boolean(answerRow?.lateCancel),
+      tentative: answer === "in" && Boolean(answerRow?.tentative),
       free: isFree,
       pinned: pin,
       counted,
     };
   });
+}
+
+/** The characters whose yes for a raid is tentative. */
+export async function tentativeIn(raidId: string): Promise<string[]> {
+  const rows = await db()
+    .select({ characterId: schema.raidAnswers.characterId })
+    .from(schema.raidAnswers)
+    .where(
+      and(
+        eq(schema.raidAnswers.raidId, raidId),
+        eq(schema.raidAnswers.answer, "in"),
+        eq(schema.raidAnswers.tentative, true)
+      )
+    );
+
+  return rows.map((row) => row.characterId);
 }
 
 function pinsByBoss(pins: LineupPinRow[]): Map<number, LineupPinRow[]> {

@@ -24,6 +24,7 @@ export function useAssignPlayerDialog({
   onClose
 }: IAssignPlayerDialogProps): IAssignPlayerDialogView {
   const [query, setQuery] = useState("");
+  const [isTentative, setTentative] = useState(false);
   const players = useAssignable(raidId, place.group);
   const assign = useAssignToRaidMutation();
   const toast = useToast();
@@ -48,7 +49,9 @@ export function useAssignPlayerDialog({
       role: player.role,
       meta: metaOf(player),
       onSelect: () => {
-        assign.mutate([raidId, player.characterId, bossIndex, place], {
+        const where = { ...place, tentative: isTentative };
+
+        assign.mutate([raidId, player.characterId, bossIndex, where], {
           onSuccess: (result) => {
             toast(result.summary);
             onClose();
@@ -59,6 +62,10 @@ export function useAssignPlayerDialog({
         });
       }
     })),
+    isTentative,
+    onToggleTentative: () => {
+      setTentative((value) => !value);
+    },
     onClose
   };
 }

@@ -35,13 +35,14 @@ export function useSetAttendanceMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ([raidId, answer]: [
+    mutationFn: async ([raidId, answer, tentative = false]: [
       raidId: string,
-      answer: "in" | "out"
+      answer: "in" | "out",
+      tentative?: boolean
     ]) => {
       await apiClient.POST("/api/raids/{id}/standing", {
         params: { path: { id: raidId } },
-        body: { answer }
+        body: { answer, tentative }
       });
     },
     onSuccess: () => {
