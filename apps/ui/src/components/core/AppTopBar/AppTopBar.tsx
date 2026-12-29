@@ -3,6 +3,7 @@
  * opens the player's communities) and the player's own page. The same bar in and out of a community, so the menu
  * never changes under the player. Inside a community its links are router links; outside they are page loads.
  */
+import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
 import { cn } from "@/lib/classnames/cn";
@@ -37,7 +38,10 @@ import type {
 import { RaidNightWords } from "@/components/core/RaidNightWords/RaidNightWords";
 import { Icon } from "@/components/ui/Icon/index";
 
-import { CommunityMenu } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher";
+import {
+  CommunityMenu,
+  CommunityRows
+} from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher";
 import { AccountMenu } from "@/features/you/components/AccountMenu/index";
 
 export function HudTab({ to, label, icon, inside, href }: IHudTabProps) {
@@ -113,7 +117,13 @@ function LeadTabs({ home, inside }: ILeadTabsProps) {
   );
 }
 
-function MeLink({ link }: { link: IMeLinkProps }) {
+function MeLink({
+  link,
+  communities
+}: {
+  link: IMeLinkProps;
+  communities: ((close: () => void) => ReactNode) | undefined;
+}) {
   const body = (
     <span>
       <b className={SHELL_CLASS.meName} style={{ color: link.colour }}>
@@ -135,6 +145,7 @@ function MeLink({ link }: { link: IMeLinkProps }) {
         cls={link.cls}
         roleText={link.roleText}
         colour={link.colour}
+        communities={communities}
       />
     );
   }
@@ -165,17 +176,23 @@ export function Hud({ home, inside }: IHudProps) {
   ));
   const leadHome = leadToolsHome(home);
   const meLink = meLinkOf(home, inside, character);
+  const communities = session?.communities ?? [];
+  const showsCommunityMenu = home !== null && (!inside || meLink === null);
+  const communityRows =
+    home === null
+      ? undefined
+      : (close: () => void) => (
+          <CommunityRows
+            current={home}
+            communities={communities}
+            inside={inside}
+            onClose={close}
+          />
+        );
 
   return (
     <header className={SHELL_CLASS.hud}>
       <HudLogo home={home} inside={inside} />
-      {home !== null && (
-        <CommunityMenu
-          current={home}
-          communities={session?.communities ?? []}
-          inside={inside}
-        />
-      )}
       <div className={SHELL_CLASS.pages} ref={pagesRef}>
         <nav className={SHELL_CLASS.tabs} aria-label={SHELL_COPY.sections}>
           {sectionTabs}
@@ -190,9 +207,17 @@ export function Hud({ home, inside }: IHudProps) {
         {/* a leader's own tool, set apart from the pages everyone has */}
         {leadHome !== null && <LeadTabs home={leadHome} inside={inside} />}
       </div>
+      {/* outside a community the crest switches community; inside one that is in the menu on the player's name */}
+      {showsCommunityMenu && (
+        <CommunityMenu
+          current={home}
+          communities={communities}
+          inside={inside}
+        />
+      )}
       {meLink !== null && (
         <div className={SHELL_CLASS.me}>
-          <MeLink link={meLink} />
+          <MeLink link={meLink} communities={communityRows} />
         </div>
       )}
     </header>

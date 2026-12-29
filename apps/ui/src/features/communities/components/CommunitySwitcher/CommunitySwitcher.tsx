@@ -14,8 +14,10 @@ import {
 import { useCommunityMenu } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.hooks";
 import type {
   ICommunityMenuProps,
+  ICommunityRowsProps,
   IMenuEntry
 } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.types";
+import { orderEntries } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.utils";
 
 function MenuEntry({ entry }: { entry: IMenuEntry }) {
   return (
@@ -77,6 +79,20 @@ function AllCommunities({
   );
 }
 
+/** The rows alone, for a menu that holds more than communities: the player's communities, then the list of all. */
+export function CommunityRows(props: ICommunityRowsProps) {
+  const entryRows = orderEntries(props.communities, props.current.slug).map(
+    (entry) => <MenuEntry key={entry.slug} entry={entry} />
+  );
+
+  return (
+    <>
+      {entryRows}
+      <AllCommunities inside={props.inside} onClose={props.onClose} />
+    </>
+  );
+}
+
 export function CommunityMenu(props: ICommunityMenuProps) {
   const view = useCommunityMenu(props);
   const entryRows = view.entries.map((entry) => (
@@ -84,7 +100,10 @@ export function CommunityMenu(props: ICommunityMenuProps) {
   ));
 
   return (
-    <div className='relative flex items-center self-stretch' ref={view.boxRef}>
+    <div
+      className="relative flex items-center self-stretch pl-[30px] before:absolute before:top-1/2 before:left-0 before:-mt-[11px] before:h-[22px] before:w-px before:bg-rule-strong before:content-[''] max-[800px]:ml-auto max-[800px]:pl-0 max-[800px]:before:hidden"
+      ref={view.boxRef}
+    >
       <Button
         variant='ghost'
         size='text'
@@ -95,15 +114,12 @@ export function CommunityMenu(props: ICommunityMenuProps) {
         onClick={view.onToggle}
       >
         <Crest crest={props.current.crest} size={30} />
-        <b className='ml-2.5 text-[14.5px] font-bold text-fg max-[900px]:hidden'>
-          {props.current.name}
-        </b>
         <span className='ml-2 flex flex-none'>
           <Icon name='chevron' size={13} turn='down' />
         </span>
       </Button>
       {view.open && (
-        <Popover width={270}>
+        <Popover placement='bottom-end' width={270}>
           <Menu floating role='menu'>
             {entryRows}
             <div className='mt-1 border-t border-hairline pt-1'>

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { IUsualSlot } from "@/lib/time/Time.types";
 
 export interface IAccountMenuProps {
@@ -6,6 +8,8 @@ export interface IAccountMenuProps {
   roleText: string;
   /** The colour of the character's class, for the name. */
   colour: string;
+  /** The rows that switch community, drawn above signing out: called with what closes the menu. */
+  communities?: (close: () => void) => ReactNode;
 }
 
 export interface IAccountMenuView {

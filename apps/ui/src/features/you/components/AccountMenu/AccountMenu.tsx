@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { RaidTimesDialog } from "@/components/core/RaidTimesDialog/index";
 import { Button } from "@/components/ui/Button/index";
+import { Cap } from "@/components/ui/Cap/index";
 import { Icon } from "@/components/ui/Icon/index";
 import type { IconName } from "@/components/ui/Icon/index";
 import { Menu } from "@/components/ui/Menu/index";
@@ -126,6 +127,12 @@ export function AccountMenu(props: IAccountMenuProps) {
             >
               <RowBody icon='users' name={COPY.characters} />
             </RowLink>
+            {props.communities !== undefined && (
+              <div className='mt-1 border-t border-hairline pt-1'>
+                <Cap gap='xs'>{COPY.community}</Cap>
+                {props.communities(view.onClose)}
+              </div>
+            )}
             <div className='mt-1 border-t border-hairline pt-1'>
               <Row
                 role='menuitem'

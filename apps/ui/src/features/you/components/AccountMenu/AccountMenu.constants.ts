@@ -7,6 +7,7 @@ export const COPY = {
   on: "On",
   off: "Off",
   characters: "Characters",
+  community: "Community",
   signOut: "Sign out",
   dot: " · "
 } as const;
