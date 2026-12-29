@@ -1,6 +1,6 @@
 export const COPY = {
-  title: "My raid times",
-  subtitle: "Your usual days. Each change saves.",
+  title: "My availability",
+  subtitle: "The days you can usually raid. Each change saves.",
   done: "Done"
 } as const;
 

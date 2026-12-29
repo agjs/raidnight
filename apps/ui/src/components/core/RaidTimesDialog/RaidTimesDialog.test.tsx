@@ -6,6 +6,6 @@ import { useRaidTimesTitleId } from "@/components/core/RaidTimesDialog/RaidTimes
 describe("RaidTimesDialog", () => {
   test("is named by its heading", () => {
     expect(useRaidTimesTitleId()).toBe("times-title");
-    expect(COPY.title).toBe("My raid times");
+    expect(COPY.title).toBe("My availability");
   });
 });

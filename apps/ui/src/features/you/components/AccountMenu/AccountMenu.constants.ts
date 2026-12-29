@@ -2,7 +2,7 @@ export const COPY = {
   label: "Your account",
   profile: "Profile",
   yourRaids: "Your raids",
-  raidTimes: "Raid times",
+  raidTimes: "Availability",
   discord: "Discord messages",
   on: "On",
   off: "Off",
