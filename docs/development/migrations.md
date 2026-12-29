@@ -126,3 +126,10 @@ writes leave it false, so there is no second step.
 
 One new column, `raid_gear_turnaways.tentative`, false for every row that exists and for the old server's writes.
 No second step.
+
+## 0008: everyone reads server time
+
+No new column. `users.time_zone` is rewritten for every player to the clock of the realms their character is on
+(Europe's for a player with no character). Times are stored as instants, so nothing moves; only the clock they are
+read on changes. The old server, while it still runs, writes the browser's zone again for a player who signs in
+during the rollout; that player reads their own zone until they next save a character. No second step.
