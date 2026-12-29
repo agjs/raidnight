@@ -18,7 +18,7 @@ prompt_file=$2
 shift 2
 
 # Override with CODEX_IMAGE_MODEL if this model is retired for ChatGPT logins.
-model=${CODEX_IMAGE_MODEL:-gpt-5.6-sol}
+model=${CODEX_IMAGE_MODEL:-gpt-5.6-luna}
 sandbox=${CODEX_SANDBOX:-workspace-write}
 work=$(mktemp -d "${TMPDIR:-/tmp}/raid-art.XXXXXX")
 trap 'rm -rf "$work"' EXIT

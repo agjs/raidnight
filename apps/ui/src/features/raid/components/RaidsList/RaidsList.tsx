@@ -63,7 +63,7 @@ export function RaidsList() {
 
   return (
     <>
-      <PageHero art='hero-calendar'>
+      <PageHero art='hero-raids'>
         <Cap gap='sm'>{view.communityName}</Cap>
         <h1>{COPY.title}</h1>
       </PageHero>
