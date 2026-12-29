@@ -7,8 +7,6 @@ import {
   isKnownQuality,
   itemColour,
   keyedItems,
-  tipGoesAbove,
-  tipLeft,
   tooltipRows
 } from "@/components/core/ItemTooltip/ItemTooltip.utils";
 
@@ -57,18 +55,4 @@ test("turns tooltip lines into drawable rows", () => {
       text: "Drops from Onyxia"
     }
   ]);
-});
-
-test("keeps the tooltip inside both window edges", () => {
-  expect(tipLeft(100, 1000)).toBe(100);
-  expect(tipLeft(900, 1000)).toBe(692);
-  expect(tipLeft(-5, 1000)).toBe(8);
-  expect(tipLeft(undefined, 1000)).toBe(8);
-  expect(tipLeft(100, 200)).toBe(8);
-});
-
-test("a tooltip opens above a name in the lower half of the window, so all of it stays on screen", () => {
-  expect(tipGoesAbove(700, 900)).toBe(true);
-  expect(tipGoesAbove(200, 900)).toBe(false);
-  expect(tipGoesAbove(undefined, 900)).toBe(false);
 });

@@ -8,6 +8,3 @@ export const ITEM_NAME_CLASS = {
   tipHover: "pointer-events-none",
   tip: "fixed z-[80] w-[300px] max-w-[calc(100vw-16px)] rounded-[9px] border border-rule-strong bg-[#0e0e0d] px-[14px] py-3 shadow-[0_16px_40px_rgba(0,0,0,.6)]"
 } as const;
-
-/** The gap between a name and the tooltip under it. */
-export const TIP_GAP = 8;

@@ -25,9 +25,3 @@ export const ITEM_TOOLTIP_CLASS = {
   name: "mb-px text-[15.5px] font-bold",
   split: "flex justify-between gap-4"
 } as const;
-
-/** Tooltips keep this many pixels from the window's edges. */
-export const TIP_EDGE = 8;
-
-/** The width a tooltip needs, with the edge it must keep from the window. */
-export const TIP_WIDTH_WITH_EDGE = 308;
