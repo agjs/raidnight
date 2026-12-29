@@ -14,19 +14,13 @@ export const selectTriggerVariants = cva(
   }
 );
 
-/** The list of values under its trigger. `end` hangs it from the trigger's right edge. */
+/** The list of values, in the box `SelectMenu` places beside the trigger. */
 export const selectMenuVariants = cva(
-  "absolute top-[calc(100%+6px)] z-30 grid max-h-[254px] w-[156px] [scroll-snap-type:y_mandatory] scroll-p-2 [scrollbar-width:thin] [scrollbar-color:var(--color-rule)_transparent] gap-0.5 overflow-y-auto overscroll-contain rounded-[12px] bg-panel p-2 shadow-[0_12px_32px_rgba(0,0,0,.4)]",
-  {
-    variants: {
-      end: {
-        true: "right-0 left-auto",
-        false: "left-0"
-      }
-    },
-    defaultVariants: { end: false }
-  }
+  "grid max-h-[254px] min-h-0 w-full [scroll-snap-type:y_mandatory] scroll-p-2 [scrollbar-width:thin] [scrollbar-color:var(--color-rule)_transparent] gap-0.5 overflow-y-auto overscroll-contain rounded-[12px] bg-panel p-2 shadow-[0_12px_32px_rgba(0,0,0,.4)]"
 );
+
+/** How wide the list is. */
+export const SELECT_MENU_WIDTH = 156;
 
 /** One value in the list, with a dim note (an `em`) at its end. `on` is the chosen value. */
 export const selectOptionVariants = cva(

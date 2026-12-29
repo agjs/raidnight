@@ -4,8 +4,6 @@ import type { IItem } from "@/lib/loot/loot.types";
 import {
   DEFAULT_ITEM_COLOUR,
   QUALITY_COLOUR,
-  TIP_EDGE,
-  TIP_WIDTH_WITH_EDGE,
   TOOLTIP_LINE_CLASS
 } from "@/components/core/ItemTooltip/ItemTooltip.constants";
 import type { TooltipRow } from "@/components/core/ItemTooltip/ItemTooltip.types";
@@ -58,23 +56,4 @@ export function tooltipRows(item: IItem, bossName: string): TooltipRow[] {
       text: line.text
     };
   });
-}
-
-/** The left edge of a tooltip: under its anchor, kept at least 8 pixels from either edge of the window. */
-export function tipLeft(
-  anchorLeft: number | undefined,
-  viewportWidth: number
-): number {
-  return Math.max(
-    TIP_EDGE,
-    Math.min(anchorLeft ?? TIP_EDGE, viewportWidth - TIP_WIDTH_WITH_EDGE)
-  );
-}
-
-/** A tooltip opens above its name when the name is in the lower half of the window: under it there is less room. */
-export function tipGoesAbove(
-  anchorTop: number | undefined,
-  windowHeight: number
-): boolean {
-  return (anchorTop ?? 0) > windowHeight / 2;
 }

@@ -32,7 +32,3 @@ export const CRAFT_CLASS = {
 
 /** The lines that describe an effect the player uses, as opposed to a plain description. */
 export const EFFECT_LINE_PATTERN = /^(Use|Equip|Chance on hit|Permanently)\b/;
-
-/** The gap between the name and its tooltip, and the room a tooltip needs at the bottom of the window. */
-export const TIP_GAP = 8;
-export const TIP_BOTTOM_ROOM = 320;

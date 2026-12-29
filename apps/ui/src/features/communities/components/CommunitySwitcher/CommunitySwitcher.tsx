@@ -4,6 +4,7 @@ import { Crest } from "@/components/core/Crest/index";
 import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Menu } from "@/components/ui/Menu/index";
+import { Popover } from "@/components/ui/Popover/index";
 import { RowLink, RowName, RowText } from "@/components/ui/Row/index";
 
 import {
@@ -102,14 +103,14 @@ export function CommunityMenu(props: ICommunityMenuProps) {
         </span>
       </Button>
       {view.open && (
-        <div className='absolute top-[calc(100%-10px)] -right-3 z-30 w-[min(270px,92vw)] max-[800px]:top-[calc(100%+4px)] max-[800px]:right-0'>
+        <Popover placement='bottom-end' width={270}>
           <Menu floating role='menu'>
             {entryRows}
             <div className='mt-1 border-t border-hairline pt-1'>
               <AllCommunities inside={props.inside} onClose={view.onClose} />
             </div>
           </Menu>
-        </div>
+        </Popover>
       )}
     </div>
   );

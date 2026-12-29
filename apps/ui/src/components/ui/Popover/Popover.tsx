@@ -5,19 +5,21 @@
  */
 import { cn } from "@/lib/classnames/cn";
 
-import { POPOVER_CLASS } from "./Popover.constants";
+import { POPOVER_CLASS, WIDTH } from "./Popover.constants";
 import { usePopover } from "./Popover.hooks";
 import type { IPopoverProps } from "./Popover.types";
 
 export function Popover({
   placement = "bottom-start",
+  width = WIDTH,
+  as: Tag = "div",
   sheet = false,
   ...rest
 }: IPopoverProps) {
-  const view = usePopover(placement);
+  const view = usePopover(placement, width);
 
   return (
-    <div
+    <Tag
       ref={view.boxRef}
       style={view.style}
       className={cn(POPOVER_CLASS.box, sheet && POPOVER_CLASS.sheet)}
