@@ -1,47 +1,60 @@
-# Every merge to main that changes the app is a release: this works out the next version, builds the image, pushes it
-# to the GitHub container registry, tags the commit, and points the maintainer's deploy files at the new image.
+# A release follows every green run of the checks on main that leaves the app different from the last release: this
+# works out the next version, builds the image, pushes it to the GitHub container registry, tags the commit, and
+# points the maintainer's deploy files at the new image.
 # A `feat` commit raises the minor number, anything else the patch number. Nobody tags by hand.
 # The image is ghcr.io/agjs/raidnight:1.2.3 for the tag v1.2.3.
 name: release
 
+# It waits for `ci` on main, so a commit whose checks fail is never deployed. Run it by hand (workflow_dispatch) to
+# release the tip of main without waiting, for an urgent fix while the checks are slow or broken.
 on:
-  push:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
     branches: [main]
-    paths:
-      - "apps/api/**"
-      - "apps/ui/**"
-      - "data/**"
-      - "Dockerfile"
-      - "package.json"
-      - "bun.lock"
-      - "bunfig.toml"
-      - ".github/workflows/release.yml"
+  workflow_dispatch:
 
 permissions: {}
 
-# one release at a time, in merge order
+# one release at a time; a newer run waiting replaces an older one waiting, and only the tip of main is released
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
+  # Decides whether to release, which commit, and under which version.
   version:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     permissions:
       contents: read
     outputs:
+      release: ${{ steps.decide.outputs.release }}
+      sha: ${{ steps.decide.outputs.sha }}
       version: ${{ steps.next.outputs.version }}
+    env:
+      CHECKED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
           fetch-depth: 0
+          ref: main
+      - id: decide
+        run: bash scripts/ci/release-wanted.sh >> "$GITHUB_OUTPUT"
       - id: next
+        if: steps.decide.outputs.release == 'true'
         run: bash scripts/ci/next-version.sh >> "$GITHUB_OUTPUT"
 
   image:
     needs: version
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: production
@@ -56,6 +69,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.version.outputs.sha }}
       # the cluster has amd64 and arm64 nodes, so the image is built for both
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -95,6 +109,7 @@ jobs:
       contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
+      RELEASE_SHA: ${{ needs.version.outputs.sha }}
       DEPLOY_REPOSITORY: ${{ vars.DEPLOY_REPOSITORY }}
       DEPLOY_FILE: ${{ vars.DEPLOY_FILE }}
     steps:
@@ -105,7 +120,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release view "v${VERSION}" > /dev/null 2>&1 ||
-            gh release create "v${VERSION}" --target "$GITHUB_SHA" --title "Raid Night ${VERSION}" --generate-notes
+            gh release create "v${VERSION}" --target "$RELEASE_SHA" --title "Raid Night ${VERSION}" --generate-notes
       - name: Point the deploy files at the new image
         if: ${{ vars.DEPLOY_REPOSITORY != '' }}
         env:

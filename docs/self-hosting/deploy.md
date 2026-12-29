@@ -167,7 +167,9 @@ the Vault entry `secret/raid-planner/db-credentials`.
 
 ## Releases
 
-Every merge to `main` that changes the app is a release. `.github/workflows/release.yml` works out the next version
+Every merge to `main` that changes the app is a release, once the checks on `main` have passed for it. A commit whose
+checks fail is not released; run the `release` workflow by hand to release the tip of `main` without waiting.
+`.github/workflows/release.yml` works out the next version
 (`feat` raises the minor number, anything else the patch number), pushes `ghcr.io/<owner>/<repository>:X.Y.Z` and tags
 the commit `vX.Y.Z`. Do not use `latest`.
 

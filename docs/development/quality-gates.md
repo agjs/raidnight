@@ -53,7 +53,7 @@ The pre-push hook needs `gitleaks` on the path. Without it the push stops with a
 `.github/workflows/ci.yml` runs each gate as a job (`server`, `web`, `addon`, `repo-rules`, `secrets`, `semgrep`,
 `osv-scanner`, `codeql`, `dependency-review` on pull requests, `pr-title` on pull requests). The job `merge-gate` waits
 for all of them and is the one required check (see `docs/maintainers/repository-settings.md`). `release.yml` builds and
-attests the image on every merge to `main` that changes the app; `addon-release.yml` does the same for the addon zip
+attests the image after every green `ci` run on `main` that leaves the app changed since the last release; `addon-release.yml` does the same for the addon zip
 when a merge to `main` raises the addon's version.
 
 ## Repository rules
