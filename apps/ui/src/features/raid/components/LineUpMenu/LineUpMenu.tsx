@@ -127,7 +127,7 @@ export function LineUpMenu(props: ILineUpMenuProps) {
           </LineUpMenuRow>
         )}
         {view.profile !== null && (
-          <div className='mt-1.5 border-t border-hairline'>
+          <div className='mt-1.5 border-t border-hairline pt-1.5'>
             <RowLink
               variant='menu'
               compact
