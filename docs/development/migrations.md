@@ -121,3 +121,8 @@ zone half or three quarters of an hour off UTC keeps the times it was given.
 
 One new column, `raid_answers.tentative`, false for every row that exists. The old server never reads it and its
 writes leave it false, so there is no second step.
+
+## 0007: a turned-away yes remembers it was tentative
+
+One new column, `raid_gear_turnaways.tentative`, false for every row that exists and for the old server's writes.
+No second step.

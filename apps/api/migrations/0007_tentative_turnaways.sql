@@ -1,0 +1,1 @@
+ALTER TABLE "raid_gear_turnaways" ADD COLUMN "tentative" boolean DEFAULT false NOT NULL;

@@ -150,10 +150,12 @@ export async function gearBlockedIdsOf(
 async function recordTurnaway(
   raid: RaidRow,
   character: ICharacterRow,
-  check: IGearCheck & { bar: IGearBar }
+  check: IGearCheck & { bar: IGearBar },
+  tentative: boolean
 ): Promise<void> {
   const tried = {
     characterId: character.id,
+    tentative,
     score: check.gear.verified ? check.gear.score : null,
     barScore: check.bar.score,
     updatedAt: new Date(nowMs()),
@@ -193,7 +195,8 @@ async function isSignedUp(raidId: string, userId: string): Promise<boolean> {
  */
 export async function turnAwayIfBelow(
   raid: RaidRow,
-  character: ICharacterRow
+  character: ICharacterRow,
+  tentative = false
 ): Promise<string | null> {
   if (
     gearBarOfRaid(raid) === null ||
@@ -208,7 +211,12 @@ export async function turnAwayIfBelow(
     return null;
   }
 
-  await recordTurnaway(raid, character, { ...check, bar: check.bar });
+  await recordTurnaway(
+    raid,
+    character,
+    { ...check, bar: check.bar },
+    tentative
+  );
 
   return gearRefusalText({
     name: character.firstName,
@@ -220,13 +228,32 @@ export async function turnAwayIfBelow(
 /** Refuses a player's own yes that the raid's gear bar turns away. */
 export async function refuseBelowBar(
   raid: RaidRow,
-  character: ICharacterRow
+  character: ICharacterRow,
+  tentative = false
 ): Promise<void> {
-  const refusal = await turnAwayIfBelow(raid, character);
+  const refusal = await turnAwayIfBelow(raid, character, tentative);
 
   if (refusal !== null) {
     throw ApiErrors.conflict(refusal);
   }
+}
+
+/** Whether the yes the bar turned away was a tentative one. False when no try is on record. */
+export async function turnedAwayTentative(
+  raidId: string,
+  userId: string
+): Promise<boolean> {
+  const [row] = await db()
+    .select({ tentative: schema.raidGearTurnaways.tentative })
+    .from(schema.raidGearTurnaways)
+    .where(
+      and(
+        eq(schema.raidGearTurnaways.raidId, raidId),
+        eq(schema.raidGearTurnaways.userId, userId)
+      )
+    );
+
+  return row?.tentative ?? false;
 }
 
 /** A try the bar turned away is forgotten once the player is signed up after all. */

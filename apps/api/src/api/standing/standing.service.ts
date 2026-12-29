@@ -49,7 +49,7 @@ export async function setStanding(
 
   // a raid's gear bar turns a new yes away, and says why; a leader can let the player in
   if (answer === "in") {
-    await refuseBelowBar(raid, character);
+    await refuseBelowBar(raid, character, tentative);
   }
 
   const cutoff = await getSetting<number>(
