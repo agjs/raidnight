@@ -51,22 +51,14 @@ export async function setMessagesOff(viewer: IViewer, off: boolean) {
   return { off };
 }
 
-export async function setTimeZone(
-  viewer: IViewer,
-  timeZone: string | undefined
-) {
-  if (timeZone === undefined) {
-    return { ok: true };
-  }
-
-  if (!isKnownTimeZone(timeZone)) {
+/*
+ * Kept for clients that still send their browser's zone. A player's clock is server time now: it follows the region
+ * of their character (see saveCharacter), so a zone sent here is checked and then left unused.
+ */
+export function setTimeZone(timeZone: string | undefined) {
+  if (timeZone !== undefined && !isKnownTimeZone(timeZone)) {
     throw ApiErrors.badRequest("unknown time zone");
   }
-
-  await db()
-    .update(schema.users)
-    .set({ timeZone })
-    .where(eq(schema.users.id, viewer.id));
 
   return { ok: true };
 }

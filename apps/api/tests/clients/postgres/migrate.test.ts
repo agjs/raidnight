@@ -911,6 +911,12 @@ describe("0006: a yes can be tentative", () => {
 
     await atSchemaAfter(scratch, 6);
     await fillRaid(scratch);
+    // for 0008 below: one player's character is on the American realms
+    await scratch.db.execute(
+      sql.raw(
+        `UPDATE characters SET region = 'US' WHERE user_id = (SELECT id FROM users WHERE discord_id = 'raid-1')`
+      )
+    );
     await migrateDatabase(scratch.url);
 
     expect(
@@ -943,5 +949,19 @@ describe("0006: a yes can be tentative", () => {
         "SELECT count(*) AS n FROM raid_gear_turnaways WHERE NOT tentative"
       )
     ).toBe(1);
+
+    // 0008, on the same database: every player's clock is the clock of their character's realms
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM users WHERE time_zone = 'America/Los_Angeles'"
+      )
+    ).toBe(1);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM users WHERE time_zone NOT IN ('America/Los_Angeles', 'Europe/Paris')"
+      )
+    ).toBe(0);
   });
 });

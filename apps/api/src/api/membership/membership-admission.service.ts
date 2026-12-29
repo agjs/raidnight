@@ -5,6 +5,7 @@ import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { env } from "../../config/env";
 import { hasText } from "../../clients/http/values.utils";
+import { DEFAULT_SERVER_TIME_ZONE } from "../../lib/time/server-time.constants";
 import { requireFirst } from "../../lib/collections/require";
 
 export async function admitDiscordIdentity(
@@ -48,7 +49,6 @@ async function refreshUser(
     .update(schema.users)
     .set({
       displayName: who.displayName,
-      timeZone: who.timeZone,
       platformOwner,
     })
     .where(eq(schema.users.id, userId));
@@ -66,7 +66,8 @@ async function createUser(
       .values({
         discordId: who.discordId,
         displayName: who.displayName,
-        timeZone: who.timeZone,
+        // server time: the clock follows the region of the character they make, never the browser
+        timeZone: DEFAULT_SERVER_TIME_ZONE,
         platformOwner,
       })
       .returning({ id: schema.users.id }),

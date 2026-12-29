@@ -62,7 +62,7 @@ export const meAccountRoutes = new Elysia({ name: "meAccountRoutes" })
       summary: "Whether the bot can reach the player on Discord",
     },
   })
-  .patch("/", ({ signedIn, body }) => setTimeZone(signedIn, body.timeZone), {
+  .patch("/", ({ body }) => setTimeZone(body.timeZone), {
     body: SetTimeZoneBodySchema,
     response: { 200: OkSchema },
     detail: { tags: ["Profile"], summary: "Set the player's time zone" },

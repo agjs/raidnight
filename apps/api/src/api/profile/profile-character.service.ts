@@ -1,3 +1,4 @@
+import { serverTimeZoneOf } from "../../lib/time/server-time";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { MAX_CHARACTERS } from "./profile.constants";
 import { type CharacterRow, type ICharacterInput } from "./profile.types";
@@ -354,6 +355,12 @@ export async function saveCharacter(viewer: IViewer, body: ICharacterInput) {
     if (targetId === null) {
       await attachNewCharacter(tx, viewer, id);
     }
+
+    // server time: the player's clock is the clock of the realms this character is on
+    await tx
+      .update(schema.users)
+      .set({ timeZone: serverTimeZoneOf(values.region) })
+      .where(eq(schema.users.id, viewer.id));
 
     return id;
   });

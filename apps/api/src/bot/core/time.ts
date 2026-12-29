@@ -76,8 +76,8 @@ export function dayLabel(timeZone: string, ms: number): string {
 }
 
 /*
- * A date in plain words in the reader's own time zone: "Thursday 31 December, 20:00". Used where Discord's own
- * timestamp (which it draws as a highlighted chip) would stand out too much.
+ * A date in plain words on the reader's server clock: "Thursday 31 December, 20:00 server time". Discord's own
+ * timestamp is not used for it: Discord draws that in each reader's local time, and everyone here reads server time.
  */
 export function plainTime(ms: number, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -92,7 +92,7 @@ export function plainTime(ms: number, timeZone: string): string {
   const valueOf = (type: string) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
-  return `${valueOf("weekday")} ${valueOf("day")} ${valueOf("month")}, ${valueOf("hour")}:${valueOf("minute")}`;
+  return `${valueOf("weekday")} ${valueOf("day")} ${valueOf("month")}, ${valueOf("hour")}:${valueOf("minute")} server time`;
 }
 
 /** "in 7 days", "in 5 hours", "tomorrow". Empty when the time has passed. */

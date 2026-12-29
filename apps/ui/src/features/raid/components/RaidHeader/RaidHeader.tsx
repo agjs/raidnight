@@ -37,7 +37,7 @@ export function RaidHeader(props: IRaidHeaderProps) {
                 <b>{view.dateText}</b>
                 {COPY.separator}
                 {view.hoursText}
-                {COPY.yourTime}
+                <span className='text-dim'>{COPY.serverTime}</span>
               </>
             ) : (
               <b>{COPY.noTime}</b>

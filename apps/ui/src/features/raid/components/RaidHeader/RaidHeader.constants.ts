@@ -1,5 +1,5 @@
 export const COPY = {
   separator: " · ",
-  yourTime: ", your time",
+  serverTime: " server time",
   noTime: "No time set yet"
 } as const;
