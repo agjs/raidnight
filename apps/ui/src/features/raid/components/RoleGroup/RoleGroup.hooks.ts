@@ -20,6 +20,8 @@ export function useRoleGroup({ group, need, members, edit }: IRoleGroupProps) {
               onAssign({ group });
             }
           },
+    // how many of the row's players are not sure yet: said in its heading, so the mark on their frames is explained
+    tentative: members.filter(({ player }) => player.tentative === true).length,
     zoneEdit: leaderEdit,
     canDrag: leaderEdit !== null,
     size: Math.max(need, members.length),

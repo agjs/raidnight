@@ -21,6 +21,14 @@ export function Frame(props: IFrameProps) {
         <RoleIcon role={view.role} />
       </span>
       <span className={FRAME_CLASS.name}>{view.name}</span>
+      {view.tentative ? (
+        <span
+          className={FRAME_CLASS.maybe}
+          aria-label={FRAME_COPY.tentativeTitle}
+        >
+          {FRAME_COPY.tentative}
+        </span>
+      ) : null}
       {view.shown !== "" ? (
         <small className={FRAME_CLASS.small}>{view.shown}</small>
       ) : null}

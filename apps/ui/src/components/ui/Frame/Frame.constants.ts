@@ -1,7 +1,7 @@
 export const FRAME_COPY = {
   pinned: "Pinned by a leader",
   you: "you",
-  tentative: "tentative",
+  tentative: "?",
   tentativeTitle: "Tentative: might come"
 } as const;
 
@@ -21,6 +21,9 @@ export const FRAME_CLASS = {
   lifted: "cursor-grabbing opacity-[.35] [&[draggable=true]]:cursor-grabbing",
   role: "ri flex size-[26px] flex-none items-center justify-center rounded-full bg-[rgba(0,0,0,0.35)] text-white",
   name: "min-w-0 overflow-hidden text-ellipsis whitespace-nowrap",
+  // the mark on a tentative frame: a brass question mark, explained by the row's heading and the frame's tooltip
+  maybe:
+    "ml-auto flex size-[22px] flex-none items-center justify-center rounded-full border border-brass text-[13px] font-extrabold text-brass [&+small]:ml-2",
   small: "ml-auto whitespace-nowrap text-[12.5px] font-semibold opacity-90",
   pin: "lu-pin ml-auto size-[7px] flex-none rotate-45 rounded-[1px] bg-brass [.lu-slot_.uf_small+&]:ml-1"
 } as const;

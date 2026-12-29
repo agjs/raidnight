@@ -28,5 +28,13 @@ describe("free-text", () => {
     });
 
     expect(ids(m)).toEqual(["st:6:out", "cm:help"]);
+
+    const maybe = interpretationConfirm({
+      reading: { kind: "standing", raidId: "6", answer: "maybe" },
+      ctx,
+    });
+
+    expect(maybe.content).toContain("you are tentative for");
+    expect(ids(maybe)).toEqual(["st:6:maybe", "cm:help"]);
   });
 });

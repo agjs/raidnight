@@ -27,9 +27,6 @@ test("shows the note, else the class when out, else you", () => {
   expect(frameShown("late", "Mage", { ...state, out: true })).toBe("late");
   expect(frameShown(undefined, "Mage", { ...state, out: true })).toBe("Mage");
   expect(frameShown(undefined, "Mage", { ...state, you: true })).toBe("you");
-  expect(
-    frameShown(undefined, "Mage", { ...state, you: true, tentative: true })
-  ).toBe("tentative");
   expect(frameShown(undefined, "Mage", state)).toBe("");
 });
 

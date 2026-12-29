@@ -25,7 +25,7 @@ export function frameStyle(
   return style;
 }
 
-/** The small line beside the name: a note, else the class of someone sitting out, else "tentative", else "you". */
+/** The small line beside the name: a note, else the class of someone sitting out, else "you". */
 export function frameShown(
   note: string | undefined,
   cls: ClassName,
@@ -37,10 +37,6 @@ export function frameShown(
 
   if (state.out) {
     return cls;
-  }
-
-  if (state.tentative) {
-    return FRAME_COPY.tentative;
   }
 
   return state.you ? FRAME_COPY.you : "";

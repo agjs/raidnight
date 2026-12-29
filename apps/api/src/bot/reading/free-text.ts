@@ -76,10 +76,11 @@ function standingConfirm(
   reading: Extract<IInterpreted["reading"], { kind: "standing" }>,
   name: string
 ): IOutMessage {
-  const said =
-    reading.answer === "out"
-      ? `you can't make **${name}**`
-      : `you can make **${name}**`;
+  const said = {
+    in: `you can make **${name}**`,
+    out: `you can't make **${name}**`,
+    maybe: `you are tentative for **${name}**`,
+  }[reading.answer];
 
   return msg(`I read that as: ${said}. Right?`, [
     act(cid("st", reading.raidId, reading.answer), "Yes, save it", true),

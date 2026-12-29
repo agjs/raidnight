@@ -1,1 +1,5 @@
-export const COPY = { of: " of ", open: "Open" } as const;
+export const COPY = {
+  of: " of ",
+  open: "Open",
+  tentative: " tentative"
+} as const;

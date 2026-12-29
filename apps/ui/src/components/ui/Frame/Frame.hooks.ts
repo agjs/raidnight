@@ -22,6 +22,7 @@ export interface IFrameView {
   shown: string;
   /** What a pointer resting on the frame says: "Tentative" for a yes that is not sure. */
   title: string | undefined;
+  tentative: boolean;
   pinned: boolean;
   onPick: (() => void) | undefined;
   dnd:
@@ -58,6 +59,7 @@ export function useFrameView({
     roleTitle: ROLE_NAME[role],
     shown: frameShown(note, cls, look),
     title: tentative && !out ? FRAME_COPY.tentativeTitle : undefined,
+    tentative: tentative && !out,
     pinned,
     onPick,
     dnd
