@@ -72,7 +72,9 @@ export interface IRaidPageView {
   pickRequests: number;
   isAddonOpen: boolean;
   onOpenAddon: () => void;
-  /** Copies the invite link that opens this raid. Null for everyone who does not have the community's invite. */
-  onCopyInvite: (() => void) | null;
+  /** Copies the raid's own link, which invites while the raid is open. Null once the raid is over or cancelled. */
+  onCopyLink: (() => void) | null;
+  /** The row of tools beside the tabs has something in it: the leader's tools, or the raid's link for a member. */
+  hasTools: boolean;
   onCloseAddon: () => void;
 }

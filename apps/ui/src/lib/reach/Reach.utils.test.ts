@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type { IMyReach } from "@/lib/reach/Reach.types";
 import {
+  isJoining,
   reachNotice,
   shouldReconnect,
   unreachableLine
@@ -107,15 +108,82 @@ describe("unreachableLine", () => {
   });
 });
 
+const RAID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+
+/** A member with their setup done, on a page of their own community. */
+const at = (pathname: string) => ({
+  pathname,
+  isMemberHere: true,
+  isSettled: true
+});
+
+const HOME = at("/c/oak/raid");
+
 describe("shouldReconnect: the site sends a member to Discord by itself", () => {
   test("only when the server says so", () => {
-    expect(shouldReconnect(reach("not-joined", "auto"), false)).toBe(true);
-    expect(shouldReconnect(reach("not-joined", "offer"), false)).toBe(false);
-    expect(shouldReconnect(reach("not-joined", "none"), false)).toBe(false);
-    expect(shouldReconnect(undefined, false)).toBe(false);
+    expect(shouldReconnect(reach("not-joined", "auto"), false, HOME)).toBe(
+      true
+    );
+    expect(shouldReconnect(reach("not-joined", "offer"), false, HOME)).toBe(
+      false
+    );
+    expect(shouldReconnect(reach("not-joined", "none"), false, HOME)).toBe(
+      false
+    );
+    expect(shouldReconnect(undefined, false, HOME)).toBe(false);
   });
 
   test("never twice in one browser session, whatever the server says", () => {
-    expect(shouldReconnect(reach("not-joined", "auto"), true)).toBe(false);
+    expect(shouldReconnect(reach("not-joined", "auto"), true, HOME)).toBe(
+      false
+    );
+  });
+
+  test("never from a page where the person is signing in or joining", () => {
+    const auto = reach("not-joined", "auto");
+
+    for (const pathname of [
+      "/",
+      "/signin",
+      "/join/Ab_C-9xZq",
+      `/raid/${RAID}`,
+      "/welcome",
+      "/c/oak/welcome",
+      `/c/oak/welcome/raid/${RAID}`
+    ]) {
+      expect(isJoining(at(pathname))).toBe(true);
+      expect(shouldReconnect(auto, false, at(pathname))).toBe(false);
+    }
+  });
+
+  test("never from a raid link's invitation: a page of a community they are not in", () => {
+    const invited = {
+      pathname: `/c/oak/raid/${RAID}/loot`,
+      isMemberHere: false,
+      isSettled: true
+    };
+
+    expect(shouldReconnect(reach("not-joined", "auto"), false, invited)).toBe(
+      false
+    );
+  });
+
+  test("never before their setup is done, and not while the session is unknown", () => {
+    const unsettled = { ...HOME, isSettled: false };
+
+    expect(shouldReconnect(reach("not-joined", "auto"), false, unsettled)).toBe(
+      false
+    );
+  });
+
+  test("a settled member is sent from their community's pages and the list of communities", () => {
+    for (const pathname of [
+      `/c/oak/raid/${RAID}`,
+      "/c/oak/me/times",
+      "/c/oak/organize",
+      "/communities"
+    ]) {
+      expect(isJoining(at(pathname))).toBe(false);
+    }
   });
 });

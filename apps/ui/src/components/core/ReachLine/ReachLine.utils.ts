@@ -7,7 +7,7 @@ import type { IReachLineView } from "@/components/core/ReachLine/ReachLine.types
 /** The notice with its button: Discord's sign-in again, back to this page, or Discord's own help page. */
 export function reachLineView(
   notice: IReachNotice | null,
-  pathname: string
+  page: string
 ): IReachLineView | null {
   if (notice === null) {
     return null;
@@ -19,7 +19,7 @@ export function reachLineView(
       action: {
         kind: "reconnect",
         label: REACH_COPY.reconnect,
-        href: reconnectUrl(pathname)
+        href: reconnectUrl(page)
       }
     };
   }

@@ -65,12 +65,12 @@ export function RaidPage() {
           hasAttendance={view.can.attendance && view.played}
           onSelect={view.onSelectTab}
         />
-        {view.can.attendance && (
+        {view.hasTools && (
           <RaidTools
             raidId={view.raidId}
             canOrganize={view.can.plan}
-            onOpenAddon={view.onOpenAddon}
-            onCopyInvite={view.onCopyInvite}
+            onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
+            onCopyLink={view.onCopyLink}
             onGear={view.onGear}
             onEnd={view.onEnd}
           />

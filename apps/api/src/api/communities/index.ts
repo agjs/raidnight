@@ -6,6 +6,7 @@ export * from "./communities.service";
 export * from "./communities-cards.service";
 export * from "./communities-admin.service";
 export * from "./communities-invites.service";
+export * from "./communities-raid-links.service";
 export * from "./communities-join-requests.service";
 export * from "./communities.types";
 export * from "./communities.utils";

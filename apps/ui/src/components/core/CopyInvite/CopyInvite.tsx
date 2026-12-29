@@ -10,10 +10,9 @@ import { Icon } from "@/components/ui/Icon/index";
 
 export function CopyInvite({
   variant = COPY_INVITE_DEFAULTS.variant,
-  label = COPY_INVITE_DEFAULTS.label,
-  raidId
+  label = COPY_INVITE_DEFAULTS.label
 }: ICopyInviteProps) {
-  const { visible, copy } = useCopyInvite(raidId);
+  const { visible, copy } = useCopyInvite();
 
   if (!visible) {
     return null;

@@ -44,12 +44,20 @@ export function raidIdOf(value: string | null | undefined): string | null {
   return hasText(value) && RAID_ID.test(value) ? value.toLowerCase() : null;
 }
 
-// Where the player goes back to: a page inside the app, never another site. The same shape Battle.net sign-in takes.
-const SAFE_BACK = /^\/(c\/[a-z0-9-]+\/)?[a-z0-9/-]*$/;
+/*
+ * Where the player goes back to: a page inside the app, never another site. A path of letters, digits, "-" and "_"
+ * (an invite code has capitals and "_"), then an optional query of plain names and values. No scheme, no host, no
+ * "//", no backslash, no ":" and no "@" can pass, and no "." in the path, so the browser can only read it as an address on this site.
+ */
+const SAFE_BACK =
+  /^\/(?:[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/?)?(?:\?[A-Za-z0-9_=&%.-]*)?$/;
+
+// The server's own addresses are not pages: going "back" to one would start a sign-in again or show raw data.
+const NOT_A_PAGE = /^\/api(?:[/?]|$)/;
 
 /** The page a sign-in returns to. It comes from the address bar, so anything but a path of the site is nothing. */
 export function backPathOf(value: string | null | undefined): string | null {
-  return hasText(value) && SAFE_BACK.test(value) && !value.startsWith("//")
+  return hasText(value) && SAFE_BACK.test(value) && !NOT_A_PAGE.test(value)
     ? value
     : null;
 }

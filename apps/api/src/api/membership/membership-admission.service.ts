@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { joinWithInvite } from "../communities";
+import { joinWithInvite, joinWithRaidLink } from "../communities";
 import { type IAdmission, type IIdentity } from "./membership-admission.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
@@ -20,11 +20,23 @@ export async function admitDiscordIdentity(
   const userId = existing
     ? await refreshUser(existing.id, who, platformOwner)
     : await createUser(who, platformOwner);
-  const joined = hasText(who.invite)
+  const joined = await joinOnTheWay(userId, who);
+
+  return { userId, created: !existing, joinedSlug: joined?.slug ?? null };
+}
+
+/*
+ * A sign-in that carries an invitation joins on the way. The invite link comes first; without one that works, the
+ * link of an open raid joins the raid's community.
+ */
+async function joinOnTheWay(userId: string, who: IIdentity) {
+  const byInvite = hasText(who.invite)
     ? await joinWithInvite(userId, who.invite)
     : null;
 
-  return { userId, created: !existing, joinedSlug: joined?.slug ?? null };
+  return byInvite !== null || !hasText(who.raidId)
+    ? byInvite
+    : joinWithRaidLink(userId, who.raidId);
 }
 
 async function refreshUser(

@@ -59,3 +59,6 @@ export interface IUpdateCommunityInput {
   listed?: boolean;
   crest?: string;
 }
+
+/** How a person came into a community: the community's invite link, or the link of one of its open raids. */
+export type Door = { by: "invite" } | { by: "raid_link"; raidId: string };

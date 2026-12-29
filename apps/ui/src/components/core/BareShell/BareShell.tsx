@@ -1,12 +1,13 @@
-// The logo-only frame for the landing, sign-in and setup pages.
+// The logo-only frame for the landing, sign-in, invitation and setup pages.
 import { NavLink } from "react-router-dom";
 
 import { SHELL_CLASS } from "@/components/core/AppShell/AppShell.constants";
 import { useLogoLink } from "@/components/core/BareShell/BareShell.hooks";
+import type { IScreenProps } from "@/components/core/Loading/Loading.types";
 import { Screen } from "@/components/core/Loading/index";
 import { RaidNightWords } from "@/components/core/RaidNightWords/RaidNightWords";
 
-export function BareShell() {
+export function BareShell({ children }: IScreenProps) {
   const logo = useLogoLink();
 
   return (
@@ -20,7 +21,7 @@ export function BareShell() {
           <RaidNightWords />
         </NavLink>
       </header>
-      <Screen />
+      <Screen>{children}</Screen>
     </div>
   );
 }

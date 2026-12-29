@@ -12,20 +12,16 @@ import {
   REMOVED_MEMBERS_RESPONSE,
   USER_PARAMS,
 } from "./admin.schemas";
-import {
-  leadMembersOf,
-  memberCountOf,
-  removedMembersOf,
-} from "./admin.service";
+import { leadMembersOf, removedMembersOf } from "./admin.service";
 import {
   communityById,
   DEFAULT_INVITE_EXPIRY,
+  invitationOf,
   targetOfInviteCode,
   inviteView,
   replaceInvite,
 } from "../communities";
 import { removeMember, restoreMember } from "../membership";
-import { crestOf } from "../../lib/crests/crests";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { requireRole, viewerPlugin } from "../../middleware/viewer";
 
@@ -41,18 +37,10 @@ export const adminRoutes = new Elysia({ name: "adminRoutes", prefix: "/api" })
       }
 
       // the invited player sees who they are joining: how many play there and what it says about itself
-      const members = await memberCountOf(community.id);
-
       return {
         valid: true,
         reason: null,
-        community: {
-          name: community.name,
-          slug: community.slug,
-          crest: crestOf(community.crest, community.id),
-          members,
-          about: community.about ?? null,
-        },
+        community: await invitationOf(community),
       };
     },
     {

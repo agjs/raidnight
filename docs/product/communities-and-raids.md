@@ -11,6 +11,17 @@ How the app decides who belongs where, and what a leader can change. The look an
   added, or says no, still signs in and uses the site. See "How the bot reaches players" in [design.md](design.md).
 - Signing in through a community's invite link (`<PUBLIC_URL>/join/<code>`) joins it. Someone already signed in joins
   with one click on the same page.
+- **A raid's own link is an invitation too.** While a raid is open (proposed or confirmed: not ended, not cancelled),
+  its address (`<PUBLIC_URL>/c/<slug>/raid/<raidId>`, any tab of it, and the bot's `<PUBLIC_URL>/raid/<raidId>`) lets
+  whoever holds it join the raid's community, an invite-only one included: the raid id cannot be guessed, so holding
+  the link is the invitation. Signed in, they see the same invitation page as an invite link, saying it is an
+  invitation to a raid; one press joins and opens the raid, through setup for someone with no character. Signing in
+  from the link joins on the way. Every member can share it: "Copy raid link" on the raid's page.
+- A raid link never brings back someone who was removed from the community or left it; they come back with the
+  invite link or an admin's restore. Once the raid is ended or cancelled its link invites nobody.
+- Someone who is not a member, and holds neither a working invite link nor the link of an open raid, is told nothing
+  about a private community: every address under `/c/<slug>/…` shows "No such community".
+- A join is kept in the audit log (`membership.joined`): by the invite link, or by a raid's link and which raid.
 - Without a community, a person sees the list of communities, where they can start one or ask to join one.
 - A community's pages are at `/c/<slug>/…`. The web app sends the slug with every request (`x-community`), and the
   server takes the caller's role from their membership there.
@@ -22,7 +33,8 @@ How the app decides who belongs where, and what a leader can change. The look an
 ## Members
 
 - **Removing a member** (admin only, Lead → Players → member): they are taken out of that community's upcoming raids
-  through the drop-out service, which offers replacements. They need the invite link to come back. They get one notice
+  through the drop-out service, which offers replacements. They need the invite link to come back; a raid's link
+  does not let them in. They get one notice
   saying who removed them. Their past attendance stays. The last admin and yourself cannot be removed.
 - **Restoring a removed member** (admin, Lead → Players → Removed): they sign in again as a member, without an invite.
 - **Leaving** (Account → Leave the community): works like a removal, but no notice is sent and the decision says they

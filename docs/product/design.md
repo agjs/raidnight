@@ -58,7 +58,9 @@ switched the bot's messages off, and Discord did not refuse the latest message t
   "Reconnect Discord", or `Allow direct messages from the Raid Night server.` and "Show me how". A player who
   switched the messages off themselves is not told again; their Account page says it.
 - **A member from before** is sent through Discord's consent page once by the site, and comes back to the page they
-  were on. If they say no they keep using the site, are not sent again, and see the line.
+  were on, query string included. If they say no they keep using the site, are not sent again, and see the line.
+  The site never sends anyone while they are signing in or joining: not from the start page, sign-in, an invite
+  link, a raid link's invitation or setup.
 - **A leader sees the count** on the raid's page and in Organize until the raid starts:
   `The bot cannot reach 6 of 45 players.`, with the names one tap away, or the names themselves when there are
   three or fewer.
@@ -69,6 +71,11 @@ switched the bot's messages off, and Discord did not refuse the latest message t
 
 - A person signs in with Discord once. They can belong to several communities, each with its own role: admin, leader,
   helper or member. A person may use a different character in each.
+- People get into a community three ways: its invite link (admins have it), asking to join a public one, or the link
+  of one of its open raids, which any member can copy from the raid's page (`Copy raid link`) or the address bar.
+  The raid's link shows the invitation (`You are invited to a raid`) and one press joins and opens that raid. It
+  stops inviting when the raid is ended or cancelled, and never lets a removed member back in. The rules are in
+  [communities and raids](communities-and-raids.md).
 - A community has its own pages, invite link, raids, presets and attendance. Nothing about a player's record in one
   community is shown in another.
 - Raids: The Barrow Deeps (10 players), Hyjal Summit (20) and Onyxia's Lair (40).

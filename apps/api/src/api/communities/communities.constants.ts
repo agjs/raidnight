@@ -27,3 +27,6 @@ export const SIX_WEEKS_MS = 7 * RECENT_WINDOW_WEEKS * DAY_MS;
 export const RECENT_RAIDS_SHOWN = 5;
 
 export const LISTED_COMMUNITIES_LIMIT = 200;
+
+// ---- a raid's own link invites while the raid is open: not ended ("done") and not cancelled ---------
+export const OPEN_RAID_STATUSES = ["proposed", "confirmed"] as const;

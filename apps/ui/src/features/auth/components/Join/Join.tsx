@@ -17,11 +17,15 @@ import {
   JOIN_COPY,
   JOIN_ICONS
 } from "@/features/auth/components/Join/Join.constants";
-import { useJoinPage } from "@/features/auth/components/Join/Join.hooks";
+import {
+  useJoinPage,
+  useRaidInvitationPage
+} from "@/features/auth/components/Join/Join.hooks";
 import type {
   IJoinInvalidView,
   IJoinInviteView,
-  IJoinStepItemProps
+  IJoinStepItemProps,
+  IRaidInvitationProps
 } from "@/features/auth/components/Join/Join.types";
 
 function InvalidInvite({ view }: { view: IJoinInvalidView }) {
@@ -128,6 +132,17 @@ function Join() {
 
   if (view.kind === "invalid") {
     return <InvalidInvite view={view} />;
+  }
+
+  return <ValidInvite view={view} />;
+}
+
+/** A raid's own link, opened by someone who is not in its community: the invitation, with the raid behind it. */
+export function RaidInvitation(props: IRaidInvitationProps) {
+  const view = useRaidInvitationPage(props);
+
+  if (view === null) {
+    return null;
   }
 
   return <ValidInvite view={view} />;

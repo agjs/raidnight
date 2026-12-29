@@ -10,7 +10,7 @@ import { type FetchLike } from "../../clients/http/http-client.types";
 import { nowMs } from "../../lib/time/now";
 import { ApiErrors } from "../../lib/errors";
 import { DISCORD_ME_URL, DISCORD_TOKEN_URL } from "./auth.constants";
-import { type ISignInDeps } from "./auth.types";
+import { type ISignInCarried, type ISignInDeps } from "./auth.types";
 import { hasText } from "./auth.utils";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -81,21 +81,22 @@ function liveDeps(): ISignInDeps {
 
 /*
  * Signs a Discord identity in and, when the server has a home Discord server, adds the player to it so the bot
- * may message them. Being added can fail (Discord's limit on servers, a ban, Discord down): the sign-in stands
+ * may message them. What the sign-in carried (an invite code, a raid's link) joins a community on the way. Being
+ * added can fail (Discord's limit on servers, a ban, Discord down): the sign-in stands
  * either way, and the reason is kept on the player.
  */
 export async function signInWithDiscord(
   code: string,
-  timeZone: string,
-  invite: string | null,
+  carried: ISignInCarried,
   deps: ISignInDeps = liveDeps()
 ) {
   const { accessToken, identity } = await discordGrantOf(code, deps.fetchFn);
   const admitted = await admitDiscordIdentity({
     discordId: identity.discordId,
     displayName: identity.displayName,
-    timeZone,
-    invite,
+    timeZone: carried.timeZone,
+    invite: carried.invite,
+    raidId: carried.raidId,
   });
 
   if (deps.home !== null) {
@@ -109,8 +110,9 @@ export async function signInWithDiscord(
 }
 
 /*
- * Where a sign-in ends. An invite link lands in its community and a raid link on its raid; the raid is opened
- * only for a member of its community, and with an invite only when it is a raid of the community just joined.
+ * Where a sign-in ends. An invite link lands in its community and a raid link on its raid: the link of an open raid
+ * has joined its community on the way. The raid is opened only for a member of its community, and with an invite
+ * only when it is a raid of the community just joined.
  * Everything else is the start page, which shows the person's communities. A member the site sent to Discord
  * to be added to the home server comes back to the page they were on.
  */

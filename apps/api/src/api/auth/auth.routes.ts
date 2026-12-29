@@ -193,11 +193,7 @@ export const sessionRoutes = new Elysia({
         return afterNoCode(context.viewer?.id, savedState.back);
       }
 
-      const admitted = await signInWithDiscord(
-        query.code,
-        savedState.timeZone,
-        savedState.invite
-      );
+      const admitted = await signInWithDiscord(query.code, savedState);
       const session = await createSession(admitted.userId);
 
       return redirectTo(

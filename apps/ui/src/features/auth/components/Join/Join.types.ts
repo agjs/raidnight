@@ -36,3 +36,10 @@ export interface IJoinStepItemProps {
   title: string;
   text: string;
 }
+
+export interface IRaidInvitationProps {
+  /** The raid whose link was opened. */
+  raidId: string;
+  /** The community the link named: /c/<slug>/raid/<id>. */
+  slug: string;
+}
