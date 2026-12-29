@@ -15437,6 +15437,7 @@ export interface operations {
                         whole: {
                             fights: number;
                             metered: number;
+                            deathFights: number;
                             rows: {
                                 player: number;
                                 damage: number;
@@ -15457,6 +15458,7 @@ export interface operations {
                             numbers: {
                                 fights: number;
                                 metered: number;
+                                deathFights: number;
                                 rows: {
                                     player: number;
                                     damage: number;
@@ -15502,6 +15504,7 @@ export interface operations {
                         whole: {
                             fights: number;
                             metered: number;
+                            deathFights: number;
                             rows: {
                                 player: number;
                                 damage: number;
@@ -15522,6 +15525,7 @@ export interface operations {
                             numbers: {
                                 fights: number;
                                 metered: number;
+                                deathFights: number;
                                 rows: {
                                     player: number;
                                     damage: number;
@@ -15567,6 +15571,7 @@ export interface operations {
                         whole: {
                             fights: number;
                             metered: number;
+                            deathFights: number;
                             rows: {
                                 player: number;
                                 damage: number;
@@ -15587,6 +15592,7 @@ export interface operations {
                             numbers: {
                                 fights: number;
                                 metered: number;
+                                deathFights: number;
                                 rows: {
                                     player: number;
                                     damage: number;

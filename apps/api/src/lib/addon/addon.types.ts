@@ -90,6 +90,8 @@ export interface IReportPull {
   dmg: [number, number][] | null;
   heal: [number, number][] | null;
   taken: [number, number][] | null;
+  // How often each person died during the pull. Null when the addon could not count deaths: unknown, never zero.
+  died: [number, number][] | null;
 }
 
 export interface IReportCheck {

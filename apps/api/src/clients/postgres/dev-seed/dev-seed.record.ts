@@ -1,8 +1,8 @@
 /*
  * The record of the sample's last Barrow Deeps night: a report as the addon writes it, saved by the code a
  * leader's pasted report goes through. Six bosses die, one after a wipe and one after two, the seventh does not;
- * one fight has no meter numbers; a stranger joins late; loot is handed out in every way the addon knows, with
- * three things nobody reserves and one that belongs to no boss.
+ * one fight has no meter numbers and one counted no deaths; a stranger joins late; loot is handed out in every way
+ * the addon knows, with three things nobody reserves and one that belongs to no boss.
  */
 import { asc, desc, eq, and } from "drizzle-orm";
 import { addonReport, rosterOf } from "../../../api/addon";
@@ -22,6 +22,12 @@ interface IFight {
   out?: string[];
   dead?: string[];
   meter?: false;
+  /*
+   * Deaths: everyone in a wipe and those down at the end of a kill die once. `again` names who was brought back
+   * and died once more. False for the fight whose deaths the addon could not count.
+   */
+  again?: string[];
+  deaths?: false;
 }
 
 interface ISampleAward {
@@ -37,17 +43,23 @@ interface ISampleAward {
 const STRANGER = "Sellsword";
 
 const FIGHTS: IFight[] = [
-  { boss: 1, seconds: 228, kill: true },
+  { boss: 1, seconds: 228, kill: true, deaths: false },
   { boss: 2, seconds: 272, kill: true, dead: ["Korrin"] },
   { boss: 3, seconds: 131, kill: false, out: ["Quill"] },
-  { boss: 3, seconds: 305, kill: true, out: ["Quill"] },
+  { boss: 3, seconds: 305, kill: true, out: ["Quill"], again: ["Vexa"] },
   { boss: 4, seconds: 380, kill: true, meter: false },
   { boss: 5, seconds: 95, kill: false },
-  { boss: 5, seconds: 210, kill: false },
-  { boss: 5, seconds: 342, kill: true, dead: ["Nyx", "Ashfall"] },
+  { boss: 5, seconds: 210, kill: false, again: ["Brakk"] },
+  {
+    boss: 5,
+    seconds: 342,
+    kill: true,
+    dead: ["Nyx", "Ashfall"],
+    again: ["Nyx"],
+  },
   { boss: 6, seconds: 251, kill: true, out: ["Quill"] },
   { boss: 7, seconds: 180, kill: false },
-  { boss: 7, seconds: 240, kill: false },
+  { boss: 7, seconds: 240, kill: false, again: ["Mendra", "Lumen"] },
   { boss: 7, seconds: 265, kill: false },
 ];
 
@@ -210,6 +222,25 @@ function amountsOf(
   });
 }
 
+// How often each person present died in a fight, as the addon writes it: only those who died, by person number.
+function diedOf(
+  people: IPerson[],
+  present: number[],
+  fight: IFight
+): [number, number][] {
+  return present.flatMap((personNumber): [number, number][] => {
+    const { firstName } = requireValue(
+      people.at(personNumber - 1),
+      "a sample person"
+    );
+    const once = !fight.kill || (fight.dead ?? []).includes(firstName);
+    const count =
+      (once ? 1 : 0) + ((fight.again ?? []).includes(firstName) ? 1 : 0);
+
+    return count > 0 ? [[personNumber, count]] : [];
+  });
+}
+
 function pullsOf(
   people: IPerson[],
   bossNames: Map<number, string>,
@@ -247,6 +278,9 @@ function pullsOf(
       in: present,
       dead: (fight.dead ?? []).map(numberOf),
       ...meter,
+      ...(fight.deaths === false
+        ? {}
+        : { died: diedOf(people, present, fight) }),
     };
 
     clock += fight.seconds + 540;

@@ -16,7 +16,7 @@ function renderToStaticMarkup(node: ReactNode): string {
 const EMPTY: IRaidRecord = {
   hasReport: false,
   night: { killed: 0, bosses: 9, tries: 0, seconds: null, items: 0 },
-  whole: { fights: 0, metered: 0, rows: [] },
+  whole: { fights: 0, metered: 0, deathFights: 0, rows: [] },
   bosses: [],
   loot: []
 };
@@ -24,7 +24,7 @@ const EMPTY: IRaidRecord = {
 const NIGHT: IRaidRecord = {
   hasReport: true,
   night: { killed: 1, bosses: 9, tries: 2, seconds: 600, items: 0 },
-  whole: { fights: 2, metered: 0, rows: [] },
+  whole: { fights: 2, metered: 0, deathFights: 0, rows: [] },
   bosses: [
     {
       key: "boss-1",
@@ -33,7 +33,7 @@ const NIGHT: IRaidRecord = {
       tries: 2,
       killSeconds: 300,
       deaths: 0,
-      numbers: { fights: 2, metered: 0, rows: [] }
+      numbers: { fights: 2, metered: 0, deathFights: 0, rows: [] }
     }
   ],
   loot: []

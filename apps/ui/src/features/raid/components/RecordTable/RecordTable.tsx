@@ -1,7 +1,7 @@
 /*
  * A table of players for some fights: damage or healing with its per-second number, damage taken and deaths. The
  * bar under an amount compares it with the largest in the table. Sorted by the amount until a heading is pressed.
- * A phone leaves out the damage taken.
+ * A phone leaves out the damage taken. The deaths column is there only when the fights counted deaths.
  */
 import { PlayerLink } from "@/components/core/PlayerLink/index";
 import {
@@ -36,7 +36,7 @@ export function RecordTable(props: IRecordTableProps) {
       <TableCell num wide>
         {line.taken}
       </TableCell>
-      <TableCell num>{line.deaths}</TableCell>
+      {props.showDeaths ? <TableCell num>{line.deaths}</TableCell> : null}
     </TableRow>
   ));
 
@@ -69,13 +69,15 @@ export function RecordTable(props: IRecordTableProps) {
           >
             {COPY.taken}
           </TableHeaderCell>
-          <TableHeaderCell
-            num
-            sort={sortOf("deaths")}
-            onSort={onSortBy("deaths")}
-          >
-            {COPY.deaths}
-          </TableHeaderCell>
+          {props.showDeaths ? (
+            <TableHeaderCell
+              num
+              sort={sortOf("deaths")}
+              onSort={onSortBy("deaths")}
+            >
+              {COPY.deaths}
+            </TableHeaderCell>
+          ) : null}
         </TableRow>
       </TableHead>
       <TableBody>{rows}</TableBody>

@@ -15,6 +15,7 @@ function renderToStaticMarkup(node: ReactNode): string {
 const numbers: IRecordNumbers = {
   fights: 2,
   metered: 1,
+  deathFights: 0,
   rows: [
     {
       key: "1",
@@ -24,7 +25,7 @@ const numbers: IRecordNumbers = {
       healing: 20_000,
       hps: 20,
       taken: 204_000,
-      deaths: 0
+      deaths: 3
     },
     {
       key: "2",
@@ -65,8 +66,33 @@ describe("RecordNumbers", () => {
     expect(html).toContain("<p>Numbers cover 1 of 2 fights.</p>");
   });
 
+  test("shows nothing about deaths when no fight counted them", () => {
+    const html = render(numbers);
+
+    expect(html).not.toContain("Deaths");
+    expect(html).not.toContain("deaths");
+    // each table has four columns, and the number that came without a count is not drawn
+    expect(html.match(/<th[ >]/g)?.length).toBe(8);
+    expect(html).not.toContain(">3<");
+  });
+
+  test("shows a deaths column in both tables once a fight counted them", () => {
+    const html = render({ ...numbers, deathFights: 2 });
+
+    expect(html.match(/<th[ >]/g)?.length).toBe(10);
+    expect(html.match(/Deaths/g)?.length).toBe(2);
+    expect(html).toContain(">3<");
+    expect(html).not.toContain("Deaths cover");
+  });
+
+  test("says how many fights the deaths cover when only some counted them", () => {
+    const html = render({ ...numbers, deathFights: 1 });
+
+    expect(html).toContain("<p>Deaths cover 1 of 2 fights.</p>");
+  });
+
   test("says in one line that the game gave no numbers, with no table of zeros", () => {
-    const html = render({ fights: 2, metered: 0, rows: [] });
+    const html = render({ fights: 2, metered: 0, deathFights: 0, rows: [] });
 
     expect(html).toContain(
       "The game gave no damage or healing numbers for these fights."

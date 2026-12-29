@@ -28,6 +28,11 @@ export function coverText(metered: number, fights: number): string {
   return `Numbers cover ${String(metered)} of ${String(fights)} fights.`;
 }
 
+/** "Deaths cover 11 of 12 fights." */
+export function deathsCoverText(counted: number, fights: number): string {
+  return `Deaths cover ${String(counted)} of ${String(fights)} fights.`;
+}
+
 function rateText(fights: number, whole: boolean): string {
   if (whole) {
     return COPY.rateWhole;
@@ -38,7 +43,8 @@ function rateText(fights: number, whole: boolean): string {
 
 /**
  * Each player is in one table: with the healers when they healed more than they hurt, with the damage otherwise.
- * So nobody is listed by a number that is not their job.
+ * So nobody is listed by a number that is not their job. Deaths are shown only when a fight counted them: an
+ * older addon, or a game that would not say, leaves them unknown, and unknown is not zero.
  */
 export function toNumbersView(
   numbers: IRecordNumbers,
@@ -49,6 +55,7 @@ export function toNumbersView(
       missing: numbers.fights === 1 ? COPY.noneOne : COPY.none,
       damage: [],
       healing: [],
+      showDeaths: false,
       notes: []
     };
   }
@@ -61,12 +68,15 @@ export function toNumbersView(
     healing: numbers.rows
       .filter(isHealer)
       .map((row) => tableRow(row, "healing")),
+    showDeaths: numbers.deathFights > 0,
     notes: [
       ...(numbers.metered < numbers.fights
         ? [coverText(numbers.metered, numbers.fights)]
         : []),
       rateText(numbers.fights, whole),
-      COPY.deaths
+      ...(numbers.deathFights > 0 && numbers.deathFights < numbers.fights
+        ? [deathsCoverText(numbers.deathFights, numbers.fights)]
+        : [])
     ]
   };
 }
