@@ -28,6 +28,7 @@ interface IDraftPull {
   dmg?: number[][];
   heal?: number[][];
   taken?: number[][];
+  died?: unknown;
 }
 
 interface IDraftLoot {
@@ -162,7 +163,8 @@ describe("the addon's sample report", () => {
       characterId: id(3),
       pulls: 2,
       kills: 1,
-      deaths: 1,
+      // this sample counted no deaths: Quill being down when a fight ended is not one
+      deaths: 0,
       damage: 120000,
       healing: 0,
       damageTaken: 0,
@@ -290,6 +292,61 @@ describe("the addon's sample report", () => {
   });
 });
 
+/*
+ * The same night written by an addon whose client counts deaths. Everyone dies in the wipe, Mendra twice, and
+ * Quill dies once in the kill.
+ */
+describe("the addon's sample report with deaths", () => {
+  const unpacked = unpack(
+    readFileSync(join(VECTORS, "report-deaths.txt"), "utf8")
+  );
+
+  if (!unpacked.ok) {
+    throw new Error(unpacked.error);
+  }
+
+  const read = readReport(unpacked.value);
+
+  if (!read.ok) {
+    throw new Error(read.error);
+  }
+
+  const report: IAddonReport = read.report;
+  const roster: IRosterChar[] = [
+    { id: id(1), firstName: "Brakk", surname: "Stonehollow", benched: false },
+    { id: id(2), firstName: "Mendra", surname: "Thornwick", benched: false },
+    { id: id(3), firstName: "Quill", surname: "Greymantle", benched: false },
+  ];
+  const bosses: IBossRef[] = [
+    { id: 11, position: 1, name: "Chillhowl", aliases: ["Deepscar Matriarch"] },
+  ];
+
+  test("reads how often each person died in each fight", () => {
+    expect(report.pulls.map((pull) => pull.died)).toEqual([
+      [
+        [1, 1],
+        [2, 1],
+        [3, 2],
+        [4, 1],
+        [5, 1],
+      ],
+      [[2, 1]],
+    ]);
+    // who was down at the end is still there, and is something else
+    expect(report.pulls.map((pull) => pull.dead)).toEqual([[], [2]]);
+  });
+
+  test("stores each player's deaths over wipes and kills", () => {
+    const { bossResults } = outcomeOf(report, roster, bosses, START, new Map());
+    const deathsOf = (characterId: string) =>
+      bossResults.find((result) => result.characterId === characterId)?.deaths;
+
+    expect(deathsOf(id(1))).toBe(1);
+    expect(deathsOf(id(2))).toBe(2);
+    expect(deathsOf(id(3))).toBe(2);
+  });
+});
+
 describe("readReport refuses", () => {
   const base = (): IDraftReport => ({
     v: 1,
@@ -339,6 +396,41 @@ describe("readReport refuses", () => {
     expect(
       error((r) => (must(r.loot[0], "a loot row").rolls = [[1, 101]]))
     ).toContain("Item 1");
+  });
+
+  test("deaths that are not a count for a person of the report", () => {
+    const refused = [
+      [[2, 1]],
+      [[1, -1]],
+      [[1, 1.5]],
+      [[1, "1"]],
+      [1],
+      { 1: 1 },
+      3,
+    ].map((value) =>
+      error((r) => (must(r.pulls[0], "a boss fight").died = value))
+    );
+
+    expect(refused.every((message) => message.includes("Boss fight 1"))).toBe(
+      true
+    );
+  });
+
+  test("keeps a fight's deaths apart from a fight that counted none", () => {
+    const read = readReport({
+      ...base(),
+      pulls: [
+        { e: 1, n: "Boss", t: 100, d: 10, kill: false, in: [1], dead: [1] },
+        { e: 1, n: "Boss", t: 120, d: 10, kill: false, in: [1], died: [] },
+        { e: 1, n: "Boss", t: 140, d: 10, kill: true, in: [1], died: [[1, 2]] },
+      ],
+    });
+
+    expect(read.ok && read.report.pulls.map((pull) => pull.died)).toEqual([
+      null,
+      [],
+      [[1, 2]],
+    ]);
   });
 
   test("wrong types and impossible times", () => {

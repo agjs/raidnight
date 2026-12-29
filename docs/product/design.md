@@ -179,7 +179,15 @@ over or a leader has pasted the report: the night in one line, the bosses in the
 time, deaths), a table of damage and a table of healing, and the loot by boss with how each item was won. Choosing a
 boss shows that boss's fights and loot. A player is in one table: with the healers when they healed more than they
 hurt. DPS and HPS are the amount over the time the player was in the fights the game's meter measured, tries
-included; a death is a player who was down when a boss died. Things that are not in the raid's loot table (crafting
+included.
+
+Deaths are how often a player died in the fights shown, wipes and kills alike, as the addon counted them during each
+fight (`died` in the report). Who was down when a fight ended is never used as a count. A fight the addon could not
+count deaths for has unknown deaths, which is not zero: when no fight shown counted them, the tab shows nothing about
+deaths (no Deaths column, no deaths beside a boss); when only some did, the column is there and the small print says
+"Deaths cover 11 of 12 fights.". A report from an addon older than 0.3.0 counted none.
+
+Things that are not in the raid's loot table (crafting
 materials, recipes, crystals) sit under one closed line, "Other items". The order of a table is by amount and
 nothing more: the record never marks a player as good or bad. A past raid with a record says "Recorded" in the list
 and opens on it.

@@ -9,6 +9,5 @@ export const COPY = {
   rateWhole:
     "DPS and HPS count a player's time in every fight, tries included.",
   rateBoss: "DPS and HPS count a player's time in this boss's fights.",
-  rateOne: "DPS and HPS count a player's time in this fight.",
-  deaths: "Deaths are players who were down when a boss died."
+  rateOne: "DPS and HPS count a player's time in this fight."
 } as const;

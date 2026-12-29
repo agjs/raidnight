@@ -22,7 +22,7 @@ export interface IRecordRow {
   healing: number;
   hps: number;
   taken: number;
-  /** How often they were down when a boss died. */
+  /** How often they died in the fights that counted deaths, kills and wipes alike. */
   deaths: number;
 }
 
@@ -30,6 +30,8 @@ export interface IRecordNumbers {
   fights: number;
   /** How many of the fights the game's meter gave numbers for. */
   metered: number;
+  /** How many of the fights counted deaths. At 0 the deaths are unknown and are not shown. */
+  deathFights: number;
   rows: IRecordRow[];
 }
 
@@ -40,6 +42,7 @@ export interface IRecordBoss {
   tries: number;
   /** How long the pull that killed it took. Null when it was not killed. */
   killSeconds: number | null;
+  /** Every death in the boss's fights that counted deaths. Unknown when `numbers.deathFights` is 0. */
   deaths: number;
   numbers: IRecordNumbers;
 }

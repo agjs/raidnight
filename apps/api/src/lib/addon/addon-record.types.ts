@@ -46,7 +46,7 @@ export interface IRecordRow {
   healing: number;
   hps: number;
   taken: number;
-  // How often the player was down when a boss died. A wipe leaves everyone down, so it is not counted.
+  // How often the player died in the fights that counted deaths, kills and wipes alike.
   deaths: number;
 }
 
@@ -55,6 +55,8 @@ export interface IRecordNumbers {
   fights: number;
   // How many of those fights the game's meter gave numbers for.
   metered: number;
+  // How many of those fights the addon counted deaths for. At 0 the deaths are unknown and must not be shown.
+  deathFights: number;
   rows: IRecordRow[];
 }
 
@@ -65,6 +67,7 @@ export interface IRecordBoss {
   tries: number;
   // How long the pull that killed the boss took. Null when it was not killed.
   killSeconds: number | null;
+  // Every death in the boss's fights that counted deaths. Unknown when numbers.deathFights is 0.
   deaths: number;
   numbers: IRecordNumbers;
 }

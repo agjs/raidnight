@@ -83,6 +83,7 @@ function readPull(
     dmg: amountsOf(pull.dmg, what, personRef),
     heal: amountsOf(pull.heal, what, personRef),
     taken: amountsOf(pull.taken, what, personRef),
+    died: amountsOf(pull.died, what, personRef),
   };
 }
 

@@ -90,6 +90,12 @@ function foughtOf(report: IAddonReport, bosses: IBossRef[]): IFought[] {
 const hasMeter = (pull: IReportPull): boolean =>
   pull.dmg !== null || pull.heal !== null || pull.taken !== null;
 
+const hasDeaths = (pull: IReportPull): boolean => pull.died !== null;
+
+// Every death the addon counted in a pull. Who was down when it ended is not a count, and is never used as one.
+const deathsIn = (pull: IReportPull): number =>
+  (pull.died ?? []).reduce((sum, [, count]) => sum + count, 0);
+
 const perSecond = (amount: number, seconds: number): number =>
   seconds > 0 ? Math.round(amount / seconds) : 0;
 
@@ -110,12 +116,14 @@ function tallyOf(tallies: Map<number, ITally>, personNumber: number): ITally {
 
 /*
  * Adds one pull to the tallies. The time behind a per-second number is the length of every pull the player was
- * in that the meter measured: a fight with no numbers adds neither an amount nor its time.
+ * in that the meter measured: a fight with no numbers adds neither an amount nor its time. Deaths are the ones the
+ * pull counted, in a kill or a wipe.
  */
 function addPull(tallies: Map<number, ITally>, pull: IReportPull): void {
   const damage = new Map(pull.dmg ?? []);
   const healing = new Map(pull.heal ?? []);
   const taken = new Map(pull.taken ?? []);
+  const died = new Map(pull.died ?? []);
 
   for (const personNumber of pull.in) {
     const tally = tallyOf(tallies, personNumber);
@@ -125,7 +133,7 @@ function addPull(tallies: Map<number, ITally>, pull: IReportPull): void {
     tally.healing += healing.get(personNumber) ?? 0;
     tally.healingSeconds += pull.heal === null ? 0 : pull.d;
     tally.taken += taken.get(personNumber) ?? 0;
-    tally.deaths += pull.kill && pull.dead.includes(personNumber) ? 1 : 0;
+    tally.deaths += died.get(personNumber) ?? 0;
   }
 }
 
@@ -152,6 +160,7 @@ function numbersOf(pulls: IReportPull[]): IRecordNumbers {
   return {
     fights: pulls.length,
     metered: pulls.filter(hasMeter).length,
+    deathFights: pulls.filter(hasDeaths).length,
     rows: [...tallies]
       .map(([personNumber, tally]) => rowOf(personNumber, tally))
       .filter((row) => row.damage + row.healing + row.taken > 0)
@@ -168,9 +177,7 @@ function bossRowOf(fought: IFought): IRecordBoss {
     killed: kill !== undefined,
     tries: fought.pulls.length,
     killSeconds: kill?.d ?? null,
-    deaths: fought.pulls
-      .filter((pull) => pull.kill)
-      .reduce((sum, pull) => sum + pull.dead.length, 0),
+    deaths: fought.pulls.reduce((sum, pull) => sum + deathsIn(pull), 0),
     numbers: numbersOf(fought.pulls),
   };
 }

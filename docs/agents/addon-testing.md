@@ -27,7 +27,8 @@ nothing. Shared helpers are in `tools/scenarios.lua`.
 
 ## Vectors
 
-`apps/addon/vectors/plan.txt` and `apps/addon/vectors/report.txt` are sample texts shared with the site. The Lua vector tests and
+`apps/addon/vectors/plan.txt`, `apps/addon/vectors/report.txt` and `apps/addon/vectors/report-deaths.txt` (the same
+night from a client that counts deaths) are sample texts shared with the site. The Lua vector tests and
 the site's tests read the same files. See [text-formats.md](addon-text-formats.md) before you change either.
 
 ## Not verified in the game client

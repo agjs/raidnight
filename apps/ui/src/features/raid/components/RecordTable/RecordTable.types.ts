@@ -22,6 +22,8 @@ export interface IRecordTableProps {
   /** "DPS" or "HPS". */
   rateLabel: string;
   rows: IRecordTableRow[];
+  /** False when no fight counted deaths: the column is left out, never filled with zeros. */
+  showDeaths: boolean;
 }
 
 export interface IRecordSort {
@@ -39,7 +41,7 @@ export interface IRecordTableLine {
   rate: string;
   /** Empty when the game gave no damage taken for the player. */
   taken: string;
-  /** Empty when the player was never down at a kill. */
+  /** Empty when the player did not die. */
   deaths: string;
 }
 

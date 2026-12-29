@@ -12,6 +12,8 @@ export interface IRecordNumbersView {
   missing: string | null;
   damage: IRecordTableRow[];
   healing: IRecordTableRow[];
+  /** False when no fight counted deaths: the tables then have no deaths column. */
+  showDeaths: boolean;
   /** The small print under the tables, one fact a line. */
   notes: string[];
 }

@@ -10,6 +10,7 @@ import {
 const numbers = {
   fights: 1,
   metered: 1,
+  deathFights: 0,
   rows: [
     {
       player: 1,
