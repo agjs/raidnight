@@ -36,6 +36,8 @@ export interface ILootTabView {
   specName: string;
   sections: ILootSection[];
   emptyText: string;
+  /** Under a short list (best in slot, suggested): how many more items the player can reserve, and the way to them. */
+  more: { text: string; onShow: () => void } | null;
   rowContext: ILootRowContext;
   selling: LootRow | null;
   holding: LootRow | null;
