@@ -5,6 +5,7 @@ import {
   OwnCharacterSchema,
   UserSchema,
 } from "./profile.schemas";
+import { REACH, RECONNECT } from "../../lib/reach/reach.constants";
 
 export const MeAccountResponseSchema = t.Object({
   user: UserSchema,
@@ -27,4 +28,10 @@ export const SetMessagesOffBodySchema = t.Object({ off: t.Boolean() });
 
 export const SetTimeZoneBodySchema = t.Object({
   timeZone: t.Optional(t.String()),
+});
+
+export const MyReachResponseSchema = t.Object({
+  state: t.Enum(REACH),
+  homeServer: t.Boolean(),
+  reconnect: t.Enum(RECONNECT),
 });

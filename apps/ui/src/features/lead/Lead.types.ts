@@ -141,7 +141,9 @@ export interface IStartTimes {
     names: string[];
     pool: number;
     /** Those of `count` who can be asked now: nobody is asked twice within a day. */ askable: number;
-    /** Players the bot cannot tell about this raid. */ unreachable: string[];
+    /** The players the bot cannot message, by name, and how many players the community has in all. */
+    unreachable: string[];
+    players: number;
   };
 }
 

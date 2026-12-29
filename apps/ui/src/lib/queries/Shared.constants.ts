@@ -11,6 +11,7 @@ export const SHARED_KEYS = {
   reserves: (raidId: string) => ["reserves", raidId] as const,
   priorities: (raidId: string) => ["priorities", raidId] as const,
   devUsers: () => ["dev-users"] as const,
+  authMethods: () => ["auth-methods"] as const,
   attendance: (raidId: string) => ["attendance", raidId] as const,
   members: () => ["members"] as const,
   startOptions: (

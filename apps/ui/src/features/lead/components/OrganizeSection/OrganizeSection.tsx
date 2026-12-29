@@ -6,6 +6,7 @@ import { SectionTitle } from "@/components/ui/SectionTitle/index";
 import {
   ORG_HOW,
   ORG_N,
+  ORG_NOTICE,
   ORG_SEC,
   ORG_STATE,
   ORG_TEXT,
@@ -39,6 +40,9 @@ export function OrganizeSection(props: IOrganizeSectionProps) {
           <RichText parts={view.parts} />
         </p>
         {view.how !== null && <p className={ORG_HOW}>{view.how}</p>}
+        {view.notice !== undefined && (
+          <div className={ORG_NOTICE}>{view.notice}</div>
+        )}
       </div>
       <div className={ORG_TOOLS}>{view.children}</div>
     </section>

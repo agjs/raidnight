@@ -25,27 +25,37 @@ export async function markSent(
     .where(eq(schema.outbox.id, id));
 }
 
+// Ends a row as failed. code is Discord's JSON error code when the failure came with one.
 export async function markFailed(
   id: string,
   nowMs: number,
-  error: string
+  error: string,
+  code: number | null = null
 ): Promise<void> {
   await db()
     .update(schema.outbox)
-    .set({ failedAt: new Date(nowMs), lastError: error })
+    .set({
+      failedAt: new Date(nowMs),
+      lastError: error,
+      discordErrorCode: code,
+    })
     .where(eq(schema.outbox.id, id));
 }
 
-// A failed send is retried after a backoff, until the attempts run out; then the row is failed.
+/*
+ * A failed send is retried after a backoff, until the attempts run out; then the row is failed. Returns whether
+ * the row ended here.
+ */
 export async function retryLater(
   row: IOutboxRow,
   nowMs: number,
-  error: string
-): Promise<void> {
+  error: string,
+  code: number | null = null
+): Promise<boolean> {
   if (row.attempts >= MAX_ATTEMPTS) {
-    await markFailed(row.id, nowMs, error);
+    await markFailed(row.id, nowMs, error, code);
 
-    return;
+    return true;
   }
 
   await db()
@@ -55,6 +65,8 @@ export async function retryLater(
       lastError: error,
     })
     .where(eq(schema.outbox.id, row.id));
+
+  return false;
 }
 
 // Puts a row back until a later instant, without counting the attempt (quiet hours are not a failure).

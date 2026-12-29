@@ -5,8 +5,10 @@ import {
   setMessagesOff,
   setTimeZone,
 } from "./profile-account.service";
+import { myReach } from "../reach";
 import {
   MeAccountResponseSchema,
+  MyReachResponseSchema,
   MessagesOffResponseSchema,
   SetMessagesOffBodySchema,
   SetTimeZoneBodySchema,
@@ -49,6 +51,17 @@ export const meAccountRoutes = new Elysia({ name: "meAccountRoutes" })
       },
     }
   )
+  /*
+   * Whether the bot can message the player, and when it cannot, the one reason and whether going through
+   * Discord's sign-in again would fix it.
+   */
+  .get("/reach", ({ signedIn }) => myReach(signedIn), {
+    response: { 200: MyReachResponseSchema },
+    detail: {
+      tags: ["Profile"],
+      summary: "Whether the bot can reach the player on Discord",
+    },
+  })
   .patch("/", ({ signedIn, body }) => setTimeZone(signedIn, body.timeZone), {
     body: SetTimeZoneBodySchema,
     response: { 200: OkSchema },

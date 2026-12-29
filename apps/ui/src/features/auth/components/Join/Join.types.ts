@@ -22,6 +22,8 @@ export interface IJoinInviteView {
   aboutText: string | null;
   signedIn: boolean;
   loginUrl: string;
+  /** Signing in also adds the player to the Raid Night Discord server. */
+  joinsServer: boolean;
   isJoining: boolean;
   onJoin: () => void;
   steps: IJoinStepView[];

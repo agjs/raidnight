@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 
 import { ADDON_URL } from "@/lib/addon/Addon.constants";
+import { AUTH_COPY } from "@/lib/auth/Auth.constants";
 
 import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
@@ -116,6 +117,11 @@ function Landing() {
             <p className='my-0 text-[13.5px] text-dim'>
               {LANDING_COPY.verifyFirst}
             </p>
+            {view.joinsServer && (
+              <p className='my-0 text-[13.5px] text-dim'>
+                {AUTH_COPY.joinsServer}
+              </p>
+            )}
           </div>
         </div>
         <img

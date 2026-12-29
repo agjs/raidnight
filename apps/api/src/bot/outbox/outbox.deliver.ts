@@ -1,7 +1,12 @@
 import { eq } from "drizzle-orm";
-import { isPermanent } from "../../clients/discord/discord-transport";
+import {
+  errorCodeOf,
+  isPermanent,
+  TransportError,
+} from "../../clients/discord/discord-transport";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
+import { logger } from "../../config/logger";
 import { compose } from "../compose/compose";
 import { type IOutboxRow } from "../compose/compose.types";
 import { SKIP_REASON } from "../compose/compose.constants";
@@ -170,21 +175,44 @@ async function linkOffer(
     .where(eq(schema.spotOffers.id, offerId));
 }
 
-// A send that failed: permanent failures end the row, anything else is retried later.
+/*
+ * One line per message that will never arrive, for whoever runs the server: who, what kind, and Discord's reason.
+ * Never the message itself.
+ */
+function logLostDelivery(
+  row: IOutboxRow,
+  error: unknown,
+  code: number | null
+): void {
+  logger.warn("A Discord message could not be delivered", {
+    event: "bot.delivery.failed",
+    userId: row.userId,
+    kind: row.kind,
+    raidId: row.raidId,
+    status: error instanceof TransportError ? error.status : null,
+    discordErrorCode: code,
+  });
+}
+
+// A send that failed: permanent failures end the row, anything else is retried later, until the attempts run out.
 async function failedAttempt(
   row: IOutboxRow,
   nowMs: number,
   error: unknown
 ): Promise<DeliveryOutcome> {
   const text = errorText(error);
+  const code = errorCodeOf(error);
 
   if (isPermanent(error)) {
-    await markFailed(row.id, nowMs, text);
+    await markFailed(row.id, nowMs, text, code);
+    logLostDelivery(row, error, code);
 
     return "failed";
   }
 
-  await retryLater(row, nowMs, text);
+  if (await retryLater(row, nowMs, text, code)) {
+    logLostDelivery(row, error, code);
+  }
 
   return "retry";
 }

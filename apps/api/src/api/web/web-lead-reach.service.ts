@@ -1,7 +1,8 @@
-import { and, asc, eq, gt, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import { ASK_AGAIN_HOURS, ASK_KINDS } from "./web.constants";
 import { type IWaitingPlayer } from "./web-lead.types";
 import { characterRows, signupsFor, type RaidRow } from "../raids";
+import { unreachableAmong } from "../reach";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireValue } from "../../lib/collections/require";
@@ -37,61 +38,27 @@ export async function askedLately(
   return new Set(rows.map((row) => row.userId));
 }
 
-/** The players the bot could not reach about this raid, from the switched-off list and the latest messages. */
-async function unreachableUserIds(
-  raidId: string,
-  userIds: string[]
-): Promise<Set<string>> {
-  const switchedOff = await db()
-    .select({ id: schema.users.id })
-    .from(schema.users)
-    .where(
-      and(inArray(schema.users.id, userIds), eq(schema.users.messagesOff, true))
-    );
-  const messages = await db()
-    .select({
-      userId: schema.outbox.userId,
-      failedAt: schema.outbox.failedAt,
-    })
-    .from(schema.outbox)
-    .where(eq(schema.outbox.raidId, raidId))
-    .orderBy(asc(schema.outbox.createdAt));
-  // the latest message about the raid decides: one that got through later means the player is reachable again
-  const lastFailed = new Map<string, boolean>();
-
-  for (const message of messages) {
-    lastFailed.set(message.userId, message.failedAt !== null);
-  }
-
-  const unreachable = new Set(switchedOff.map((user) => user.id));
-
-  for (const userId of userIds) {
-    if (lastFailed.get(userId) === true) {
-      unreachable.add(userId);
-    }
-  }
-
-  return unreachable;
-}
-
-// The names of the players the bot could not tell about this raid, in name order.
-export async function unreachableFor(raid: RaidRow): Promise<string[]> {
+/*
+ * The players of the raid's community the bot cannot message, by the one rule in lib/reach: their names in name
+ * order, and how many players there are in all, so a leader reads "5 of 31".
+ */
+export async function unreachableFor(
+  raid: RaidRow
+): Promise<{ names: string[]; players: number }> {
   const characters = await characterRows(raid.communityId);
   const userIds = [...new Set(characters.map((character) => character.userId))];
-
-  if (userIds.length === 0) {
-    return [];
-  }
-
-  const unreachable = await unreachableUserIds(raid.id, userIds);
+  const unreachable = await unreachableAmong(userIds);
   const firstNames = new Map(
     characters.map((character) => [character.userId, character.firstName])
   );
 
-  return userIds
-    .filter((userId) => unreachable.has(userId))
-    .map((userId) => requireValue(firstNames.get(userId), "a player name"))
-    .sort((left, right) => left.localeCompare(right));
+  return {
+    players: userIds.length,
+    names: userIds
+      .filter((userId) => unreachable.has(userId))
+      .map((userId) => requireValue(firstNames.get(userId), "a player name"))
+      .sort((left, right) => left.localeCompare(right)),
+  };
 }
 
 // The players who have not answered a raid, one entry each, with whether their usual hours fit it.

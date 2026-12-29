@@ -40,3 +40,22 @@ export function partyViewOf(
     })
   };
 }
+
+/**
+ * The number of the group a new player would start, or null: when a group still has room they go there, and a
+ * raid whose groups are all there and full has no place left.
+ */
+export function nextGroupNumber(
+  parties: IParty[],
+  raidSize: number | undefined
+): number | null {
+  if (
+    raidSize === undefined ||
+    parties.some((party) => party.members.length < PARTY_SIZE) ||
+    parties.length >= Math.ceil(raidSize / PARTY_SIZE)
+  ) {
+    return null;
+  }
+
+  return parties.length + 1;
+}

@@ -7,6 +7,7 @@ import type {
   IRaidRef,
   IReserveState
 } from "@/lib/raid/Raid.types";
+import type { IUnreachable } from "@/lib/reach/Reach.types";
 
 import type { RaidStanding } from "@/features/raid/components/AnswerActions/index";
 import type { RaidTab } from "@/features/raid/components/RaidTabs/index";
@@ -26,6 +27,8 @@ export interface IRaidPageView {
   played: boolean;
   /** The raid is over or has a report from the addon: the Record tab is offered. */
   hasRecord: boolean;
+  /** For leaders, before the raid starts: the players the bot cannot message. Undefined for everyone else. */
+  reach: IUnreachable | undefined;
   /** The held items are shown above the tab's content. The loot tab places them itself. */
   hasHoldsNotice: boolean;
   /** A leader, on a raid that is not over: boss requests are theirs to answer. */

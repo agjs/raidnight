@@ -8,4 +8,7 @@ export interface IDevUser {
   role: CommunityRole;
 }
 
+/** The sign-in methods the server offers, and whether signing in also adds the player to its Discord server. */
+export type IAuthMethods = GetBody<"/api/auth/methods">;
+
 export type IDevUsersBody = GetBody<"/api/dev/users">;

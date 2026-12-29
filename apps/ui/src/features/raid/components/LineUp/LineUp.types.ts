@@ -14,7 +14,8 @@ import type { IBossHeaderProps } from "@/features/raid/components/BossHeader/Bos
 import type { IBossStripItem } from "@/features/raid/components/BossStrip/BossStrip.types";
 import type {
   EditRole,
-  ILineUpEdit
+  ILineUpEdit,
+  IOpenPlace
 } from "@/features/raid/components/LineUp/LineUpEdit.types";
 import type { ILineUpRoleGroup } from "@/features/raid/components/RoleGroup/RoleGroup.types";
 
@@ -65,6 +66,10 @@ export interface ILineUpView {
   /** The player whose removal drawer is open. */
   removing: IRemoving | null;
   onCloseRemoving: () => void;
+  /** The open place whose sign-up drawer is open. */
+  assigning: IOpenPlace | null;
+  onCloseAssigning: () => void;
+  bossName: string;
   raid: IRaidPlan["raid"];
   howText: string | null;
   showEditBar: boolean;

@@ -3,6 +3,8 @@
  * night that is over. /raid/:raidId (line-up), /raid/:raidId/loot and /raid/:raidId/record. The arrows step through every raid, past ones included, in date
  * order. A raid that has started stays the raid until it is ended; after that its page is the record of the night.
  */
+import { UnreachableLine } from "@/components/core/UnreachableLine/index";
+
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
 import { RaidAttendance } from "@/features/raid/components/RaidAttendance/index";
 import { RaidColumns } from "@/features/raid/components/RaidColumns/index";
@@ -44,6 +46,12 @@ export function RaidPage() {
         onAnswerIn={view.onAnswerIn}
         onAnswerOut={view.onAnswerOut}
       />
+      {/* for the raid's leaders, until it starts: who the bot cannot tell about it */}
+      {view.reach !== undefined && (
+        <div className='mb-4 empty:hidden'>
+          <UnreachableLine reach={view.reach} />
+        </div>
+      )}
       {view.hasRequestsToAnswer && (
         <RequestsToAnswer requests={view.requests} plan={plan} />
       )}

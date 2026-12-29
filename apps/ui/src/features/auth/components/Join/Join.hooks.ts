@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
+import { useAuthMethods } from "@/lib/auth/Auth.queries";
 import { joinLoginUrl } from "@/lib/auth/Auth.urls";
 import { go } from "@/lib/community/community";
 import { raidIdOf } from "@/lib/raid/entry";
@@ -59,6 +60,7 @@ export function useJoinPage(): IJoinPageView | null {
   const invite = useJoin(code);
   const { data, isSuccess, isError } = invite;
   const { data: session } = useSession();
+  const { data: methods } = useAuthMethods();
   const join = useJoinByInviteMutation();
   const toast = useToast();
   const signedIn = session?.signedIn === true;
@@ -111,6 +113,7 @@ export function useJoinPage(): IJoinPageView | null {
     aboutText: aboutText(community?.about),
     signedIn,
     loginUrl: joinLoginUrl(code, raidId),
+    joinsServer: methods?.homeServer === true,
     isJoining: join.isPending,
     onJoin,
     steps: buildJoinSteps(signedIn, known)

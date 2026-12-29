@@ -3,7 +3,7 @@
  * always on the page and fills in as players say yes.
  */
 import { Cap } from "@/components/ui/Cap/index";
-import { RoleIcon } from "@/components/ui/Icon/index";
+import { OpenFrame } from "@/components/ui/Frame/index";
 
 import { DropZone } from "@/features/raid/components/DropZone/index";
 import { LineUpSlot } from "@/features/raid/components/LineUpSlot/index";
@@ -17,7 +17,7 @@ const COLS =
 
 export function RoleGroup(props: IRoleGroupProps) {
   const { group, label, openRole, members, edit, onProfile } = props;
-  const { size, openKeys, zoneEdit, canDrag } = useRoleGroup(props);
+  const { size, openKeys, openPick, zoneEdit, canDrag } = useRoleGroup(props);
   const slots = members.map(({ player, role, note }) => (
     <LineUpSlot
       key={player.id}
@@ -30,15 +30,13 @@ export function RoleGroup(props: IRoleGroupProps) {
     />
   ));
   const openSlots = openKeys.map((key) => (
-    <div
-      className='flex min-h-10 items-center gap-[9px] rounded-[7px] border border-dashed border-rule-strong pr-2.5 pl-1.5 text-[13.5px] font-medium text-dim opacity-75 [.raid-s40_&]:min-h-[34px]'
+    <OpenFrame
       key={key}
-    >
-      <span className='flex size-[26px] flex-none items-center justify-center rounded-full bg-card-raised text-dim [&>svg]:size-[15px]'>
-        <RoleIcon role={openRole} />
-      </span>
-      <span className='min-w-0 truncate'>{COPY.open}</span>
-    </div>
+      role={openRole}
+      label={COPY.open}
+      onPick={openPick?.onPick}
+      pickLabel={openPick?.label}
+    />
   ));
 
   return (
