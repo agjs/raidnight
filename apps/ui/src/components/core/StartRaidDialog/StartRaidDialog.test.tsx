@@ -19,7 +19,8 @@ const OPTIONS: IStartOptions = {
     { start: 200, free: 0, filled: false, taken: "r9" },
     { start: 300, free: 0, filled: false, taken: null },
     { start: 400, free: 5, filled: false, taken: null }
-  ]
+  ],
+  quarters: []
 };
 
 describe("pickStartTime", () => {

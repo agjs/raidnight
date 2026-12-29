@@ -3,6 +3,9 @@
 What each file in `data/` is, and which ones are built and never edited.
 
 - `data/raids.json`: hand-kept list of supported raids, sizes and boss order. Edit by hand.
+- `data/item-level-additions.json`: hand-kept list of worn gear that none of the item table's sources describes. Each
+  entry gives the level, the quality, what the item is, how the level was established and when it was reviewed.
+  `tools/items.py` merges it last; a source that knows the item wins, and `check` fails if they disagree.
 - `data/loot-additions.json`: the drops the loot source lacks, because it lists gear only: quest items, bags, mounts,
   recipes, materials, what the trash drops, and gear it misses. One entry per item with the boss or group it drops
   from, where the fact comes from and how sure it is. Edit by hand; `tools/loot.py` merges it on every build. Its
@@ -27,7 +30,8 @@ What each file in `data/` is, and which ones are built and never edited.
   server sends on demand, and the two other sources add only the gear they describe. An old quest or world item a
   player wears may be missing; the score then counts it as the average of their other items, and the server logs its
   id (`gear_scores.unknown_items`). Never fill the gap from the older game's tables: about one level-50+ item in
-  forty has another level there.
+  forty has another level there. A logged item goes into `data/item-level-additions.json` only when its level can be
+  established from the tool's sources (for example a set piece whose slot has one level in every sibling set).
 - The loot source lists gear only. Everything else a raid drops is in `data/loot-additions.json`, and only what a
   source names: the origin of most of the 28 epic recipes for crafted raid gear is not published yet, so three are
   listed. When a raid's report records an item the table lacks, the server keeps it for that raid and logs

@@ -2624,6 +2624,7 @@ export interface operations {
                             role: (("admin" | "leader" | "helper" | "member") | null) | null;
                             defaultPresetSlug: (string | null) | null;
                         };
+                        usualTimesSet: boolean;
                         character: ({
                             id: string;
                             userId: string;
@@ -2674,6 +2675,7 @@ export interface operations {
                             role: (("admin" | "leader" | "helper" | "member") | null) | null;
                             defaultPresetSlug: (string | null) | null;
                         };
+                        usualTimesSet: boolean;
                         character: ({
                             id: string;
                             userId: string;
@@ -2724,6 +2726,7 @@ export interface operations {
                             role: (("admin" | "leader" | "helper" | "member") | null) | null;
                             defaultPresetSlug: (string | null) | null;
                         };
+                        usualTimesSet: boolean;
                         character: ({
                             id: string;
                             userId: string;
@@ -10050,6 +10053,11 @@ export interface operations {
                             filled: boolean;
                             taken: (string | null) | null;
                         }[];
+                        quarters: {
+                            start: number;
+                            free: number;
+                            taken: (string | null) | null;
+                        }[];
                     };
                     "multipart/form-data": {
                         timeZone: string;
@@ -10061,6 +10069,11 @@ export interface operations {
                             filled: boolean;
                             taken: (string | null) | null;
                         }[];
+                        quarters: {
+                            start: number;
+                            free: number;
+                            taken: (string | null) | null;
+                        }[];
                     };
                     "text/plain": {
                         timeZone: string;
@@ -10070,6 +10083,11 @@ export interface operations {
                             start: number;
                             free: number;
                             filled: boolean;
+                            taken: (string | null) | null;
+                        }[];
+                        quarters: {
+                            start: number;
+                            free: number;
                             taken: (string | null) | null;
                         }[];
                     };

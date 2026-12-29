@@ -1,4 +1,4 @@
-export const HOUR_MS = 3_600_000;
+export const QUARTER_MS = 900_000;
 
 export const COPY = {
   timeNow: "The time now.",

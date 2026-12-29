@@ -14,3 +14,11 @@ export function blankCharacter(character: ICharacter): ICharacter {
     secondSpec: null
   };
 }
+
+/**
+ * Where the flow opens: a player whose character is saved but who has no usual times lands on the times step,
+ * so leaving the flow there does not skip it. Adding another character always starts at the character.
+ */
+export function startStepOf(timesDue: boolean, adding: boolean): number {
+  return timesDue && !adding ? 2 : 1;
+}

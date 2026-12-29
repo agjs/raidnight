@@ -1,5 +1,6 @@
 import { itemKindOf } from "@/components/core/GameIcon/GameIcon.utils";
 import { GameIcon } from "@/components/core/GameIcon/index";
+import { ItemLink } from "@/components/core/ItemLink/index";
 import { PlayerLinks } from "@/components/core/PlayerLink/index";
 
 import { ItemActions } from "@/features/raid/components/ItemActions/index";
@@ -23,7 +24,7 @@ export function LootCard(props: ILootCardProps) {
           className='size-11 flex-none rounded-[9px] border border-rule-strong bg-card-raised'
           kind={itemKindOf(row.item.type, row.item.slot)}
         />
-        <div>
+        <div className='min-w-0 flex-1'>
           {view.tag !== null && (
             <div className='mb-[3px] text-[10.5px] font-extrabold tracking-[.12em] text-brass uppercase'>
               {view.tag}
@@ -35,9 +36,12 @@ export function LootCard(props: ILootCardProps) {
           >
             {row.item.name}
           </b>
-          <small className='mt-0.5 block text-[12.5px] text-muted'>
-            {view.lines.what}
-          </small>
+          <div className='mt-0.5 flex items-center gap-2'>
+            <small className='block text-[12.5px] text-muted'>
+              {view.lines.what}
+            </small>
+            <ItemLink item={row.item} look='mark' />
+          </div>
         </div>
       </div>
       <LootCardBody lines={view.lines} />

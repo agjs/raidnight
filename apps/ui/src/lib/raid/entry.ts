@@ -78,9 +78,12 @@ export function outerRedirect(
   return null;
 }
 
-/** Pages inside a community, for a signed-in member: the character comes before everything else. */
+/**
+ * Pages inside a community, for a signed-in member: the character comes before everything else, and then the
+ * usual raid times, until the player has set them or said they will later. Setup opens on the step that is due.
+ */
 export function entryRedirect(session: ISession, path: string): string | null {
-  if (!session.setupDone) {
+  if (!session.setupDone || session.timesDue) {
     if (path === "/welcome" || path.startsWith("/welcome/")) {
       return null;
     }

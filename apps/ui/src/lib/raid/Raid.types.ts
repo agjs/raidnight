@@ -230,15 +230,23 @@ export interface IFill {
 }
 
 /** `start` is epoch ms; `free` of `pool` players are free then; `filled` when every role can be filled. */
+/** How many players are usually free for a raid that starts at one quarter of an hour. */
+export interface IStartCount {
+  start: number;
+  free: number;
+  /** The raid already on at that time, if any. */ taken?: string | null;
+}
+
 export interface IStartOptions {
   pool: number;
   size: number;
-  rows: {
-    start: number;
-    free: number;
-    filled: boolean;
-    /** The raid already on at that time, if any. */ taken?: string | null;
-  }[];
+  /** The whole-hour starts, best first: what the picker suggests. */
+  rows: (IStartCount & { filled: boolean })[];
+  /**
+   * Every quarter-hour start in order of time: the count for the exact time a leader picks. Missing from a
+   * server started before the page was built; then no count is said.
+   */
+  quarters?: IStartCount[];
 }
 
 export type FactorKey =

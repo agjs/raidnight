@@ -9,6 +9,7 @@ import { REACH, RECONNECT } from "../../lib/reach/reach.constants";
 
 export const MeAccountResponseSchema = t.Object({
   user: UserSchema,
+  usualTimesSet: t.Boolean(),
   character: t.Nullable(OwnCharacterSchema),
   characters: t.Array(OwnCharacterSchema),
   communities: t.Array(

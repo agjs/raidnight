@@ -3,7 +3,7 @@ import type {
   IRaidInfo,
   IRaidPlan,
   IRaidRef,
-  IStartOptions
+  IStartCount
 } from "@/lib/raid/Raid.types";
 import type { IUnreachable } from "@/lib/reach/Reach.types";
 
@@ -69,7 +69,7 @@ export interface IRaidOneView {
 }
 
 /** One usual-hours row of the start options. */
-export type IStartRow = IStartOptions["rows"][number];
+export type IStartRow = IStartCount;
 
 export interface IWhenNoteInput {
   changed: boolean;

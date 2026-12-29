@@ -15,9 +15,16 @@ export async function meAccount(viewer: IViewer) {
   const characters = await charactersOf(viewer.id);
   const playingId = await playingCharacterId(viewer);
   const communities = await communitiesOf(viewer.id);
+  const [usual] = await db()
+    .select({ userId: schema.usualQuarters.userId })
+    .from(schema.usualQuarters)
+    .where(eq(schema.usualQuarters.userId, viewer.id))
+    .limit(1);
 
   return {
     user: viewer,
+    // without usual times the planner never counts the player free, so the site asks for them once
+    usualTimesSet: usual !== undefined,
     character:
       characters.find((character) => character.id === playingId) ?? null,
     characters,

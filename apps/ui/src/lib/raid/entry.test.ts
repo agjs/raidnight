@@ -15,9 +15,16 @@ const base = {
   role: "member" as const,
   community: null,
   communities: [],
-  platformOwner: false
+  platformOwner: false,
+  timesDue: false
 };
 const out: ISession = { ...base, signedIn: false, setupDone: false };
+const inNoTimes: ISession = {
+  ...base,
+  signedIn: true,
+  setupDone: true,
+  timesDue: true
+};
 const inNew: ISession = { ...base, signedIn: true, setupDone: false };
 const inDone: ISession = { ...base, signedIn: true, setupDone: true };
 
@@ -87,4 +94,13 @@ test("a raid link keeps its raid through setup", () => {
   );
   expect(entryRedirect(inNew, `/welcome/raid/${RAID}`)).toBeNull();
   expect(entryRedirect(inNew, "/raid/not-a-raid")).toBe("/welcome");
+});
+
+test("a member with a character but no usual times is sent to setup, keeping the raid, until they are set", () => {
+  expect(entryRedirect(inNoTimes, "/calendar")).toBe("/welcome");
+  expect(
+    entryRedirect(inNoTimes, "/raid/0b8f3a52-1c7e-4d2a-9f6b-3e5d7c9a1b24")
+  ).toBe("/welcome/raid/0b8f3a52-1c7e-4d2a-9f6b-3e5d7c9a1b24");
+  expect(entryRedirect(inNoTimes, "/welcome")).toBeNull();
+  expect(entryRedirect(inDone, "/calendar")).toBeNull();
 });

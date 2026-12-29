@@ -17,5 +17,8 @@ export const COPY = {
   profileSuffix: "'s profile"
 } as const;
 
-/** The areas a click may land in without closing the menu: the slot it opens from, the bar and the toasts. */
-export const MENU_AREA = ".lu-slot, .lu-bar, .toast";
+/**
+ * The area a click may land in without closing the menu: the slot it opens from. A press on a toast never
+ * reaches the page (Toast), so its Undo needs no entry here.
+ */
+export const MENU_AREA = ".lu-slot";

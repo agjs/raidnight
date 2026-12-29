@@ -63,6 +63,8 @@ export interface IItem {
   level: number | null;
   /** The name of the game's picture for the item. */
   icon?: string | null;
+  /** The item's page in the item database, from the loot data. Absent or null: the item has none. */
+  link?: string | null;
   /** Capitalised class names when the item is limited to some classes. */
   only?: ClassName[];
   unique?: string;

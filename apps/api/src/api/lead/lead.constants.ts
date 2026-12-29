@@ -41,3 +41,11 @@ export const CANCELLED_LOOKAHEAD_MS = 14 * 86_400_000;
 
 // How far back a started-or-booked raid still blocks an evening in the start-time table.
 export const LOOKBACK_HOURS = 12;
+
+// Raids start any time from late afternoon to late evening; a 23:00 start that runs past midnight is normal.
+export const START_HOURS = [17, 18, 19, 20, 21, 22, 23];
+
+// A raid can start on any quarter of an hour, so players are counted for each of them.
+export const START_MINUTES = [0, 15, 30, 45];
+
+export const START_DAYS = 7;

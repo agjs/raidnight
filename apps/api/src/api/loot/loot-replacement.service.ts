@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { leadersOf } from "../communities";
 import { prioritiesOf } from "../lead";
 import {
@@ -6,6 +6,7 @@ import {
   factsFor,
   gearBlockedIdsOf,
   getSetting,
+  planRows,
   raidDetail,
   signupsFor,
   type ICharacterRow,
@@ -24,7 +25,13 @@ import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireValue } from "../../lib/collections/require";
 import { TIER_LABEL } from "../../lib/replacement/replacement.constants";
-import { orderCandidates, timingFor } from "../../lib/replacement/replacement";
+import {
+  heldRole,
+  orderCandidates,
+  roleInGroup,
+  rolesLike,
+  timingFor,
+} from "../../lib/replacement/replacement";
 import { groupOf } from "../../lib/roles/roles";
 import { type Role } from "../../lib/roles/roles.types";
 import { isLateCancel } from "../../lib/standing/standing";
@@ -50,14 +57,14 @@ export async function startReplacement(
     return null;
   }
 
-  const { def } = await raidDetail(raid);
+  const { def, bosses } = await raidDetail(raid);
   const chars = await characterRows(raid.communityId);
   const signups = await signupsFor(raid, chars);
   const roster = await rosterOf(raid.id);
+  const openRole = await heldRoleOf(raid.id, bosses, dropped);
   const { weights, minimums } = prioritiesOf(raid);
   const facts = await factsFor(raid.communityId, chars, now);
   const byId = new Map(chars.map((character) => [character.id, character]));
-  const openRole = dropped.mainRole;
 
   // Nobody is moved to another role by the system without being asked: the open place is the one that was left.
   const ordered = orderCandidates(
@@ -156,13 +163,15 @@ export async function startReplacement(
       `the character ${candidate.name}`
     );
 
-    await openOffer(raid, who, openRole, timing.minutes, now);
+    const offered = offeredRole(who, openRole);
+
+    await openOffer(raid, who, offered, timing.minutes, now);
     await recordDecision({
       raidId: raid.id,
       kind: "drop-offer",
       subjectCharacterId: candidate.id,
       record: {
-        title: `Offered the spot as ${openRole}`,
+        title: `Offered the spot as ${offered}`,
         rules: [
           `${TIER_LABEL[candidate.tier]}, ranked ${index + 1} of ${ordered.length}`,
         ],
@@ -219,18 +228,23 @@ export async function advanceReplacement(
   if (!next) {
     const { def } = await raidDetail(raid);
 
-    await tellLeadersNobodyFound(raid, def.name, role);
+    await tellLeadersNobodyFound(raid, def.name, latestDrop.role);
     await recordDecision({
       raidId,
       kind: "drop-none",
       record: {
         title: "Nobody took the spot",
-        rules: [`Every candidate for the ${role} spot was offered or skipped`],
+        rules: [
+          `Every candidate for the ${latestDrop.role} spot was offered or skipped`,
+        ],
       },
     });
 
     return;
   }
+
+  const who = requireValue(byId.get(next.id), `the character ${next.name}`);
+  const offered = offeredRole(who, latestDrop.role);
 
   // the skip is part of the record: the player was passed over, with the reason
   await recordDecision({
@@ -238,19 +252,13 @@ export async function advanceReplacement(
     kind: "drop-offer",
     subjectCharacterId: next.id,
     record: {
-      title: `Offered the spot as ${role}`,
+      title: `Offered the spot as ${offered}`,
       rules: [
         `${next.reason}, ranked ${latestDrop.candidates.indexOf(next) + 1} of ${latestDrop.candidates.length}`,
       ],
     },
   });
-  await openOffer(
-    raid,
-    requireValue(byId.get(next.id), `the character ${next.name}`),
-    role,
-    latestDrop.timing.minutes,
-    now
-  );
+  await openOffer(raid, who, offered, latestDrop.timing.minutes, now);
 }
 
 export async function openIds(
@@ -290,6 +298,33 @@ export async function offerCheck(
     requireValue(parseRole(offer.role), `the role of offer ${offerId}`),
     now
   );
+}
+
+/*
+ * The role the leaver held in the line-up the raid shows (the planner's plan with the leaders' moves on it), not
+ * the main role on their character: a leader may have placed them in any role their class plays.
+ */
+async function heldRoleOf(
+  raidId: string,
+  bosses: { id: number }[],
+  dropped: ICharacterRow
+): Promise<Role> {
+  const rows = await planRows(raidId);
+  const slotOn = new Map(
+    rows
+      .filter((row) => row.characterId === dropped.id)
+      .map((row) => [row.bossId, row.role])
+  );
+
+  return heldRole(
+    bosses.map((boss) => slotOn.get(boss.id) ?? "out"),
+    dropped.mainRole
+  );
+}
+
+// A candidate is offered the open place in the role they play in its group: a Rogue is never offered "ranged".
+function offeredRole(candidate: ICharacterRow, openRole: Role): Role {
+  return roleInGroup(candidate, groupOf(openRole)) ?? openRole;
 }
 
 async function isPlayingOnRoster(
@@ -341,7 +376,7 @@ async function replacementOfferedCharacterIds(
       and(
         eq(schema.spotOffers.raidId, raidId),
         eq(schema.spotOffers.kind, "replacement"),
-        eq(schema.spotOffers.role, role)
+        inArray(schema.spotOffers.role, rolesLike(role))
       )
     );
 
@@ -359,7 +394,7 @@ async function selectOpenReplacementIds(
       and(
         eq(schema.spotOffers.raidId, raidId),
         eq(schema.spotOffers.kind, "replacement"),
-        eq(schema.spotOffers.role, role),
+        inArray(schema.spotOffers.role, rolesLike(role)),
         eq(schema.spotOffers.status, "open")
       )
     );
@@ -367,7 +402,7 @@ async function selectOpenReplacementIds(
   return rows.map((row) => row.id);
 }
 
-// The newest drop record for this role: the candidates it ranked are the ones the next offer comes from.
+// The newest drop record for this role's group: the candidates it ranked are the ones the next offer comes from.
 async function latestDropRecord(
   raidId: string,
   role: Role
@@ -385,7 +420,7 @@ async function latestDropRecord(
 
   return rows
     .flatMap((row) => (isDropRecord(row.record) ? [row.record] : []))
-    .findLast((record) => record.role === role);
+    .findLast((record) => groupOf(record.role) === groupOf(role));
 }
 
 function answersById(

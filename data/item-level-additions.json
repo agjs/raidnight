@@ -1,0 +1,19 @@
+{
+ "about": "Worn gear the three sources of tools/items.py do not describe, added by hand after review. tools/items.py merges it last: a source that knows the item wins. Where the item is worn comes from the client's Item table.",
+ "items": {
+  "16737": {
+   "level": 59,
+   "quality": "rare",
+   "what": "hands piece of item set 189 (Battlegear of Valor)",
+   "source": "Client ItemSet table, build 1.60.1.71619 (wago.tools CSV export): the hands piece of all seven sibling dungeon sets the table knows (sets 181 to 187) is item level 59, rare. Inferred from them; no source states this item's own level.",
+   "reviewed": "2026-12-29"
+  },
+  "280936": {
+   "level": 70,
+   "quality": "epic",
+   "what": "head piece of item set 2107 (Justice Armor)",
+   "source": "Client ItemSet table, build 1.60.1.71619 (wago.tools CSV export): the head piece of all sixteen sibling tier sets the table knows (sets 2098 to 2115) is item level 70, epic, and this set's other known pieces are 70 and 72, epic. Inferred from them; no source states this item's own level.",
+   "reviewed": "2026-12-29"
+  }
+ }
+}

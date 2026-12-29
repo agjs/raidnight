@@ -17,6 +17,7 @@ export function Setup() {
       specs={data.specs}
       usual={data.usual}
       adding={data.adding}
+      startStep={data.startStep}
     />
   );
 }

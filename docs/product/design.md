@@ -76,16 +76,21 @@ switched the bot's messages off, and Discord did not refuse the latest message t
 ## Availability and raid times
 
 - Players set their usual times as days and times, to the quarter of an hour. The bot asks each week whether anything
-  differs; a change applies to that week only.
-- A raid has a start time and a length. A player counts as free only if their availability covers it.
-- The system ranks the best few start times for a raid. A leader confirms one.
+  differs; a change applies to that week only. The bot's pickers offer whole hours first, and one more press moves
+  the start or the end to any quarter of an hour.
+- Without usual times the planner never counts a player free. So a member who has a character but no usual times is
+  taken to the times step of setup once, until they set times or press "Set them later" (kept on that device).
+- A raid has a start time and a length. A player counts as free only if their availability covers all of it, to the
+  quarter of an hour: free from 22:15 fits a raid at 22:30, not one at 22:00.
+- The system ranks the best few start times for a raid, on whole hours. A leader confirms one, on any quarter of an
+  hour, and is told how many players are usually free for exactly that time.
 
 ## Rosters
 
 - The plan is per boss. Each boss has a line-up of tanks, healers and damage. Each player is, for each boss, a tank,
   a healer, damage, or sitting out.
 - Sit-outs are assigned by the system and spread out. Players who are not in for a boss can ask to be added; a leader
-  answers.
+  answers. A yes is a leader's move like any other: it is made on the line-up the raid page shows and kept as pins.
 - Groups for the in-game raid are suggested per boss, and a leader can move anyone.
 - A leader can put a player in any role their class can play, whatever the player listed: a Priest who listed only
   shadow can be asked to heal, a Warrior cannot. The move says when the role is not one the player listed, and the
@@ -100,7 +105,9 @@ switched the bot's messages off, and Discord did not refuse the latest message t
 
 When a player drops out, a replacement is offered the spot by direct message, from the best-ranked eligible players,
 one at a time or several at once depending on how close the raid is. Leaders are told when nobody is found. Each drop
-is recorded as on time or late.
+is recorded as on time or late. The place that opens is the role the player held in the line-up, not the main role
+of their character: the role they played on the most bosses, the earliest boss on a tie. Each candidate is offered it
+in the role they listed themself in that group, so a Rogue takes a damage place as melee.
 
 ## A leader signs a player up
 

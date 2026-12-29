@@ -41,6 +41,29 @@ describe("isFreeFor", () => {
     expect(isFreeFor(raid, short)).toBe(false);
   });
 
+  test("to the quarter: free 22:15 to 01:00 fits a raid from 22:30 only while it ends by 01:00", () => {
+    // Sunday 22:15 to midnight, then Monday until 01:00
+    const late = new Set([...free(6, 22.25, 24), ...free(0, 0, 1)]);
+    const span = (start: string, end: string) => ({
+      start: at(start),
+      end: at(end),
+    });
+
+    expect(
+      isFreeFor(span("2026-12-27T22:30:00Z", "2026-12-28T00:30:00Z"), late)
+    ).toBe(true);
+    expect(
+      isFreeFor(span("2026-12-27T22:15:00Z", "2026-12-28T01:00:00Z"), late)
+    ).toBe(true);
+    // one quarter too early, and one quarter too late
+    expect(
+      isFreeFor(span("2026-12-27T22:00:00Z", "2026-12-28T00:00:00Z"), late)
+    ).toBe(false);
+    expect(
+      isFreeFor(span("2026-12-27T22:30:00Z", "2026-12-28T01:15:00Z"), late)
+    ).toBe(false);
+  });
+
   test("an empty or reversed span is never free", () => {
     expect(isFreeFor({ start: raid.start, end: raid.start }, sunday)).toBe(
       false

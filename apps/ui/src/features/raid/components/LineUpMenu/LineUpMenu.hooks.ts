@@ -46,14 +46,12 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   useMenuDismiss(edit.setMenu);
   useMenuScroll(boxRef, list.length);
 
+  // a refused move says why in a toast (useLineUpChange) and leaves the menu open
   const apply = (option: ILineUpOption) => {
-    change.mutate(
+    change.apply(
       [edit.raidId, edit.bossIndex, id, option.action, edit.later],
-      {
-        onSuccess: (response) => {
-          edit.setMenu(null);
-          change.showUndo(edit.raidId, response);
-        }
+      () => {
+        edit.setMenu(null);
       }
     );
   };
