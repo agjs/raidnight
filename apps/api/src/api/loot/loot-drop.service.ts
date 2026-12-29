@@ -1,4 +1,4 @@
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { openIds } from "./loot-replacement.service";
 import { raidDetail, type ICharacterRow, type RaidRow } from "../raids";
 import { db } from "../../clients/postgres/connection";
@@ -66,4 +66,31 @@ export async function closeOtherOffers(
     .update(schema.spotOffers)
     .set({ status: "expired", decidedAt: new Date(now) })
     .where(inArray(schema.spotOffers.id, otherOpenIds));
+}
+
+/*
+ * A leader filled a place by signing a player up: the open offers for that place are closed, and so is any open
+ * offer to the player who now has it. Nobody else is offered the place after this.
+ */
+export async function closeFilledOffers(
+  raidId: string,
+  filled: { roles: Role[]; characterId: string },
+  now: number = nowMs()
+): Promise<void> {
+  await db()
+    .update(schema.spotOffers)
+    .set({ status: "expired", decidedAt: new Date(now) })
+    .where(
+      and(
+        eq(schema.spotOffers.raidId, raidId),
+        eq(schema.spotOffers.status, "open"),
+        or(
+          eq(schema.spotOffers.characterId, filled.characterId),
+          and(
+            eq(schema.spotOffers.kind, "replacement"),
+            inArray(schema.spotOffers.role, filled.roles)
+          )
+        )
+      )
+    );
 }

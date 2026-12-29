@@ -5,7 +5,11 @@ import { apiClient } from "@/lib/http/apiClient";
 
 import { RAID_KEYS } from "@/features/raid/Raid.constants";
 import { toRaidLoot } from "@/features/raid/Raid.loot.utils";
-import type { ILineUpOption } from "@/features/raid/Raid.types";
+import type {
+  IAssignable,
+  ILineUpOption,
+  LineUpGroup
+} from "@/features/raid/Raid.types";
 import { toAwards } from "@/features/raid/Raid.utils";
 
 /** Leader: the moves for one player on one boss. Fetched when a menu opens; off until then. */
@@ -40,6 +44,25 @@ export const useLineUpOptions = (
       return options;
     },
     enabled,
+    staleTime: 0
+  });
+
+/** Leader: the members who can be signed up into an open place. Fetched when the drawer opens. */
+export const useAssignable = (raidId: string, group: LineUpGroup | undefined) =>
+  useQuery({
+    queryKey: RAID_KEYS.assignable(raidId, group ?? null),
+    queryFn: async (): Promise<IAssignable[]> => {
+      const { players } = await unwrap(
+        apiClient.GET("/api/lead/raids/{id}/assignable", {
+          params: {
+            path: { id: raidId },
+            query: group === undefined ? {} : { group }
+          }
+        })
+      );
+
+      return players;
+    },
     staleTime: 0
   });
 

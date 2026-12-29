@@ -13,19 +13,18 @@ import {
   characterRows,
   gearBarOfRaid,
   gearOfCharacters,
-  getSetting,
   raidDetail,
   removalOf,
   whenOf,
   type ICharacterRow,
   type RaidRow,
 } from "../raids";
-import { writeStandingAnswer } from "../standing";
+import { signUpByLeader } from "../standing";
 import { type IGearBarActor, type ISetGearBarResult } from "./gear-bar.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
-import { ApiErrors, isHttpError } from "../../lib/errors";
+import { ApiErrors } from "../../lib/errors";
 import { gearLetInText } from "../../lib/gear/gear-bar";
 import { GEAR_BARS } from "../../lib/gear/gear-bar.constants";
 import { nowMs } from "../../lib/time/now";
@@ -94,46 +93,11 @@ export async function setGearBar(
   };
 }
 
-/*
- * The yes a leader gives for the player. It keeps the rule every yes keeps: not to two raids at the same time.
- * The refusal is worded for the leader, who is the one reading it.
- */
-async function signUp(
-  raid: RaidRow,
-  character: ICharacterRow,
-  now: number
-): Promise<void> {
-  const cutoff = await getSetting<number>(
-    raid.communityId,
-    "lateCancelHours",
-    12
-  );
-
-  try {
-    await writeStandingAnswer(
-      raid,
-      character,
-      character.userId,
-      "in",
-      now,
-      cutoff
-    );
-  } catch (error: unknown) {
-    if (isHttpError(error) && error.status === 409) {
-      throw ApiErrors.conflict(
-        `${character.firstName} said yes to another raid at that time`
-      );
-    }
-
-    throw error;
-  }
-}
-
 // The mark that the bar does not apply to this player in this raid, with the score they had when let in.
 async function markLetIn(input: {
   raid: RaidRow;
   character: ICharacterRow;
-  actor: IGearBarActor;
+  actor: Pick<IGearBarActor, "id" | "displayName">;
   score: number | null;
   barScore: number;
   record: Record<string, unknown>;
@@ -173,6 +137,50 @@ async function markLetIn(input: {
   });
 }
 
+/*
+ * Marks that the raid's bar does not hold this player back, with the record of who decided it. Returns the score
+ * they had. Signing the player up and telling them is the caller's.
+ */
+export async function passBar(
+  raid: RaidRow,
+  actor: Pick<IGearBarActor, "id" | "displayName">,
+  character: ICharacterRow,
+  now: number
+): Promise<number | null> {
+  const bar = gearBarOfRaid(raid);
+
+  if (bar === null) {
+    return null;
+  }
+
+  const { def } = await raidDetail(raid);
+  const gearById = await gearOfCharacters([character.id]);
+  const gear = gearById.get(character.id);
+  const score = gear?.verified === true ? gear.score : null;
+
+  await markLetIn({
+    raid,
+    character,
+    actor,
+    score,
+    barScore: bar.score,
+    record: {
+      title: `${character.firstName} was let in to ${def.name} by ${actor.displayName}`,
+      rules: [
+        `The raid asks for gear score ${bar.score} (${bar.name})`,
+        score === null
+          ? `${character.firstName} has no gear on record`
+          : `${character.firstName} is at ${score}`,
+        "A leader's decision for this raid only",
+      ],
+      letInBy: actor.displayName,
+    },
+    now,
+  });
+
+  return score;
+}
+
 /** Lets one player in to one raid despite its gear bar: signed up like anyone else, and told on Discord. */
 export async function letInToRaid(
   raid: RaidRow,
@@ -201,30 +209,10 @@ export async function letInToRaid(
   }
 
   const { def } = await raidDetail(raid);
-  const gearById = await gearOfCharacters([character.id]);
-  const gear = gearById.get(character.id);
-  const score = gear?.verified === true ? gear.score : null;
 
-  await signUp(raid, character, now);
-  await markLetIn({
-    raid,
-    character,
-    actor,
-    score,
-    barScore: bar.score,
-    record: {
-      title: `${character.firstName} was let in to ${def.name} by ${actor.displayName}`,
-      rules: [
-        `The raid asks for gear score ${bar.score} (${bar.name})`,
-        score === null
-          ? `${character.firstName} has no gear on record`
-          : `${character.firstName} is at ${score}`,
-        "A leader's decision for this raid only",
-      ],
-      letInBy: actor.displayName,
-    },
-    now,
-  });
+  await signUpByLeader(raid, character, now);
+
+  const score = await passBar(raid, actor, character, now);
 
   // a settled line-up keeps every place: the player takes what is open for their role, or waits on standby
   if ((await settledAtOf(raid.id)) === null) {

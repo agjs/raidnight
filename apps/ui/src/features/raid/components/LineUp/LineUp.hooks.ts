@@ -25,6 +25,7 @@ import {
   yourNoteFor
 } from "@/features/raid/components/LineUp/LineUp.utils";
 import { useLineUpEdit } from "@/features/raid/components/LineUp/LineUpEdit.hooks";
+import type { IOpenPlace } from "@/features/raid/components/LineUp/LineUpEdit.types";
 
 import { GRID } from "./LineUp.constants";
 
@@ -40,6 +41,7 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
   const canEdit =
     editRole !== null && (editRole === "leader" || mode === "groups");
   const [removing, setRemoving] = useState<IRemoving | null>(null);
+  const [assigning, setAssigning] = useState<IOpenPlace | null>(null);
   const lineUpEdit = useLineUpEdit(
     canEdit,
     plan.raid.id,
@@ -50,9 +52,14 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
     (id) => boss?.parties.find((party) => party.members.includes(id))?.number
   );
 
-  // a leader, on a raid that is not over, can take a player out of it and sees who waits and who was removed
+  /*
+   * A leader, on a raid that is not over, can take a player out of it, sign a member up into an open place, and
+   * sees who waits and who was removed.
+   */
   const leads = editRole === "leader";
-  const edit = leads ? { ...lineUpEdit, onRemove: setRemoving } : lineUpEdit;
+  const edit = leads
+    ? { ...lineUpEdit, onRemove: setRemoving, onAssign: setAssigning }
+    : lineUpEdit;
 
   if (boss === undefined) {
     return null;
@@ -140,6 +147,11 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
     onCloseRemoving: () => {
       setRemoving(null);
     },
+    assigning,
+    onCloseAssigning: () => {
+      setAssigning(null);
+    },
+    bossName: boss.name,
     raid: plan.raid,
     howText: isOver(plan) ? null : lineUpNote(plan.raid),
     showEditBar: !nobody

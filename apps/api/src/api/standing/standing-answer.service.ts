@@ -1,10 +1,10 @@
 import { and, eq, gt, lt, ne } from "drizzle-orm";
-import { type ICharacterRow, type RaidRow } from "../raids";
+import { getSetting, type ICharacterRow, type RaidRow } from "../raids";
 import { type IStandingAnswer } from "./standing.types";
 import { type ITransaction } from "./standing-answer.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
-import { ApiErrors } from "../../lib/errors";
+import { ApiErrors, isHttpError } from "../../lib/errors";
 import { isLateCancel } from "../../lib/standing/standing";
 import { HOUR_MS } from "../../lib/time/time.constants";
 import { lockPlayerAnswers } from "../../clients/postgres/locks";
@@ -75,6 +75,41 @@ export async function writeStandingAnswer(
 
     return isLate;
   });
+}
+
+/*
+ * The yes a leader gives for a player. It keeps the rule every yes keeps: not to two raids at the same time.
+ * The refusal is worded for the leader, who is the one reading it.
+ */
+export async function signUpByLeader(
+  raid: RaidRow,
+  character: ICharacterRow,
+  now: number
+): Promise<void> {
+  const cutoff = await getSetting<number>(
+    raid.communityId,
+    "lateCancelHours",
+    12
+  );
+
+  try {
+    await writeStandingAnswer(
+      raid,
+      character,
+      character.userId,
+      "in",
+      now,
+      cutoff
+    );
+  } catch (error: unknown) {
+    if (isHttpError(error) && error.status === 409) {
+      throw ApiErrors.conflict(
+        `${character.firstName} said yes to another raid at that time`
+      );
+    }
+
+    throw error;
+  }
 }
 
 /*
