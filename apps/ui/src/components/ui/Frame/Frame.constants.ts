@@ -20,3 +20,12 @@ export const FRAME_CLASS = {
   small: "ml-auto whitespace-nowrap text-[12.5px] font-semibold opacity-90",
   pin: "lu-pin ml-auto size-[7px] flex-none rotate-45 rounded-[1px] bg-brass [.lu-slot_.uf_small+&]:ml-1"
 } as const;
+
+// A place nobody has yet: the dashed outline of a frame. As a button it lights up, so a leader sees it can be filled.
+export const OPEN_FRAME_CLASS = {
+  frame:
+    "flex min-h-10 items-center gap-[9px] rounded-[7px] border border-dashed border-rule-strong pr-2.5 pl-1.5 text-[13.5px] font-medium text-dim opacity-75 [.raid-s40_&]:min-h-[34px]",
+  pick: "w-full cursor-pointer bg-transparent text-left [font:inherit] hover:border-brass hover:text-fg hover:opacity-100 focus-visible:border-brass focus-visible:text-fg focus-visible:opacity-100 focus-visible:outline-none",
+  mark: "flex size-[26px] flex-none items-center justify-center rounded-full bg-card-raised text-dim [&>svg]:size-[15px]",
+  label: "min-w-0 truncate"
+} as const;

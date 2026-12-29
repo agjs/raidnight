@@ -18,6 +18,7 @@ export const NEWS_KINDS = [
   "raid-removed",
   "raid-added-back",
   "raid-let-in",
+  "raid-signed-up",
 ];
 
 // The messages that are a player's card for a raid: where they stand, in one place.
@@ -32,6 +33,7 @@ export const CARD_KINDS = new Set([
   "raid-removed",
   "raid-added-back",
   "raid-let-in",
+  "raid-signed-up",
 ]);
 
 // Why a row was sent nothing, as stored on the row (leaders read these).

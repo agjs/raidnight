@@ -29,6 +29,22 @@ export interface IPlace {
   group: Group;
 }
 
+/*
+ * Where a leader puts a player they sign up: the boss they were looking at, the role, and the in-game group when
+ * the place was chosen in the groups view.
+ */
+export interface ISeat {
+  bossPosition: number;
+  role: Role;
+  party?: number | undefined;
+}
+
+/** Where seating left the player on the chosen boss (null: no place there), and whether the role still has room. */
+export interface ISeated {
+  role: Role | null;
+  openLeft: boolean;
+}
+
 export interface IBossInfo {
   id: number;
   position: number;

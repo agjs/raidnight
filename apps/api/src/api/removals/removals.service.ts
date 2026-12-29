@@ -3,7 +3,6 @@ import { placeLate, recordVersion, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
-  getSetting,
   raidDetail,
   removalOf,
   signupsFor,
@@ -12,7 +11,7 @@ import {
   type IKept,
   type RaidRow,
 } from "../raids";
-import { clearPlace, writeStandingAnswer } from "../standing";
+import { clearPlace, signUpByLeader } from "../standing";
 import { keptToBring, restoreKept } from "./removals-kept.service";
 import {
   type IAddBackResult,
@@ -31,7 +30,7 @@ import {
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
-import { ApiErrors, isHttpError } from "../../lib/errors";
+import { ApiErrors } from "../../lib/errors";
 import { nowMs } from "../../lib/time/now";
 import { queueMessages } from "../../queues/notify";
 
@@ -337,60 +336,25 @@ async function removalRow(raidId: string, characterId: string) {
 }
 
 /*
- * The yes a leader gives for the player. It keeps the rule every yes keeps: not to two raids at the same time.
- * The refusal is worded for the leader, who is the one reading it.
+ * Undoes a removal: the player is signed up again and gets back the soft reserves and holds the removal kept. Where
+ * they play is the caller's to decide. Returns how many were brought back.
  */
-async function signUpAgain(
-  raid: RaidRow,
-  character: ICharacterRow,
-  now: number
-): Promise<void> {
-  const cutoff = await getSetting<number>(
-    raid.communityId,
-    "lateCancelHours",
-    12
-  );
-
-  try {
-    await writeStandingAnswer(
-      raid,
-      character,
-      character.userId,
-      "in",
-      now,
-      cutoff
-    );
-  } catch (error: unknown) {
-    if (isHttpError(error) && error.status === 409) {
-      throw ApiErrors.conflict(
-        `${character.firstName} said yes to another raid at that time`
-      );
-    }
-
-    throw error;
-  }
-}
-
-/** Adds a removed player back: signed up again, with the soft reserves and holds the removal kept. */
-export async function addBackToRaid(
+export async function reinstate(
   raid: RaidRow,
   actor: IRemovalActor,
-  characterId: string,
-  now: number = nowMs()
-): Promise<IAddBackResult> {
-  assertOpen(raid);
-
-  const removal = await removalRow(raid.id, characterId);
+  character: ICharacterRow,
+  now: number
+): Promise<number> {
+  const removal = await removalRow(raid.id, character.id);
 
   if (!removal) {
     throw ApiErrors.conflict("that player was not removed from this raid");
   }
 
-  const character = await playerOf(raid, characterId);
   const words = await wordsOf(raid);
   const kept = await keptToBring(raid, removal.kept);
 
-  await signUpAgain(raid, character, now);
+  await signUpByLeader(raid, character, now);
   await db().transaction(async (tx) => {
     await tx
       .delete(schema.raidRemovals)
@@ -414,6 +378,26 @@ export async function addBackToRaid(
     });
   });
 
+  return keptCount(kept);
+}
+
+/** Adds a removed player back: signed up again, with the soft reserves and holds the removal kept. */
+export async function addBackToRaid(
+  raid: RaidRow,
+  actor: IRemovalActor,
+  characterId: string,
+  now: number = nowMs()
+): Promise<IAddBackResult> {
+  assertOpen(raid);
+
+  if (!(await removalRow(raid.id, characterId))) {
+    throw ApiErrors.conflict("that player was not removed from this raid");
+  }
+
+  const character = await playerOf(raid, characterId);
+  const words = await wordsOf(raid);
+  const restored = await reinstate(raid, actor, character, now);
+
   // a settled line-up keeps every place: the player takes what is open for their role, or waits on standby
   if ((await settledAtOf(raid.id)) === null) {
     await refreshRoster(raid);
@@ -429,7 +413,7 @@ export async function addBackToRaid(
     communityId: raid.communityId,
     action: AUDIT_ACTIONS.RAID_PLAYER_ADDED_BACK,
     resource: `raid:${raid.id}`,
-    metadata: { characterId: character.id, restored: keptCount(kept) },
+    metadata: { characterId: character.id, restored },
   });
   // the notice is the player's card for the raid from here on: who added them back, over where they stand now
   await queueMessages([
@@ -437,14 +421,14 @@ export async function addBackToRaid(
       userId: character.userId,
       kind: "raid-added-back",
       raidId: raid.id,
-      payload: { by: actor.displayName, restored: keptCount(kept) > 0 },
+      payload: { by: actor.displayName, restored: restored > 0 },
       text: addedBackText({
         by: actor.displayName,
         raid: words,
-        restored: keptCount(kept) > 0,
+        restored: restored > 0,
       }),
     },
   ]);
 
-  return { ok: true, restored: keptCount(kept) };
+  return { ok: true, restored };
 }
