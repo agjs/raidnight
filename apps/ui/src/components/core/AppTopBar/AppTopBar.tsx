@@ -21,7 +21,6 @@ import type {
 } from "@/components/core/AppShell/AppShell.types";
 import {
   leadToolsHome,
-  meClassName,
   meLinkOf,
   outerLogoHref,
   tabClassName,
@@ -39,6 +38,7 @@ import { RaidNightWords } from "@/components/core/RaidNightWords/RaidNightWords"
 import { Icon } from "@/components/ui/Icon/index";
 
 import { CommunityMenu } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher";
+import { AccountMenu } from "@/features/you/components/AccountMenu/index";
 
 export function HudTab({ to, label, icon, inside, href }: IHudTabProps) {
   if (inside) {
@@ -127,15 +127,15 @@ function MeLink({ link }: { link: IMeLinkProps }) {
     </span>
   );
 
+  // inside a community the name opens the player's menu; outside one it is a plain link to their page
   if (link.inside) {
     return (
-      <NavLink
-        to={SHELL_PATHS.yourPage}
-        className={meClassName}
-        aria-label={SHELL_COPY.yourPage}
-      >
-        {body}
-      </NavLink>
+      <AccountMenu
+        firstName={link.firstName}
+        cls={link.cls}
+        roleText={link.roleText}
+        colour={link.colour}
+      />
     );
   }
 
@@ -169,6 +169,13 @@ export function Hud({ home, inside }: IHudProps) {
   return (
     <header className={SHELL_CLASS.hud}>
       <HudLogo home={home} inside={inside} />
+      {home !== null && (
+        <CommunityMenu
+          current={home}
+          communities={session?.communities ?? []}
+          inside={inside}
+        />
+      )}
       <div className={SHELL_CLASS.pages} ref={pagesRef}>
         <nav className={SHELL_CLASS.tabs} aria-label={SHELL_COPY.sections}>
           {sectionTabs}
@@ -183,13 +190,6 @@ export function Hud({ home, inside }: IHudProps) {
         {/* a leader's own tool, set apart from the pages everyone has */}
         {leadHome !== null && <LeadTabs home={leadHome} inside={inside} />}
       </div>
-      {home !== null && (
-        <CommunityMenu
-          current={home}
-          communities={session?.communities ?? []}
-          inside={inside}
-        />
-      )}
       {meLink !== null && (
         <div className={SHELL_CLASS.me}>
           <MeLink link={meLink} />

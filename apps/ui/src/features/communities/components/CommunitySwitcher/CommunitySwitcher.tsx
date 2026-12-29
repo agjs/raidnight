@@ -84,10 +84,7 @@ export function CommunityMenu(props: ICommunityMenuProps) {
   ));
 
   return (
-    <div
-      className="relative flex items-center self-stretch pl-[30px] before:absolute before:top-1/2 before:left-0 before:-mt-[11px] before:h-[22px] before:w-px before:bg-rule-strong before:content-[''] max-[800px]:ml-auto max-[800px]:pl-0 max-[800px]:before:hidden"
-      ref={view.boxRef}
-    >
+    <div className='relative flex items-center self-stretch' ref={view.boxRef}>
       <Button
         variant='ghost'
         size='text'
@@ -98,12 +95,15 @@ export function CommunityMenu(props: ICommunityMenuProps) {
         onClick={view.onToggle}
       >
         <Crest crest={props.current.crest} size={30} />
+        <b className='ml-2.5 text-[14.5px] font-bold text-fg max-[900px]:hidden'>
+          {props.current.name}
+        </b>
         <span className='ml-2 flex flex-none'>
           <Icon name='chevron' size={13} turn='down' />
         </span>
       </Button>
       {view.open && (
-        <Popover placement='bottom-end' width={270}>
+        <Popover width={270}>
           <Menu floating role='menu'>
             {entryRows}
             <div className='mt-1 border-t border-hairline pt-1'>
