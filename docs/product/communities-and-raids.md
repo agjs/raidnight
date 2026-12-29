@@ -71,3 +71,6 @@ nothing else changes; the line-up draws the player's frame pale with a dashed ed
 "Tentative" on the raid page or on the bot's card, and makes it sure with "I can make it". A leader gives it for a
 player when signing them up into an open place, and marks anyone signed up as tentative or sure from their menu in
 the line-up. A tentative yes may overlap another raid, and taking it back is never a late cancel.
+
+Once the line-up is settled, a player with a sure yes cannot make it tentative themself (it would dodge the late
+cancel); a leader still can.

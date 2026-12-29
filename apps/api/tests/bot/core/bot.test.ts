@@ -269,26 +269,34 @@ describe("standing from the buttons", () => {
           )
         );
 
+    // from a no, a tentative yes is taken as given
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
     await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
     const [maybe] = await mine();
 
     expect(must(maybe, "maybe").answer).toBe("in");
     expect(must(maybe, "maybe").tentative).toBe(true);
 
+    // taking a tentative yes back is never a late cancel
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
+    const [out] = await mine();
+
+    expect(must(out, "out").answer).toBe("out");
+    expect(must(out, "out").tentative).toBe(false);
+    expect(must(out, "out").lateCancel).toBe(false);
+
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
     await press(bot, member.discordId, cid("st", barrow.id, "in"));
     const [sure] = await mine();
 
     expect(must(sure, "sure").answer).toBe("in");
     expect(must(sure, "sure").tentative).toBe(false);
 
+    // Barrow Deeps is settled in the sample: a sure yes there cannot be softened, or it would dodge the late cancel
     await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
-    await press(bot, member.discordId, cid("st", barrow.id, "out"));
-    const [out] = await mine();
+    const [still] = await mine();
 
-    // a tentative yes taken back is never a late cancel
-    expect(must(out, "out").answer).toBe("out");
-    expect(must(out, "out").tentative).toBe(false);
-    expect(must(out, "out").lateCancel).toBe(false);
+    expect(must(still, "still").tentative).toBe(false);
   });
 
   test("a press on a raid that is gone is refused", async () => {

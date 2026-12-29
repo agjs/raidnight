@@ -7,13 +7,14 @@ import type { RaidStanding } from "@/features/raid/components/AnswerActions/Answ
 
 const noop = () => undefined;
 
-function render(standing: RaidStanding, tentative = false) {
+function render(standing: RaidStanding, tentative = false, settled = false) {
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
       <AnswerActions
         raidId='r-1'
         standing={standing}
         tentative={tentative}
+        settled={settled}
         isPending={false}
         onCantMakeIt={noop}
         onAnswerIn={noop}
@@ -33,6 +34,11 @@ describe("AnswerActions", () => {
   test("offers a tentative player the sure yes in place of the tentative one", () => {
     expect(render("in", true)).toContain("I can make it");
     expect(render("in", true)).not.toContain("Tentative");
+  });
+
+  test("a sure yes on a settled line-up cannot be made tentative", () => {
+    expect(render("in", false, true)).not.toContain("Tentative");
+    expect(render("out", false, true)).toContain("Tentative");
   });
 
   test("offers all three answers while asking", () => {

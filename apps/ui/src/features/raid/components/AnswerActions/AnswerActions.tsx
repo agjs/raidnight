@@ -7,7 +7,6 @@ import type { IAnswerActionsProps } from "@/features/raid/components/AnswerActio
 
 export function AnswerActions(props: IAnswerActionsProps) {
   const view = useAnswerActions(props);
-  const tentative = props.standing === "in" && props.tentative;
 
   return (
     <div className='mt-5 flex flex-wrap gap-2'>
@@ -28,7 +27,7 @@ export function AnswerActions(props: IAnswerActionsProps) {
           {COPY.cantMakeIt}
         </Button>
       )}
-      {!tentative && (
+      {view.offersTentative && (
         <Button
           variant='steel'
           size='small'

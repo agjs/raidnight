@@ -42,6 +42,13 @@ export async function writeStandingAnswer(
     const isMaybe = answer === "in" && tentative;
     const wasSure = before?.answer === "in" && !before.tentative;
 
+    // a sure yes with a settled place cannot be softened: or going tentative first would dodge the late cancel
+    if (isMaybe && wasSure && (await isSettled(tx, raid.id))) {
+      throw ApiErrors.conflict(
+        "The line-up is settled. Say you can't make it, or ask a leader to mark you tentative."
+      );
+    }
+
     // a sure yes is a commitment, so it cannot be given to two raids at the same time, in any community
     if (
       answer === "in" &&
@@ -162,6 +169,15 @@ async function isLateCancellation(
     committed &&
     isLateCancel(timing.now, raid.startsAt.getTime(), timing.cutoffHours)
   );
+}
+
+async function isSettled(tx: ITransaction, raidId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ at: schema.scheduledRaids.settledAt })
+    .from(schema.scheduledRaids)
+    .where(eq(schema.scheduledRaids.id, raidId));
+
+  return Boolean(row?.at);
 }
 
 // Another confirmed raid at the same time that this player said yes to. Only whether there is one is told.

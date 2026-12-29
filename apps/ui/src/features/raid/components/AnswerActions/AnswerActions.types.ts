@@ -6,6 +6,8 @@ export interface IAnswerActionsProps {
   standing: RaidStanding;
   /** The viewer's yes is tentative: the sure yes is offered in place of the tentative one. */
   tentative: boolean;
+  /** The line-up is settled: a sure yes can no longer be made tentative by the player. */
+  settled: boolean;
   isPending: boolean;
   onCantMakeIt: () => void;
   onAnswerIn: () => void;
