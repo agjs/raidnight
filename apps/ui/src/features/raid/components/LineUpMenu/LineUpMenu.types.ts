@@ -1,5 +1,3 @@
-import type { RefObject } from "react";
-
 import type { RaidRole } from "@/lib/game/Game.types";
 import type { IRosterPlayer } from "@/lib/raid/Raid.types";
 
@@ -40,7 +38,6 @@ export interface ILineUpMenuRowView {
 }
 
 export interface ILineUpMenuView {
-  boxRef: RefObject<HTMLDivElement | null>;
   ariaLabel: string;
   title: string;
   subtitle: string;

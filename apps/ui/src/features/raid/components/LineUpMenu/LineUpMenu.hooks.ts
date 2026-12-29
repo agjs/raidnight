@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { usePlayers } from "@/lib/community/Community.queries";
 import { ROLE_NAME } from "@/lib/game/specs";
@@ -38,7 +38,6 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
     true
   );
   const { data: everyone } = usePlayers();
-  const boxRef = useRef<HTMLDivElement>(null);
 
   // swapping with a chosen player is done by dragging (or by "Swap places with…"), so those rows are left out
   const list = (options.data ?? []).filter(
@@ -47,7 +46,6 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   );
 
   useMenuDismiss(edit.setMenu);
-  useMenuScroll(boxRef, list.length);
 
   // a refused move says why in a toast (useLineUpChange) and leaves the menu open
   const apply = (option: ILineUpOption) => {
@@ -85,7 +83,6 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
     : `${ROLE_NAME[role]}${COPY.on}${edit.bossName}`;
 
   return {
-    boxRef,
     ariaLabel: `${COPY.changePrefix}${player.name}`,
     title: isSwap ? COPY.swapPlaces : player.name,
     subtitle: isSwap ? COPY.swapWithOther : place,
@@ -195,14 +192,4 @@ function useMenuDismiss(setMenu: ILineUpEdit["setMenu"]) {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [setMenu]);
-}
-
-// A menu that opens, or whose moves change, scrolls into view.
-function useMenuScroll(
-  boxRef: RefObject<HTMLDivElement | null>,
-  rowCount: number
-) {
-  useEffect(() => {
-    boxRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [boxRef, rowCount]);
 }
