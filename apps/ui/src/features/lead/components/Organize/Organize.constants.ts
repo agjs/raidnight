@@ -49,7 +49,7 @@ export const WHEN_COPY = {
 export const PLAYERS_COPY = {
   howSettled:
     "Settled: nobody is moved any more. A player who drops is replaced by an offer; a new yes takes an open place for their role or waits on standby.",
-  howNeedsYes: "Only a pressed yes counts: usual hours never sign anyone up.",
+  howNeedsYes: "Only a pressed yes counts: availability never signs anyone up.",
   tooFewRaid: " Too few for a full raid: it stays on unless you cancel it.",
   askedToday: "Asked within the last day.",
   nudgeNobody: "They were all asked within the last day.",

@@ -14,8 +14,10 @@ import {
 import { useCommunityMenu } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.hooks";
 import type {
   ICommunityMenuProps,
+  ICommunityRowsProps,
   IMenuEntry
 } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.types";
+import { orderEntries } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.utils";
 
 function MenuEntry({ entry }: { entry: IMenuEntry }) {
   return (
@@ -74,6 +76,20 @@ function AllCommunities({
     >
       {label}
     </RowLink>
+  );
+}
+
+/** The rows alone, for a menu that holds more than communities: the player's communities, then the list of all. */
+export function CommunityRows(props: ICommunityRowsProps) {
+  const entryRows = orderEntries(props.communities, props.current.slug).map(
+    (entry) => <MenuEntry key={entry.slug} entry={entry} />
+  );
+
+  return (
+    <>
+      {entryRows}
+      <AllCommunities inside={props.inside} onClose={props.onClose} />
+    </>
   );
 }
 

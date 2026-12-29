@@ -63,7 +63,7 @@ describe("describePick", () => {
 
   test("says nobody has set their hours when the pool is empty", () => {
     expect(describePick({ ...OPTIONS, pool: 0 }, EVENING, null)).toBe(
-      "Nobody has set their usual hours yet."
+      "Nobody has set their availability yet."
     );
   });
 });

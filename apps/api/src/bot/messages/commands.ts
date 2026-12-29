@@ -99,7 +99,7 @@ export function reservesReply(input: {
 }
 
 export function timesReply(ranges: string, site: string): IOutMessage {
-  return msg(`Your usual raid times:\n${ranges}`, [
+  return msg(`Your availability:\n${ranges}`, [
     act(cid("wk", "change"), "Change a day"),
     link(siteLinks.yourPage(site), "Edit on the site"),
   ]);
@@ -127,7 +127,7 @@ export function helpReply(): IOutMessage {
       "/raids planned raids and your status",
       "/status your spot for the next raid",
       "/reserves your reserve picks",
-      "/times your usual raid times",
+      "/availability the days you can usually raid",
       "/why why your plan looks like this",
       "/cancel tell us you can't make a raid",
       "/messages stop or start messages from me",
@@ -136,7 +136,7 @@ export function helpReply(): IOutMessage {
     [
       act(cid("cm", "raids"), "Raids"),
       act(cid("cm", "status"), "Status"),
-      act(cid("cm", "times"), "Times"),
+      act(cid("cm", "times"), "Availability"),
     ]
   );
 }

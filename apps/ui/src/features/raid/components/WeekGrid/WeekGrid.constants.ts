@@ -31,7 +31,7 @@ export const COPY = {
   nextRaidWeek: "Next raid week",
   raidWeekOf: "Raid week of",
   thisWeek: "This week",
-  myRaidTimes: "My raid times",
+  myRaidTimes: "My availability",
   done: "Done",
   today: "Today",
   to: "to",
@@ -43,7 +43,7 @@ export const COPY = {
   later: "Later",
   proposedPrefix: "Proposed · ",
   noTimeYet: "No time set yet",
-  backToUsualHours: "Back to your usual hours on",
+  backToUsualHours: "Back to your availability on",
   youAreAwayOn: "You are away on"
 } as const;
 

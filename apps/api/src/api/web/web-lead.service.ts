@@ -62,7 +62,7 @@ export async function nudgeRaid(viewer: Member, raidId: string) {
       userId,
       kind: raid.status === "confirmed" ? "raid-confirmed" : "raid-proposed",
       raidId: raid.id,
-      text: `Your usual hours fit ${def.name}. Can you come?`,
+      text: `${def.name} fits your availability. Can you come?`,
     }))
   );
 

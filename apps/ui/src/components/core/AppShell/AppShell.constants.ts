@@ -75,7 +75,7 @@ export const SHELL_CLASS = {
   tab: TAB,
   tabOn: "border-b-brass text-brass hover:border-b-brass hover:text-brass",
   meTab: "h-full text-right leading-[1.25]",
-  me: "relative flex min-w-0 items-center self-stretch ml-0 pl-1 max-[800px]:pl-3",
+  me: "relative flex min-w-0 items-center self-stretch ml-0 pl-1 max-[800px]:ml-auto max-[800px]:pl-3",
   meName: "block font-bold max-[800px]:max-w-[42vw] max-[800px]:truncate",
   meRole: "text-[12.5px] font-medium text-dim"
 } as const;

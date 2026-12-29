@@ -158,7 +158,7 @@ describe("day views", () => {
     expect(today.away).toBe(false);
     expect(today.awayChangeId).toBeNull();
     expect(today.awayMessage).toBe("You are away on Monday 28 December.");
-    expect(today.backMessage).toBe("Back to your usual hours on Monday.");
+    expect(today.backMessage).toBe("Back to your availability on Monday.");
     expect(past.isPast).toBe(true);
     expect(past.canAway).toBe(false);
     expect(past.wasText).toBe("Attended");

@@ -14,11 +14,11 @@ export const ASK: Record<
     short: "You said you can't make it",
   },
   free: {
-    line: "Your usual hours fit. Can you come?",
-    short: "Your usual hours fit. Can you come?",
+    line: "It fits your availability. Can you come?",
+    short: "It fits your availability. Can you come?",
   },
   busy: {
-    line: "It is outside your usual hours. Can you come anyway?",
-    short: "Outside your usual hours. Can you come anyway?",
+    line: "It is outside your availability. Can you come anyway?",
+    short: "Outside your availability. Can you come anyway?",
   },
 };

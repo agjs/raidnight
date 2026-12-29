@@ -8,6 +8,12 @@ export interface ICommunityMenuProps {
   inside: boolean;
 }
 
+/** The rows of a menu that is not the switcher's own. */
+export type ICommunityRowsProps = ICommunityMenuProps & {
+  /** Closes the menu the rows are in. */
+  onClose: () => void;
+};
+
 export interface IMenuEntry {
   slug: string;
   name: string;

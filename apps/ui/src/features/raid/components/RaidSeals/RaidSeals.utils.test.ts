@@ -182,7 +182,7 @@ describe("sealsOf", () => {
     const asked = sealsOf(props({ plan: proposed, standing: "ask" }));
 
     expect(asked.map((s) => s.key)).toEqual(["time", "spots", "ask"]);
-    expect(asked[2]?.text).toBe("Your usual hours fit. Can you come?");
+    expect(asked[2]?.text).toBe("It fits your availability. Can you come?");
     expect(
       sealsOf(props({ standing: "ask", played: true })).map((s) => s.key)
     ).toEqual(["time"]);

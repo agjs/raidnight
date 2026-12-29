@@ -12,7 +12,7 @@ export const COPY = {
   unverifiedHint:
     "Verifying reads your gear, talents and recipes from the game. We only see which characters are yours.",
   raidingHeading: "Raiding",
-  usualTimes: "Your usual raid times",
+  usualTimes: "Your availability",
   plannedAround: "Raids are planned around them.",
   changeTimes: "Change them",
   discordMessages: "Discord messages",
