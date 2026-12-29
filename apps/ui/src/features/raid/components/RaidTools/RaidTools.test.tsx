@@ -15,7 +15,7 @@ describe("RaidTools", () => {
           raidId='r1'
           canOrganize
           onOpenAddon={noop}
-          onCopyInvite={null}
+          onCopyLink={null}
           onGear={null}
           onEnd={null}
         />
@@ -23,7 +23,7 @@ describe("RaidTools", () => {
     );
 
     expect(html).toContain('href="/organize?raid=r1"');
-    expect(html).not.toContain("Copy invite link");
+    expect(html).not.toContain("Copy raid link");
     expect(html).not.toContain("End raid");
   });
 
@@ -34,7 +34,7 @@ describe("RaidTools", () => {
           raidId='r1'
           canOrganize
           onOpenAddon={noop}
-          onCopyInvite={null}
+          onCopyLink={null}
           onGear={null}
           onEnd={noop}
         />
@@ -47,25 +47,44 @@ describe("RaidTools", () => {
     );
   });
 
-  test("whoever has the community's invite can copy the link that opens this raid", () => {
+  test("a leader copies the raid's own link from here", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
           raidId='r1'
           canOrganize
           onOpenAddon={noop}
-          onCopyInvite={noop}
+          onCopyLink={noop}
           onGear={null}
           onEnd={null}
         />
       </MemoryRouter>
     );
 
-    expect(html).toContain("Copy invite link</button>");
+    expect(html).toContain("Copy raid link</button>");
     // the main action stays last
-    expect(html.indexOf("Copy invite link")).toBeLessThan(
+    expect(html.indexOf("Copy raid link")).toBeLessThan(
       html.indexOf("Organize this raid")
     );
+  });
+
+  test("a member gets the raid's link and none of the leader's tools", () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <RaidTools
+          raidId='r1'
+          canOrganize={false}
+          onOpenAddon={null}
+          onCopyLink={noop}
+          onGear={null}
+          onEnd={null}
+        />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain("Copy raid link</button>");
+    expect(html).not.toContain("Addon");
+    expect(html).not.toContain("Organize this raid");
   });
 
   test("a leader sets the gear the raid asks for from here", () => {
@@ -75,7 +94,7 @@ describe("RaidTools", () => {
           raidId='r1'
           canOrganize
           onOpenAddon={noop}
-          onCopyInvite={null}
+          onCopyLink={null}
           onGear={noop}
           onEnd={noop}
         />

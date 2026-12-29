@@ -24,3 +24,19 @@ export const useRaidHome = (raidId: string | null, enabled: boolean) =>
     enabled: enabled && raidId !== null,
     retry: false
   });
+
+/**
+ * Signed in, on the link of a raid whose community the person is not in: what the link invites them to. The link
+ * of an open raid is the invitation; any other link shows nothing.
+ */
+export const useRaidInvitation = (raidId: string, slug: string | null) =>
+  useQuery({
+    queryKey: AUTH_KEYS.raidInvitation(raidId, slug),
+    queryFn: (): Promise<IInviteCheck> =>
+      unwrap(
+        apiClient.GET("/api/raids/{id}/invitation", {
+          params: { path: { id: raidId }, query: { slug: slug ?? undefined } }
+        })
+      ),
+    retry: false
+  });

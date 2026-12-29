@@ -5,10 +5,15 @@ import {
   INVITE_EXPIRY_DAYS,
 } from "./communities.constants";
 import { latestCharacterOf } from "./communities.service";
-import { type IInviteTarget, type InviteExpiry } from "./communities.types";
+import {
+  type Door,
+  type IInviteTarget,
+  type InviteExpiry,
+} from "./communities.types";
 import { newInviteCode } from "./communities.utils";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
+import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
 import { requireFirst } from "../../lib/collections/require";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { nowMs } from "../../lib/time/now";
@@ -50,10 +55,22 @@ export async function joinWithInvite(
 ): Promise<{ slug: string; joined: boolean } | null> {
   const { community, problem } = await targetOfInviteCode(code, now);
 
-  if (community === null || problem !== null) {
-    return null;
-  }
+  return community === null || problem !== null
+    ? null
+    : enterCommunity(community, userId, { by: "invite" }, now);
+}
 
+/*
+ * Makes a person a member of a community they hold an invitation to; the caller has checked the invitation. Someone
+ * who is a member already stays as they are. The audit log keeps how they came in: by the invite link, or by the
+ * link of a raid and which raid.
+ */
+export async function enterCommunity(
+  community: { id: string; slug: string },
+  userId: string,
+  door: Door,
+  now = nowMs()
+): Promise<{ slug: string; joined: boolean }> {
   const [existing] = await db()
     .select()
     .from(schema.memberships)
@@ -88,6 +105,14 @@ export async function joinWithInvite(
         joinedAt: new Date(now),
       },
     });
+
+  void auditLogService.record({
+    userId,
+    communityId: community.id,
+    action: AUDIT_ACTIONS.MEMBERSHIP_JOINED,
+    resource: door.by === "raid_link" ? `raid:${door.raidId}` : undefined,
+    metadata: { ...door, cameBack: existing !== undefined },
+  });
 
   return { slug: community.slug, joined: true };
 }

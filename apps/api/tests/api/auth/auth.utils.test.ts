@@ -68,14 +68,63 @@ describe("the raid a sign-in carries", () => {
 });
 
 describe("the page a sign-in comes back to", () => {
-  test("only a path of the site is kept", () => {
-    expect(backPathOf("/c/the-late-shift/raid")).toBe("/c/the-late-shift/raid");
-    expect(backPathOf("/communities")).toBe("/communities");
-    expect(backPathOf("https://evil.example/")).toBeNull();
-    expect(backPathOf("//evil.example")).toBeNull();
-    expect(backPathOf("/c/x?next=https://evil.example")).toBeNull();
-    expect(backPathOf("")).toBeNull();
+  const RAID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+
+  test("the app's own pages are kept, with capitals and a query string", () => {
+    for (const page of [
+      "/",
+      "/communities",
+      "/c/the-late-shift/raid",
+      `/c/the-late-shift/raid/${RAID}/loot`,
+      `/join/Ab_C-9xZq?raid=${RAID}`,
+      "/c/the-late-shift/me/times?week=2026-12-28&from=a.b",
+      "/c/the-late-shift/lead/",
+    ]) {
+      expect(backPathOf(page)).toBe(page);
+    }
+  });
+
+  test("anything that could leave the site, or is not a page, is dropped", () => {
+    for (const address of [
+      "https://evil.example/",
+      "//evil.example",
+      "//evil",
+      "/\\evil.example",
+      "/a//evil",
+      "/c/x?next=https://evil.example",
+      "/c/x?next=//evil",
+      "/c/x#//evil",
+      "/a/../b",
+      "/a@evil.example",
+      "javascript:alert(1)",
+      " /c/x",
+      "c/x",
+      "/api/auth/discord/login",
+      "/api",
+      "",
+    ]) {
+      expect(backPathOf(address)).toBeNull();
+    }
+
     expect(backPathOf(undefined)).toBeNull();
+    expect(backPathOf(null)).toBeNull();
+  });
+
+  test("a page with a query string survives the state cookie", () => {
+    const back = `/join/Ab_C-9xZq?raid=${RAID}`;
+    const saved = parseOAuthState(
+      savedValueOf(
+        oauthStateCookieOf({
+          state: "s1",
+          timeZone: "UTC",
+          invite: "",
+          raid: "",
+          back,
+        })
+      )
+    );
+
+    expect(saved.back).toBe(back);
   });
 });
 

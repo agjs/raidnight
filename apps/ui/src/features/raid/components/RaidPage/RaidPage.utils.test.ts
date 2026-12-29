@@ -4,6 +4,7 @@ import type { IRaidRef } from "@/lib/raid/Raid.types";
 
 import {
   editRoleOf,
+  invitesStill,
   isLive,
   neighbourOf,
   pathOf,
@@ -90,5 +91,15 @@ describe("editRoleOf", () => {
     expect(editRoleOf("leader")).toBe("leader");
     expect(editRoleOf("helper")).toBe("helper");
     expect(editRoleOf("member")).toBeNull();
+  });
+});
+
+describe("invitesStill", () => {
+  test("a raid's link invites only while the raid is open", () => {
+    expect(invitesStill("proposed", false)).toBe(true);
+    expect(invitesStill("confirmed", false)).toBe(true);
+    expect(invitesStill("confirmed", true)).toBe(false);
+    expect(invitesStill("done", true)).toBe(false);
+    expect(invitesStill("cancelled", false)).toBe(false);
   });
 });

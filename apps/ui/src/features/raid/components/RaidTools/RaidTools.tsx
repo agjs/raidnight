@@ -1,4 +1,7 @@
-import { COPY_INVITE_DEFAULTS } from "@/components/core/CopyInvite/CopyInvite.constants";
+import {
+  COPY_INVITE_DEFAULTS,
+  COPY_RAID_LINK
+} from "@/components/core/CopyInvite/CopyInvite.constants";
 import { CopyInviteButton } from "@/components/core/CopyInvite/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
@@ -12,15 +15,17 @@ export function RaidTools(props: IRaidToolsProps) {
 
   return (
     <div className='flex flex-wrap gap-2 pb-2'>
-      <Button variant='steel' size='small' onClick={props.onOpenAddon}>
-        <Icon name='copy' />
-        {COPY.addon}
-      </Button>
-      {props.onCopyInvite !== null && (
+      {props.onOpenAddon !== null && (
+        <Button variant='steel' size='small' onClick={props.onOpenAddon}>
+          <Icon name='copy' />
+          {COPY.addon}
+        </Button>
+      )}
+      {props.onCopyLink !== null && (
         <CopyInviteButton
           variant={COPY_INVITE_DEFAULTS.variant}
-          label={COPY_INVITE_DEFAULTS.label}
-          onCopy={props.onCopyInvite}
+          label={COPY_RAID_LINK.label}
+          onCopy={props.onCopyLink}
         />
       )}
       {props.canOrganize && (

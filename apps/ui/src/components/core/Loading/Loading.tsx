@@ -9,7 +9,10 @@ import { Outlet } from "react-router-dom";
 import { SHELL_CLASS } from "@/components/core/AppShell/AppShell.constants";
 import { LOADING_CLASS } from "@/components/core/Loading/Loading.constants";
 import { useLoadingShown } from "@/components/core/Loading/Loading.hooks";
-import type { ILoadingProps } from "@/components/core/Loading/Loading.types";
+import type {
+  ILoadingProps,
+  IScreenProps
+} from "@/components/core/Loading/Loading.types";
 import { Skeleton } from "@/components/ui/Skeleton/index";
 
 export function Loading({ variant = "rows" }: ILoadingProps) {
@@ -39,11 +42,14 @@ export function Loading({ variant = "rows" }: ILoadingProps) {
   );
 }
 
-/** The page's place in every frame: the page the address names, or its outline while that page has nothing to show. */
-export function Screen() {
+/**
+ * The page's place in every frame: the page the address names, or its outline while that page has nothing to show.
+ * A frame drawn outside the route table (a raid link's invitation) passes its page as children.
+ */
+export function Screen({ children }: IScreenProps) {
   return (
     <main id='screen' className={SHELL_CLASS.screen}>
-      <Outlet />
+      {children ?? <Outlet />}
       <Loading variant='page' />
     </main>
   );

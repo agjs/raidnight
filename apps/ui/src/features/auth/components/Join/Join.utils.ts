@@ -133,3 +133,11 @@ export function memberRaidPath(
 
   return joinLanding(raidHome, raidId, raidHome);
 }
+
+/**
+ * Where a raid link that does not invite leaves for: the community's own address, which shows a private community
+ * as not found and a public one as its page.
+ */
+export function refusedPath(slug: string): string {
+  return `/communities/${encodeURIComponent(slug)}`;
+}

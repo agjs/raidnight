@@ -33,8 +33,8 @@ export const LoginQuery = t.Object({
   invite: t.Optional(t.String({ maxLength: 64 })),
   // the raid the person was opening; anything that is not a raid id is dropped, never refused
   raid: t.Optional(t.String({ maxLength: 64 })),
-  // the page to come back to, for a member sent to Discord again; anything that is not a path of the site is dropped
-  back: t.Optional(t.String({ maxLength: 200 })),
+  // the page to come back to (path and query), for a member sent to Discord again; anything else is dropped
+  back: t.Optional(t.String({ maxLength: 400 })),
 });
 
 // Discord comes back with a code, or with an error and no code when the player said no on its consent page.

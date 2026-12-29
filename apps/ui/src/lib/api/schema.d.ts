@@ -936,6 +936,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raids/{id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiRaidsByIdInvitation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/raids/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiRaidsByIdJoin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/players": {
         parameters: {
             query?: never;
@@ -8745,6 +8777,174 @@ export interface operations {
                     };
                     "text/plain": {
                         slug: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getApiRaidsByIdInvitation: {
+        parameters: {
+            query?: {
+                slug?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        valid: false;
+                        /** @constant */
+                        reason: "invalid";
+                        community: null;
+                    } | {
+                        /** @constant */
+                        valid: true;
+                        reason: null;
+                        community: {
+                            name: string;
+                            slug: string;
+                            crest: string;
+                            members: number;
+                            about: (string | null) | null;
+                        };
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        valid: false;
+                        /** @constant */
+                        reason: "invalid";
+                        community: null;
+                    } | {
+                        /** @constant */
+                        valid: true;
+                        reason: null;
+                        community: {
+                            name: string;
+                            slug: string;
+                            crest: string;
+                            members: number;
+                            about: (string | null) | null;
+                        };
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        valid: false;
+                        /** @constant */
+                        reason: "invalid";
+                        community: null;
+                    } | {
+                        /** @constant */
+                        valid: true;
+                        reason: null;
+                        community: {
+                            name: string;
+                            slug: string;
+                            crest: string;
+                            members: number;
+                            about: (string | null) | null;
+                        };
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiRaidsByIdJoin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug?: string;
+                };
+                "multipart/form-data": {
+                    slug?: string;
+                };
+                "text/plain": {
+                    slug?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
+                        joined: boolean;
+                    };
+                    "multipart/form-data": {
+                        slug: string;
+                        joined: boolean;
+                    };
+                    "text/plain": {
+                        slug: string;
+                        joined: boolean;
                     };
                 };
             };

@@ -8,3 +8,11 @@ export interface ISignInDeps {
   home: IHomeServerConfig | null;
   now: () => number;
 }
+
+// What a sign-in carried through Discord in its state cookie.
+export interface ISignInCarried {
+  timeZone: string;
+  invite: string | null;
+  // the raid whose link the sign-in was started from: an open raid's link joins its community
+  raidId: string | null;
+}

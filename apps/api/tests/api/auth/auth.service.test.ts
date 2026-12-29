@@ -66,7 +66,7 @@ describe("where a sign-in ends", () => {
     );
   });
 
-  test("someone who is not a member is not told where the raid is", async () => {
+  test("a sign-in that joined nothing is not told where the raid is", async () => {
     const stranger = await admitDiscordIdentity({
       discordId: "920000000000000001",
       displayName: "Raid Link Stranger",
@@ -131,8 +131,18 @@ describe("a member sent to Discord from a page of the site", () => {
     expect(
       await landingAfterSignIn({ userId, joinedSlug: SLUG }, null, "/me")
     ).toBe(`/c/${SLUG}`);
+    // the query string of the page comes back with it
+    expect(
+      await landingAfterSignIn(
+        { userId, joinedSlug: null },
+        null,
+        `/c/${SLUG}/me/times?week=2026-12-28`
+      )
+    ).toBe(`/c/${SLUG}/me/times?week=2026-12-28`);
   });
 });
+
+const CARRIED = { timeZone: "UTC", invite: null, raidId: null };
 
 let signIns = 0;
 
@@ -144,7 +154,7 @@ async function signIn(
   signIns += 1;
   const discordId = `sign-in-${process.pid}-${signIns}`;
   const discord = fakeDiscord(discordId, addMember);
-  const admitted = await signInWithDiscord("the-code", "UTC", null, {
+  const admitted = await signInWithDiscord("the-code", CARRIED, {
     fetchFn: discord.fetch,
     home,
     now: () => NOW,

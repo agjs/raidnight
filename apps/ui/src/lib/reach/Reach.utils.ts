@@ -9,6 +9,7 @@ import type {
   IReachNotice,
   IUnreachable,
   IUnreachableLine,
+  IWhere,
   ReachAction,
   ReachState
 } from "@/lib/reach/Reach.types";
@@ -66,13 +67,33 @@ export function unreachableLine(
   };
 }
 
+/*
+ * Pages where a person is signing in or joining: the start page, sign-in, an invite link, a raid link that has not
+ * found its community yet, and setup. Full addresses, as the address bar has them.
+ */
+const JOINING_PAGE =
+  /^\/(?:$|signin(?:\/|$)|join\/|raid\/|welcome(?:\/|$)|c\/[^/]+\/welcome(?:\/|$))/;
+
 /**
- * Whether the site sends the player to Discord by itself now: the server says so, and this browser session has not
- * sent them before.
+ * Whether the person is in the middle of signing in or joining, where the site must not take them away: on one of
+ * those pages, on a page of a community they are not in (a raid link's invitation), or before their setup is done.
+ */
+export function isJoining(where: IWhere): boolean {
+  if (!where.isSettled || JOINING_PAGE.test(where.pathname)) {
+    return true;
+  }
+
+  return where.pathname.startsWith("/c/") && !where.isMemberHere;
+}
+
+/**
+ * Whether the site sends the player to Discord by itself now: the server says so, this browser session has not
+ * sent them before, and they are not in the middle of signing in or joining.
  */
 export function shouldReconnect(
   reach: IMyReach | undefined,
-  alreadySent: boolean
+  alreadySent: boolean,
+  where: IWhere
 ): boolean {
-  return reach?.reconnect === "auto" && !alreadySent;
+  return reach?.reconnect === "auto" && !alreadySent && !isJoining(where);
 }

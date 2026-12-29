@@ -23,3 +23,8 @@ export interface ILoadingWatch {
   isShown: () => boolean;
   subscribe: (listener: () => void) => () => void;
 }
+
+export interface IScreenProps {
+  /** The page itself, when the frame is not drawn by the route table. Without it, the page the address names. */
+  children?: React.ReactNode;
+}

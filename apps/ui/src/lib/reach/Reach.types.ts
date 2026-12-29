@@ -28,3 +28,13 @@ export interface IUnreachableLine {
   /** The names behind the count; null when the line names them itself. */
   names: string | null;
 }
+
+/** Where the signed-in person is, for the rule that never takes someone away in the middle of joining. */
+export interface IWhere {
+  /** The full path of the address bar. */
+  pathname: string;
+  /** They are a member of the community the page belongs to. */
+  isMemberHere: boolean;
+  /** Their setup is done: a character, and their usual times set or put off. */
+  isSettled: boolean;
+}

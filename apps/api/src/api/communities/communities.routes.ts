@@ -1,6 +1,11 @@
 import { Elysia, t } from "elysia";
 import { communityAdminRoutes } from "./communities-admin.routes";
 import { joinWithInvite } from "./communities-invites.service";
+import {
+  invitationOf,
+  joinWithRaidLink,
+  raidLinkFor,
+} from "./communities-raid-links.service";
 import { askToJoin } from "./communities-join-requests.service";
 import {
   communityPage,
@@ -20,9 +25,11 @@ import {
   CreatedRequest,
   CreateCommunityBody,
   ErrorBody,
+  Invitation,
   JoinCodeParams,
   JoinedCommunity,
   MyCommunityCard,
+  RaidLinkSlug,
   RaidWhere,
   SLUG,
 } from "./communities.schemas";
@@ -117,6 +124,59 @@ const signedInRoutes = new Elysia()
     {
       params: t.Object({ id: UUID }),
       response: { 200: RaidWhere, 401: ErrorBody, 404: ErrorBody },
+      detail: { tags: [TAG] },
+    }
+  )
+  /*
+   * A raid's own link is an invitation to its community while the raid is open. This is what the invited person
+   * is shown before joining: the same as an invite link shows, and nothing when the link does not invite them.
+   */
+  .get(
+    "/raids/:id/invitation",
+    async ({ user, params, query }) => {
+      const community = await raidLinkFor(
+        user.id,
+        params.id,
+        query.slug ?? null
+      );
+
+      if (community === null) {
+        return { valid: false as const, reason: "invalid" as const, community };
+      }
+
+      return {
+        valid: true as const,
+        reason: null,
+        community: await invitationOf(community),
+      };
+    },
+    {
+      params: t.Object({ id: UUID }),
+      query: RaidLinkSlug,
+      response: { 200: Invitation, 401: ErrorBody },
+      detail: { tags: [TAG] },
+    }
+  )
+  // A signed-in person accepts the invitation of a raid's link: they join the raid's community.
+  .post(
+    "/raids/:id/join",
+    async ({ user, params, body }) => {
+      const joined = await joinWithRaidLink(
+        user.id,
+        params.id,
+        body?.slug ?? null
+      );
+
+      if (!joined) {
+        throw ApiErrors.notFound("this raid link does not invite any more");
+      }
+
+      return joined;
+    },
+    {
+      params: t.Object({ id: UUID }),
+      body: t.Optional(RaidLinkSlug),
+      response: { 200: JoinedCommunity, 401: ErrorBody, 404: ErrorBody },
       detail: { tags: [TAG] },
     }
   );

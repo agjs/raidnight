@@ -12,7 +12,7 @@ import type { IRaidRef } from "@/lib/raid/Raid.types";
 import { useUnreachable } from "@/lib/reach/Reach.queries";
 import { useCharacter, useSession } from "@/lib/session/Session.queries";
 
-import { useCopyInvite } from "@/components/core/CopyInvite/CopyInvite.hooks";
+import { useCopyRaidLink } from "@/components/core/CopyInvite/CopyInvite.hooks";
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
@@ -21,6 +21,7 @@ import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import type { IRaidPageView } from "@/features/raid/components/RaidPage/RaidPage.types";
 import {
   editRoleOf,
+  invitesStill,
   isLive,
   neighbourOf,
   pathOf,
@@ -163,7 +164,7 @@ export function useRaidPage(): IRaidPageView | null {
   const navigation = useRaidNavigation(raidId, tab, raids ?? []);
   const answer = useRaidAnswer(raidId);
   const dialogs = useRaidDialogs();
-  const invite = useCopyInvite(raidId);
+  const raidLink = useCopyRaidLink(raidId);
   // a leader sees who the bot cannot tell about the raid, while there is still something to tell
   const reach = useUnreachable(raidId, session?.isLeader === true && !played);
 
@@ -175,12 +176,19 @@ export function useRaidPage(): IRaidPageView | null {
   const editRole = played ? null : editRoleOf(session.role);
   const live = isLive(plan.raid.status, reserves.started, played);
 
+  // the link invites only while the raid is open, so only then is it offered
+  const onCopyLink =
+    raidLink.visible && invitesStill(plan.raid.status, played)
+      ? raidLink.copy
+      : null;
+
   return {
     ...navigation,
     ...answer,
     ...dialogs,
     raidId,
-    onCopyInvite: invite.visible ? invite.copy : null,
+    onCopyLink,
+    hasTools: can.attendance || onCopyLink !== null,
     tab,
     can,
     plan,

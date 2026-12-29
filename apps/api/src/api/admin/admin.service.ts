@@ -4,15 +4,6 @@ import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireKey, requireValue } from "../../lib/collections/require";
 
-export async function memberCountOf(communityId: string): Promise<number> {
-  const members = await db()
-    .select({ userId: schema.memberships.userId })
-    .from(schema.memberships)
-    .where(eq(schema.memberships.communityId, communityId));
-
-  return members.length;
-}
-
 // The members an admin removed, most recent removal first.
 export async function removedMembersOf(communityId: string) {
   const rows = await db()

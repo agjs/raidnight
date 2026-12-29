@@ -7,6 +7,7 @@ export const AUDIT_ACTIONS = {
   COMMUNITY_UPDATED: "community.updated",
   COMMUNITY_CLOSED: "community.closed",
   COMMUNITY_CREATED: "community.created",
+  MEMBERSHIP_JOINED: "membership.joined",
   MEMBERSHIP_LEFT: "membership.left",
   MEMBERSHIP_DEFAULT_PRESET_SET: "membership.default_preset_set",
   LEAD_RAID_CANCELLED: "lead.raid_cancelled",

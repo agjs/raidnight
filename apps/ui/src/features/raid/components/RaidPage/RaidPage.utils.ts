@@ -59,6 +59,14 @@ export function isLive(
   return status === "confirmed" && started && !ended;
 }
 
+/**
+ * Whether the raid's own link still invites: the raid is open, which is proposed or confirmed and not ended. An
+ * ended or cancelled raid's link invites nobody. The server decides the same way (OPEN_RAID_STATUSES).
+ */
+export function invitesStill(status: string, ended: boolean): boolean {
+  return !ended && (status === "proposed" || status === "confirmed");
+}
+
 /** Only a pressed yes signs a player up; usual hours just shape the question. */
 export function standingOf(standing: Standing): RaidStanding {
   if (standing === "in" || standing === "out") {
