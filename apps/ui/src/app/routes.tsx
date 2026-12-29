@@ -17,13 +17,13 @@ import { RunRaid } from "@/features/lead/components/RunRaid/index";
 import { SettingsPage } from "@/features/lead/components/SettingsPage/index";
 import { PlayerPage } from "@/features/player/components/PlayerPage/index";
 import { RaidPage } from "@/features/raid/components/RaidPage/index";
+import { RaidsList } from "@/features/raid/components/RaidsList/index";
 import { Setup } from "@/features/setup/components/Setup/index";
 import { YourPage } from "@/features/you/components/YourPage/index";
 
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
 import { CommunityGuard } from "@/app/router/CommunityGuard";
 import { InsideWhenPossible } from "@/app/router/InsideWhenPossible";
-import { NextRaid } from "@/app/router/NextRaid";
 import { OldLink } from "@/app/router/OldLink";
 import { OpenShell } from "@/app/router/OpenShell";
 import { OuterGuard } from "@/app/router/OuterGuard";
@@ -54,7 +54,7 @@ function communityRoutes(slug: string): RouteObject[] {
           element: <Shell />,
           children: [
             { path: "/calendar", element: <Navigate to='/raid' replace /> },
-            { path: "/raid", element: <NextRaid /> },
+            { path: "/raid", element: <RaidsList /> },
             {
               path: "/raid/:raidId",
               element: <RaidPage runDrawer={renderRunRaid} />
