@@ -116,3 +116,8 @@ zone half or three quarters of an hour off UTC keeps the times it was given.
   quarters from their hour rows whenever the old server changes them. The new server never touches `usual_slots`.
 - For the time both servers run, the old one does not see times saved through the new one. Nothing is lost: the new
   table is the one that counts from then on.
+
+## 0006: a yes can be tentative
+
+One new column, `raid_answers.tentative`, false for every row that exists. The old server never reads it and its
+writes leave it false, so there is no second step.

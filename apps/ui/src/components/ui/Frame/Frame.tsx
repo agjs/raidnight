@@ -40,6 +40,7 @@ export function Frame(props: IFrameProps) {
         type='button'
         className={view.rootClass}
         style={view.style}
+        title={view.title}
         onClick={view.onPick}
         {...view.dnd}
       >
@@ -49,7 +50,7 @@ export function Frame(props: IFrameProps) {
   }
 
   return (
-    <div className={view.rootClass} style={view.style}>
+    <div className={view.rootClass} style={view.style} title={view.title}>
       {body}
     </div>
   );

@@ -31,6 +31,8 @@ const StandingLiteral = t.Union([
 
 export const StandingBodySchema = t.Object({
   answer: t.Union([t.Literal("in"), t.Literal("out")]),
+  // a yes that is not sure yet
+  tentative: t.Optional(t.Boolean()),
 });
 
 export const BossRequestBodySchema = t.Object({
@@ -206,6 +208,8 @@ const RemovalView = t.Object({
 const MyView = t.Object({
   characterId: t.String(),
   standing: StandingLiteral,
+  // the viewer's yes is tentative
+  tentative: t.Boolean(),
   picks: t.Array(Type.Integer()),
   plan: t.Record(t.String(), MyPlanSeat),
   // set when a leader took the viewer out of this raid: they cannot sign up again themself
@@ -298,6 +302,8 @@ export const RaidPageResponse = t.Object({
   me: t.Union([MyView, t.Null()]),
   // the players a leader took out of this raid; empty for everyone who does not lead
   removed: t.Array(RemovedPlayerView),
+  // the characters whose yes is tentative: drawn apart in the line-up
+  tentative: t.Array(t.String()),
   gear: GearView,
   record: t.Nullable(
     t.Object({
@@ -386,6 +392,7 @@ export const RaidLootResponse = t.Object({
 
 export const StandingResponse = t.Object({
   standing: t.Union([t.Literal("in"), t.Literal("out")]),
+  tentative: t.Boolean(),
   lateCancel: t.Boolean(),
   undoMinutes: t.Number(),
 });

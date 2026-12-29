@@ -10,7 +10,10 @@ import RaidHeader from "@/features/raid/components/RaidHeader/RaidHeader";
 
 /** The markup without class names: these tests are about what is shown, not how it is styled. */
 function renderToStaticMarkup(node: ReactNode): string {
-  return renderMarkup(node).replace(/ class="[^"]*"/g, "");
+  // the answer buttons save through a query client, so every render has one
+  return renderMarkup(
+    <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
+  ).replace(/ class="[^"]*"/g, "");
 }
 
 const noop = () => undefined;

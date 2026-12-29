@@ -15,7 +15,11 @@ export function useAssignToRaidMutation() {
       raidId: string,
       characterId: string,
       bossIndex: number,
-      place: { group?: LineUpGroup | undefined; party?: number | undefined }
+      place: {
+        group?: LineUpGroup | undefined;
+        party?: number | undefined;
+        tentative?: boolean | undefined;
+      }
     ]) =>
       unwrap(
         apiClient.POST("/api/lead/raids/{id}/players/{characterId}/assign", {
@@ -23,8 +27,33 @@ export function useAssignToRaidMutation() {
           body: {
             bossPosition: bossIndex + 1,
             ...(place.group === undefined ? {} : { group: place.group }),
-            ...(place.party === undefined ? {} : { party: place.party })
+            ...(place.party === undefined ? {} : { party: place.party }),
+            ...(place.tentative === true ? { tentative: true } : {})
           }
+        })
+      ),
+    onSuccess: () => {
+      forgetShared();
+
+      return queryClient.invalidateQueries();
+    }
+  });
+}
+
+/** A leader marks a signed-up player as tentative, or as sure again. */
+export function useSetTentativeMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ([raidId, characterId, tentative]: [
+      raidId: string,
+      characterId: string,
+      tentative: boolean
+    ]) =>
+      unwrap(
+        apiClient.POST("/api/lead/raids/{id}/players/{characterId}/tentative", {
+          params: { path: { id: raidId, characterId } },
+          body: { tentative }
         })
       ),
     onSuccess: () => {

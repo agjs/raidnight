@@ -5,6 +5,7 @@ import { ROLE_NAME } from "@/lib/game/specs";
 
 import { playerPath } from "@/components/core/ProfilePage/ProfilePage.utils";
 
+import { useSetTentativeMutation } from "@/features/raid/Raid.assign.mutations";
 import { useLineUpOptions } from "@/features/raid/Raid.queries";
 import type { ILineUpOption } from "@/features/raid/Raid.types";
 import { useLineUpChange } from "@/features/raid/components/LineUp/LineUpEdit.hooks";
@@ -27,6 +28,8 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   const isSwap = withId !== undefined;
   const isLeaderMove = edit.role === "leader" && !isSwap;
   const change = useLineUpChange();
+  const setTentative = useSetTentativeMutation();
+  const isMaybe = player.tentative === true;
   const options = useLineUpOptions(
     edit.raidId,
     edit.bossIndex,
@@ -102,6 +105,19 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
           onSelect: () => {
             edit.setSwapFrom(id);
             edit.setMenu(null);
+          }
+        }
+      : null,
+    tentative: isLeaderMove
+      ? {
+          title: isMaybe ? COPY.markSure : COPY.markTentative,
+          hint: isMaybe ? COPY.markSureHint : COPY.markTentativeHint,
+          onSelect: () => {
+            setTentative.mutate([edit.raidId, id, !isMaybe], {
+              onSuccess: () => {
+                edit.setMenu(null);
+              }
+            });
           }
         }
       : null,

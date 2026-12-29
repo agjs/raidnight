@@ -6,7 +6,14 @@ import { Dialog } from "@/components/ui/Dialog/index";
 import { Icon, RoleIcon } from "@/components/ui/Icon/index";
 import { Row, RowMeta, RowName, RowText } from "@/components/ui/Row/index";
 import { Search, SearchInput } from "@/components/ui/Search/index";
+import {
+  SetHint,
+  SetName,
+  SetRow,
+  SetText
+} from "@/components/ui/SetRow/index";
 import { Sub } from "@/components/ui/Sub/index";
+import { Switch } from "@/components/ui/Switch/index";
 
 import {
   COPY,
@@ -50,7 +57,22 @@ export function AssignPlayerDialogView({ view }: IAssignPlayerDialogViewProps) {
           />
         </Search>
       </div>
-      <p className='m-0 mb-2 text-[13px] text-dim'>{COPY.told}</p>
+      <SetRow>
+        <SetText>
+          <SetName>{COPY.tentative}</SetName>
+          <SetHint>{COPY.tentativeHint}</SetHint>
+        </SetText>
+        <Switch
+          on={view.isTentative}
+          role='switch'
+          aria-checked={view.isTentative}
+          aria-label={COPY.tentative}
+          onClick={view.onToggleTentative}
+        >
+          <i />
+        </Switch>
+      </SetRow>
+      <p className='m-0 mt-3 mb-2 text-[13px] text-dim'>{COPY.told}</p>
       {view.note !== null && (
         <p className='m-0 py-3 text-[14px] text-dim' role='status'>
           {view.note}

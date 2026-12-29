@@ -904,3 +904,30 @@ describe("0005: a raid's loot holds every drop", () => {
     ).toBe(2);
   });
 });
+
+describe("0006: a yes can be tentative", () => {
+  test("every answer a release before wrote is a sure one, and an old server's answers still go in", async () => {
+    const scratch = await scratchDatabase("tentative");
+
+    await atSchemaAfter(scratch, 6);
+    await fillRaid(scratch);
+    await migrateDatabase(scratch.url);
+
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_answers WHERE tentative"
+      )
+    ).toBe(0);
+    // an old server's update names no tentative column
+    await scratch.db.execute(
+      sql.raw(`UPDATE raid_answers SET answer = 'out', answered_at = now()`)
+    );
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM raid_answers WHERE answer = 'out' AND NOT tentative"
+      )
+    ).toBeGreaterThan(0);
+  });
+});

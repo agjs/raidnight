@@ -222,7 +222,10 @@ describe("standing from the buttons", () => {
     let r = must(transport.lastResponse(), LAST_REPLY);
 
     expect(r.reply.message.content).toContain("You said you can't make");
-    expect(ids(r.reply.message)).toEqual([cid("st", barrow.id, "in")]);
+    expect(ids(r.reply.message)).toEqual([
+      cid("st", barrow.id, "in"),
+      cid("st", barrow.id, "maybe"),
+    ]);
     const [row] = await db()
       .select()
       .from(schema.raidAnswers)
@@ -251,6 +254,41 @@ describe("standing from the buttons", () => {
       );
 
     expect(must(again, "again").answer).toBe("in");
+  });
+
+  test("tentative: saved as a yes that is not sure, and a sure yes after it clears the mark", async () => {
+    const { bot } = botAt(clockBefore(barrow));
+    const mine = () =>
+      db()
+        .select()
+        .from(schema.raidAnswers)
+        .where(
+          and(
+            eq(schema.raidAnswers.raidId, barrow.id),
+            eq(schema.raidAnswers.userId, member.id)
+          )
+        );
+
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    const [maybe] = await mine();
+
+    expect(must(maybe, "maybe").answer).toBe("in");
+    expect(must(maybe, "maybe").tentative).toBe(true);
+
+    await press(bot, member.discordId, cid("st", barrow.id, "in"));
+    const [sure] = await mine();
+
+    expect(must(sure, "sure").answer).toBe("in");
+    expect(must(sure, "sure").tentative).toBe(false);
+
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
+    const [out] = await mine();
+
+    // a tentative yes taken back is never a late cancel
+    expect(must(out, "out").answer).toBe("out");
+    expect(must(out, "out").tentative).toBe(false);
+    expect(must(out, "out").lateCancel).toBe(false);
   });
 
   test("a press on a raid that is gone is refused", async () => {

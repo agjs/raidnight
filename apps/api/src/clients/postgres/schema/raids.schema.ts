@@ -162,6 +162,8 @@ export const raidAnswers = pgTable(
       .references(() => characters.id, { onDelete: "cascade" }),
     answer: answerKind("answer").notNull(),
     lateCancel: boolean("late_cancel").notNull().default(false),
+    // a yes that is not sure yet: counted as a yes everywhere, and shown as tentative
+    tentative: boolean("tentative").notNull().default(false),
     answeredAt: timestamp("answered_at", { mode: "date", withTimezone: true })
       .notNull()
       .defaultNow(),

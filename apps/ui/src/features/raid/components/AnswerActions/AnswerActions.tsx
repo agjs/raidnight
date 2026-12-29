@@ -7,6 +7,7 @@ import type { IAnswerActionsProps } from "@/features/raid/components/AnswerActio
 
 export function AnswerActions(props: IAnswerActionsProps) {
   const view = useAnswerActions(props);
+  const tentative = props.standing === "in" && props.tentative;
 
   return (
     <div className='mt-5 flex flex-wrap gap-2'>
@@ -27,10 +28,20 @@ export function AnswerActions(props: IAnswerActionsProps) {
           {COPY.cantMakeIt}
         </Button>
       )}
-      {!view.isIn && (
+      {!tentative && (
+        <Button
+          variant='steel'
+          size='small'
+          disabled={props.isPending || view.isTentativePending}
+          onClick={view.onTentative}
+        >
+          {COPY.tentative}
+        </Button>
+      )}
+      {!view.isSure && (
         <Button
           size='small'
-          disabled={props.isPending}
+          disabled={props.isPending || view.isTentativePending}
           onClick={props.onAnswerIn}
         >
           <Icon name='tick' />

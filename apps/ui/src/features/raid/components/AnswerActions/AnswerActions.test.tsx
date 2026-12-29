@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -6,30 +7,41 @@ import type { RaidStanding } from "@/features/raid/components/AnswerActions/Answ
 
 const noop = () => undefined;
 
-function render(standing: RaidStanding) {
+function render(standing: RaidStanding, tentative = false) {
   return renderToStaticMarkup(
-    <AnswerActions
-      standing={standing}
-      isPending={false}
-      onCantMakeIt={noop}
-      onAnswerIn={noop}
-      onAnswerOut={noop}
-    />
+    <QueryClientProvider client={new QueryClient()}>
+      <AnswerActions
+        raidId='r-1'
+        standing={standing}
+        tentative={tentative}
+        isPending={false}
+        onCantMakeIt={noop}
+        onAnswerIn={noop}
+        onAnswerOut={noop}
+      />
+    </QueryClientProvider>
   );
 }
 
 describe("AnswerActions", () => {
-  test("offers only withdrawal to a signed-up player", () => {
+  test("offers a signed-up player the way out and the tentative yes", () => {
     expect(render("in")).toContain("make it");
+    expect(render("in")).toContain("Tentative");
     expect(render("in")).not.toContain("I can make it");
   });
 
-  test("offers both answers while asking", () => {
-    expect(render("ask").match(/<button/g)).toHaveLength(2);
+  test("offers a tentative player the sure yes in place of the tentative one", () => {
+    expect(render("in", true)).toContain("I can make it");
+    expect(render("in", true)).not.toContain("Tentative");
+  });
+
+  test("offers all three answers while asking", () => {
+    expect(render("ask").match(/<button/g)).toHaveLength(3);
     expect(render("ask")).toContain("I can make it");
   });
 
   test("offers the way back after a no", () => {
     expect(render("out")).toContain("Put me back in");
+    expect(render("out")).toContain("Tentative");
   });
 });

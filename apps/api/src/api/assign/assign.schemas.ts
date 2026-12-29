@@ -55,7 +55,12 @@ export const ASSIGN_BODY = t.Object({
   bossPosition: Type.Integer({ minimum: 1 }),
   group: t.Optional(GROUP_SCHEMA),
   party: t.Optional(Type.Integer({ minimum: 1, maximum: 10 })),
+  tentative: t.Optional(t.Boolean()),
 });
+
+export const TENTATIVE_BODY = t.Object({ tentative: t.Boolean() });
+
+export const TENTATIVE_RESPONSE = t.Object({ ok: t.Literal(true) });
 
 export const ASSIGN_RESPONSE = t.Object({
   ok: t.Literal(true),

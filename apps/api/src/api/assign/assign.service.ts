@@ -7,13 +7,14 @@ import {
   characterRows,
   gearCheckFor,
   raidDetail,
+  refreshCard,
   removalOf,
   signupsFor,
   type ICharacterRow,
   type RaidRow,
 } from "../raids";
 import { reinstate } from "../removals";
-import { signUpByLeader } from "../standing";
+import { markTentative, signUpByLeader } from "../standing";
 import {
   type IAssignable,
   type IAssignActor,
@@ -160,12 +161,18 @@ async function signUp(
   raid: RaidRow,
   actor: IAssignActor,
   character: ICharacterRow,
-  now: number
+  timing: { now: number; tentative: boolean }
 ): Promise<void> {
+  const { now, tentative } = timing;
+
   if ((await removalOf(raid.id, character.userId)) === null) {
-    await signUpByLeader(raid, character, now);
+    await signUpByLeader(raid, character, now, tentative);
   } else {
     await reinstate(raid, actor, character, now);
+    await markTentative(raid, character.id, {
+      tentative,
+      byUserId: actor.id,
+    });
   }
 
   const check = await gearCheckFor(raid, character);
@@ -191,7 +198,10 @@ export async function assignToRaid(
     place
   );
 
-  await signUp(raid, actor, character, now);
+  await signUp(raid, actor, character, {
+    now,
+    tentative: place.tentative ?? false,
+  });
 
   // a settled line-up keeps every place: the player takes what is open for the role, and nobody else moves
   const settled = (await settledAtOf(raid.id)) !== null;
@@ -267,4 +277,35 @@ export async function assignToRaid(
     role: plays,
     summary: assignedSummary(character.firstName, plays),
   };
+}
+
+/** A leader marks a signed-up player as tentative, or as sure again. The player's card follows. */
+export async function setTentativeByLeader(
+  raid: RaidRow,
+  actor: IAssignActor,
+  characterId: string,
+  tentative: boolean
+): Promise<{ ok: true }> {
+  assertOpen(raid);
+
+  const [character] = await characterRows(raid.communityId, [characterId]);
+
+  if (!character) {
+    throw ApiErrors.notFound("that player is not in this community");
+  }
+
+  const marked = await markTentative(raid, character.id, {
+    tentative,
+    byUserId: actor.id,
+  });
+
+  if (!marked) {
+    throw ApiErrors.conflict(
+      `${character.firstName} is not signed up for this raid`
+    );
+  }
+
+  await refreshCard(raid.id, character.userId);
+
+  return { ok: true };
 }

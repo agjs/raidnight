@@ -11,6 +11,8 @@ const VIEW: IAssignPlayerDialogView = {
   query: "",
   onQueryChange: noop,
   note: null,
+  isTentative: false,
+  onToggleTentative: noop,
   rows: [
     {
       id: "c-1",
@@ -43,7 +45,9 @@ describe("AssignPlayerDialogView", () => {
     const html = renderToStaticMarkup(<AssignPlayerDialogView view={VIEW} />);
 
     expect(html).toContain('placeholder="Search by name"');
-    expect(html.match(/<button type="button"/g)).toHaveLength(3);
+    // the close button, the tentative switch and one press per member
+    expect(html.match(/<button type="button"/g)).toHaveLength(4);
+    expect(html).toContain("Tentative");
     expect(html).toContain("Jorah</b>");
     expect(html).toContain("Shaman · healer</small>");
     expect(html).toContain("Paladin · healer, not a role they listed</small>");

@@ -88,10 +88,12 @@ describe("toRaidPlan", () => {
         me: {
           characterId: "ch1",
           standing: "in",
+          tentative: false,
           picks: [],
           plan: {},
           removed: { by: "Vexa", reason: "Too many mages", at: "2026-01-01" }
         },
+        tentative: [],
         removed: [
           {
             characterId: "ch3",

@@ -50,7 +50,7 @@ export async function raidInfo(raidId: string): Promise<IRaidInfo | null> {
 export async function standingFor(
   raid: RaidRow,
   character: ICharacterRow
-): Promise<{ standing: Standing; counted: boolean }> {
+): Promise<{ standing: Standing; counted: boolean; tentative: boolean }> {
   const signup = requireFirst(
     await signupsFor(raid, [character]),
     "the signup of a character"
@@ -59,6 +59,7 @@ export async function standingFor(
   return {
     standing: standingOf(signup.answer ?? null, signup.free),
     counted: signup.counted,
+    tentative: signup.tentative,
   };
 }
 

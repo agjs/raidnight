@@ -8,8 +8,14 @@ import {
   ASSIGN_RESPONSE,
   ASSIGNABLE_QUERY,
   ASSIGNABLE_RESPONSE,
+  TENTATIVE_BODY,
+  TENTATIVE_RESPONSE,
 } from "./assign.schemas";
-import { assignableFor, assignToRaid } from "./assign.service";
+import {
+  assignableFor,
+  assignToRaid,
+  setTentativeByLeader,
+} from "./assign.service";
 import { raidById } from "../raids";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { requireRole, viewerPlugin } from "../../middleware/viewer";
@@ -48,6 +54,26 @@ export const assignRoutes = new Elysia({
       params: ASSIGN_PARAMS,
       body: ASSIGN_BODY,
       response: { 200: ASSIGN_RESPONSE, ...ASSIGN_ERRORS },
+      detail: { tags: ["Lead"] },
+    }
+  )
+  .post(
+    "/lead/raids/:id/players/:characterId/tentative",
+    async ({ viewer, params, body }) => {
+      const actor = requireRole(viewer, ROLE.leader);
+      const raid = await raidById(params.id, viewer);
+
+      return setTentativeByLeader(
+        raid,
+        actor,
+        params.characterId,
+        body.tentative
+      );
+    },
+    {
+      params: ASSIGN_PARAMS,
+      body: TENTATIVE_BODY,
+      response: { 200: TENTATIVE_RESPONSE, ...ASSIGN_ERRORS },
       detail: { tags: ["Lead"] },
     }
   );

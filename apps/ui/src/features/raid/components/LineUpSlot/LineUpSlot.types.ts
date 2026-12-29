@@ -38,6 +38,7 @@ export interface ILineUpSlotView {
     out: boolean;
     you: boolean;
     note: string | undefined;
+    tentative: boolean;
   };
   /** Null when the line-up is not being edited: the frame then only opens the profile. */
   editing: ILineUpSlotEditing | null;

@@ -31,7 +31,8 @@ export async function setStanding(
   character: ICharacterRow,
   raid: RaidRow,
   answer: IStandingAnswer,
-  now: number = nowMs()
+  now: number = nowMs(),
+  tentative = false
 ): Promise<IStandingResult> {
   if (raid.status === "done") {
     throw ApiErrors.conflict("this raid is over");
@@ -62,7 +63,8 @@ export async function setStanding(
     userId,
     answer,
     now,
-    cutoff
+    cutoff,
+    tentative
   );
 
   if (answer === "in") {
@@ -91,6 +93,7 @@ export async function setStanding(
 
   return {
     standing: answer,
+    tentative: answer === "in" && tentative,
     lateCancel: late,
     undoMinutes: leavesPlace ? UNDO_MINUTES : 0,
   };

@@ -41,7 +41,7 @@ describe("raids", () => {
     expect(free.content).toContain("Your usual hours fit. Can you come?");
     expect(free.content).not.toContain("counted in");
     expect(free.content).toContain("<t:1767225600:F>");
-    expect(ids(free)).toEqual(["st:3:in", "st:3:out"]);
+    expect(ids(free)).toEqual(["st:3:in", "st:3:maybe", "st:3:out"]);
     const busy = raidAnnounced({
       raidId: "3",
       name: BARROW_NAME,
@@ -51,7 +51,7 @@ describe("raids", () => {
       site,
     });
 
-    expect(ids(busy)).toEqual(["st:3:in", "st:3:out"]);
+    expect(ids(busy)).toEqual(["st:3:in", "st:3:maybe", "st:3:out"]);
     expect(busy.content).toContain("outside your usual hours");
     expect(busy.content).toContain("proposed");
     const yes = raidAnnounced({

@@ -2,7 +2,10 @@
 export type RaidStanding = "in" | "out" | "ask";
 
 export interface IAnswerActionsProps {
+  raidId: string;
   standing: RaidStanding;
+  /** The viewer's yes is tentative: the sure yes is offered in place of the tentative one. */
+  tentative: boolean;
   isPending: boolean;
   onCantMakeIt: () => void;
   onAnswerIn: () => void;

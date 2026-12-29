@@ -42,7 +42,7 @@ export async function raidCard(
   options: ICardOptions = {}
 ): Promise<IOutMessage> {
   const { raid } = info;
-  const { standing } = await standingFor(raid, character);
+  const { standing, tentative } = await standingFor(raid, character);
   const removal = await removalOf(raid.id, character.userId);
   const base = {
     raidId: raid.id,
@@ -102,6 +102,7 @@ export async function raidCard(
   if (!raid.settledAt) {
     return raidSigned({
       ...base,
+      tentative,
       settlesAt: settlesAtOf(info, nowMs),
       reserves: isReservesOpen(info, nowMs) ? raid.reserveLimit : undefined,
     });

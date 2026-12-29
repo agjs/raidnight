@@ -63,7 +63,9 @@ export function RaidHeader(props: IRaidHeaderProps) {
           )}
           {view.canAnswer && (
             <AnswerActions
+              raidId={props.raidId}
               standing={standing}
+              tentative={plan.yourTentative === true}
               isPending={props.isAnswerPending}
               onCantMakeIt={props.onCantMakeIt}
               onAnswerIn={props.onAnswerIn}

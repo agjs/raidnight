@@ -25,36 +25,42 @@ export function frameStyle(
   return style;
 }
 
-/** The small line under the name: a note, else the class of someone sitting out, else "you". */
+/** The small line beside the name: a note, else the class of someone sitting out, else "tentative", else "you". */
 export function frameShown(
   note: string | undefined,
   cls: ClassName,
-  out: boolean,
-  you: boolean
+  state: { out: boolean; you: boolean; tentative: boolean }
 ): string {
   if (note !== undefined) {
     return note;
   }
 
-  if (out) {
+  if (state.out) {
     return cls;
   }
 
-  return you ? FRAME_COPY.you : "";
+  if (state.tentative) {
+    return FRAME_COPY.tentative;
+  }
+
+  return state.you ? FRAME_COPY.you : "";
 }
 
 /** The class names of a frame that is also a button: the line-up edit menu and drag-and-drop states. */
 export function pickClassName(
-  you: boolean,
-  out: boolean,
+  look: { you: boolean; out: boolean; tentative: boolean },
   over: boolean,
   lifted: boolean
 ): string {
+  const { you, out, tentative } = look;
+  const isPale = tentative && !out;
+
   return cn(
     FRAME_CLASS.frame,
-    !out && FRAME_CLASS.fill,
+    !out && !isPale && FRAME_CLASS.fill,
     FRAME_CLASS.pick,
-    !out && FRAME_CLASS.noBorder,
+    !out && !isPale && FRAME_CLASS.noBorder,
+    isPale && FRAME_CLASS.tentative,
     you && FRAME_CLASS.you,
     out && FRAME_CLASS.out,
     over && FRAME_CLASS.over,
@@ -63,11 +69,19 @@ export function pickClassName(
 }
 
 /** The class names of a plain frame. */
-export function plainClassName(you: boolean, out: boolean): string {
+export function plainClassName(look: {
+  you: boolean;
+  out: boolean;
+  tentative: boolean;
+}): string {
+  const { you, out, tentative } = look;
+  const isPale = tentative && !out;
+
   return cn(
     FRAME_CLASS.frame,
     FRAME_CLASS.text,
-    !out && FRAME_CLASS.fill,
+    !out && !isPale && FRAME_CLASS.fill,
+    isPale && FRAME_CLASS.tentative,
     you && FRAME_CLASS.you,
     out && FRAME_CLASS.out
   );

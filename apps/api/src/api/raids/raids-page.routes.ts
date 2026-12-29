@@ -60,7 +60,14 @@ export const raidPageRoutes = new Elysia({ name: "raidPageRoutes" })
       );
       const raid = await raidById(params.id, viewer);
 
-      return setStanding(viewerMember.id, char, raid, body.answer);
+      return setStanding(
+        viewerMember.id,
+        char,
+        raid,
+        body.answer,
+        undefined,
+        body.tentative ?? false
+      );
     },
     {
       params: t.Object({ id: UUID }),

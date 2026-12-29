@@ -33,6 +33,9 @@ export interface IAssignPlayerDialogView {
   /** The one line shown in place of the list: loading, failed, nobody, or no match. */
   note: string | null;
   rows: IAssignRowView[];
+  /** The sign-up is a tentative one: the player might come. */
+  isTentative: boolean;
+  onToggleTentative: () => void;
   onClose: () => void;
 }
 

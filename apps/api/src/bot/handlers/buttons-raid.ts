@@ -44,20 +44,30 @@ async function loadRaid(
   };
 }
 
-// "in" or "out" from a button; anything else is out of date.
-function answerArg(value: string | undefined): "in" | "out" | null {
-  return value === "in" || value === "out" ? value : null;
+// "in", "out" or "maybe" (a tentative yes) from a button; anything else is out of date.
+function answerArg(
+  value: string | undefined
+): { standing: "in" | "out"; tentative: boolean } | null {
+  if (value === "maybe") {
+    return { standing: "in", tentative: true };
+  }
+
+  return value === "in" || value === "out"
+    ? { standing: value, tentative: false }
+    : null;
 }
 
 // The player's card for the raid, showing where they stand now (after an answer, or as it was on an old button).
 export const handleStanding: ButtonHandler = async (call) => {
   const { player, deps, nowMs, pressedAt, first, second } = call;
   const raidId = uuidArg(first);
-  const standing = answerArg(second);
+  const answer = answerArg(second);
 
-  if (raidId === null || standing === null) {
+  if (raidId === null || answer === null) {
     throw ApiErrors.conflict(OUT_OF_DATE);
   }
+
+  const { standing, tentative } = answer;
 
   const { info, character } = await loadRaid(raidId, call);
 
@@ -97,7 +107,8 @@ export const handleStanding: ButtonHandler = async (call) => {
     character,
     info.raid,
     standing,
-    nowMs
+    nowMs,
+    tentative
   );
   // the message the button was on becomes the player's card for this raid, as things stand after the answer
   const fresh = (await raidInfo(raidId)) ?? info;

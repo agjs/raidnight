@@ -112,6 +112,8 @@ export interface IRosterPlayer {
   slots: BossSlot[];
   /** One flag per boss: a leader pinned this player's place there. Only leaders' screens show the mark. */
   pinned?: boolean[];
+  /** Their yes is not sure yet: the frame is drawn apart. */
+  tentative?: boolean;
 }
 
 export interface IRaidPlan {
@@ -125,6 +127,8 @@ export interface IRaidPlan {
   /** Items held for players in this raid, shown above the tabs. */
   holds: IHold[];
   yourStanding: Standing;
+  /** The viewer's yes is tentative. */
+  yourTentative?: boolean;
   /** Set when a leader took the viewer out of this raid: they cannot sign up again themself. */
   yourRemoval?: IRemoval | null;
   /** The players a leader took out of this raid. Only leaders get the list. */
