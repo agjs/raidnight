@@ -1,8 +1,4 @@
-import {
-  COPY,
-  MOVED_SECTIONS,
-  SECTION_HEADINGS
-} from "@/features/lead/components/LeadPage/LeadPage.constants";
+import { MOVED_SECTIONS } from "@/features/lead/components/LeadPage/LeadPage.constants";
 import type { LeadSectionId } from "@/features/lead/components/LeadPage/LeadPage.types";
 
 export function resolveSection(section: string | undefined): LeadSectionId {
@@ -29,23 +25,4 @@ export function redirectTarget(
   }
 
   return null;
-}
-
-export function describeSectionLine(
-  section: LeadSectionId,
-  playerCount: number | undefined
-): string {
-  if (section !== "players") {
-    return SECTION_HEADINGS[section].line;
-  }
-
-  if (playerCount === undefined) {
-    return COPY.playersLoading;
-  }
-
-  if (playerCount === 1) {
-    return COPY.onePlayer;
-  }
-
-  return `${COPY.playersPrefix} ${String(playerCount)} ${COPY.playersSuffix}`;
 }

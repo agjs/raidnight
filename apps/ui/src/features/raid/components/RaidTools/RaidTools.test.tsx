@@ -16,7 +16,7 @@ describe("RaidTools", () => {
           canOrganize
           onOpenAddon={noop}
           onCopyLink={null}
-          onGear={null}
+          onRun={null}
           onEnd={null}
         />
       </MemoryRouter>
@@ -35,7 +35,7 @@ describe("RaidTools", () => {
           canOrganize
           onOpenAddon={noop}
           onCopyLink={null}
-          onGear={null}
+          onRun={null}
           onEnd={noop}
         />
       </MemoryRouter>
@@ -55,7 +55,7 @@ describe("RaidTools", () => {
           canOrganize
           onOpenAddon={noop}
           onCopyLink={noop}
-          onGear={null}
+          onRun={null}
           onEnd={null}
         />
       </MemoryRouter>
@@ -76,7 +76,7 @@ describe("RaidTools", () => {
           canOrganize={false}
           onOpenAddon={null}
           onCopyLink={noop}
-          onGear={null}
+          onRun={null}
           onEnd={null}
         />
       </MemoryRouter>
@@ -87,22 +87,24 @@ describe("RaidTools", () => {
     expect(html).not.toContain("Organize this raid");
   });
 
-  test("a leader sets the gear the raid asks for from here", () => {
+  test("a leader opens the raid's drawer from here, before the end button", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
           raidId='r1'
-          canOrganize
+          canOrganize={false}
           onOpenAddon={noop}
           onCopyLink={null}
-          onGear={noop}
+          onRun={noop}
           onEnd={noop}
         />
       </MemoryRouter>
     );
 
-    expect(html).toContain("Gear needed</button>");
+    expect(html).toContain("Run this raid</button>");
     // the main action stays last
-    expect(html.indexOf("Gear needed")).toBeLessThan(html.indexOf("End raid"));
+    expect(html.indexOf("Run this raid")).toBeLessThan(
+      html.indexOf("End raid")
+    );
   });
 });

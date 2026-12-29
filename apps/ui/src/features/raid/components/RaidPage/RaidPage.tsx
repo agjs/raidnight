@@ -3,14 +3,13 @@
  * night that is over. /raid/:raidId (line-up), /raid/:raidId/loot and /raid/:raidId/record. The arrows step through every raid, past ones included, in date
  * order. A raid that has started stays the raid until it is ended; after that its page is the record of the night.
  */
-import { UnreachableLine } from "@/components/core/UnreachableLine/index";
-
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
 import { RaidAttendance } from "@/features/raid/components/RaidAttendance/index";
 import { RaidColumns } from "@/features/raid/components/RaidColumns/index";
 import { RaidHeader } from "@/features/raid/components/RaidHeader/index";
 import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import { useRaidPage } from "@/features/raid/components/RaidPage/RaidPage.hooks";
+import type { IRaidPageProps } from "@/features/raid/components/RaidPage/RaidPage.types";
 import { RaidPageDialogs } from "@/features/raid/components/RaidPageDialogs/index";
 import { RaidRecord } from "@/features/raid/components/RaidRecord/index";
 import { RaidTabs } from "@/features/raid/components/RaidTabs/index";
@@ -18,7 +17,7 @@ import { RaidTools } from "@/features/raid/components/RaidTools/index";
 import { RaidWeek } from "@/features/raid/components/RaidWeek/index";
 import { RequestsToAnswer } from "@/features/raid/components/RequestsToAnswer/index";
 
-export function RaidPage() {
+export function RaidPage({ runDrawer }: IRaidPageProps) {
   const view = useRaidPage();
 
   if (view === null) {
@@ -46,12 +45,6 @@ export function RaidPage() {
         onAnswerIn={view.onAnswerIn}
         onAnswerOut={view.onAnswerOut}
       />
-      {/* for the raid's leaders, until it starts: who the bot cannot tell about it */}
-      {view.reach !== undefined && (
-        <div className='mb-4 empty:hidden'>
-          <UnreachableLine reach={view.reach} />
-        </div>
-      )}
       {view.hasRequestsToAnswer && (
         <RequestsToAnswer requests={view.requests} plan={plan} />
       )}
@@ -68,10 +61,10 @@ export function RaidPage() {
         {view.hasTools && (
           <RaidTools
             raidId={view.raidId}
-            canOrganize={view.can.plan}
+            canOrganize={view.can.plan && view.played}
+            onRun={view.onRun}
             onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
             onCopyLink={view.onCopyLink}
-            onGear={view.onGear}
             onEnd={view.onEnd}
           />
         )}
@@ -108,6 +101,7 @@ export function RaidPage() {
         isLeader={view.isLeader}
         onPickFromLoot={view.onPickFromLoot}
       />
+      {view.isRunOpen && runDrawer?.(view.onCloseRun)}
       <RaidPageDialogs
         raid={plan.raid}
         played={view.played}
@@ -118,9 +112,6 @@ export function RaidPage() {
         isAddonOpen={view.isAddonOpen}
         onCloseAddon={view.onCloseAddon}
         onReportSaved={view.onOpenRecord}
-        isGearOpen={view.isGearOpen}
-        onCloseGear={view.onCloseGear}
-        gearScore={plan.gear?.bar?.score ?? null}
       />
     </>
   );

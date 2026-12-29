@@ -19,7 +19,7 @@ export function RequestsToAnswer(props: IRequestsToAnswerProps) {
 
   const asks = rows.map(({ request, bossName, onApprove, onDecline }) => (
     <div
-      className='flex items-center gap-3.5 py-3.5 max-[640px]:flex-wrap [&+&]:border-t [&+&]:border-hairline'
+      className='flex items-center gap-3.5 py-3.5 @max-[640px]:flex-wrap [&+&]:border-t [&+&]:border-hairline'
       key={request.id}
     >
       <Icon name='bell' size={20} tone='brass' />
@@ -29,7 +29,7 @@ export function RequestsToAnswer(props: IRequestsToAnswerProps) {
         </span>
         <BossRequestLine request={request} bossName={bossName} />
       </p>
-      <div className='flex flex-none gap-2 max-[640px]:w-full max-[640px]:pl-[34px]'>
+      <div className='flex flex-none gap-2 @max-[640px]:w-full @max-[640px]:pl-[34px]'>
         <Button size='small' disabled={isPending} onClick={onApprove}>
           <Icon name='tick' />
           {COPY.approve}
@@ -49,7 +49,7 @@ export function RequestsToAnswer(props: IRequestsToAnswerProps) {
 
   return (
     <section
-      className='mb-[26px] border-t border-b border-t-brass border-b-hairline'
+      className='@container mb-[26px] border-t border-b border-t-brass border-b-hairline'
       aria-label={label}
     >
       {asks}

@@ -28,17 +28,17 @@ export function RaidTools(props: IRaidToolsProps) {
           onCopy={props.onCopyLink}
         />
       )}
+      {props.onRun !== null && (
+        <Button size='small' onClick={props.onRun}>
+          <Icon name='lead' />
+          {COPY.run}
+        </Button>
+      )}
       {props.canOrganize && (
         <LinkButton variant='steel' size='small' to={organizePath}>
           <Icon name='lead' />
           {COPY.organize}
         </LinkButton>
-      )}
-      {props.onGear !== null && (
-        <Button variant='steel' size='small' onClick={props.onGear}>
-          <Icon name='layers' />
-          {COPY.gear}
-        </Button>
       )}
       {props.onEnd !== null && (
         <Button variant='steel' size='small' onClick={props.onEnd}>

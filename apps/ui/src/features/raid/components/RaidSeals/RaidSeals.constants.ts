@@ -18,3 +18,6 @@ export const COPY = {
   needs: "Needs: ",
   gearScore: " · gear score "
 } as const;
+
+/** The lines about the reader, kept even when all is well. */
+export const OWN_SEALS = new Set(["night", "mine", "played"]);

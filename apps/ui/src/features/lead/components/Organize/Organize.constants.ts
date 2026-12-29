@@ -9,7 +9,6 @@ export const SPOTS_SHARE_FOR_SHORT = 0.8;
 
 export const ORGANIZE_COPY = {
   heading: "Organize",
-  intro: "Run your raids from here.",
   fallbackCommunity: "Your community",
   calendarPath: "/calendar",
   organizePath: "/organize",

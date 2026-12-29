@@ -11,8 +11,4 @@ export interface IRaidPageDialogsProps {
   onCloseAddon: () => void;
   /** The addon's report was saved: the page shows the record it filled in. */
   onReportSaved: () => void;
-  isGearOpen: boolean;
-  onCloseGear: () => void;
-  /** The score of the step the raid's gear bar stands on; null for none. */
-  gearScore: number | null;
 }
