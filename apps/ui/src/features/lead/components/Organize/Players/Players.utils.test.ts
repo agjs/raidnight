@@ -18,7 +18,6 @@ import {
   signupHow,
   signupState,
   spotsText,
-  unreachableText,
   waitingText
 } from "@/features/lead/components/Organize/Players/Players.utils";
 
@@ -37,8 +36,7 @@ const waiting: IWaiting = {
   count: 2,
   names: ["Ada", "Bo"],
   pool: 5,
-  askable: 2,
-  unreachable: []
+  askable: 2
 };
 
 const short: IShortage = {
@@ -122,20 +120,11 @@ describe("criticalText", () => {
   });
 });
 
-describe("unreachableText", () => {
-  test("names who the bot cannot reach", () => {
-    expect(unreachableText([])).toBe("");
-    expect(unreachableText(["Ada"])).toBe(
-      ` ${PLAYERS_COPY.cannotReach} Ada ${PLAYERS_COPY.onDiscord}`
-    );
-  });
-});
-
 describe("signupState", () => {
   test("puts the spot count in bold ahead of the rest", () => {
     const parts = signupState(raid, 4, waiting, 1, false);
 
-    expect(parts).toHaveLength(6);
+    expect(parts).toHaveLength(5);
     expect(parts[0]).toEqual({ text: "4 of 20 spots filled", isBold: true });
     expect(parts[2]?.text).toBe(" 1 boss request waits for you.");
   });

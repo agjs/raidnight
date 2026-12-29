@@ -5,6 +5,7 @@ import type {
   IRaidRef,
   IStartOptions
 } from "@/lib/raid/Raid.types";
+import type { IUnreachable } from "@/lib/reach/Reach.types";
 
 import type { ButtonSize, ButtonVariant } from "@/components/ui/Button/index";
 import type { IconName } from "@/components/ui/Icon/index";
@@ -91,7 +92,6 @@ export interface IWaiting {
   names: string[];
   pool: number;
   askable: number;
-  unreachable: string[];
 }
 
 export interface IWhenProps {
@@ -133,6 +133,8 @@ export interface IPlayersProps {
 export interface IPlayersView {
   state: IRichPart[];
   how: string | null;
+  /** The players the bot cannot message; undefined until the server has said. */
+  reach: IUnreachable | undefined;
   actions: IOrganizeAction[];
   raidId: string;
   showInvite: boolean;

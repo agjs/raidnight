@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { DISCORD_AUTHORIZE_URL, OAUTH_STATE } from "./auth.constants";
+import { OAUTH_STATE } from "./auth.constants";
 import {
   CallbackQuery,
   DevSignInBody,
@@ -16,12 +16,21 @@ import {
   signInWithDiscord,
 } from "./auth.service";
 import {
+  discordAuthorizeUrl,
   hasText,
   oauthStateCookieOf,
   parseOAuthState,
   redirectTo,
 } from "./auth.utils";
+import {
+  discordSignInIsConfigured,
+  recordJoinFailure,
+  recordReconnectTried,
+} from "../reach";
 import { env, isProduction } from "../../config/env";
+import { homeServerConfig } from "../../config/integrations";
+import { JOIN_FAILURE } from "../../lib/reach/reach.constants";
+import { nowMs } from "../../lib/time/now";
 import { ApiErrors } from "../../lib/errors";
 import { SESSION_COOKIE } from "../../middleware/viewer.constants";
 import {
@@ -38,10 +47,6 @@ const sessionCookieFor = (token: string, maxAge: number) =>
 
 const clearedSessionCookie = `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
 
-function discordIsConfigured(): boolean {
-  return hasText(env.DISCORD_CLIENT_ID) && hasText(env.DISCORD_REDIRECT_URI);
-}
-
 /*
  * Discord sends the player back to the host in DISCORD_REDIRECT_URI. The state cookie must be set on that same
  * host, so a sign-in started on another name for this server (127.0.0.1 for localhost) restarts there first.
@@ -54,16 +59,19 @@ function requestedHostOf(request: Request, fallbackHost: string): string {
   );
 }
 
-function discordAuthorizeUrl(state: string): string {
-  const url = new URL(DISCORD_AUTHORIZE_URL);
+/*
+ * The player said no on Discord's consent page, or Discord sent no code. Someone who is signed in already stays
+ * signed in and goes back to their page; with a home server the "no" is kept, so the site stops sending them.
+ */
+async function afterNoCode(
+  viewerId: string | undefined,
+  back: string | null
+): Promise<Response> {
+  if (viewerId !== undefined && homeServerConfig() !== null) {
+    await recordJoinFailure(viewerId, JOIN_FAILURE.declined);
+  }
 
-  url.searchParams.set("client_id", env.DISCORD_CLIENT_ID);
-  url.searchParams.set("redirect_uri", env.DISCORD_REDIRECT_URI);
-  url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", "identify");
-  url.searchParams.set("state", state);
-
-  return url.toString();
+  return redirectTo(viewerId === undefined ? "/" : (back ?? "/"));
 }
 
 export const sessionRoutes = new Elysia({
@@ -104,7 +112,8 @@ export const sessionRoutes = new Elysia({
   .get(
     "/auth/methods",
     () => ({
-      discord: discordIsConfigured(),
+      discord: discordSignInIsConfigured(),
+      homeServer: homeServerConfig() !== null,
     }),
     {
       response: { 200: MethodsResponse },
@@ -113,8 +122,12 @@ export const sessionRoutes = new Elysia({
   )
   .get(
     "/auth/discord/login",
-    ({ query, request }) => {
-      if (!discordIsConfigured()) {
+    // Public on purpose: this is how anyone signs in. A member who is signed in already is only noted, not needed.
+    async (context) => {
+      const { query, request } = context;
+      const member = context.viewer ?? null;
+
+      if (!discordSignInIsConfigured()) {
         throw ApiErrors.serviceUnavailable("Discord sign-in is not configured");
       }
 
@@ -132,9 +145,23 @@ export const sessionRoutes = new Elysia({
         timeZone: query.tz ?? "UTC",
         invite: query.invite ?? "",
         raid: query.raid ?? "",
+        back: query.back ?? "",
       });
 
-      return redirectTo(discordAuthorizeUrl(state), cookie);
+      // a member going to Discord to be added to the home server: the site does not send them again for some days
+      if (member !== null && homeServerConfig() !== null) {
+        await recordReconnectTried(member.id, nowMs());
+      }
+
+      return redirectTo(
+        discordAuthorizeUrl({
+          clientId: env.DISCORD_CLIENT_ID,
+          redirectUri: env.DISCORD_REDIRECT_URI,
+          state,
+          homeServer: homeServerConfig() !== null,
+        }),
+        cookie
+      );
     },
     {
       query: LoginQuery,
@@ -147,7 +174,9 @@ export const sessionRoutes = new Elysia({
   )
   .get(
     "/auth/discord/callback",
-    async ({ query, request }) => {
+    // Public on purpose: Discord sends everyone back here, signed in or not.
+    async (context) => {
+      const { query, request } = context;
       const saved = cookieValue(request, OAUTH_STATE);
 
       if (!hasText(saved)) {
@@ -160,6 +189,10 @@ export const sessionRoutes = new Elysia({
         throw ApiErrors.badRequest("sign-in state does not match");
       }
 
+      if (!hasText(query.code)) {
+        return afterNoCode(context.viewer?.id, savedState.back);
+      }
+
       const admitted = await signInWithDiscord(
         query.code,
         savedState.timeZone,
@@ -168,7 +201,7 @@ export const sessionRoutes = new Elysia({
       const session = await createSession(admitted.userId);
 
       return redirectTo(
-        await landingAfterSignIn(admitted, savedState.raidId),
+        await landingAfterSignIn(admitted, savedState.raidId, savedState.back),
         sessionCookieFor(session.token, session.maxAge)
       );
     },

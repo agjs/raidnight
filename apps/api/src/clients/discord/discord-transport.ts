@@ -23,3 +23,8 @@ export function isPermanent(err: unknown): boolean {
       err.code === CANNOT_SEND_TO_USER)
   );
 }
+
+/** Discord's JSON error code of a failed call, when it sent one. */
+export function errorCodeOf(err: unknown): number | null {
+  return err instanceof TransportError ? (err.code ?? null) : null;
+}

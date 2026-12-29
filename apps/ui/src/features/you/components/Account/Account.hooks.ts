@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import type { IOwnCharacter } from "@/lib/character/Character.types";
 import { classColour } from "@/lib/game/classes";
+import { useMyReach } from "@/lib/reach/Reach.queries";
+import { reachNotice } from "@/lib/reach/Reach.utils";
 import { useMyCharacters } from "@/lib/session/Session.queries";
 import { hoursAWeek } from "@/lib/time/dates";
 
@@ -43,6 +45,9 @@ export function useAccount({ community }: IAccountProps): IAccountView {
   const play = usePlayCharacterMutation();
   const signOut = useSignOutMutation();
   const messages = useSetMessagesOffMutation();
+  // messages can be on and still not arrive: the row then says why, like the line under the top bar
+  const { data: reach } = useMyReach(true);
+  const messagesOn = reachNotice(reach)?.text ?? COPY.messagesOn;
   const toast = useToast();
   const list = characters ?? [];
   const allVerified = list.length > 0 && list.every((c) => c.verified === true);
@@ -56,7 +61,7 @@ export function useAccount({ community }: IAccountProps): IAccountView {
       ? null
       : {
           title: COPY.discordMessages,
-          text: page.messagesOff ? COPY.messagesOff : COPY.messagesOn,
+          text: page.messagesOff ? COPY.messagesOff : messagesOn,
           label: page.messagesOff ? COPY.turnOn : COPY.stopThem,
           disabled: messages.isPending,
           onToggle: () => {

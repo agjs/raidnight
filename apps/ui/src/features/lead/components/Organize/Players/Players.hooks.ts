@@ -43,8 +43,7 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
     count: 0,
     names: [],
     pool: 0,
-    askable: 0,
-    unreachable: []
+    askable: 0
   };
   const asks = openRequestCount(requests);
   const canSettle = !started && raid.status === "confirmed" && !raid.settled;
@@ -156,6 +155,14 @@ export function usePlayers({ plan, started }: IPlayersProps): IPlayersView {
   return {
     state: signupState(raid, signed, waiting, asks, started),
     how: signupHow(raid, started),
+    // nobody is told about a raid once it has started, so who cannot be told matters only before
+    reach:
+      times === undefined || started
+        ? undefined
+        : {
+            names: times.unanswered.unreachable,
+            players: times.unanswered.players
+          },
     actions,
     raidId: raid.id,
     showInvite: waiting.pool < raid.size,

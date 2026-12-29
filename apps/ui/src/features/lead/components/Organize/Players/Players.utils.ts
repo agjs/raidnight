@@ -81,14 +81,6 @@ export function criticalText(
   return PLAYERS_COPY.tooFewRaid;
 }
 
-export function unreachableText(unreachable: string[]): string {
-  if (unreachable.length === 0) {
-    return "";
-  }
-
-  return ` ${PLAYERS_COPY.cannotReach} ${namesOrMore(unreachable)} ${PLAYERS_COPY.onDiscord}`;
-}
-
 export function signupState(
   raid: IRaidInfo,
   signed: number,
@@ -101,8 +93,7 @@ export function signupState(
     plainPart(waitingText(waiting)),
     plainPart(requestsWaitText(asks)),
     plainPart(shortageText(raid.shortage, signed, raid.size, started)),
-    plainPart(criticalText(raid.shortage, started)),
-    plainPart(unreachableText(waiting.unreachable))
+    plainPart(criticalText(raid.shortage, started))
   ];
 }
 

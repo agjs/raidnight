@@ -20,3 +20,5 @@ export const WEEKDAYS = [
   "Sat",
   "Sun",
 ] as const;
+
+export const DAY_MS = 86_400_000;

@@ -20,6 +20,8 @@ export interface ILandingView {
   discordUrl: string;
   /** The sign-in page, with the raid the visitor came for when a raid link sent them here. */
   signInPath: string;
+  /** Signing in also adds the player to the Raid Night Discord server, so the page says so. */
+  joinsServer: boolean;
   steps: ILandingStepView[];
   creed: ICreedItemView[];
 }

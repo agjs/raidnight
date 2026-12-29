@@ -9,6 +9,7 @@ import {
   useRaidPlan
 } from "@/lib/raid/Raid.queries";
 import type { IRaidRef } from "@/lib/raid/Raid.types";
+import { useUnreachable } from "@/lib/reach/Reach.queries";
 import { useCharacter, useSession } from "@/lib/session/Session.queries";
 
 import { useCopyInvite } from "@/components/core/CopyInvite/CopyInvite.hooks";
@@ -157,6 +158,8 @@ export function useRaidPage(): IRaidPageView | null {
   const answer = useRaidAnswer(raidId);
   const dialogs = useRaidDialogs();
   const invite = useCopyInvite(raidId);
+  // a leader sees who the bot cannot tell about the raid, while there is still something to tell
+  const reach = useUnreachable(raidId, session?.isLeader === true && !played);
 
   if (!session || !character || !plan || !reserves || !raids) {
     return null;
@@ -183,6 +186,8 @@ export function useRaidPage(): IRaidPageView | null {
     played,
     hasHoldsNotice: tab !== "loot",
     hasRequestsToAnswer: session.isLeader && !played,
+    reach:
+      session.isLeader && !played && !reserves.started ? reach.data : undefined,
     live,
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,
     // the gear a raid asks for is a leader's to set, until the raid is over

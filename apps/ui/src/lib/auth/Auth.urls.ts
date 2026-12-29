@@ -23,3 +23,11 @@ export function joinLoginUrl(
 export function signInPath(raidId: string | null): string {
   return withRaid("/signin", raidId);
 }
+
+/**
+ * Discord's sign-in again for a member who is signed in already, so Discord can add them to the Raid Night server;
+ * they come back to the page they were on.
+ */
+export function reconnectUrl(pathname: string): string {
+  return `${discordLoginUrl()}&back=${encodeURIComponent(pathname)}`;
+}

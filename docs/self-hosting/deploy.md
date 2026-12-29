@@ -117,14 +117,18 @@ vault write auth/kubernetes/role/raid-planner \
 Create these before the first sync. Without them VSO reports an authentication error and the pods cannot start.
 The secrets the operator creates are listed in `base/vault-secrets.yaml`. Keys in `secret/raid-planner/app`:
 `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `PUBLIC_URL`,
-`ADMIN_DISCORD_IDS`, `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET` (the last two are optional).
+`ADMIN_DISCORD_IDS`, `DISCORD_HOME_GUILD_ID`, `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET` (the last two are
+optional). `DISCORD_HOME_GUILD_ID` is the id of your own Discord server with the bot in it; without it the bot can
+message only players who already share a server with it. See
+[outside services](integrations.md#the-home-discord-server-so-the-bot-can-message-players).
 
 ## 4. DNS, Discord and Battle.net
 
 - Point a DNS record for your host at your ingress controller's load balancer. The host must be reachable from
   the internet, because Discord has to call the redirect URI.
 - In the Discord developer portal, add `https://<host>/api/auth/discord/callback` as an OAuth2 redirect. Set up
-  the bot as described in `apps/api/src/bot/README.md`.
+  the bot as described in `apps/api/src/bot/README.md`, and add it to your home Discord server with the Create
+  Invite permission.
 - In the Battle.net developer portal (optional), add `https://<host>/api/auth/battlenet/callback` as a redirect
   URI. Without the two `BLIZZARD_` values the app runs, and "Verify with Battle.net" reports that it is not set up.
 

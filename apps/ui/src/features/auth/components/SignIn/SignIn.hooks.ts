@@ -1,12 +1,11 @@
 import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { useDevUsers } from "@/lib/auth/Auth.queries";
+import { useAuthMethods, useDevUsers } from "@/lib/auth/Auth.queries";
 import { discordLoginUrl } from "@/lib/auth/Auth.urls";
 import { raidIdOf, raidOr } from "@/lib/raid/entry";
 
 import { useDevSignInMutation } from "@/features/auth/Auth.mutations";
-import { useAuthMethods } from "@/features/auth/Auth.queries";
 import type { ISignInView } from "@/features/auth/components/SignIn/SignIn.types";
 import {
   hasDevUsers,
@@ -45,6 +44,7 @@ export function useSignInPage(): ISignInView | null {
       kind: "devUsers",
       hasDiscord: discord,
       discordUrl: discordLoginUrl(raidId),
+      joinsServer: methods?.homeServer === true,
       isPicking: devSignIn.isPending,
       users: devUsers.map((user) => ({
         id: user.id,

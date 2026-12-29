@@ -51,8 +51,6 @@ export const PLAYERS_COPY = {
   howNeedsYes: "Only a pressed yes counts: usual hours never sign anyone up.",
   tooFewRaid: " Too few for a full raid: it stays on unless you cancel it.",
   askedToday: "Asked within the last day.",
-  cannotReach: "The bot cannot reach",
-  onDiscord: "on Discord.",
   nudgeNobody: "They were all asked within the last day.",
   nudgeOne: "Asked again on Discord.",
   reopenDone: "Reopened. The line-up follows the answers again.",

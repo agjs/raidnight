@@ -1,6 +1,7 @@
 // Step 2: who is coming. Sign-ups, the invite, the line-up, and the first-come picker when the raid is over-full.
 import { CopyInvite } from "@/components/core/CopyInvite/index";
 import { GearBarDialog } from "@/components/core/GearBarDialog/index";
+import { UnreachableLine } from "@/components/core/UnreachableLine/index";
 import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
@@ -20,6 +21,7 @@ export function OrganizePlayers(props: IOrganizePlayersProps) {
       title={SECTION_TITLES.signups}
       state={view.state}
       how={view.how}
+      notice={<UnreachableLine reach={view.reach} />}
     >
       <OrganizeActions actions={view.actions} />
       {view.showInvite && <CopyInvite />}
