@@ -21,6 +21,7 @@ describe("GearListView", () => {
         rows={[
           {
             id: "c1",
+            to: null,
             name: "Mirel",
             cls: "Rogue",
             line: "Gear score 762 · asked to join",
@@ -30,6 +31,7 @@ describe("GearListView", () => {
           },
           {
             id: "c2",
+            to: null,
             name: "Nyx",
             cls: "Warrior",
             line: "Gear score 757 · signed up",

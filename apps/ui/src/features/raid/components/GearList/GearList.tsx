@@ -3,6 +3,8 @@
  * signed up before the bar stood where it stands stay in the raid, and can be removed here. A quiet list under
  * the line-up, the same shape as the removed players' list; nothing is shown while nobody is under the bar.
  */
+import { Link } from "react-router-dom";
+
 import { ClassIcon } from "@/components/core/ClassIcon/index";
 import { Button } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
@@ -29,7 +31,9 @@ export function GearListView({ heading, rows }: IGearListViewProps) {
     >
       <div className='min-w-[220px] flex-1'>
         <Who picture={<ClassIcon cls={row.cls} size={32} />}>
-          <WhoName>{row.name}</WhoName>
+          <WhoName>
+            {row.to === null ? row.name : <Link to={row.to}>{row.name}</Link>}
+          </WhoName>
           <WhoLine>{row.line}</WhoLine>
         </Who>
       </div>

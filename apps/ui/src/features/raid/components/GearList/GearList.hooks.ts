@@ -1,3 +1,4 @@
+import { useProfilePathOf } from "@/components/core/ProfilePage/ProfilePage.hooks";
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useLetInMutation } from "@/features/raid/Raid.gear.mutations";
@@ -15,12 +16,14 @@ export function useGearList({
 }: IGearListProps): IGearListViewProps {
   const letIn = useLetInMutation();
   const toast = useToast();
+  const profilePathOf = useProfilePathOf();
 
   return {
     heading: `${COPY.heading}${String(below.length)}`,
     rows: below.map((player) => ({
       id: player.id,
       name: player.name,
+      to: profilePathOf(player.id),
       cls: player.cls,
       line: gearLine(player),
       isSignedUp: player.signedUp,

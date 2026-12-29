@@ -1,4 +1,5 @@
 import type { IPlayerProfile } from "@/lib/character/Character.types";
+import { usePlayers } from "@/lib/community/Community.queries";
 
 import { COPY } from "@/components/core/ProfilePage/ProfilePage.constants";
 import type {
@@ -11,6 +12,7 @@ import {
   formatItemLevel,
   formatScore,
   hasText,
+  playerPath,
   talentTreesText
 } from "@/components/core/ProfilePage/ProfilePage.utils";
 
@@ -50,5 +52,18 @@ export function useProfilePageView({
         : formatItemLevel(itemLevel),
     talents: pageTalents(game),
     showVerifyLink: own === true && profile.verified !== true
+  };
+}
+
+/** The address of a player's profile by their character's id, or null while the players are not known. */
+export function useProfilePathOf(): (characterId: string) => string | null {
+  const { data: everyone } = usePlayers();
+
+  return (characterId) => {
+    const player = everyone?.find(
+      (candidate) => candidate.characterId === characterId
+    );
+
+    return player === undefined ? null : playerPath(player);
   };
 }

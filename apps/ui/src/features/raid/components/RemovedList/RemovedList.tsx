@@ -2,6 +2,8 @@
  * Leaders only: the players a leader took out of this raid, each with who did it and why, and the way back in.
  * A quiet list under the line-up; nothing is shown while nobody is removed.
  */
+import { Link } from "react-router-dom";
+
 import { ClassIcon } from "@/components/core/ClassIcon/index";
 import { Button } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
@@ -28,7 +30,9 @@ export function RemovedListView({ heading, rows }: IRemovedListViewProps) {
     >
       <div className='min-w-[220px] flex-1'>
         <Who picture={<ClassIcon cls={row.cls} size={32} />}>
-          <WhoName>{row.name}</WhoName>
+          <WhoName>
+            {row.to === null ? row.name : <Link to={row.to}>{row.name}</Link>}
+          </WhoName>
           <WhoLine>{row.line}</WhoLine>
         </Who>
       </div>
