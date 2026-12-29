@@ -4655,6 +4655,8 @@ export interface operations {
                             };
                             bossPosition: number;
                             bossName: string;
+                            fromBoss: boolean;
+                            seen: boolean;
                             canUse: boolean;
                             score: number;
                             tag: string | null;
@@ -4722,6 +4724,8 @@ export interface operations {
                             };
                             bossPosition: number;
                             bossName: string;
+                            fromBoss: boolean;
+                            seen: boolean;
                             canUse: boolean;
                             score: number;
                             tag: string | null;
@@ -4789,6 +4793,8 @@ export interface operations {
                             };
                             bossPosition: number;
                             bossName: string;
+                            fromBoss: boolean;
+                            seen: boolean;
                             canUse: boolean;
                             score: number;
                             tag: string | null;

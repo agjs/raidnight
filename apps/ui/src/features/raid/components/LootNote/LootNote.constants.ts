@@ -10,7 +10,7 @@ export const COPY = {
   strongestRest:
     " in each slot, by your spec's stat priorities. Verify with Battle.net and it compares with what you wear.",
   usableLead: "Every drop a ",
-  usableRest: " can equip.",
+  usableRest: " can use.",
   allLead: "Every drop in the raid. You can only reserve what a ",
-  allRest: " can equip."
+  allRest: " can use."
 } as const;

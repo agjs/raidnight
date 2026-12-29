@@ -42,8 +42,7 @@ export function LootCard(props: ILootCardProps) {
       </div>
       <LootCardBody lines={view.lines} />
       <p className='mt-3 mb-0 max-w-[640px] text-[14px] text-muted'>
-        {COPY.dropsFrom}
-        {row.bossName}
+        {view.dropLine}
         {view.others.length > 0 && (
           <>
             {" "}

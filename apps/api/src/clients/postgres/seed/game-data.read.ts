@@ -38,15 +38,24 @@ export interface ILootBoss {
   items: number[];
 }
 
+/** Drops that belong to no one boss: what every boss can drop, or the trash. */
+export interface ILootGroup {
+  name: string;
+  items: number[];
+}
+
 export interface ILootRaid {
   key: string;
   requires: string[];
   bosses: ILootBoss[];
+  otherDrops: ILootGroup[];
 }
 
 export interface ILootFile {
   raids: ILootRaid[];
   items: Record<string, unknown>;
+  // items a raid's report may name that no boss drops, such as what an enchanter makes of gear
+  notLoot: number[];
 }
 
 export interface IStatWeightsEntry {
@@ -189,6 +198,15 @@ function readLootBoss(value: unknown): ILootBoss {
   };
 }
 
+function readLootGroup(value: unknown): ILootGroup {
+  const group = recordOrEmpty(value);
+
+  return {
+    name: textOf(group.name, "loot group name"),
+    items: listOf(group.items, "loot group items").filter(isNumber),
+  };
+}
+
 function readLootRaid(value: unknown): ILootRaid {
   const raid = recordOrEmpty(value);
 
@@ -196,6 +214,9 @@ function readLootRaid(value: unknown): ILootRaid {
     key: textOf(raid.key, "loot raid key"),
     requires: textList(raid.requires),
     bosses: listOf(raid.bosses, "loot raid bosses").map(readLootBoss),
+    otherDrops: Array.isArray(raid.other_drops)
+      ? raid.other_drops.map(readLootGroup)
+      : [],
   };
 }
 
@@ -205,6 +226,7 @@ export function readLootFile(): ILootFile {
   return {
     raids: Object.values(recordOrEmpty(file.raids)).map(readLootRaid),
     items: recordOrEmpty(file.items),
+    notLoot: Array.isArray(file.not_loot) ? file.not_loot.filter(isNumber) : [],
   };
 }
 

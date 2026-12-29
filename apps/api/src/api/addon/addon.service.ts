@@ -1,5 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 
+import { keepSeenDrops, seenDropsIn } from "./addon-seen.service";
 import { NOT_A_REPORT } from "./addon.constants";
 import { type IReportView } from "./addon.types";
 import { planRows, raidDetail, type PlanRow, type RaidRow } from "../raids";
@@ -10,6 +11,7 @@ import { isHow, outcomeOf, readReport } from "../../lib/addon/addon-report";
 import { buildPlan } from "../../lib/addon/addon";
 import { type IAddonReport, type IOutcome } from "../../lib/addon/addon.types";
 import { ApiErrors } from "../../lib/errors";
+import { type ISeenDrops } from "../../lib/loot/loot-seen.types";
 import { nowMs } from "../../lib/time/now";
 
 function isJsonRecord(value: unknown): value is Record<string, unknown> {
@@ -258,7 +260,9 @@ export async function addonReport(
   );
 
   if (save) {
-    await saveReport({ raidId: raid.id, byUserId, now, report, raw, outcome });
+    const seen = await seenDropsIn(raid, outcome.loot);
+
+    await saveReport({ raid, byUserId, now, report, raw, outcome, seen });
   }
 
   return reportViewOf(save, outcome);
@@ -266,14 +270,17 @@ export async function addonReport(
 
 // Replaces what an earlier report of this raid wrote, in one transaction.
 async function saveReport(input: {
-  raidId: string;
+  raid: RaidRow;
   byUserId: string;
   now: Date;
   report: IAddonReport;
   raw: Record<string, unknown>;
   outcome: IOutcome;
+  // the looted items the raid's loot table lacks
+  seen: ISeenDrops;
 }): Promise<void> {
-  const { raidId, byUserId, now, report, raw, outcome } = input;
+  const { raid, byUserId, now, report, raw, outcome } = input;
+  const raidId = raid.id;
 
   await db().transaction(async (tx) => {
     await tx.insert(schema.addonReports).values({
@@ -327,6 +334,8 @@ async function saveReport(input: {
         }))
       );
     }
+
+    await keepSeenDrops(tx, raid, input.seen, now);
 
     await tx
       .delete(schema.bossResults)

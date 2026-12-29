@@ -27,6 +27,36 @@ export function isListed<T>(
   return list !== undefined && list !== null;
 }
 
+/**
+ * Where an item comes from, in one line: its boss, the trash or any boss, or for an item the loot table lacks,
+ * that a raid saw it drop.
+ */
+export function dropLine(
+  item: Pick<IItem, "fromGroup" | "seen">,
+  bossName: string
+): string {
+  if (item.seen === true) {
+    return `Seen in a raid, from ${bossName}`;
+  }
+
+  return item.fromGroup === true
+    ? `Drops from ${bossName.charAt(0).toLowerCase()}${bossName.slice(1)}`
+    : `Drops from ${bossName}`;
+}
+
+/** The kind of an item we know nothing more about: the word says nothing, so the screens leave it out. */
+const UNNAMED_KIND = "other";
+
+/**
+ * What an item is, in up to two words: where it is worn and of what ("chest", "plate"), or for what is not gear
+ * its kind and a detail ("bag", "18 slot"). An item of no named kind gives its detail alone, or nothing.
+ */
+export function whatWords(item: Pick<IItem, "slot" | "type">): string[] {
+  const slot = item.slot === UNNAMED_KIND ? "" : item.slot;
+
+  return [slot, item.type ?? ""].filter(isNonEmpty);
+}
+
 export function isNonEmpty(part: string): boolean {
   return part !== "";
 }

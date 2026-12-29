@@ -1,9 +1,11 @@
 import { isMainStat, numericStats, statText } from "@/lib/loot/loot.stats";
 import {
   capitalise,
+  dropLine,
   effectLines,
   hasValue,
-  isListed
+  isListed,
+  whatWords
 } from "@/lib/loot/loot.text";
 import type { IItem, TooltipLine } from "@/lib/loot/loot.types";
 
@@ -13,11 +15,7 @@ export function tooltipLines(item: IItem, bossName: string): TooltipLine[] {
 
   return [
     ...identityLines(item),
-    {
-      kind: "split",
-      left: capitalise(item.slot),
-      right: capitalise(item.type ?? "")
-    },
+    ...whatLines(item),
     ...weaponLines(item.stats),
     ...armourLines(item.stats),
     ...numeric
@@ -30,11 +28,27 @@ export function tooltipLines(item: IItem, bossName: string): TooltipLine[] {
       .map((key) => green(`Equip: ${statText(item.stats, key)}`)),
     ...effectLines(item.stats).map((text) => green(text)),
     ...setLines(item),
-    { kind: "muted", text: `Drops from ${bossName}` }
+    { kind: "muted", text: dropLine(item, bossName) }
   ];
 }
 
 const plain = (text: string): TooltipLine => ({ kind: "plain", text });
+
+// Slot and type side by side, as the game writes them; nothing for an item we only know by name.
+function whatLines(item: IItem): TooltipLine[] {
+  const [left, right] = whatWords(item);
+
+  return left === undefined
+    ? []
+    : [
+        {
+          kind: "split",
+          left: capitalise(left),
+          right: capitalise(right ?? "")
+        }
+      ];
+}
+
 const green = (text: string): TooltipLine => ({ kind: "green", text });
 
 function identityLines(item: IItem): TooltipLine[] {

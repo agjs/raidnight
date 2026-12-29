@@ -35,4 +35,11 @@ export const AWARD_HOWS = [
   "looted"
 ] as const;
 
-export const QUALITIES = ["epic", "rare", "uncommon", "legendary"] as const;
+export const QUALITIES = [
+  "epic",
+  "rare",
+  "uncommon",
+  "legendary",
+  "common",
+  "poor"
+] as const;

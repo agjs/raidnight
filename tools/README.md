@@ -10,7 +10,7 @@ They use the Python standard library only.
 | Tool | Builds | Notes |
 | --- | --- | --- |
 | `weights.py` | `data/seed/stat-weights.json` | The weight of each stat per spec. Run it first. |
-| `loot.py` | `data/seed/loot.json` | Raids, bosses, items and drops, from `data/raids.json`. Run it second. |
+| `loot.py` | `data/seed/loot.json` | Raids, bosses, items and drops, from `data/raids.json` and `data/loot-additions.json`. Run it second. |
 | `bis.py` | `data/seed/bis.json` | Best-in-slot lists per spec. Reads the two files above. |
 | `consumables.py` | `data/seed/consumables.json` | What each spec brings to a raid, and its enchants. |
 | `recipes.py` | `data/seed/recipes.json` | What every crafting recipe makes. |

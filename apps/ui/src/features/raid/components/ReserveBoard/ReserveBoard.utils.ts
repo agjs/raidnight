@@ -92,9 +92,17 @@ export function bossSections(
   return bosses.map((bossIndex) => {
     const items = board.items.filter((item) => item.bossIndex === bossIndex);
 
+    const name = items[0]?.bossName ?? "";
+    // the trash and what any boss drops are not a numbered boss
+    const isGroup = items.some(
+      (item) => known.get(item.id)?.fromGroup === true
+    );
+
     return {
       key: String(bossIndex),
-      heading: `${String(bossIndex + 1)}${COPY.separator}${items[0]?.bossName ?? ""}`,
+      heading: isGroup
+        ? name
+        : `${String(bossIndex + 1)}${COPY.separator}${name}`,
       rows: items.map((item) => ({
         ...itemView(item, known),
         reservedBy: item.reservedBy,

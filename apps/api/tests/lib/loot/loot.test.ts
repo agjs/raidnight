@@ -252,3 +252,45 @@ test("with worn gear known, only what beats it is suggested, and a worn piece ne
   expect(must(mine, "mine").best).toBe(false);
   expect(must(mine, "mine").tag).toBe("You wear this");
 });
+
+describe("what is not gear", () => {
+  const drops = [
+    item(1, "quest", {}, { classes: ["warrior", "mage"] }),
+    item(2, "bag", {}, { classes: ["warrior", "mage"] }),
+    item(3, "recipe", { use_1: "Teaches a thing." }, { classes: ["mage"] }),
+    item(4, "head", { strength: 10 }),
+  ];
+  const rows = surveyLoot(drops, { class: "Warrior", weights });
+
+  test("has the kind 'other' and no score", () => {
+    expect(categoryOf("quest")).toBe("other");
+    expect(categoryOf("mount")).toBe("other");
+    expect(rowFor(rows, 1).score).toBe(0);
+  });
+
+  test("is usable by the classes it names and never suggested", () => {
+    expect(rowFor(rows, 1).canUse).toBe(true);
+    expect(rowFor(rows, 2).canUse).toBe(true);
+    expect(rowFor(rows, 3).canUse).toBe(false);
+    expect([1, 2, 3].map((id) => rowFor(rows, id).best)).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect([1, 2, 3].map((id) => rowFor(rows, id).tag)).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(rowFor(rows, 4).best).toBe(true);
+  });
+
+  test("is not suggested even when its numbers would score", () => {
+    const odd = surveyLoot([item(9, "other", { strength: 50 })], {
+      class: "Warrior",
+      weights,
+    });
+
+    expect(rowFor(odd, 9).best).toBe(false);
+  });
+});

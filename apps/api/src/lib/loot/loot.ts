@@ -9,6 +9,7 @@ import { usableBy } from "../reserves/reserves";
 import { groupBy } from "../collections/group-by";
 
 const TOKEN_SLOT = "token";
+const NOT_GEAR = "other";
 const TOP_SUGGESTIONS = 2;
 const UPGRADE_SHARE_OF_TOP = 0.8;
 
@@ -26,7 +27,7 @@ export function categoryOf(slot: string): string {
   return (
     LOOT_CATEGORIES.find((category) =>
       category.slots.some((known) => known === slot)
-    )?.key ?? "other"
+    )?.key ?? NOT_GEAR
   );
 }
 
@@ -200,6 +201,11 @@ function slotDecisions(
       row,
       tokenDecision(row, character.becomes),
     ]);
+  }
+
+  // what is not gear (a quest item, a bag, a recipe) is never a suggestion: it is no upgrade
+  if (categoryOf(slot) === NOT_GEAR) {
+    return [];
   }
 
   const floor = wornScore(slot, character.worn, character.weights);
