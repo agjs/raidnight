@@ -93,6 +93,24 @@ describe("the bot's calls for a community's channel", () => {
     });
   });
 
+  test("a rate limit is waited out as long as Discord says, and the call is sent again", async () => {
+    const waits: number[] = [];
+    const fake = fakeFetch((_url, _init, callNumber) =>
+      callNumber === 1
+        ? jsonResponse({ retry_after: 2.5 }, 429)
+        : new Response(null, { status: 204 })
+    );
+    const discord = createGuildChannels(CONFIG, fake.fetch, (ms) => {
+      waits.push(ms);
+
+      return Promise.resolve();
+    });
+
+    expect(await discord.addRole("42", "r1")).toBe(true);
+    expect(fake.calls.length).toBe(2);
+    expect(waits).toEqual([2500]);
+  });
+
   test("a refusal is thrown with Discord's status and code", async () => {
     const { discord } = discordWith(() => jsonResponse({ code: 50013 }, 403));
     const error = await discord.createRole("X").catch((err: unknown) => err);
