@@ -3,6 +3,12 @@ export const COPY = {
   anotherCharacter: "Another character",
   anotherHint: "You play one character in each community.",
   addCharacter: "Add a character",
+  craftSharing: "Other characters in Crafting",
+  craftsHidden: "Off. Only the character you play here is listed.",
+  craftsShared:
+    "On. Your communities see your other characters’ names and recipes.",
+  shareCrafts: "Share recipes",
+  hideCrafts: "Stop sharing",
   battlenetHeading: "Battle.net",
   verified: "Verified",
   someVerified: "Some characters are verified",

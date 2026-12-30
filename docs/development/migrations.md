@@ -134,7 +134,30 @@ No new column. `users.time_zone` is rewritten for every player to the clock of t
 read on changes. The old server, while it still runs, writes the browser's zone again for a player who signs in
 during the rollout; that player reads their own zone until they next save a character. No second step.
 
-## 0009: what a raid needs to enter
+## 0009: a community's channel in Discord
+
+Three new columns; nothing is changed or copied, and there is no second step.
+
+- `communities.discord_role_id` and `communities.discord_channel_id`: the community's private channel in the product's
+  own Discord server and the role that sees it. Empty for every community that exists; the bot fills them on its first
+  run after the release.
+- `memberships.channel_granted_at`: when the bot gave the member that role. Empty for every member that exists.
+- The old server never reads any of them, so it keeps working beside the new one.
+
+## 0010: a raid is posted in its community's channel
+
+One new column; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.channel_posted_at`: when the bot posted the raid in its community's Discord channel. Empty for every
+  raid that exists, so the first run after the release posts each raid that is still to come, once.
+- The old server never reads it, so it keeps working beside the new one.
+
+## 0011: other characters in Crafting
+
+`users.share_alt_crafts` defaults to false for existing and new accounts. The previous server ignores it and
+continues to show only the character chosen for the community. No second step.
+
+## 0012: what a raid needs to enter
 
 One new table and one new column; nothing is changed or copied, and there is no second step.
 

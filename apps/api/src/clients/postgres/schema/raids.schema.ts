@@ -162,7 +162,14 @@ export const scheduledRaids = pgTable(
       withTimezone: true,
     }),
     shortChoice: text("short_choice"),
-    // Warcraft Logs report for this raid: a code a leader pasted, or one found by time window
+    /*
+     * Warcraft Logs report for this raid: a code a leader pasted, or one found by time window
+     * when the bot posted this raid in its community's Discord channel; null until it has (bot/channels)
+     */
+    channelPostedAt: timestamp("channel_posted_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
     logReportCode: text("log_report_code"),
     logSyncedAt: timestamp("log_synced_at", {
       mode: "date",

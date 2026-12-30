@@ -23,6 +23,12 @@ export const useDecisionWhy = (decisionId: string, enabled: boolean) =>
     enabled
   });
 
+export const useCraftSharing = () =>
+  useQuery({
+    queryKey: YOU_KEYS.craftSharing(),
+    queryFn: () => unwrap(apiClient.GET("/api/me/crafting"))
+  });
+
 export const useMyPage = () =>
   useQuery({
     queryKey: YOU_KEYS.me(),

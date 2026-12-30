@@ -950,6 +950,14 @@ describe("0006: a yes can be tentative", () => {
       )
     ).toBe(1);
 
+    // 0011: existing players have not opted in to sharing other characters' recipes.
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM users WHERE share_alt_crafts IS NOT FALSE"
+      )
+    ).toBe(0);
+
     // 0008, on the same database: every player's clock is the clock of their character's realms
     expect(
       await numberOf(
@@ -963,14 +971,39 @@ describe("0006: a yes can be tentative", () => {
         "SELECT count(*) AS n FROM users WHERE time_zone NOT IN ('America/Los_Angeles', 'Europe/Paris')"
       )
     ).toBe(0);
+
+    // 0009, on the same database: no community has a Discord channel yet and no member has been let into one
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM communities WHERE discord_role_id IS NOT NULL OR discord_channel_id IS NOT NULL"
+      )
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM memberships WHERE channel_granted_at IS NOT NULL"
+      )
+    ).toBe(0);
+    // 0010, on the same database: no raid has been posted in a channel yet
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE channel_posted_at IS NOT NULL"
+      )
+    ).toBe(0);
+    // an old server's insert names none of the new columns
+    expect(
+      await isRefused(scratch, sql`UPDATE memberships SET removed_at = now()`)
+    ).toBe(false);
   });
 });
 
-describe("0009: raid entry quests", () => {
+describe("0012: raid entry quests", () => {
   test("raids and characters stay as they were, nobody has progress, and the old server can still write raids", async () => {
     const scratch = await scratchDatabase("entry");
 
-    await atSchemaAfter(scratch, 9);
+    await atSchemaAfter(scratch, 12);
     await scratch.db.execute(
       sql.raw(
         `INSERT INTO raids (key, name, size, source_slug, requires) VALUES ('old', 'Old raid', 40, 'old', '["Key"]')`

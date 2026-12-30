@@ -3,6 +3,7 @@ import { iconUrl, knownItem } from "../../lib/consumables/consumables";
 import { recipeInfo } from "../../lib/recipes/recipes";
 
 export interface IMaker {
+  altName?: string;
   characterId: string;
   name: string;
   surname: string;
@@ -10,6 +11,7 @@ export interface IMaker {
 }
 
 export interface IRecipeHolding {
+  altName?: string;
   characterId: string;
   profession: string;
   name: string;
@@ -39,11 +41,27 @@ export function makerOf(
 /** Each maker once, even when the game lists a recipe for a character twice. */
 export function makersOf(
   characters: ICharacterRow[],
-  characterIds: string[]
+  recipes: IRecipeHolding[]
 ): IMaker[] {
-  return [...new Set(characterIds)].flatMap((characterId) =>
-    makerOf(characters, characterId)
-  );
+  const makers = new Map<string, IMaker>();
+
+  // The playing character's own recipes come first.
+  for (const { characterId, altName } of recipes) {
+    if (makers.has(characterId)) {
+      continue;
+    }
+
+    const [maker] = makerOf(characters, characterId);
+
+    if (maker) {
+      makers.set(
+        characterId,
+        altName === undefined ? maker : { ...maker, altName }
+      );
+    }
+  }
+
+  return [...makers.values()];
 }
 
 /** The makers of an item, matched by name without regard to letter case. */
@@ -56,9 +74,7 @@ export function makersOfNamed(
 
   return makersOf(
     characters,
-    recipes
-      .filter((recipe) => recipe.name.toLowerCase() === wanted)
-      .map((recipe) => recipe.characterId)
+    recipes.filter((recipe) => recipe.name.toLowerCase() === wanted)
   );
 }
 

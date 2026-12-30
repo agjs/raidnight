@@ -234,6 +234,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/crafting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether other characters share their recipes */
+        get: operations["getApiMeCrafting"];
+        /** Show other characters' recipes in Crafting */
+        put: operations["putApiMeCrafting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/character": {
         parameters: {
             query?: never;
@@ -2950,6 +2968,72 @@ export interface operations {
                         state: "ok" | "messages-off" | "not-joined" | "declined" | "server-limit" | "banned" | "join-failed" | "refused";
                         homeServer: boolean;
                         reconnect: "auto" | "offer" | "none";
+                    };
+                };
+            };
+        };
+    };
+    getApiMeCrafting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                    "multipart/form-data": {
+                        enabled: boolean;
+                    };
+                    "text/plain": {
+                        enabled: boolean;
+                    };
+                };
+            };
+        };
+    };
+    putApiMeCrafting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                };
+                "multipart/form-data": {
+                    enabled: boolean;
+                };
+                "text/plain": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                    "multipart/form-data": {
+                        enabled: boolean;
+                    };
+                    "text/plain": {
+                        enabled: boolean;
                     };
                 };
             };
@@ -16381,6 +16465,7 @@ export interface operations {
                             } & {
                                 name: string;
                                 makers: {
+                                    altName?: string;
                                     characterId: string;
                                     name: string;
                                     surname: string;
@@ -16411,6 +16496,7 @@ export interface operations {
                                     craft: (string | null) | null;
                                     from: (string | null) | null;
                                     makers: {
+                                        altName?: string;
                                         characterId: string;
                                         name: string;
                                         surname: string;
@@ -16447,6 +16533,7 @@ export interface operations {
                             } & {
                                 name: string;
                                 makers: {
+                                    altName?: string;
                                     characterId: string;
                                     name: string;
                                     surname: string;
@@ -16477,6 +16564,7 @@ export interface operations {
                                     craft: (string | null) | null;
                                     from: (string | null) | null;
                                     makers: {
+                                        altName?: string;
                                         characterId: string;
                                         name: string;
                                         surname: string;
@@ -16513,6 +16601,7 @@ export interface operations {
                             } & {
                                 name: string;
                                 makers: {
+                                    altName?: string;
                                     characterId: string;
                                     name: string;
                                     surname: string;
@@ -16543,6 +16632,7 @@ export interface operations {
                                     craft: (string | null) | null;
                                     from: (string | null) | null;
                                     makers: {
+                                        altName?: string;
                                         characterId: string;
                                         name: string;
                                         surname: string;

@@ -1,6 +1,7 @@
 import { t } from "elysia";
 
 const MakerSchema = t.Object({
+  altName: t.Optional(t.String()),
   characterId: t.String(),
   name: t.String(),
   surname: t.String(),
