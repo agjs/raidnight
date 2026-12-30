@@ -279,6 +279,7 @@ describe("the gear refresh", () => {
         });
       },
       professions: () => Promise.resolve({ primaries: [] }),
+      completedQuests: () => Promise.resolve({}),
       specializations: () => Promise.resolve({}),
       media: () => Promise.resolve({}),
       itemMedia: () => {

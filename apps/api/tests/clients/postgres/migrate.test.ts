@@ -965,3 +965,34 @@ describe("0006: a yes can be tentative", () => {
     ).toBe(0);
   });
 });
+
+describe("0009: raid entry quests", () => {
+  test("raids and characters stay as they were, nobody has progress, and the old server can still write raids", async () => {
+    const scratch = await scratchDatabase("entry");
+
+    await atSchemaAfter(scratch, 9);
+    await scratch.db.execute(
+      sql.raw(
+        `INSERT INTO raids (key, name, size, source_slug, requires) VALUES ('old', 'Old raid', 40, 'old', '["Key"]')`
+      )
+    );
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM raids WHERE key = 'old' AND requires = '["Key"]' AND entry_quests IS NULL`
+      )
+    ).toBe(1);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM character_raid_entry")
+    ).toBe(0);
+    expect(
+      await isRefused(
+        scratch,
+        sql.raw(
+          `INSERT INTO raids (key, name, size, source_slug) VALUES ('late', 'Late raid', 10, 'late')`
+        )
+      )
+    ).toBe(false);
+  });
+});

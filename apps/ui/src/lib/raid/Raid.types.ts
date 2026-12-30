@@ -135,6 +135,8 @@ export interface IRaidPlan {
   removed?: IRemovedPlayer[];
   /** The raid's gear bar, the viewer's own gear against it, and for leaders the players under it. */
   gear?: IRaidGear;
+  /** The quests the raid asks for to get in, for the viewer's faction. Null when it asks for none. */
+  entry?: IRaidEntry | null;
   /** Only once the raid is over: how many played, and what happened to the viewer there. */
   record?: IRaidRecord | null;
 }
@@ -191,6 +193,21 @@ export interface IRemovedPlayer extends IRemoval {
   id: string;
   name: string;
   cls: ClassName;
+}
+
+/** The quest chain behind a raid's entry item, and how far the viewer's character is. */
+export interface IRaidEntry {
+  /** What the chain gives: "Drakefire Amulet". */
+  name: string;
+  /** Where the viewer's faction starts it. */
+  start: string;
+  /** Null when the character's quests were never read from the game: unknown, not "nothing done". */
+  progress: {
+    finished: boolean;
+    questsDone: number;
+    questsTotal: number;
+    checkedAt: string;
+  } | null;
 }
 
 /** What is on record for an ended raid, as one member sees it. */

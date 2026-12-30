@@ -104,3 +104,20 @@ function professionRowOf(entry: unknown): IProfessionRow[] {
 export function parseProfessions(json: unknown): IProfessionRow[] {
   return professionEntriesOf(json).flatMap(professionRowOf);
 }
+
+/** The ids of the quests a character has finished. Null when the answer holds no list: unknown, not "none". */
+export function parseCompletedQuests(json: unknown): Set<number> | null {
+  const quests = fieldAt(json, "quests");
+
+  if (!Array.isArray(quests)) {
+    return null;
+  }
+
+  return new Set(
+    listOf(quests).flatMap((quest) => {
+      const id = numberOrNull(fieldAt(quest, "id"));
+
+      return id === null ? [] : [id];
+    })
+  );
+}

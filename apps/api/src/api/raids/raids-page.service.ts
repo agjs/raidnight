@@ -9,6 +9,7 @@ import {
   signupsFor,
   tentativeIn,
 } from "./raids-detail.service";
+import { raidEntryOf } from "./raids-entry.service";
 import { raidRecordOf } from "./raids-past.service";
 import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
 import { removalOf, removedFrom } from "./raids-removals.service";
@@ -70,6 +71,7 @@ async function myStandingOf(
       ? { by: removal.by, reason: removal.reason, at: removal.at }
       : null,
     picks: await picksOf(raid.id, mine.id),
+    entry: await raidEntryOf(raid.raidKey, mine.id),
     plan: Object.fromEntries(
       plan.flatMap((pick) => {
         const position = bossPos.get(pick.bossId);

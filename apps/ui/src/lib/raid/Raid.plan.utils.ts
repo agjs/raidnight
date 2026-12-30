@@ -138,6 +138,7 @@ export function toRaidPlan(
         signedUp: entry.signedUp
       }))
     },
+    entry: detail.me?.entry ?? null,
     record: detail.record,
     holds: detail.holds.map((h) => ({
       itemId: h.itemId,

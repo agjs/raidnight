@@ -133,3 +133,13 @@ No new column. `users.time_zone` is rewritten for every player to the clock of t
 (Europe's for a player with no character). Times are stored as instants, so nothing moves; only the clock they are
 read on changes. The old server, while it still runs, writes the browser's zone again for a player who signs in
 during the rollout; that player reads their own zone until they next save a character. No second step.
+
+## 0009: what a raid needs to enter
+
+One new table and one new column; nothing is changed or copied, and there is no second step.
+
+- `raids.entry_quests`: the quest chain a raid asks for, per faction. Empty until the new server loads the game data,
+  which it does when it starts.
+- `character_raid_entry`: how far a character is in a raid's chain, as last read from Battle.net. No row means it was
+  never read, not that nothing is done.
+- The old server never reads or writes either, so it keeps working beside the new one.

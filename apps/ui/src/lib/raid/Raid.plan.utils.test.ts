@@ -90,6 +90,7 @@ describe("toRaidPlan", () => {
           standing: "in",
           tentative: false,
           picks: [],
+          entry: null,
           plan: {},
           removed: { by: "Vexa", reason: "Too many mages", at: "2026-01-01" }
         },

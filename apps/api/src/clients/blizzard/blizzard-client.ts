@@ -121,6 +121,12 @@ export function createBlizzardClient(
         characterPath(region, firstName, surname, "/professions"),
         "Blizzard professions"
       ),
+    completedQuests: (region, firstName, surname) =>
+      get(
+        region,
+        characterPath(region, firstName, surname, "/quests/completed"),
+        "Blizzard completed quests"
+      ),
     specializations: (region, firstName, surname) =>
       get(
         region,

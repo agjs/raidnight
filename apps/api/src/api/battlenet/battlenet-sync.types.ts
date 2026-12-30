@@ -1,13 +1,17 @@
+import { type characterRaidEntry } from "../../clients/postgres/schema";
 import {
   type parseEquipment,
   type parseProfessions,
   type parseTalents,
 } from "../../lib/blizzard/blizzard-map";
 
+export type RaidEntryRow = typeof characterRaidEntry.$inferInsert;
+
 export interface ISyncCharacter {
   region: string;
   firstName: string;
   surname: string;
+  faction: string;
 }
 
 export type IParsedEquipment = ReturnType<typeof parseEquipment>;

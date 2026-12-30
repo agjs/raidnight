@@ -40,7 +40,7 @@ function lootBossFor(
   return lootBoss;
 }
 
-function raidRowOf(raid: IRaidEntry, lootRaid: ILootRaid) {
+function raidRowOf(raid: IRaidEntry) {
   return {
     name: raid.name,
     size: raid.size,
@@ -48,16 +48,13 @@ function raidRowOf(raid: IRaidEntry, lootRaid: ILootRaid) {
     guide: raid.guide,
     note: raid.note,
     requiresLevel: raid.requiresLevel,
-    requires: lootRaid.requires,
+    requires: raid.requires,
+    entryQuests: raid.entryQuests,
   };
 }
 
-async function writeRaid(
-  tx: ITransaction,
-  raid: IRaidEntry,
-  lootRaid: ILootRaid
-): Promise<void> {
-  const raidRow = raidRowOf(raid, lootRaid);
+async function writeRaid(tx: ITransaction, raid: IRaidEntry): Promise<void> {
+  const raidRow = raidRowOf(raid);
 
   await tx
     .insert(schema.raids)
@@ -193,7 +190,7 @@ export async function writeRaids(
   for (const raid of raids) {
     const lootRaid = lootRaidFor(lootFile, raid);
 
-    await writeRaid(tx, raid, lootRaid);
+    await writeRaid(tx, raid);
 
     for (const [index, boss] of raid.bosses.entries()) {
       await writeBoss(tx, lootFile, raid, lootRaid, boss, index);

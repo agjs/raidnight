@@ -64,6 +64,13 @@
       "when": 1798577494652,
       "tag": "0008_server_time",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798665367559,
+      "tag": "0009_raid_entry_quests",
+      "breakpoints": true
     }
   ]
 }

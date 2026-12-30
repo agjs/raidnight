@@ -205,12 +205,28 @@ const RemovalView = t.Object({
   at: t.String(),
 });
 
+// the quest chain the raid asks for, for the viewer's faction; no progress when the game has not been read
+const EntryView = t.Object({
+  name: t.String(),
+  start: t.String(),
+  progress: t.Union([
+    t.Object({
+      finished: t.Boolean(),
+      questsDone: Type.Integer(),
+      questsTotal: Type.Integer(),
+      checkedAt: t.String(),
+    }),
+    t.Null(),
+  ]),
+});
+
 const MyView = t.Object({
   characterId: t.String(),
   standing: StandingLiteral,
   // the viewer's yes is tentative
   tentative: t.Boolean(),
   picks: t.Array(Type.Integer()),
+  entry: t.Union([EntryView, t.Null()]),
   plan: t.Record(t.String(), MyPlanSeat),
   // set when a leader took the viewer out of this raid: they cannot sign up again themself
   removed: t.Nullable(RemovalView),

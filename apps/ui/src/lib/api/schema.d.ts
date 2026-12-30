@@ -4215,6 +4215,16 @@ export interface operations {
                             standing: "in" | "out" | "free" | "busy";
                             tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4428,6 +4438,16 @@ export interface operations {
                             standing: "in" | "out" | "free" | "busy";
                             tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4641,6 +4661,16 @@ export interface operations {
                             standing: "in" | "out" | "free" | "busy";
                             tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
