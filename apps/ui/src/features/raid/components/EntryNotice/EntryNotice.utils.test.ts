@@ -3,9 +3,12 @@ import { describe, expect, test } from "bun:test";
 import type { IRaidEntry } from "@/lib/raid/Raid.types";
 
 import {
+  countOf,
   detailOf,
   headlineOf,
-  statusOf
+  labelOf,
+  statusOf,
+  stepsOf
 } from "@/features/raid/components/EntryNotice/EntryNotice.utils";
 
 const UNREAD: IRaidEntry = {
@@ -31,18 +34,32 @@ describe("statusOf", () => {
 });
 
 describe("headlineOf", () => {
-  test("says what is asked and how far the viewer is", () => {
-    expect(headlineOf(["Rule."], UNREAD)).toBe("This raid needs the Amulet");
-    expect(headlineOf(["Rule."], read(3, false))).toBe(
-      "Not attuned · Amulet: 3 of 14 quests done"
-    );
-    expect(headlineOf(["Rule."], read(14, true))).toBe(
-      "Amulet: quests finished"
-    );
+  test("is the item's name, or the raid's own sentence when it has no chain", () => {
+    expect(headlineOf(["Rule."], UNREAD)).toBe("Amulet");
+    expect(headlineOf(["Rule.", "More."], null)).toBe("Rule.");
+  });
+});
+
+describe("labelOf", () => {
+  test("says the state in a word, and judges nobody who was never read", () => {
+    expect(labelOf(read(3, false))).toBe("Not attuned");
+    expect(labelOf(read(14, true))).toBe("Attuned");
+    expect(labelOf(UNREAD)).toBe("Required");
+  });
+});
+
+describe("stepsOf and countOf", () => {
+  test("mark each quest of the chain while it is not finished", () => {
+    expect(stepsOf(read(3, false)).filter((step) => step.done)).toHaveLength(3);
+    expect(stepsOf(read(3, false))).toHaveLength(14);
+    expect(countOf(read(3, false))).toBe("3 / 14");
   });
 
-  test("without a quest chain it is the raid's own sentence", () => {
-    expect(headlineOf(["Rule.", "More."], null)).toBe("Rule.");
+  test("say nothing once finished, or when the game was never read", () => {
+    expect(stepsOf(read(14, true))).toEqual([]);
+    expect(countOf(read(14, true))).toBeNull();
+    expect(stepsOf(UNREAD)).toEqual([]);
+    expect(countOf(null)).toBeNull();
   });
 });
 
@@ -52,9 +69,7 @@ describe("detailOf", () => {
     expect(detailOf(["Rule."], read(3, false))).toBe(
       "Finished it? Log out of the game, then check again."
     );
-    expect(detailOf(["Rule."], UNREAD)).toBe(
-      "Your quests are not read from the game yet."
-    );
+    expect(detailOf(["Rule."], UNREAD)).toBe("Not read from the game yet.");
   });
 
   test("without a quest chain it is the rest of the raid's sentences", () => {

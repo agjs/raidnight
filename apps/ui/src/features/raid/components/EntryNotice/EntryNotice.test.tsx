@@ -53,7 +53,8 @@ describe("EntryNotice", () => {
   test("a character never read sees what is asked, neither green nor red", () => {
     const html = render({ ...entry(0), progress: null });
 
-    expect(html).toContain("This raid needs the Drakefire Amulet");
+    expect(html).toContain("Required");
+    expect(html).toContain("Drakefire Amulet");
     expect(html).not.toContain("text-ok");
     expect(html).not.toContain("text-bad");
   });
@@ -62,9 +63,8 @@ describe("EntryNotice", () => {
     const html = render(entry(11));
 
     expect(html).toContain("text-bad");
-    expect(html).toContain(
-      "Not attuned · Drakefire Amulet: 11 of 14 quests done"
-    );
+    expect(html).toContain("Not attuned");
+    expect(html).toContain("11 / 14");
     expect(html).toContain(`href="${GUIDE}"`);
     expect(html).toContain("30 December");
     expect(html).toContain("Check again");
@@ -74,7 +74,8 @@ describe("EntryNotice", () => {
     const html = render(entry(14, true));
 
     expect(html).toContain("text-ok");
-    expect(html).toContain("Drakefire Amulet: quests finished");
+    expect(html).toContain("Attuned");
+    expect(html).not.toContain(" / 14");
     expect(html).not.toContain(GUIDE);
     expect(html).not.toContain("Check again");
   });

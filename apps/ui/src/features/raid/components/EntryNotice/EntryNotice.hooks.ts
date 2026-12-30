@@ -10,9 +10,12 @@ import type {
   IEntryNoticeView
 } from "@/features/raid/components/EntryNotice/EntryNotice.types";
 import {
+  countOf,
   detailOf,
   headlineOf,
-  statusOf
+  labelOf,
+  statusOf,
+  stepsOf
 } from "@/features/raid/components/EntryNotice/EntryNotice.utils";
 
 export function useEntryNotice({
@@ -27,9 +30,11 @@ export function useEntryNotice({
 
   const onCheck = () => {
     check.mutate([raidId], {
-      // a tick on the page says it worked; only a reading that changed nothing needs words
+      // the box itself shows a reading that worked; only one that did not needs words
       onSuccess: (answer) => {
-        toast(answer.status === "synced" ? COPY.stillShort : COPY.noAnswer);
+        if (answer.status !== "synced") {
+          toast(answer.status === "unknown" ? COPY.notKnown : COPY.noAnswer);
+        }
       },
       onError: (error) => {
         toast(error.message);
@@ -47,9 +52,13 @@ export function useEntryNotice({
   return {
     isOpen: requires.length === 0 && entry === null,
     status,
+    label: labelOf(entry),
     headline: headlineOf(requires, entry),
+    steps: stepsOf(entry),
+    count: countOf(entry),
     detail,
-    onCheck: status === "missing" ? onCheck : null,
+    onCheck: entry !== null && status !== "done" ? onCheck : null,
+    checkLabel: status === "unknown" ? COPY.checkFirst : COPY.check,
     isChecking: check.isPending,
     checked:
       checkedAt === undefined
