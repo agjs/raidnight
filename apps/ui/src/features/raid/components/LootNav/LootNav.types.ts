@@ -15,6 +15,8 @@ export interface ILootNavItem {
 export interface ILootNavProps {
   filterItems: ILootNavItem[];
   kindItems: ILootNavItem[];
+  /** How many reserves the player has used, such as "1 of 2": a phone shows it beside the filters. */
+  picked: string;
 }
 
 export type INavButton = ILootNavItem;

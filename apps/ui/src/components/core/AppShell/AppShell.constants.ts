@@ -56,7 +56,12 @@ const LOGO =
   "flex items-center gap-3 text-[17px] font-bold tracking-[-.02em] text-fg no-underline [&>img]:size-10 [&>img]:rounded-full";
 
 export const SHELL_CLASS = {
-  ui: "flex min-h-screen flex-col items-center px-8 pb-16 max-[800px]:px-4 max-[800px]:pb-12",
+  ui: "flex min-h-screen flex-col items-center px-8 pb-16 max-[800px]:px-4 max-[800px]:pb-28",
+  // inside a community a phone has these on its bottom bar, so the top bar leaves them out
+  onBar: "max-[800px]:hidden",
+  // and with only the logo left, the top bar is a short line with no rule under it
+  hudOnPhone:
+    "max-[800px]:mb-2 max-[800px]:min-h-0 max-[800px]:border-b-0 max-[800px]:pt-3 max-[800px]:pb-0 max-[800px]:[&_img]:size-8",
   screen: "w-full max-w-[1280px]",
   hud: "flex w-full max-w-[1280px] min-h-[76px] items-center gap-9 mb-7 border-b border-rule max-[900px]:gap-[18px] max-[800px]:flex-wrap max-[800px]:gap-y-1 max-[800px]:py-3",
   logo: `${LOGO} [&>span]:hidden`,

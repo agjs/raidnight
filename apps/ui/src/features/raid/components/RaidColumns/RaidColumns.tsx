@@ -15,7 +15,7 @@ export function RaidColumns(props: IRaidColumnsProps) {
 
   return (
     <div
-      className='grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-9 min-[1000px]:grid-cols-[minmax(0,1fr)_290px] [&[hidden]]:hidden'
+      className='grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-9 max-[999px]:gap-y-0 min-[1000px]:grid-cols-[minmax(0,1fr)_290px] [&[hidden]]:hidden'
       hidden={view.isHidden}
     >
       <div className='min-w-0'>
@@ -53,7 +53,7 @@ export function RaidColumns(props: IRaidColumnsProps) {
         className={cn(
           "flex min-w-0 flex-col gap-7",
           // on a phone a reader's reserves come before the line-up
-          view.isReader && "max-[999px]:order-first"
+          view.isReader ? "max-[999px]:order-first" : "max-[999px]:mt-9"
         )}
       >
         <RaidSide

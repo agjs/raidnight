@@ -1,3 +1,5 @@
+import { itemKindOf } from "@/components/core/GameIcon/GameIcon.utils";
+import { GameIcon } from "@/components/core/GameIcon/index";
 import { ItemName } from "@/components/core/ItemName/index";
 import { PlayerLinks } from "@/components/core/PlayerLink/index";
 
@@ -14,11 +16,17 @@ export function LootListRow(props: ILootListRowProps) {
 
   return (
     <div className={view.className} data-name={view.searchName}>
+      <GameIcon
+        icon={row.item.icon}
+        size={44}
+        className='size-10 flex-none rounded-[8px] border border-rule-strong bg-card-raised min-[801px]:hidden'
+        kind={itemKindOf(row.item.type, row.item.slot)}
+      />
       <div className='min-w-0 flex-1'>
         <ItemName item={row.item} bossName={row.bossName} />
         <small className='mt-px block text-[13px] text-dim'>{view.meta}</small>
         {view.stats !== null && (
-          <small className='mt-px block text-[13px] text-fg-soft'>
+          <small className='mt-px block text-[13px] text-fg-soft max-[800px]:hidden'>
             {view.stats}
           </small>
         )}
@@ -46,7 +54,7 @@ export function LootListRow(props: ILootListRowProps) {
           holdable={holdable}
         />
       </div>
-      <div className='ctx-list flex flex-none flex-wrap justify-end gap-2 max-[700px]:justify-start'>
+      <div className='ctx-list flex flex-none flex-wrap justify-end gap-2 max-[800px]:max-w-[46%]'>
         <ItemActions {...props} />
       </div>
     </div>

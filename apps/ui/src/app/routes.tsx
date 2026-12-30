@@ -4,6 +4,7 @@ import { Navigate, Outlet, type RouteObject } from "react-router-dom";
 import { Shell } from "@/components/core/AppShell/AppShell";
 import { BareShell } from "@/components/core/BareShell/BareShell";
 import { OuterShell } from "@/components/core/OuterShell/OuterShell";
+import { YouMenu } from "@/components/core/YouMenu/index";
 
 import { Join } from "@/features/auth/components/Join/index";
 import { SignIn } from "@/features/auth/components/SignIn/index";
@@ -64,6 +65,7 @@ function communityRoutes(slug: string): RouteObject[] {
               path: "/raid/:raidId/:tab",
               element: <RaidPage runDrawer={renderRunRaid} />
             },
+            { path: "/you", element: <YouMenu /> },
             { path: "/me/:part?", element: <YourPage /> },
             { path: "/player/:who", element: <PlayerPage /> },
             { path: "/lead/:section?", element: <LeadPage /> },

@@ -18,6 +18,7 @@ export const KIND_ICONS = {
 export const BOARD_ICON = "users";
 
 export const COPY = {
+  of: "of",
   board: "Reserves",
   allKinds: "All",
   noMatch: "No item with that name.",

@@ -11,6 +11,8 @@ import {
   rowsOf
 } from "@/lib/loot/loot";
 
+import { useIsPhone } from "@/hooks/useIsPhone.hooks";
+
 import { useReserveBoard } from "@/features/raid/Raid.board.queries";
 import type { ILootNavItem } from "@/features/raid/components/LootNav/index";
 import {
@@ -48,6 +50,7 @@ export function useLootTab({
   const [kind, setKind] = useState<KindId>("all");
   const [viewMode, setViewMode] = useState<LootViewMode>("cards");
   const [query, setQuery] = useState("");
+  const isPhone = useIsPhone();
 
   const rows = useMemo(() => (loot ? rowsOf(loot) : []), [loot]);
 
@@ -111,9 +114,11 @@ export function useLootTab({
     isBoard,
     filterItems: [boardItem, ...filterItems],
     kindItems: isBoard ? [] : [allKinds, ...oneKind],
+    pickedText: `${String(reserves.picks.length)} ${COPY.of} ${String(reserves.limit)}`,
     query,
     onQueryChange: setQuery,
-    viewMode,
+    // a card fills half a phone screen, so a phone always gets the list
+    viewMode: isPhone ? "list" : viewMode,
     onViewModeChange: setViewMode,
     loot,
     rows,

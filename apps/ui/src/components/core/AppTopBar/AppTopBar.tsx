@@ -182,9 +182,12 @@ export function Hud({ home, inside }: IHudProps) {
         );
 
   return (
-    <header className={SHELL_CLASS.hud}>
+    <header className={cn(SHELL_CLASS.hud, inside && SHELL_CLASS.hudOnPhone)}>
       <HudLogo home={home} inside={inside} />
-      <div className={SHELL_CLASS.pages} ref={pagesRef}>
+      <div
+        className={cn(SHELL_CLASS.pages, inside && SHELL_CLASS.onBar)}
+        ref={pagesRef}
+      >
         <nav className={SHELL_CLASS.tabs} aria-label={SHELL_COPY.sections}>
           {sectionTabs}
           {/* with no community yet the list of communities is the only place to go */}
@@ -207,7 +210,7 @@ export function Hud({ home, inside }: IHudProps) {
         />
       )}
       {meLink !== null && (
-        <div className={SHELL_CLASS.me}>
+        <div className={cn(SHELL_CLASS.me, inside && SHELL_CLASS.onBar)}>
           <MeLink link={meLink} communities={communityRows} />
         </div>
       )}
