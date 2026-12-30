@@ -963,5 +963,23 @@ describe("0006: a yes can be tentative", () => {
         "SELECT count(*) AS n FROM users WHERE time_zone NOT IN ('America/Los_Angeles', 'Europe/Paris')"
       )
     ).toBe(0);
+
+    // 0009, on the same database: no community has a Discord channel yet and no member has been let into one
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM communities WHERE discord_role_id IS NOT NULL OR discord_channel_id IS NOT NULL"
+      )
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM memberships WHERE channel_granted_at IS NOT NULL"
+      )
+    ).toBe(0);
+    // an old server's insert names none of the new columns
+    expect(
+      await isRefused(scratch, sql`UPDATE memberships SET removed_at = now()`)
+    ).toBe(false);
   });
 });

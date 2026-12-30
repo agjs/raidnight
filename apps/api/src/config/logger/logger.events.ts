@@ -31,6 +31,12 @@ export const LOG_EVENTS = [
   "auth.home_server.join_failed",
   "auth.home_server.requeued",
   "bot.delivery.failed",
+  "channels.create_failed",
+  "channels.failed",
+  "channels.grant_failed",
+  "channels.revoke_failed",
+  "channels.synced",
+  "channels.welcome_failed",
 ] as const;
 
 export type ILogEvent = (typeof LOG_EVENTS)[number];

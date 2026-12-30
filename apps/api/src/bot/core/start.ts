@@ -1,11 +1,17 @@
 import { resolve } from "node:path";
 import { createBot } from "./bot";
 import { toInbound } from "./inbound";
+import { syncCommunityChannels } from "../channels/channels";
+import { CHANNELS_EVERY_MS } from "../channels/channels.constants";
 import { openRouterReader } from "../reading/reading-model";
+import { createGuildChannels } from "../../clients/discord/discord-channels";
 import { DiscordHttp } from "../../clients/discord/discord-client";
 import { startGateway } from "../../clients/discord/discord-gateway";
 import { env } from "../../config/env";
-import { readingModelConfig } from "../../config/integrations";
+import {
+  homeServerConfig,
+  readingModelConfig,
+} from "../../config/integrations";
 import { logger } from "../../config/logger";
 import { getErrorMessage } from "../../lib/errors";
 
@@ -13,6 +19,51 @@ import { getErrorMessage } from "../../lib/errors";
 const DIRECT_MESSAGES = 1 << 12;
 
 const OUTBOX_EVERY_MS = 5000;
+
+/*
+ * Keeps every community's private channel in the home server in line, one run at a time. Off when there is no
+ * home server. Returns what stops it.
+ */
+function startChannelSync(): () => void {
+  const home = homeServerConfig();
+
+  if (home === null) {
+    return () => undefined;
+  }
+
+  const discord = createGuildChannels({
+    guildId: home.guildId,
+    botToken: home.botToken,
+    botUserId: env.DISCORD_CLIENT_ID,
+  });
+  let running = false;
+
+  const run = () => {
+    if (running) {
+      return;
+    }
+
+    running = true;
+    syncCommunityChannels(discord)
+      .catch((error: unknown) => {
+        logger.error("Community channel sync failed", {
+          event: "channels.failed",
+          error: getErrorMessage(error),
+        });
+      })
+      .finally(() => {
+        running = false;
+      });
+  };
+
+  const timer = setInterval(run, CHANNELS_EVERY_MS);
+
+  run();
+
+  return () => {
+    clearInterval(timer);
+  };
+}
 
 export function startBot(): { stop: () => void } {
   const transport = new DiscordHttp(
@@ -55,9 +106,12 @@ export function startBot(): { stop: () => void } {
     });
   }, OUTBOX_EVERY_MS);
 
+  const stopChannels = startChannelSync();
+
   return {
     stop: () => {
       clearInterval(timer);
+      stopChannels();
       gateway.stop();
     },
   };
