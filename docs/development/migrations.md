@@ -151,3 +151,8 @@ One new column; nothing is changed or copied, and there is no second step.
 - `scheduled_raids.channel_posted_at`: when the bot posted the raid in its community's Discord channel. Empty for every
   raid that exists, so the first run after the release posts each raid that is still to come, once.
 - The old server never reads it, so it keeps working beside the new one.
+
+## 0011: other characters in Crafting
+
+`users.share_alt_crafts` defaults to false for existing and new accounts. The previous server ignores it and
+continues to show only the character chosen for the community. No second step.

@@ -28,7 +28,10 @@ export function linkOf(maker: TCraftMaker): ICraftMakerLinkView {
   return {
     key: maker.characterId,
     to: playerPath(maker),
-    name: maker.name,
+    name:
+      maker.altName === undefined
+        ? maker.name
+        : `${maker.name} (${maker.altName})`,
     colour: colourOf(maker.cls)
   };
 }

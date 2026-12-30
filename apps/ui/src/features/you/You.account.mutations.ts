@@ -34,6 +34,16 @@ export function useSignOutMutation() {
   });
 }
 
+export function useSetCraftSharingMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ([enabled]: [enabled: boolean]) =>
+      unwrap(apiClient.PUT("/api/me/crafting", { body: { enabled } })),
+    onSuccess: () => queryClient.invalidateQueries()
+  });
+}
+
 export function useSetMessagesOffMutation() {
   const queryClient = useQueryClient();
 

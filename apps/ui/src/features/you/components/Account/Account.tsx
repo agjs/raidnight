@@ -14,6 +14,7 @@ import { COPY } from "@/features/you/components/Account/Account.constants";
 import { useAccount } from "@/features/you/components/Account/Account.hooks";
 import type {
   IAccountProps,
+  IAccountToggleView,
   IAccountView
 } from "@/features/you/components/Account/Account.types";
 import { BattlenetLink } from "@/features/you/components/BattlenetLink/index";
@@ -25,6 +26,32 @@ const ROW =
 const ROW_GROW = "min-w-0 flex-1 max-[640px]:min-w-[70%]";
 const ROW_B = "block text-[15.5px] font-bold text-fg";
 const ROW_SMALL = "block mt-0.5 text-[13.5px] leading-[1.45] text-muted";
+
+function AccountToggle({
+  row,
+  icon
+}: {
+  row: IAccountToggleView;
+  icon: "star" | "bell";
+}) {
+  return (
+    <div className={ROW}>
+      <span className={ROW_GROW}>
+        <b className={ROW_B}>{row.title}</b>
+        <small className={ROW_SMALL}>{row.text}</small>
+      </span>
+      <Button
+        variant='steel'
+        size='small'
+        disabled={row.disabled}
+        onClick={row.onToggle}
+      >
+        <Icon name={icon} />
+        {row.label}
+      </Button>
+    </div>
+  );
+}
 
 export function AccountView({ view }: { view: IAccountView }) {
   const charactersItems = view.characters.map((ch) => (
@@ -67,6 +94,9 @@ export function AccountView({ view }: { view: IAccountView }) {
             {COPY.addCharacter}
           </LinkButton>
         </div>
+        {view.sharing !== null && (
+          <AccountToggle row={view.sharing} icon='star' />
+        )}
 
         <Cap as='h3' gap='xs' lead='always'>
           {COPY.battlenetHeading}
@@ -101,21 +131,7 @@ export function AccountView({ view }: { view: IAccountView }) {
           </Button>
         </div>
         {view.messages !== null && (
-          <div className={ROW}>
-            <span className={ROW_GROW}>
-              <b className={ROW_B}>{view.messages.title}</b>
-              <small className={ROW_SMALL}>{view.messages.text}</small>
-            </span>
-            <Button
-              variant='steel'
-              size='small'
-              disabled={view.messages.disabled}
-              onClick={view.messages.onToggle}
-            >
-              <Icon name='bell' />
-              {view.messages.label}
-            </Button>
-          </div>
+          <AccountToggle row={view.messages} icon='bell' />
         )}
         <div className={ROW}>
           <span className={ROW_GROW}>

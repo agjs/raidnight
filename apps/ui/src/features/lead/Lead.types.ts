@@ -93,7 +93,13 @@ export interface ICraftOption extends ICraftAbout {
   craft: string | null;
   /** Where it comes from when nobody crafts it. */
   from: string | null;
-  makers: { characterId: string; name: string; surname: string; cls: string }[];
+  makers: {
+    characterId: string;
+    name: string;
+    surname: string;
+    cls: string;
+    altName?: string;
+  }[];
 }
 /** Someone asking to join the community, with the characters they play. */
 export interface IJoinRequest {
