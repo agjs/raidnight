@@ -1,0 +1,1 @@
+ALTER TABLE "scheduled_raids" ADD COLUMN "channel_posted_at" timestamp with time zone;
