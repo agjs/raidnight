@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { syncCommunityChannels } from "../../../src/bot/channels/channels";
+import { siteLinks } from "../../../src/bot/core/links";
 import { type IGuildChannels } from "../../../src/clients/discord/discord-channels.types";
 import { TransportError } from "../../../src/clients/discord/discord-transport";
 import { requireFirst } from "../../../src/lib/collections/require";
@@ -138,7 +139,7 @@ beforeAll(async () => {
   for (let run = 0; run < 20; run += 1) {
     const done = await syncCommunityChannels(fakeDiscord().discord, NOW);
 
-    if (done.made + done.granted + done.revoked === 0) {
+    if (done.made + done.granted + done.revoked + done.posted === 0) {
       break;
     }
   }
@@ -154,7 +155,7 @@ describe("a community's private channel in the home server", () => {
     const done = await syncCommunityChannels(fake.discord, NOW);
     const row = await discordOf(community.id);
 
-    expect(done).toEqual({ made: 1, granted: 1, revoked: 0 });
+    expect(done).toEqual({ made: 1, granted: 1, revoked: 0, posted: 0 });
     expect(fake.names).toEqual([
       `role:${community.name}`,
       `channel:${community.slug}:${row.roleId}`,
@@ -174,6 +175,7 @@ describe("a community's private channel in the home server", () => {
       made: 0,
       granted: 0,
       revoked: 0,
+      posted: 0,
     });
     expect(again.names).toEqual([]);
   });
@@ -240,7 +242,7 @@ describe("a community's private channel in the home server", () => {
     const done = await syncCommunityChannels(fake.discord, NOW);
     const row = await discordOf(community.id);
 
-    expect(done).toEqual({ made: 0, granted: 0, revoked: 1 });
+    expect(done).toEqual({ made: 0, granted: 0, revoked: 1, posted: 0 });
     expect(fake.removed).toEqual([`${leaver.discordId}:${row.roleId}`]);
     expect(await grantedAt(community.id, leaver.id)).toBeNull();
     expect(await grantedAt(community.id, owner.id)).not.toBeNull();
@@ -264,6 +266,7 @@ describe("a community's private channel in the home server", () => {
       made: 0,
       granted: 0,
       revoked: 1,
+      posted: 0,
     });
     const after = await discordOf(community.id);
 
@@ -283,6 +286,57 @@ describe("a community's private channel in the home server", () => {
 
     await syncCommunityChannels(fake.discord, NOW);
     expect(fake.names).toEqual([]);
+  });
+
+  test("a coming raid is posted once, on its leader's server clock, and pings nobody", async () => {
+    const owner = await newPlayer();
+    const community = await newCommunity(owner.id);
+
+    await db()
+      .update(schema.users)
+      .set({ timeZone: "Europe/Paris" })
+      .where(eq(schema.users.id, owner.id));
+    await syncCommunityChannels(fakeDiscord().discord, NOW);
+    const raids = await db()
+      .insert(schema.scheduledRaids)
+      .values(
+        [
+          { status: "confirmed" as const, startsAt: NOW + 3 * DAY },
+          // neither a raid that is over nor a cancelled one is news
+          { status: "done" as const, startsAt: NOW - DAY },
+          { status: "cancelled" as const, startsAt: NOW + 4 * DAY },
+        ].map((raid) => ({
+          communityId: community.id,
+          raidKey: "hyjal-summit",
+          startsAt: new Date(raid.startsAt),
+          lengthHours: 3,
+          status: raid.status,
+          leaderUserId: owner.id,
+        }))
+      )
+      .returning({ id: schema.scheduledRaids.id });
+    const coming = must(raids[0], "the coming raid");
+    const row = await discordOf(community.id);
+    const fake = fakeDiscord();
+    const done = await syncCommunityChannels(
+      fake.discord,
+      NOW,
+      "https://site.test"
+    );
+
+    expect(done.posted).toBe(1);
+    expect(fake.said.length).toBe(1);
+    expect(fake.said[0]).toContain(`${row.channelId}:**`);
+    expect(fake.said[0]).toContain("Thursday 31 December, 12:00 server time");
+    expect(fake.said[0]).toContain(
+      siteLinks.raid("https://site.test", coming.id)
+    );
+
+    const again = fakeDiscord();
+    const second = await syncCommunityChannels(again.discord, NOW);
+
+    expect(second.posted).toBe(0);
+    expect(again.said).toEqual([]);
   });
 
   test("when Discord refuses the channel, the role is kept and the next run makes only the channel", async () => {

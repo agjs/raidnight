@@ -17,5 +17,6 @@ export interface IGuildChannels {
   addRole: (discordUserId: string, roleId: string) => Promise<boolean>;
   /** A player who left the server has lost the role already: that is not a failure. */
   removeRole: (discordUserId: string, roleId: string) => Promise<void>;
-  say: (channelId: string, content: string, mention: string) => Promise<void>;
+  /** A line in a channel. It pings `mention` and nobody else; without one, it pings nobody. */
+  say: (channelId: string, content: string, mention?: string) => Promise<void>;
 }

@@ -141,7 +141,10 @@ export function createGuildChannels(
       const answer = await call(
         "POST",
         `/channels/${encodeURIComponent(channelId)}/messages`,
-        { content, allowed_mentions: { users: [mention] } }
+        {
+          content,
+          allowed_mentions: { users: mention === undefined ? [] : [mention] },
+        }
       );
 
       if (answer.status !== 0) {

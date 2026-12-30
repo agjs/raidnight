@@ -143,3 +143,11 @@ Three new columns; nothing is changed or copied, and there is no second step.
   run after the release.
 - `memberships.channel_granted_at`: when the bot gave the member that role. Empty for every member that exists.
 - The old server never reads any of them, so it keeps working beside the new one.
+
+## 0010: a raid is posted in its community's channel
+
+One new column; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.channel_posted_at`: when the bot posted the raid in its community's Discord channel. Empty for every
+  raid that exists, so the first run after the release posts each raid that is still to come, once.
+- The old server never reads it, so it keeps working beside the new one.

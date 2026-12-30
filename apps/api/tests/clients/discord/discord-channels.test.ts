@@ -85,6 +85,12 @@ describe("the bot's calls for a community's channel", () => {
       content: "Welcome, <@42>.",
       allowed_mentions: { users: ["42"] },
     });
+
+    await discord.say("c1", "A raid.");
+    expect(JSON.parse(bodyOf(callAt(calls, 1)))).toEqual({
+      content: "A raid.",
+      allowed_mentions: { users: [] },
+    });
   });
 
   test("a refusal is thrown with Discord's status and code", async () => {
