@@ -45,6 +45,25 @@ describe("the loot desk", function()
   end)
 end)
 
+describe("the loot desk after the game starts again", function()
+  it("keeps the drops of tonight", function()
+    local Desk = start()
+    mock.advance(60 * 60)
+    Desk.reload()
+    expect(#Desk.drops).toBe(1)
+  end)
+
+  it("forgets the drops and rolls of another raid night", function()
+    local Desk = start()
+    Desk.results[17064] = { winners = { "Vexa Nightbloom" }, rolls = {}, how = "roll", t = 0, high = 0 }
+    mock.advance(Desk.KEEP_SECONDS + 1)
+    Desk.reload()
+    expect(Desk.drops).toEqual({})
+    expect(Desk.results).toEqual({})
+    expect(#Desk.waiting()).toBe(0)
+  end)
+end)
+
 describe("Desk.waiting", function()
   local blade = fixtures.link(17001, "Plain Blade")
 

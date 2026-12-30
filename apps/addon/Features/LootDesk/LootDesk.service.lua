@@ -173,13 +173,25 @@ local function onLootOpened()
   Desk.drops = drops
   Store.db.desk.drops = drops
   droppedAt = Api.now()
+  Store.db.desk.at = droppedAt
   Drops.forgetEarlier(Desk.results, dropped, Desk.roll and Desk.roll.i)
   Events.emit("loot")
+end
+
+-- Saved drops and rolls from another raid night are not tonight's loot: without a time, or older than the desk
+-- keeps them, they go.
+local function forgetAnotherNight()
+  local saved = Store.db.desk
+  if not saved.at or Api.now() - saved.at > Desk.KEEP_SECONDS then
+    saved.drops, saved.results, saved.byHand = {}, {}, {}
+    saved.source, saved.at = nil, nil
+  end
 end
 
 -- Points the desk at the saved data in use and drops a roll that is going on: at start-up, and when test mode
 -- swaps the data under the addon.
 function Desk.reload()
+  forgetAnotherNight()
   Desk.drops = Store.db.desk.drops
   -- The saved results are the ones this desk wrote (LootDesk.roll.service.lua), `how` included, so the shapes agree.
   Desk.results = Store.db.desk.results --[[@as table<integer, RaidNightDeskResult>]]

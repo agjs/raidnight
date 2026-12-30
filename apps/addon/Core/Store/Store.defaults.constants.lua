@@ -21,6 +21,7 @@ local _, ns = ...
 ---@class RaidNightSavedDesk
 ---@field drops RaidNightSavedDrop[]
 ---@field results table<integer, RaidNightSavedResult>
+---@field at number? when the drops were read from a loot window
 ---@field source string? the corpse the drops came from, when the game last said
 ---@field byHand table<integer, true> items of that corpse the desk no longer gives or rolls for by itself
 

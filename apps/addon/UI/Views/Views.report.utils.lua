@@ -58,13 +58,28 @@ local function numbers(summary)
   return { kind = "stats", items = items }
 end
 
+-- Nothing of tonight yet. The record of an earlier night can still be copied, in case it never reached the site.
+---@param ctx RaidNightViewContext
+---@return RaidNightBlock[]
+local function nothingYet(ctx)
+  local text = "Nothing recorded yet. It starts by itself at the first boss pull."
+  local blocks = { { kind = "empty", text = text, buttons = {} } }
+  if ctx.earlier and Session.hasContent(ctx.earlier) then
+    add(blocks, {
+      kind = "action",
+      text = "The raid night before this one.",
+      buttons = { { text = "Copy its report", action = { type = "export" } } },
+    })
+  end
+  return blocks
+end
+
 ---@param ctx RaidNightViewContext
 ---@return RaidNightBlock[]
 function Views.report(ctx)
   local session = ctx.session
   if not session or not Session.hasContent(session) then
-    local text = "Nothing recorded yet. It starts by itself at the first boss pull."
-    return { { kind = "empty", text = text, buttons = {} } }
+    return nothingYet(ctx)
   end
   local blocks = {}
   add(blocks, { kind = "section", text = ctx.recording and "Recording this raid night" or "The last raid night" })

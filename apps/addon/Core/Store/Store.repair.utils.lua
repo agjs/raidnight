@@ -132,6 +132,9 @@ function Store.repairDesk(desk)
   if type(desk.source) ~= "string" then
     desk.source = nil
   end
+  if type(desk.at) ~= "number" then
+    desk.at = nil
+  end
   desk.byHand = Store.repairByHand(desk.byHand)
   desk.drops = keepShaped(desk.drops, Store.SHAPES.drop)
   for itemId, result in pairs(desk.results) do

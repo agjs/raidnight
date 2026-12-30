@@ -18,12 +18,26 @@ local Current = ns.module("Features.PlanInUse")
 local Desk = ns.module("Features.LootDesk")
 ---@type FeaturesGroups
 local Groups = ns.module("Features.Groups")
+---@type FeaturesRecorder
+local Recorder = ns.module("Features.Recorder")
 ---@type FeaturesTestMode
 local TestMode = ns.module("Features.TestMode")
 
+-- The last record, as tonight's or as an earlier night's: one from another raid than the plan's, or one nothing
+-- was added to for hours, is not tonight's. The views show tonight's; an earlier one is only there to copy.
+---@return RaidNightSession? tonight
+---@return RaidNightSession? earlier
+function Context.sessions()
+  local session = Store.lastSession()
+  if session and Recorder.isFromAnotherNight(session, Current.plan, Api.now()) then
+    return nil, session
+  end
+  return session, nil
+end
+
 ---@return RaidNightViewContext
 function Context.read()
-  local session = Store.lastSession()
+  local session, earlier = Context.sessions()
   return {
     plan = Current.plan,
     index = Current.index,
@@ -36,7 +50,8 @@ function Context.read()
     canGive = Api.canGiveLoot(),
     handOut = Desk.autoState(),
     session = session,
-    recording = Store.session() ~= nil,
+    earlier = earlier,
+    recording = session ~= nil and Store.session() == session,
     drops = Desk.waiting(),
     roll = Desk.roll,
     results = Desk.results,

@@ -51,7 +51,8 @@ local _, ns = ...
 ---@field canLead boolean
 ---@field canGive boolean
 ---@field handOut "offer"|"running"|"always"|nil handing out the open loot as master looter (Desk.autoState)
----@field session RaidNightSession?
+---@field session RaidNightSession? the record of tonight
+---@field earlier RaidNightSession? the last record, when it is from another night
 ---@field recording boolean?
 ---@field drops RaidNightDrop[]
 ---@field roll RaidNightRoll?
