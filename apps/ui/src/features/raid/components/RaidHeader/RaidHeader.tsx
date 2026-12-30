@@ -1,6 +1,7 @@
 import { PageHero } from "@/components/core/PageHero/index";
 
 import { AnswerActions } from "@/features/raid/components/AnswerActions/index";
+import { EntryNotice } from "@/features/raid/components/EntryNotice/index";
 import { GearNotice } from "@/features/raid/components/GearNotice/index";
 import { COPY } from "@/features/raid/components/RaidHeader/RaidHeader.constants";
 import { useRaidHeader } from "@/features/raid/components/RaidHeader/RaidHeader.hooks";
@@ -56,6 +57,13 @@ export function RaidHeader(props: IRaidHeaderProps) {
               raidId={props.raidId}
               bar={view.gear.bar}
               mine={view.gear.mine}
+            />
+          )}
+          {!played && (
+            <EntryNotice
+              requires={plan.raid.requires}
+              guideUrl={plan.raid.guideUrl}
+              entry={plan.entry ?? null}
             />
           )}
           {view.canAnswer && (

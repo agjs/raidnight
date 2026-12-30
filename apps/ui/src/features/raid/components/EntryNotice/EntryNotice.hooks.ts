@@ -2,31 +2,39 @@ import { longDate } from "@/lib/time/dates";
 import { localDate } from "@/lib/time/dates.local";
 
 import { COPY } from "@/features/raid/components/EntryNotice/EntryNotice.constants";
-import type { IEntryNoticeProps } from "@/features/raid/components/EntryNotice/EntryNotice.types";
+import type {
+  IEntryNoticeProps,
+  IEntryNoticeView
+} from "@/features/raid/components/EntryNotice/EntryNotice.types";
 import {
-  linesOf,
-  statusOf,
-  verdictOf
+  detailOf,
+  headlineOf,
+  statusOf
 } from "@/features/raid/components/EntryNotice/EntryNotice.utils";
 
 export function useEntryNotice({
   requires,
   guideUrl,
   entry
-}: IEntryNoticeProps) {
+}: IEntryNoticeProps): IEntryNoticeView {
   const status = statusOf(entry);
   const checkedAt = entry?.progress?.checkedAt;
 
+  const detail = detailOf(requires, entry);
+  // someone who is done has no use for the guide
+  const guide =
+    guideUrl === null || guideUrl === "" || status === "done" ? null : guideUrl;
+
   return {
-    isOpen: requires.length === 0,
-    isDone: status === "done",
-    verdict: verdictOf(entry),
-    lines: linesOf(requires, entry),
-    // only someone who is told "not yet" wonders how fresh that is, or needs the guide
+    isOpen: requires.length === 0 && entry === null,
+    status,
+    headline: headlineOf(requires, entry),
+    detail,
     checked:
-      status === "missing" && checkedAt !== undefined
-        ? `${COPY.checked}${longDate(localDate(new Date(checkedAt)))}${COPY.updates}`
-        : null,
-    guideUrl: guideUrl === "" || status === "done" ? null : guideUrl
+      checkedAt === undefined
+        ? null
+        : `${COPY.checked}${longDate(localDate(new Date(checkedAt)))}${COPY.updates}`,
+    guideUrl: guide,
+    hasMore: detail !== null || guide !== null
   };
 }

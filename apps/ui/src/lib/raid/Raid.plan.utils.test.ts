@@ -105,6 +105,7 @@ describe("toRaidPlan", () => {
             at: "2026-01-01"
           }
         ],
+        entryWaiting: [],
         gear: {
           bar: {
             name: "Dungeon blues",

@@ -3,9 +3,9 @@ import { describe, expect, test } from "bun:test";
 import type { IRaidEntry } from "@/lib/raid/Raid.types";
 
 import {
-  linesOf,
-  statusOf,
-  verdictOf
+  detailOf,
+  headlineOf,
+  statusOf
 } from "@/features/raid/components/EntryNotice/EntryNotice.utils";
 
 const UNREAD: IRaidEntry = {
@@ -30,30 +30,35 @@ describe("statusOf", () => {
   });
 });
 
-describe("verdictOf", () => {
-  test("says nothing about a character never read", () => {
-    expect(verdictOf(UNREAD)).toBeNull();
-    expect(verdictOf(read(3, false))).toBe(
-      "You still need the Amulet: 3 of 14 quests done"
+describe("headlineOf", () => {
+  test("says what is asked and how far the viewer is", () => {
+    expect(headlineOf(["Rule."], UNREAD)).toBe("This raid needs the Amulet");
+    expect(headlineOf(["Rule."], read(3, false))).toBe(
+      "Amulet: 3 of 14 quests done"
     );
-    expect(verdictOf(read(13, true))).toBe("Quests finished: Amulet");
+    expect(headlineOf(["Rule."], read(14, true))).toBe(
+      "Amulet: quests finished"
+    );
+  });
+
+  test("without a quest chain it is the raid's own sentence", () => {
+    expect(headlineOf(["Rule.", "More."], null)).toBe("Rule.");
   });
 });
 
-describe("linesOf", () => {
-  test("adds where to start only for who has not started", () => {
-    expect(linesOf(["Rule."], null)).toEqual(["Rule."]);
-    expect(linesOf(["Rule."], UNREAD)).toEqual(["Rule.", "Start here."]);
-    expect(linesOf(["Rule."], read(0, false))).toEqual([
-      "Rule.",
-      "Start here."
-    ]);
-    expect(linesOf(["Rule."], read(3, false))).toEqual(["Rule."]);
+describe("detailOf", () => {
+  test("is gone once finished, and never judges a character that was not read", () => {
+    expect(detailOf(["Rule."], read(14, true))).toBeNull();
+    expect(detailOf(["Rule."], read(3, false))).toBe(
+      "Every player needs it in their bags."
+    );
+    expect(detailOf(["Rule."], UNREAD)).toBe(
+      "Your quests are not read from the game yet."
+    );
   });
 
-  test("leaves only the reminder once finished", () => {
-    expect(linesOf(["Rule."], read(14, true))).toEqual([
-      "Have it in your bags on the night."
-    ]);
+  test("without a quest chain it is the rest of the raid's sentences", () => {
+    expect(detailOf(["Rule."], null)).toBeNull();
+    expect(detailOf(["Rule.", "More."], null)).toBe("More.");
   });
 });

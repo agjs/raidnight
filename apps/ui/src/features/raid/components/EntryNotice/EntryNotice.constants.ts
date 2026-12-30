@@ -1,10 +1,12 @@
 export const COPY = {
-  title: "Before you can enter",
-  guide: "Step-by-step guide",
-  finished: "Quests finished: ",
-  bring: "Have it in your bags on the night.",
-  stillNeed: "You still need the ",
-  questsDone: "quests done",
+  guide: "Guide",
+  needs: "This raid needs the ",
+  finished: ": quests finished",
+  progress: " quests done",
+  of: " of ",
+  separator: ": ",
+  everyone: "Every player needs it in their bags.",
+  unread: "Your quests are not read from the game yet.",
   checked: "Read from the game on ",
   updates: ". It updates once a day, after you log out."
 } as const;

@@ -11,30 +11,40 @@ export function statusOf(entry: IRaidEntry | null): EntryStatus {
   return entry.progress.finished ? "done" : "missing";
 }
 
-/** The green or red line. Null when nothing is known about the viewer's quests. */
-export function verdictOf(entry: IRaidEntry | null): string | null {
-  if (!entry?.progress) {
-    return null;
+/** The one line that matters: what is asked, and how far the viewer is. */
+export function headlineOf(
+  requires: string[],
+  entry: IRaidEntry | null
+): string {
+  if (entry === null) {
+    return requires[0] ?? "";
+  }
+
+  if (!entry.progress) {
+    return `${COPY.needs}${entry.name}`;
   }
 
   const { finished, questsDone, questsTotal } = entry.progress;
 
   return finished
-    ? `${COPY.finished}${entry.name}`
-    : `${COPY.stillNeed}${entry.name}: ${String(questsDone)} of ${String(questsTotal)} ${COPY.questsDone}`;
+    ? `${entry.name}${COPY.finished}`
+    : `${entry.name}${COPY.separator}${String(questsDone)}${COPY.of}${String(questsTotal)}${COPY.progress}`;
 }
 
-/** What is left to say under it. Someone who is done only has to bring the item. */
-export function linesOf(
+/** What is left to say under it. Someone who is done needs nothing more. */
+export function detailOf(
   requires: string[],
   entry: IRaidEntry | null
-): string[] {
-  if (statusOf(entry) === "done") {
-    return [COPY.bring];
+): string | null {
+  if (entry === null) {
+    return requires.length > 1 ? requires.slice(1).join(" ") : null;
   }
 
-  // where to start is no use to someone who already has
-  const started = (entry?.progress?.questsDone ?? 0) > 0;
+  const DETAIL = {
+    done: null,
+    missing: COPY.everyone,
+    unknown: COPY.unread
+  } as const;
 
-  return entry === null || started ? requires : [...requires, entry.start];
+  return DETAIL[statusOf(entry)];
 }

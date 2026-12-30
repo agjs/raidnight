@@ -137,6 +137,8 @@ export interface IRaidPlan {
   gear?: IRaidGear;
   /** The quests the raid asks for to get in, for the viewer's faction. Null when it asks for none. */
   entry?: IRaidEntry | null;
+  /** The signed-up players who cannot enter yet. Empty for everyone who does not lead. */
+  entryWaiting?: IEntryWaiting[];
   /** Only once the raid is over: how many played, and what happened to the viewer there. */
   record?: IRaidRecord | null;
 }
@@ -208,6 +210,15 @@ export interface IRaidEntry {
     questsTotal: number;
     checkedAt: string;
   } | null;
+}
+
+/** A signed-up player the game does not list as done with the raid's entry quests, as its leaders list them. */
+export interface IEntryWaiting {
+  id: string;
+  name: string;
+  cls: ClassName;
+  /** False when the character's quests were never read from the game: not known, not "not done". */
+  read: boolean;
 }
 
 /** What is on record for an ended raid, as one member sees it. */

@@ -211,9 +211,11 @@ and opens on it.
 - Characters are identified by a first name and surname within a region, and by a faction. A community is one faction.
 - Raids reset weekly. The planner does not offer a second run of the same raid to a character in the same reset week
   unless a leader allows it.
-- A raid that asks for something to get in says so on its page until it is over. For a quest chain (Onyxia's Lair) each
-  player sees green when the game lists their last quest as finished, red with how many are done when it does not, and
-  neither when their character was never read. The game's list updates when the character logs out; it is read daily.
+- A raid that asks for something to get in says so in its header until it is over. For a quest chain (Onyxia's Lair) each
+  player sees a tick when the game lists their last quest as finished, a cross with how many are done when it does not,
+  and neither when their character was never read. The game's list updates when the character logs out; it is read daily.
+- A raid's leaders see, under the line-up, which signed-up players cannot enter yet: those who are not attuned, and those
+  whose quests were never read. How far a player is stays with the player.
 - Gear score uses the GearScoreLite formula the game's gear score addons use: each worn item's level, quality and
   slot. Item levels come from our own item table. A worn item the table does not know is counted as the average of
   the character's other items, and the number of such items is kept beside the score. The average item level is

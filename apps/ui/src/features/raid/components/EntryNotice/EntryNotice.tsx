@@ -1,61 +1,66 @@
 /*
- * What a player must have done to enter the raid, and whether they have: green when the game says their quests are
- * finished, red when it says they are not, neither when it was never read. Above the tabs, so it is seen in time.
+ * What a player must have done to enter the raid, and whether they have, in the raid's header beside the gear
+ * notice: a tick when the game says their quests are finished, a cross with the count when it says they are not,
+ * a lock when it was never read. One line and at most one more; no box.
  */
 import { cn } from "@/lib/classnames/cn";
 
-import { Cap } from "@/components/ui/Cap/index";
-import { Card } from "@/components/ui/Card/index";
 import { Icon } from "@/components/ui/Icon/index";
 
 import { COPY } from "@/features/raid/components/EntryNotice/EntryNotice.constants";
 import { useEntryNotice } from "@/features/raid/components/EntryNotice/EntryNotice.hooks";
-import type { IEntryNoticeProps } from "@/features/raid/components/EntryNotice/EntryNotice.types";
+import type {
+  IEntryNoticeProps,
+  IEntryNoticeView
+} from "@/features/raid/components/EntryNotice/EntryNotice.types";
 
-export function EntryNotice(props: IEntryNoticeProps) {
-  const view = useEntryNotice(props);
+const ICON = { done: "tick", missing: "close", unknown: "lock" } as const;
 
+const TONE = {
+  done: "text-ok",
+  missing: "text-bad",
+  unknown: "text-dim"
+} as const;
+
+export function EntryNoticeView({ view }: { view: IEntryNoticeView }) {
   if (view.isOpen) {
     return null;
   }
 
-  const lines = view.lines.map((line) => <li key={line}>{line}</li>);
-
   return (
-    <Card as='section' gap='lg' aria-label={COPY.title}>
-      <div className='mb-1.5 flex items-center gap-2'>
-        <Icon name='lock' size={14} />
-        <Cap as='h2'>{COPY.title}</Cap>
-      </div>
-      {view.verdict !== null && (
-        <p
-          className={cn(
-            "m-0 mb-1.5 flex items-center gap-2 font-semibold",
-            view.isDone ? "text-ok" : "text-bad"
+    <div className='mt-4 max-w-[560px] text-[14px] leading-[1.5] [text-shadow:0_1px_14px_rgba(0,0,0,.85)]'>
+      <b
+        className='flex items-center gap-2 text-fg'
+        title={view.checked ?? undefined}
+      >
+        <span className={cn("inline-flex", TONE[view.status])}>
+          <Icon name={ICON[view.status]} size={14} />
+        </span>
+        {view.headline}
+      </b>
+      {view.hasMore && (
+        <span className='block text-fg-soft'>
+          {view.detail}
+          {view.guideUrl !== null && (
+            <a
+              className='ml-1.5 underline underline-offset-2'
+              href={view.guideUrl}
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              {COPY.guide}
+            </a>
           )}
-        >
-          <Icon name={view.isDone ? "tick" : "close"} size={15} />
-          {view.verdict}
-        </p>
+        </span>
       )}
-      <ul className='m-0 grid list-none gap-1 p-0 text-[14px] text-fg-soft'>
-        {lines}
-      </ul>
-      {view.guideUrl !== null && (
-        <a
-          className='mt-2 inline-block text-[14px] text-fg-soft'
-          href={view.guideUrl}
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          {COPY.guide}
-        </a>
-      )}
-      {view.checked !== null && (
-        <p className='m-0 mt-2 text-[12.5px] text-dim'>{view.checked}</p>
-      )}
-    </Card>
+    </div>
   );
+}
+
+export function EntryNotice(props: IEntryNoticeProps) {
+  const view = useEntryNotice(props);
+
+  return <EntryNoticeView view={view} />;
 }
 
 export default EntryNotice;

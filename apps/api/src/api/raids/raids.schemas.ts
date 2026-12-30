@@ -283,6 +283,14 @@ const RemovedPlayerView = t.Object({
   at: t.String(),
 });
 
+// a signed-up player the game does not list as done with the raid's entry quests; read false: never read
+const EntryWaitingView = t.Object({
+  characterId: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  read: t.Boolean(),
+});
+
 export const RaidPageResponse = t.Object({
   raid: t.Object({
     id: t.String(),
@@ -321,6 +329,8 @@ export const RaidPageResponse = t.Object({
   // the characters whose yes is tentative: drawn apart in the line-up
   tentative: t.Array(t.String()),
   gear: GearView,
+  // the signed-up players who cannot enter yet; empty for everyone who does not lead
+  entryWaiting: t.Array(EntryWaitingView),
   record: t.Nullable(
     t.Object({
       lineUp: Type.Integer(),

@@ -10,3 +10,17 @@ export interface IEntryNoticeProps {
 
 /** Whether the viewer can enter. Unknown when their quests were never read from the game. */
 export type EntryStatus = "done" | "missing" | "unknown";
+
+export interface IEntryNoticeView {
+  /** Nothing to say: anyone can walk in. */
+  isOpen: boolean;
+  status: EntryStatus;
+  headline: string;
+  /** The line under it; null once the viewer is done. */
+  detail: string | null;
+  /** When the game was read, shown on hover; null when it never was. */
+  checked: string | null;
+  guideUrl: string | null;
+  /** There is a second line: a detail, the guide, or both. */
+  hasMore: boolean;
+}

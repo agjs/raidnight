@@ -4355,6 +4355,12 @@ export interface operations {
                                 signedUp: boolean;
                             }[];
                         };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4578,6 +4584,12 @@ export interface operations {
                                 signedUp: boolean;
                             }[];
                         };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4801,6 +4813,12 @@ export interface operations {
                                 signedUp: boolean;
                             }[];
                         };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
