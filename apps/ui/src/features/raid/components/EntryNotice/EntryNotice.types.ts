@@ -31,6 +31,8 @@ export interface IEntryNoticeView {
   count: string | null;
   /** The line under it; null once the viewer is done. */
   detail: string | null;
+  /** Closes the notice for this raid; null while it is the reason the player cannot answer. */
+  onClose: (() => void) | null;
   /** Reads the game now: for everyone it does not say is done. Null otherwise. */
   onCheck: (() => void) | null;
   checkLabel: string;

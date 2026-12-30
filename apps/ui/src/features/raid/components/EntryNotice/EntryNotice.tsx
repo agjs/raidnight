@@ -116,6 +116,16 @@ export function EntryNoticeView({ view }: { view: IEntryNoticeView }) {
             {COPY.guide}
           </LinkButton>
         )}
+        {view.onClose !== null && (
+          <Button
+            variant='ghost'
+            size='icon'
+            aria-label={COPY.close}
+            onClick={view.onClose}
+          >
+            <Icon name='close' />
+          </Button>
+        )}
       </div>
     </section>
   );

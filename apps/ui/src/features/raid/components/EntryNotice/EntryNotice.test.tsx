@@ -70,6 +70,14 @@ describe("EntryNotice", () => {
     expect(html).toContain("Check again");
   });
 
+  test("can be closed in every state but the one that stops the player answering", () => {
+    expect(render({ ...entry(0), progress: null })).toContain(
+      'aria-label="Close"'
+    );
+    expect(render(entry(14, true))).toContain('aria-label="Close"');
+    expect(render(entry(11))).not.toContain('aria-label="Close"');
+  });
+
   test("one line with a tick once finished: no guide, nothing more to read", () => {
     const html = render(entry(14, true));
 

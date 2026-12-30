@@ -69,7 +69,9 @@ describe("detailOf", () => {
     expect(detailOf(["Rule."], read(3, false))).toBe(
       "Finished it? Log out of the game, then check again."
     );
-    expect(detailOf(["Rule."], UNREAD)).toBe("Not read from the game yet.");
+    expect(detailOf(["Rule."], UNREAD)).toBe(
+      "We could not check whether you have it. You can still sign up."
+    );
   });
 
   test("without a quest chain it is the rest of the raid's sentences", () => {

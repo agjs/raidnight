@@ -1,3 +1,9 @@
+import { useState } from "react";
+
+import {
+  closeEntryNotice,
+  isEntryNoticeClosed
+} from "@/lib/raid/raid.entry.memory";
 import { longDate } from "@/lib/time/dates";
 import { localDate } from "@/lib/time/dates.local";
 
@@ -44,13 +50,25 @@ export function useEntryNotice({
 
   const checkedAt = entry?.progress?.checkedAt;
 
+  // closing is kept in the browser; the count only makes the notice read it again
+  const [, setClosings] = useState(0);
+  // someone who cannot answer because of it keeps it in view
+  const canClose = status !== "missing";
+  const isClosed = canClose && isEntryNoticeClosed(raidId, status);
+
+  const onClose = () => {
+    closeEntryNotice(raidId, status);
+    setClosings((count) => count + 1);
+  };
+
   const detail = detailOf(requires, entry);
   // someone who is done has no use for the guide
   const guide =
     guideUrl === null || guideUrl === "" || status === "done" ? null : guideUrl;
 
   return {
-    isOpen: requires.length === 0 && entry === null,
+    isOpen: (requires.length === 0 && entry === null) || isClosed,
+    onClose: canClose ? onClose : null,
     status,
     label: labelOf(entry),
     headline: headlineOf(requires, entry),
