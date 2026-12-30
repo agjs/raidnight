@@ -1,14 +1,11 @@
 import type { Region } from "@/lib/game/Game.types";
 import { WEEK_DAYS, weekdayOf } from "@/lib/time/dates";
-
-import { RESET_DAY } from "@/components/core/AvailabilityEditor/index";
-
 import {
-  COPY,
   DAYS_PER_WEEK,
-  DOT_SEPARATOR,
-  MS_PER_DAY
-} from "@/features/raid/components/WeekGrid/WeekGrid.constants";
+  MS_PER_DAY,
+  RESET_DAY,
+  WEEK_COPY
+} from "@/lib/time/raid-week.constants";
 
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -112,12 +109,12 @@ export function rangeText(start: string, end: string): string {
     month: "short"
   });
 
-  return `${from} ${COPY.to} ${until}`;
+  return `${from} ${WEEK_COPY.to} ${until}`;
 }
 
 /** The header's count line: the dates of the week, and the day the raids reset on. */
 export function countText(start: string, lastDay: string): string {
   const resetDay = dayText(start, { weekday: "long" });
 
-  return `${rangeText(start, lastDay)}${DOT_SEPARATOR}${COPY.raidsResetOn} ${resetDay}`;
+  return `${rangeText(start, lastDay)}${WEEK_COPY.separator}${WEEK_COPY.raidsResetOn} ${resetDay}`;
 }

@@ -28,7 +28,7 @@ describe("RaidPage", () => {
   test("opens attendance only for those who may see it", () => {
     expect(tabOf("attendance", true)).toBe("attendance");
     expect(tabOf("attendance", false)).toBe("lineup");
-    expect(tabOf("week", false)).toBe("week");
+    expect(tabOf("week", false)).toBe("lineup");
     expect(tabOf(undefined, true)).toBe("lineup");
   });
 

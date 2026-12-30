@@ -14,7 +14,6 @@ import { RaidPageDialogs } from "@/features/raid/components/RaidPageDialogs/inde
 import { RaidRecord } from "@/features/raid/components/RaidRecord/index";
 import { RaidTabs } from "@/features/raid/components/RaidTabs/index";
 import { RaidTools } from "@/features/raid/components/RaidTools/index";
-import { RaidWeek } from "@/features/raid/components/RaidWeek/index";
 import { RequestsToAnswer } from "@/features/raid/components/RequestsToAnswer/index";
 
 export function RaidPage({ runDrawer }: IRaidPageProps) {
@@ -78,14 +77,6 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
         <RaidAttendance raid={view.attendanceRaid} raidId={view.raidId} />
       )}
       {tab === "record" && <RaidRecord raidId={view.raidId} loot={view.loot} />}
-      {tab === "week" && (
-        <RaidWeek
-          inRaid
-          focusDate={
-            plan.raid.status === "confirmed" ? plan.raid.date : undefined
-          }
-        />
-      )}
       <RaidColumns
         tab={tab}
         plan={plan}

@@ -28,7 +28,7 @@ function ref(raidId: string, finished: boolean): IRaidRef {
 describe("tabOf", () => {
   test("reads the tab, defaulting to the line-up", () => {
     expect(tabOf("loot", false)).toBe("loot");
-    expect(tabOf("week", false)).toBe("week");
+    expect(tabOf("week", false)).toBe("lineup");
     expect(tabOf("attendance", true)).toBe("attendance");
     expect(tabOf("attendance", false)).toBe("lineup");
     expect(tabOf(undefined, true)).toBe("lineup");

@@ -13,7 +13,7 @@ import {
   weekIndexOf,
   weekStart,
   weekTitle
-} from "@/features/raid/components/WeekGrid/WeekGrid.dates.utils";
+} from "@/lib/time/raid-week";
 
 describe("dates", () => {
   test("isoDate, addDays and dayText work in UTC", () => {

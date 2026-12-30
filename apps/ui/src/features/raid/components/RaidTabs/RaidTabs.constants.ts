@@ -3,7 +3,6 @@ export const COPY = {
   lootWide: "Loot and reserves",
   loot: "Loot",
   of: " of ",
-  week: "Week",
   record: "Record",
   attendance: "Attendance"
 } as const;

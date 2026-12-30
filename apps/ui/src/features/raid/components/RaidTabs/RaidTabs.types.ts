@@ -1,4 +1,4 @@
-export type RaidTab = "lineup" | "loot" | "week" | "record" | "attendance";
+export type RaidTab = "lineup" | "loot" | "record" | "attendance";
 
 export interface IRaidTabsProps {
   /** Names the tab list for screen readers. */

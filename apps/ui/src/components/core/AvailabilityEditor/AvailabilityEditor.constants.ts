@@ -46,14 +46,6 @@ export const AVAILABILITY_CLASS = {
   pick: "relative inline-flex"
 } as const;
 
-/** The day raids reset in each region. ASSUMPTION: Forever keeps the usual days. */
-export const RESET_DAY = {
-  EU: "Wed",
-  US: "Tue",
-  KR: "Thu",
-  TW: "Thu"
-} as const;
-
 export const FULL_DAY_NAME = {
   Mon: "Monday",
   Tue: "Tuesday",

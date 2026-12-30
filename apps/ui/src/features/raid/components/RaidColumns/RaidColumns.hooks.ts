@@ -14,7 +14,7 @@ export function useRaidColumns({
   const sideTab: "lineup" | "loot" = isLoot ? "loot" : "lineup";
 
   return {
-    isHidden: tab === "attendance" || tab === "week" || tab === "record",
+    isHidden: tab === "attendance" || tab === "record",
     isLoot,
     isReader: editRole === null,
     // the short list stands in for the full line-up until the reader opens it
