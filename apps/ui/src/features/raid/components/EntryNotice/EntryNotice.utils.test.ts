@@ -34,7 +34,7 @@ describe("headlineOf", () => {
   test("says what is asked and how far the viewer is", () => {
     expect(headlineOf(["Rule."], UNREAD)).toBe("This raid needs the Amulet");
     expect(headlineOf(["Rule."], read(3, false))).toBe(
-      "Amulet: 3 of 14 quests done"
+      "Not attuned · Amulet: 3 of 14 quests done"
     );
     expect(headlineOf(["Rule."], read(14, true))).toBe(
       "Amulet: quests finished"
@@ -50,7 +50,7 @@ describe("detailOf", () => {
   test("is gone once finished, and never judges a character that was not read", () => {
     expect(detailOf(["Rule."], read(14, true))).toBeNull();
     expect(detailOf(["Rule."], read(3, false))).toBe(
-      "Every player needs it in their bags."
+      "Finished it? Log out of the game, then check again."
     );
     expect(detailOf(["Rule."], UNREAD)).toBe(
       "Your quests are not read from the game yet."

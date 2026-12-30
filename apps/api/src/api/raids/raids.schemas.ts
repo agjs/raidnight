@@ -291,6 +291,16 @@ const EntryWaitingView = t.Object({
   read: t.Boolean(),
 });
 
+// how reading the viewer's entry quests from the game again went; "off": this server has no keys to read with
+export const EntryCheckResponse = t.Object({
+  status: t.Union([
+    t.Literal("synced"),
+    t.Literal("kept"),
+    t.Literal("unknown"),
+    t.Literal("off"),
+  ]),
+});
+
 export const RaidPageResponse = t.Object({
   raid: t.Object({
     id: t.String(),

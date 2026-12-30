@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -24,7 +25,14 @@ function entry(questsDone: number, finished = false): IRaidEntry {
 
 function render(of: IRaidEntry | null, requires = [RULE]): string {
   return renderToStaticMarkup(
-    <EntryNotice requires={requires} guideUrl={GUIDE} entry={of} />
+    <QueryClientProvider client={new QueryClient()}>
+      <EntryNotice
+        raidId='r-1'
+        requires={requires}
+        guideUrl={GUIDE}
+        entry={of}
+      />
+    </QueryClientProvider>
   );
 }
 
@@ -54,9 +62,12 @@ describe("EntryNotice", () => {
     const html = render(entry(11));
 
     expect(html).toContain("text-bad");
-    expect(html).toContain("Drakefire Amulet: 11 of 14 quests done");
+    expect(html).toContain(
+      "Not attuned · Drakefire Amulet: 11 of 14 quests done"
+    );
     expect(html).toContain(`href="${GUIDE}"`);
     expect(html).toContain("30 December");
+    expect(html).toContain("Check again");
   });
 
   test("one line with a tick once finished: no guide, nothing more to read", () => {
@@ -65,6 +76,6 @@ describe("EntryNotice", () => {
     expect(html).toContain("text-ok");
     expect(html).toContain("Drakefire Amulet: quests finished");
     expect(html).not.toContain(GUIDE);
-    expect(html).not.toContain("Every player");
+    expect(html).not.toContain("Check again");
   });
 });

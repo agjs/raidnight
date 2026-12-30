@@ -23,7 +23,8 @@ export function useAnswerActions({
   raidId,
   standing,
   tentative,
-  settled
+  settled,
+  sureYesBlocked = false
 }: IAnswerActionsProps) {
   const toast = useToast();
   const setStanding = useSetAttendanceMutation();
@@ -34,6 +35,8 @@ export function useAnswerActions({
     statement: statementOf(standing, tentative),
     // a tentative yes still has the sure one to give
     isSure: isIn && !tentative,
+    // nobody says a sure yes to a raid their character cannot enter
+    offersSure: !(isIn && !tentative) && !sureYesBlocked,
     // offered to everyone but the tentative, and not to a sure yes once the line-up is settled
     offersTentative: !(isIn && tentative) && !(isIn && settled),
     isIn,

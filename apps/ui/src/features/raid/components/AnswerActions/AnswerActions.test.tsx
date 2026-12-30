@@ -7,7 +7,12 @@ import type { RaidStanding } from "@/features/raid/components/AnswerActions/Answ
 
 const noop = () => undefined;
 
-function render(standing: RaidStanding, tentative = false, settled = false) {
+function render(
+  standing: RaidStanding,
+  tentative = false,
+  settled = false,
+  sureYesBlocked = false
+) {
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
       <AnswerActions
@@ -15,6 +20,7 @@ function render(standing: RaidStanding, tentative = false, settled = false) {
         standing={standing}
         tentative={tentative}
         settled={settled}
+        sureYesBlocked={sureYesBlocked}
         isPending={false}
         onCantMakeIt={noop}
         onAnswerIn={noop}
@@ -39,6 +45,15 @@ describe("AnswerActions", () => {
   test("a sure yes on a settled line-up cannot be made tentative", () => {
     expect(render("in", false, true)).not.toContain("Tentative");
     expect(render("out", false, true)).toContain("Tentative");
+  });
+
+  test("a character that cannot enter the raid is offered the tentative yes, never the sure one", () => {
+    const asked = render("ask", false, false, true);
+
+    expect(asked).toContain("Tentative");
+    expect(asked).not.toContain("I can make it");
+    expect(render("in", true, false, true)).not.toContain("I can make it");
+    expect(render("out", false, false, true)).not.toContain("Put me back in");
   });
 
   test("offers all three answers while asking", () => {

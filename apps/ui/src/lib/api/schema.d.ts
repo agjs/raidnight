@@ -472,6 +472,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raids/{id}/entry/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the viewer's entry quests from the game again */
+        post: operations["postApiRaidsByIdEntryCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/raids/{id}/requests": {
         parameters: {
             query?: never;
@@ -5104,6 +5121,35 @@ export interface operations {
                         tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
+                    };
+                };
+            };
+        };
+    };
+    postApiRaidsByIdEntryCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: "synced" | "kept" | "unknown" | "off";
+                    };
+                    "multipart/form-data": {
+                        status: "synced" | "kept" | "unknown" | "off";
+                    };
+                    "text/plain": {
+                        status: "synced" | "kept" | "unknown" | "off";
                     };
                 };
             };

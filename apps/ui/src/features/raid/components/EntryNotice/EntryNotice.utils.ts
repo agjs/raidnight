@@ -28,7 +28,7 @@ export function headlineOf(
 
   return finished
     ? `${entry.name}${COPY.finished}`
-    : `${entry.name}${COPY.separator}${String(questsDone)}${COPY.of}${String(questsTotal)}${COPY.progress}`;
+    : `${COPY.notAttuned}${entry.name}${COPY.separator}${String(questsDone)}${COPY.of}${String(questsTotal)}${COPY.progress}`;
 }
 
 /** What is left to say under it. Someone who is done needs nothing more. */

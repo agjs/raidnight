@@ -7,7 +7,11 @@ import {
   test,
 } from "bun:test";
 import { refreshCharacterQuests } from "../../../src/api/battlenet";
-import { raidEntryOf } from "../../../src/api/raids/raids-entry.service";
+import {
+  raidEntryOf,
+  recheckEntry,
+  refuseNotAttuned,
+} from "../../../src/api/raids/raids-entry.service";
 import { type IBlizzardApi } from "../../../src/clients/blizzard/blizzard-client.types";
 import { IntegrationError } from "../../../src/clients/http/integration-errors";
 import { requireFirst } from "../../../src/lib/collections/require";
@@ -47,6 +51,16 @@ const finished = (...ids: number[]) =>
 
 const failing = (kind: "not_found" | "auth") =>
   apiWith(() => Promise.reject(new IntegrationError(kind, "no")));
+
+const NOW = Date.UTC(2026, 11, 30, 12);
+
+const RAID = { raidKey: ONYXIA };
+
+const CHARACTER = () => ({ id: characterId, firstName: "Tester" });
+
+function sureYes(game: IBlizzardApi | null): Promise<void> {
+  return refuseNotAttuned(RAID, CHARACTER(), false, game, NOW);
+}
 
 async function progress() {
   const entry = await raidEntryOf(ONYXIA, characterId);
@@ -138,5 +152,53 @@ describe("raid entry quests", () => {
     await refreshCharacterQuests(finished(HORDE_LAST), characterId);
     await refreshCharacterQuests(failing("not_found"), characterId);
     expect(await progress()).toBeNull();
+  });
+
+  test("a sure yes is refused only when the game, asked again now, still says the quests are not finished", async () => {
+    await refreshCharacterQuests(finished(4903), characterId, new Date(0));
+
+    const refusal = await sureYes(finished(4903, 4941)).catch(
+      (err: unknown) => err
+    );
+
+    expect(refusal).toBeInstanceOf(Error);
+    expect(refusal instanceof Error ? refusal.message : "").toContain(
+      "not attuned"
+    );
+    // it was read again before it was refused
+    expect(await progress()).toMatchObject({ questsDone: 2 });
+  });
+
+  test("a player who finished since the last reading is let through", async () => {
+    await refreshCharacterQuests(finished(4903), characterId, new Date(0));
+    await sureYes(finished(HORDE_LAST));
+    expect(await progress()).toMatchObject({ finished: true });
+  });
+
+  test("nobody is refused on an old reading: not when the game gives no answer, has no keys, or was never asked", async () => {
+    await refreshCharacterQuests(finished(4903), characterId, new Date(0));
+    await sureYes(failing("auth"));
+    await sureYes(null);
+    await refreshCharacterQuests(failing("not_found"), characterId);
+    await sureYes(finished(4903));
+    expect(await progress()).toBeNull();
+  });
+
+  test("a tentative yes is always open", async () => {
+    await refreshCharacterQuests(finished(4903), characterId, new Date(0));
+    await refuseNotAttuned(RAID, CHARACTER(), true, finished(4903), NOW);
+  });
+
+  test("checking again reads the game, but not twice within a minute", async () => {
+    await refreshCharacterQuests(finished(4903), characterId, new Date(NOW));
+    expect(
+      await recheckEntry(ONYXIA, characterId, finished(HORDE_LAST), NOW + 1000)
+    ).toEqual({ status: "synced" });
+    expect(await progress()).toMatchObject({ finished: false });
+    await recheckEntry(ONYXIA, characterId, finished(HORDE_LAST), NOW + 61_000);
+    expect(await progress()).toMatchObject({ finished: true });
+    expect(await recheckEntry(ONYXIA, characterId, null, NOW)).toEqual({
+      status: "off",
+    });
   });
 });

@@ -1,9 +1,16 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { createBlizzardClient } from "../../clients/blizzard/blizzard-client";
+import { type IBlizzardApi } from "../../clients/blizzard/blizzard-client.types";
 import { db } from "../../clients/postgres/connection";
+import { blizzardConfig } from "../../config/integrations";
+import { ApiErrors } from "../../lib/errors";
+import { nowMs } from "../../lib/time/now";
+import { refreshCharacterQuests } from "../battlenet";
 import * as schema from "../../clients/postgres/schema";
 import { chainFor } from "../../lib/raid-entry/raid-entry";
 import { signupsFor } from "./raids-detail.service";
 import { type ICharacterRow, type RaidRow } from "./raids-detail.types";
+import { RECHECK_EVERY_MS } from "./raids-entry.constants";
 
 /** The quest chain a raid asks of one character and how far it is. Null when the raid asks for none. */
 export async function raidEntryOf(raidKey: string, characterId: string) {
@@ -110,4 +117,77 @@ export async function notReadyToEnter(
           ];
     })
     .toSorted((first, second) => first.name.localeCompare(second.name));
+}
+
+/** The Blizzard API when its keys are set; null on a server without them, which reads nobody's quests. */
+function liveGame(): IBlizzardApi | null {
+  const config = blizzardConfig();
+
+  return config ? createBlizzardClient(config) : null;
+}
+
+/*
+ * Reads the character's finished quests from the game again, now. The player presses this after finishing a
+ * quest, and a sure yes asks for it before it is refused, so nobody is held back by yesterday's reading. A reading
+ * younger than a minute is not repeated. "off": no keys, nothing was read. "kept": the game gave no answer, what
+ * was stored stands. "unknown": the game does not know the character, so nothing is stored about it.
+ */
+export async function recheckEntry(
+  raidKey: string,
+  characterId: string,
+  game: IBlizzardApi | null = liveGame(),
+  now: number = nowMs()
+): Promise<{ status: "synced" | "kept" | "unknown" | "off" }> {
+  if (game === null) {
+    return { status: "off" };
+  }
+
+  const before = await raidEntryOf(raidKey, characterId);
+  const readAt = before?.progress?.checkedAt;
+
+  const isFresh =
+    readAt !== undefined && now - Date.parse(readAt) < RECHECK_EVERY_MS;
+
+  return isFresh
+    ? { status: "synced" }
+    : refreshCharacterQuests(game, characterId, new Date(now));
+}
+
+/*
+ * Refuses a player's own sure yes to a raid whose entry quests their character has not finished: they could not
+ * walk in. It refuses only on what the game says right now: the quests are read again first, and when that
+ * reading fails, or there are no keys to read with, the yes is taken. Not known is never treated as not done, so
+ * a character the game was never asked about is not refused either. A tentative yes is always open, so a leader
+ * can still plan on someone who is about to finish.
+ */
+export async function refuseNotAttuned(
+  raid: Pick<RaidRow, "raidKey">,
+  character: Pick<ICharacterRow, "id" | "firstName">,
+  tentative: boolean,
+  game: IBlizzardApi | null = liveGame(),
+  now: number = nowMs()
+): Promise<void> {
+  if (tentative) {
+    return;
+  }
+
+  const stored = await raidEntryOf(raid.raidKey, character.id);
+
+  if (stored?.progress?.finished !== false) {
+    return;
+  }
+
+  const fresh = await recheckEntry(raid.raidKey, character.id, game, now);
+
+  if (fresh.status !== "synced") {
+    return;
+  }
+
+  const entry = await raidEntryOf(raid.raidKey, character.id);
+
+  if (entry?.progress?.finished === false) {
+    throw ApiErrors.conflict(
+      `${character.firstName} is not attuned for this raid yet: the ${entry.name} quests are not finished. You can sign up as tentative until they are.`
+    );
+  }
 }
