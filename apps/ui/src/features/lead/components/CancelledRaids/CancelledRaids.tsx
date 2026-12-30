@@ -1,5 +1,5 @@
 /*
- * Cancelled raids of the next 14 days, at the foot of Organize. A leader restores one from a drawer that says what comes
+ * Cancelled raids of the next 14 days, at the foot of the Raids page. A leader restores one from a drawer that says what comes
  * back: the players who were told get one notice, and the kept soft reserves and holds return.
  */
 import { Button } from "@/components/ui/Button/index";

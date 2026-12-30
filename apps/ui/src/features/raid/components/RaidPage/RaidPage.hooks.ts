@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { permissionsOf } from "@/lib/community/permissions";
 import { useReserves } from "@/lib/raid/Raid.planning.queries";
@@ -110,7 +110,9 @@ export function useRaidDialogs() {
   const [isCantOpen, setCantOpen] = useState(false);
   const [isAddonOpen, setAddonOpen] = useState(false);
   const [isEndOpen, setEndOpen] = useState(false);
-  const [isRunOpen, setRunOpen] = useState(false);
+  const [params] = useSearchParams();
+  // a new raid, and an old Organize link, open the raid with the leader's drawer already out
+  const [isRunOpen, setRunOpen] = useState(() => params.get("run") === "1");
 
   return {
     isCantOpen,
@@ -207,7 +209,7 @@ export function useRaidPage(): IRaidPageView | null {
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,
     // the gear a raid asks for is a leader's to set, until the raid is over
     onRun: can.plan && !played ? dialogs.onOpenRun : null,
-    isRunOpen: dialogs.isRunOpen,
+    isRunOpen: dialogs.isRunOpen && can.plan && !played,
     onCloseRun: dialogs.onCloseRun,
     // leaders and helpers come to this tab to see who reserved what; members to pick, until the lock
     opensOnReserves: can.attendance,

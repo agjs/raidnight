@@ -3,18 +3,18 @@ import {
   COPY_RAID_LINK
 } from "@/components/core/CopyInvite/CopyInvite.constants";
 import { CopyInviteButton } from "@/components/core/CopyInvite/index";
-import { Button, LinkButton } from "@/components/ui/Button/index";
+import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
 import { COPY } from "@/features/raid/components/RaidTools/RaidTools.constants";
-import { useRaidTools } from "@/features/raid/components/RaidTools/RaidTools.hooks";
+import { useRaidToolsLabel } from "@/features/raid/components/RaidTools/RaidTools.hooks";
 import type { IRaidToolsProps } from "@/features/raid/components/RaidTools/RaidTools.types";
 
 export function RaidTools(props: IRaidToolsProps) {
-  const { organizePath } = useRaidTools(props);
+  const label = useRaidToolsLabel();
 
   return (
-    <div className='flex flex-wrap gap-2 pb-2'>
+    <div className='flex flex-wrap gap-2 pb-2' role='group' aria-label={label}>
       {props.onOpenAddon !== null && (
         <Button variant='steel' size='small' onClick={props.onOpenAddon}>
           <Icon name='copy' />
@@ -33,12 +33,6 @@ export function RaidTools(props: IRaidToolsProps) {
           <Icon name='lead' />
           {COPY.run}
         </Button>
-      )}
-      {props.canOrganize && (
-        <LinkButton variant='steel' size='small' to={organizePath}>
-          <Icon name='lead' />
-          {COPY.organize}
-        </LinkButton>
       )}
       {props.onEnd !== null && (
         <Button variant='steel' size='small' onClick={props.onEnd}>

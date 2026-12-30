@@ -1,71 +1,17 @@
 import { describe, expect, test } from "bun:test";
 
-import type { IRaidRef } from "@/lib/raid/Raid.types";
-
 import {
   nightState,
   startsText
 } from "@/features/lead/components/Organize/Night/Night.utils";
-import {
-  chooseRaid,
-  orderRaids
-} from "@/features/lead/components/Organize/Organize.utils";
+import { runRaidPath } from "@/features/lead/components/Organize/Organize.utils";
 import { spotsText } from "@/features/lead/components/Organize/Players/Players.utils";
 
-function raid(raidId: string, finished: boolean): IRaidRef {
-  return {
-    raidId,
-    name: raidId,
-    key: raidId,
-    status: "confirmed",
-    date: "2026-01-04",
-    start: "20:00",
-    finished
-  };
-}
-
-describe("orderRaids", () => {
-  test("puts upcoming raids first, then the newest played raids", () => {
-    const list = orderRaids([
-      raid("played-old", true),
-      raid("next", false),
-      raid("played-new", true),
-      raid("later", false)
-    ]);
-
-    expect(list.map((r) => r.raidId)).toEqual([
-      "next",
-      "later",
-      "played-new",
-      "played-old"
-    ]);
-  });
-
-  test("shows at most four played raids", () => {
-    const played = ["a", "b", "c", "d", "e"].map((id) => raid(id, true));
-
-    expect(orderRaids(played).map((r) => r.raidId)).toEqual([
-      "e",
-      "d",
-      "c",
-      "b"
-    ]);
-  });
-});
-
-describe("chooseRaid", () => {
-  const list = [raid("first", false), raid("second", false)];
-
-  test("picks the raid named in the address", () => {
-    expect(chooseRaid(list, "second")?.raidId).toBe("second");
-  });
-
-  test("falls back to the first raid when none is named", () => {
-    expect(chooseRaid(list, null)?.raidId).toBe("first");
-  });
-
-  test("falls back to the first raid when the named one is not listed", () => {
-    expect(chooseRaid(list, "gone")?.raidId).toBe("first");
+describe("the old Organize address", () => {
+  test("opens the raid it named with the leader's drawer, or the list of raids", () => {
+    expect(runRaidPath("abc")).toBe("/raid/abc?run=1");
+    expect(runRaidPath(null)).toBe("/raid");
+    expect(runRaidPath("")).toBe("/raid");
   });
 });
 

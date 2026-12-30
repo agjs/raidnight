@@ -27,7 +27,6 @@ export const SHELL_COPY = {
 
 export const SHELL_ICONS = {
   communities: "players",
-  organize: "lead",
   settings: "settings",
   tick: "tick"
 } as const;
@@ -37,7 +36,6 @@ export const SHELL_PATHS = {
   calendar: "/calendar",
   communities: "/communities",
   yourPage: "/me",
-  organize: "/organize",
   settings: "/settings"
 } as const;
 

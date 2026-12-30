@@ -1,6 +1,5 @@
-/* Copy and sizes for the Organize page. Literal values only. */
+/* Copy and sizes for the steps of running a raid. Literal values only. */
 
-export const PLAYED_SHOWN = 4;
 export const HOUR_MS = 3_600_000;
 
 export const QUARTER_MS = 900_000;
@@ -8,13 +7,7 @@ export const DAY_MS = 86_400_000;
 export const SPOTS_SHARE_FOR_SHORT = 0.8;
 
 export const ORGANIZE_COPY = {
-  heading: "Organize",
-  fallbackCommunity: "Your community",
-  calendarPath: "/calendar",
-  organizePath: "/organize",
-  raidsLabel: "Raids",
-  noRaidTitle: "No raid yet",
-  noRaidBody: "Start one: pick the raid and the time."
+  raidsPath: "/raid"
 } as const;
 
 export const SECTION_TITLES = {

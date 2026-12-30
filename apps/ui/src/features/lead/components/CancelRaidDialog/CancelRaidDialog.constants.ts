@@ -10,7 +10,7 @@ export const COPY = {
   manyPlayers: "players",
   told: "signed up and will be told on Discord.",
   leavesCalendar:
-    "The raid leaves the calendar. Until its start you can restore it at the foot of Organize.",
+    "The raid leaves the calendar. Until its start you can restore it at the foot of Raids.",
   cancelRaid: "Cancel raid",
   keepRaid: "Keep raid"
 } as const;

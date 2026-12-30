@@ -8,12 +8,10 @@ import RaidTools from "@/features/raid/components/RaidTools/RaidTools";
 const noop = () => undefined;
 
 describe("RaidTools", () => {
-  test("links planners to the raid's organising page", () => {
+  test("a helper sees the addon and nothing a leader does", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
-          raidId='r1'
-          canOrganize
           onOpenAddon={noop}
           onCopyLink={null}
           onRun={null}
@@ -22,7 +20,8 @@ describe("RaidTools", () => {
       </MemoryRouter>
     );
 
-    expect(html).toContain('href="/organize?raid=r1"');
+    expect(html).toContain('aria-label="Raid tools"');
+    expect(html).not.toContain("Organize");
     expect(html).not.toContain("Copy raid link");
     expect(html).not.toContain("End raid");
   });
@@ -31,8 +30,6 @@ describe("RaidTools", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
-          raidId='r1'
-          canOrganize
           onOpenAddon={noop}
           onCopyLink={null}
           onRun={null}
@@ -42,17 +39,12 @@ describe("RaidTools", () => {
     );
 
     expect(html).toContain("End raid</button>");
-    expect(html.indexOf("Organize this raid")).toBeLessThan(
-      html.indexOf("End raid")
-    );
   });
 
   test("a leader copies the raid's own link from here", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
-          raidId='r1'
-          canOrganize
           onOpenAddon={noop}
           onCopyLink={noop}
           onRun={null}
@@ -62,18 +54,12 @@ describe("RaidTools", () => {
     );
 
     expect(html).toContain("Copy raid link</button>");
-    // the main action stays last
-    expect(html.indexOf("Copy raid link")).toBeLessThan(
-      html.indexOf("Organize this raid")
-    );
   });
 
   test("a member gets the raid's link and none of the leader's tools", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
-          raidId='r1'
-          canOrganize={false}
           onOpenAddon={null}
           onCopyLink={noop}
           onRun={null}
@@ -91,8 +77,6 @@ describe("RaidTools", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <RaidTools
-          raidId='r1'
-          canOrganize={false}
           onOpenAddon={noop}
           onCopyLink={null}
           onRun={noop}

@@ -59,8 +59,6 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
         />
         {view.hasTools && (
           <RaidTools
-            raidId={view.raidId}
-            canOrganize={view.can.plan && view.played}
             onRun={view.onRun}
             onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
             onCopyLink={view.onCopyLink}

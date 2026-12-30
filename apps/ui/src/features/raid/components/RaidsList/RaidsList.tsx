@@ -22,7 +22,10 @@ import {
   STANDING_TEXT
 } from "@/features/raid/components/RaidsList/RaidsList.constants";
 import { useRaidsList } from "@/features/raid/components/RaidsList/RaidsList.hooks";
-import type { IRaidsRow } from "@/features/raid/components/RaidsList/RaidsList.types";
+import type {
+  IRaidsListProps,
+  IRaidsRow
+} from "@/features/raid/components/RaidsList/RaidsList.types";
 
 function RaidRows({ rows }: { rows: IRaidsRow[] }) {
   return rows.map((row) => (
@@ -54,7 +57,7 @@ function RaidRows({ rows }: { rows: IRaidsRow[] }) {
   ));
 }
 
-export function RaidsList() {
+export function RaidsList({ foot }: IRaidsListProps) {
   const view = useRaidsList();
 
   if (view === null) {
@@ -96,6 +99,7 @@ export function RaidsList() {
         </section>
       )}
       <PastRaids />
+      {view.canPlan && foot}
       {view.isTimesOpen && (
         <RaidTimesDialog usual={view.usual} onClose={view.onCloseTimes} />
       )}

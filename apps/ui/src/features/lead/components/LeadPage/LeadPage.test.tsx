@@ -18,13 +18,13 @@ describe("resolveSection", () => {
 });
 
 describe("redirectTarget", () => {
-  test("sends a moved section to Organize, keeping the raid", () => {
-    expect(redirectTarget("times", "r1")).toBe("/organize?raid=r1");
+  test("sends a moved section to the raid it named", () => {
+    expect(redirectTarget("times", "r1")).toBe("/raid/r1?run=1");
   });
 
-  test("sends a moved section without a raid to Organize alone", () => {
-    expect(redirectTarget("attendance", null)).toBe("/organize");
-    expect(redirectTarget("priorities", "")).toBe("/organize");
+  test("sends a moved section without a raid to the list of raids", () => {
+    expect(redirectTarget("attendance", null)).toBe("/raid");
+    expect(redirectTarget("priorities", "")).toBe("/raid");
   });
 
   test("sends the settings section to the settings page", () => {

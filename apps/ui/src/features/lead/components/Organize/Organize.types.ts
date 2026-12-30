@@ -29,25 +29,6 @@ export interface IOrganizeAction {
   onClick: () => void;
 }
 
-export interface IOrganizeTab {
-  raidId: string;
-  name: string;
-  dayLabel: string;
-  isOn: boolean;
-  onSelect: () => void;
-}
-
-export interface IOrganizeView {
-  canPlan: boolean;
-  communityName: string;
-  tabs: IOrganizeTab[];
-  chosen: IRaidRef | null;
-}
-
-export interface IOrganizeViewProps {
-  view: IOrganizeView | null;
-}
-
 /** Same shape as the RaidSwitch provider expects. */
 export interface IOrganizeSwitchPick {
   raids: IRaidRef[];
