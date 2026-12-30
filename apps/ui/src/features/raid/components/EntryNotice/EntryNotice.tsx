@@ -5,7 +5,7 @@
  */
 import { cn } from "@/lib/classnames/cn";
 
-import { Button } from "@/components/ui/Button/index";
+import { Button, LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
 import { COPY } from "@/features/raid/components/EntryNotice/EntryNotice.constants";
@@ -26,7 +26,7 @@ const TONE = {
 
 const EDGE = {
   done: "border-ok/35",
-  missing: "border-bad/35",
+  missing: "border-2 border-bad/45",
   unknown: "border-rule"
 } as const;
 
@@ -92,26 +92,31 @@ export function EntryNoticeView({ view }: { view: IEntryNoticeView }) {
           <span className='block text-[13.5px] text-dim'>{view.detail}</span>
         )}
       </div>
-      {view.onCheck !== null && (
-        <Button
-          variant='steel'
-          size='small'
-          disabled={view.isChecking}
-          onClick={view.onCheck}
-        >
-          {view.checkLabel}
-        </Button>
-      )}
-      {view.guideUrl !== null && (
-        <a
-          className='shrink-0 text-[14px] text-fg-soft underline underline-offset-2'
-          href={view.guideUrl}
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          {COPY.guide}
-        </a>
-      )}
+      <div className='flex shrink-0 flex-wrap items-center gap-2'>
+        {view.onCheck !== null && (
+          <Button
+            variant='steel'
+            size='small'
+            disabled={view.isChecking}
+            onClick={view.onCheck}
+          >
+            <Icon name='undo' />
+            {view.checkLabel}
+          </Button>
+        )}
+        {view.guideUrl !== null && (
+          <LinkButton
+            variant='steel'
+            size='small'
+            href={view.guideUrl}
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            <Icon name='open' />
+            {COPY.guide}
+          </LinkButton>
+        )}
+      </div>
     </section>
   );
 }

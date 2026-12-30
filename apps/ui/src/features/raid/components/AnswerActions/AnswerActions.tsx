@@ -54,7 +54,7 @@ export function AnswerActions(props: IAnswerActionsProps) {
           {COPY.tentative}
         </Button>
       )}
-      {view.offersSure && (
+      {!view.isSure && (
         <Button
           size='small'
           disabled={props.isPending || view.isTentativePending}

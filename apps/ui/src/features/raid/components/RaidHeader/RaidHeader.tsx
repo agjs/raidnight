@@ -64,7 +64,6 @@ export function RaidHeader(props: IRaidHeaderProps) {
               standing={standing}
               tentative={plan.yourTentative === true}
               settled={plan.raid.settled}
-              sureYesBlocked={plan.entry?.progress?.finished === false}
               isPending={props.isAnswerPending}
               onCantMakeIt={props.onCantMakeIt}
               onAnswerIn={props.onAnswerIn}

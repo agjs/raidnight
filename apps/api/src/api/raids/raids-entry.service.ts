@@ -154,23 +154,17 @@ export async function recheckEntry(
 }
 
 /*
- * Refuses a player's own sure yes to a raid whose entry quests their character has not finished: they could not
- * walk in. It refuses only on what the game says right now: the quests are read again first, and when that
- * reading fails, or there are no keys to read with, the yes is taken. Not known is never treated as not done, so
- * a character the game was never asked about is not refused either. A tentative yes is always open, so a leader
- * can still plan on someone who is about to finish.
+ * Refuses a player's own yes, sure or tentative, to a raid whose entry quests their character has not finished:
+ * they could not walk in. It refuses only on what the game says right now: the quests are read again first, and
+ * when that reading fails, or there are no keys to read with, the yes is taken. Not known is never treated as not
+ * done, so a character the game was never asked about is not refused either. A leader can still place anyone.
  */
 export async function refuseNotAttuned(
   raid: Pick<RaidRow, "raidKey">,
   character: Pick<ICharacterRow, "id" | "firstName">,
-  tentative: boolean,
   game: IBlizzardApi | null = liveGame(),
   now: number = nowMs()
 ): Promise<void> {
-  if (tentative) {
-    return;
-  }
-
   const stored = await raidEntryOf(raid.raidKey, character.id);
 
   if (stored?.progress?.finished !== false) {
@@ -187,7 +181,7 @@ export async function refuseNotAttuned(
 
   if (entry?.progress?.finished === false) {
     throw ApiErrors.conflict(
-      `${character.firstName} is not attuned for this raid yet: the ${entry.name} quests are not finished. You can sign up as tentative until they are.`
+      `${character.firstName} is not attuned for this raid yet: the ${entry.name} quests are not finished. You can sign up once the game shows them finished.`
     );
   }
 }

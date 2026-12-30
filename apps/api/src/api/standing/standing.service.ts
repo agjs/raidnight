@@ -53,9 +53,9 @@ export async function setStanding(
     await refuseBelowBar(raid, character, tentative);
   }
 
-  // a raid that asks for a quest chain takes no sure yes from a character the game says has not finished it
+  // a raid that asks for a quest chain takes no yes from a character the game says has not finished it
   if (answer === "in") {
-    await refuseNotAttuned(raid, character, tentative);
+    await refuseNotAttuned(raid, character);
   }
 
   const cutoff = await getSetting<number>(

@@ -58,8 +58,8 @@ const RAID = { raidKey: ONYXIA };
 
 const CHARACTER = () => ({ id: characterId, firstName: "Tester" });
 
-function sureYes(game: IBlizzardApi | null): Promise<void> {
-  return refuseNotAttuned(RAID, CHARACTER(), false, game, NOW);
+function yes(game: IBlizzardApi | null): Promise<void> {
+  return refuseNotAttuned(RAID, CHARACTER(), game, NOW);
 }
 
 async function progress() {
@@ -154,10 +154,10 @@ describe("raid entry quests", () => {
     expect(await progress()).toBeNull();
   });
 
-  test("a sure yes is refused only when the game, asked again now, still says the quests are not finished", async () => {
+  test("a yes is refused only when the game, asked again now, still says the quests are not finished", async () => {
     await refreshCharacterQuests(finished(4903), characterId, new Date(0));
 
-    const refusal = await sureYes(finished(4903, 4941)).catch(
+    const refusal = await yes(finished(4903, 4941)).catch(
       (err: unknown) => err
     );
 
@@ -171,22 +171,17 @@ describe("raid entry quests", () => {
 
   test("a player who finished since the last reading is let through", async () => {
     await refreshCharacterQuests(finished(4903), characterId, new Date(0));
-    await sureYes(finished(HORDE_LAST));
+    await yes(finished(HORDE_LAST));
     expect(await progress()).toMatchObject({ finished: true });
   });
 
   test("nobody is refused on an old reading: not when the game gives no answer, has no keys, or was never asked", async () => {
     await refreshCharacterQuests(finished(4903), characterId, new Date(0));
-    await sureYes(failing("auth"));
-    await sureYes(null);
+    await yes(failing("auth"));
+    await yes(null);
     await refreshCharacterQuests(failing("not_found"), characterId);
-    await sureYes(finished(4903));
+    await yes(finished(4903));
     expect(await progress()).toBeNull();
-  });
-
-  test("a tentative yes is always open", async () => {
-    await refreshCharacterQuests(finished(4903), characterId, new Date(0));
-    await refuseNotAttuned(RAID, CHARACTER(), true, finished(4903), NOW);
   });
 
   test("checking again reads the game, but not twice within a minute", async () => {
