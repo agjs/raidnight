@@ -24,7 +24,7 @@ export interface IAccountCharacterView {
   play: IAccountPlayView | null;
 }
 
-export interface IAccountMessagesView {
+export interface IAccountToggleView {
   title: string;
   text: string;
   label: string;
@@ -47,7 +47,8 @@ export interface IAccountView {
     onOpen: () => void;
     onClose: () => void;
   } | null;
-  messages: IAccountMessagesView | null;
+  sharing: IAccountToggleView | null;
+  messages: IAccountToggleView | null;
   onSignOut: () => void;
   onLeave: () => void;
   isLeaving: boolean;

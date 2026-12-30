@@ -1,0 +1,89 @@
+import { beforeAll, describe, expect, test } from "bun:test";
+import { db, schema } from "../../helpers/db";
+import { must } from "../../helpers/must";
+import {
+  arrayField,
+  call,
+  objectOf,
+  seedCommunityFixtures,
+  userIdOf,
+} from "../communities/communities.test-helpers";
+
+const SETTING = "/api/me/crafting";
+const RECIPE = "Moonlit Tonic";
+let owner = "";
+let member = "";
+
+beforeAll(async () => {
+  const fixtures = await seedCommunityFixtures();
+
+  owner = fixtures.quill;
+  member = fixtures.mendra;
+  const [alt] = await db()
+    .insert(schema.characters)
+    .values({
+      userId: await userIdOf("Quill"),
+      firstName: "Willow",
+      surname: "Spring",
+      region: "eu",
+      faction: "alliance",
+      class: "Mage",
+      mainRole: "ranged",
+      spec: "Frost",
+    })
+    .returning();
+
+  await db()
+    .insert(schema.characterRecipes)
+    .values({
+      characterId: must(alt, "another character").id,
+      recipeId: 12345,
+      name: RECIPE,
+      profession: "Alchemy",
+    });
+});
+
+async function guide() {
+  const result = await call("GET", "/api/crafting/guide", { token: member });
+
+  expect(result.status).toBe(200);
+  const page = objectOf(result);
+  const recipe = arrayField(page, "professions")
+    .flatMap((profession) => arrayField(profession, "recipes"))
+    .find((item) => item.name === RECIPE);
+
+  return { players: page.players, recipe };
+}
+
+async function setting(token: string) {
+  const response = await call("GET", SETTING, { token });
+
+  return response.body;
+}
+
+async function share(enabled: boolean) {
+  const response = await call("PUT", SETTING, {
+    token: owner,
+    body: { enabled },
+  });
+
+  expect(response.status).toBe(200);
+}
+
+describe("sharing recipes from other characters", () => {
+  test("only the owner can opt in and withdraw sharing", async () => {
+    expect(await setting(owner)).toEqual({ enabled: false });
+    const before = await guide();
+
+    expect(before.recipe).toBeUndefined();
+    await share(true);
+    expect(await setting(owner)).toEqual({ enabled: true });
+    expect(await setting(member)).toEqual({ enabled: false });
+    expect(await guide()).toMatchObject({
+      players: before.players,
+      recipe: { makers: [{ name: "Quill", altName: "Willow" }] },
+    });
+    await share(false);
+    expect(await guide()).toEqual(before);
+  });
+});

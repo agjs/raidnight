@@ -32,6 +32,24 @@ export async function meAccount(viewer: IViewer) {
   };
 }
 
+export async function readCraftSharing(viewer: IViewer) {
+  const [user] = await db()
+    .select({ enabled: schema.users.shareAltCrafts })
+    .from(schema.users)
+    .where(eq(schema.users.id, viewer.id));
+
+  return { enabled: user?.enabled ?? false };
+}
+
+export async function setCraftSharing(viewer: IViewer, enabled: boolean) {
+  await db()
+    .update(schema.users)
+    .set({ shareAltCrafts: enabled })
+    .where(eq(schema.users.id, viewer.id));
+
+  return { enabled };
+}
+
 // Whether the bot may write to the player on Discord.
 export async function readMessagesOff(viewer: IViewer) {
   const [user] = await db()

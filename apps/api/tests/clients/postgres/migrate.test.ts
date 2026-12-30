@@ -950,6 +950,14 @@ describe("0006: a yes can be tentative", () => {
       )
     ).toBe(1);
 
+    // 0009: existing players have not opted in to sharing other characters' recipes.
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM users WHERE share_alt_crafts IS NOT FALSE"
+      )
+    ).toBe(0);
+
     // 0008, on the same database: every player's clock is the clock of their character's realms
     expect(
       await numberOf(

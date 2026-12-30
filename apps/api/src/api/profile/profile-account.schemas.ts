@@ -23,6 +23,8 @@ export const MeAccountResponseSchema = t.Object({
   ),
 });
 
+export const CraftSharingSchema = t.Object({ enabled: t.Boolean() });
+
 export const MessagesOffResponseSchema = t.Object({ off: t.Boolean() });
 
 export const SetMessagesOffBodySchema = t.Object({ off: t.Boolean() });

@@ -1,5 +1,5 @@
 import { CRAFTS } from "./web.constants";
-import { recipesOf } from "./web-recipes.service";
+import { guideRecipesOf } from "./web-recipes.service";
 import {
   aboutItem,
   makersOf,
@@ -78,9 +78,7 @@ function professionGuideOf(
       ...aboutItem(name, profession),
       makers: makersOf(
         characters,
-        made
-          .filter((recipe) => recipe.name === name)
-          .map((recipe) => recipe.characterId)
+        made.filter((recipe) => recipe.name === name)
       ),
     })),
   };
@@ -176,7 +174,7 @@ export async function craftingGuideOf(viewer: Member, requestedSpec?: string) {
    * every recipe the community's players know: the spec's list is matched against it, and it is also sent
    * whole, by profession, so the page can show everything that is made here
    */
-  const recipes = await recipesOf(characters);
+  const recipes = await guideRecipesOf(characters);
 
   return {
     spec: shown,

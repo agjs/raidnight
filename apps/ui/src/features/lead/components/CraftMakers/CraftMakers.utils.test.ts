@@ -30,6 +30,13 @@ describe("colourOf", () => {
 });
 
 describe("linkOf", () => {
+  test("names the other character while linking to the community profile", () => {
+    expect(linkOf({ ...maker, altName: "Willow" })).toMatchObject({
+      name: "Ada (Willow)",
+      to: "/player/ada-oak"
+    });
+  });
+
   test("links a maker to their page", () => {
     expect(linkOf(maker)).toEqual({
       key: "c1",

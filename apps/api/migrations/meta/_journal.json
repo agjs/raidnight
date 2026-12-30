@@ -64,6 +64,13 @@
       "when": 1798577494652,
       "tag": "0008_server_time",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798656839300,
+      "tag": "0009_share_alt_crafts",
+      "breakpoints": true
     }
   ]
 }

@@ -12,16 +12,42 @@ import { useToast } from "@/components/ui/Toast/index";
 
 import {
   usePlayCharacterMutation,
+  useSetCraftSharingMutation,
   useSetMessagesOffMutation,
   useSignOutMutation
 } from "@/features/you/You.account.mutations";
-import { useMyPage } from "@/features/you/You.queries";
+import { useCraftSharing, useMyPage } from "@/features/you/You.queries";
 import { COPY } from "@/features/you/components/Account/Account.constants";
 import type {
   IAccountCharacterView,
   IAccountProps,
+  IAccountToggleView,
   IAccountView
 } from "@/features/you/components/Account/Account.types";
+
+function useSharingRow(): IAccountToggleView | null {
+  const { data } = useCraftSharing();
+  const sharing = useSetCraftSharingMutation();
+  const toast = useToast();
+
+  if (data === undefined) {
+    return null;
+  }
+
+  return {
+    title: COPY.craftSharing,
+    text: data.enabled ? COPY.craftsShared : COPY.craftsHidden,
+    label: data.enabled ? COPY.hideCrafts : COPY.shareCrafts,
+    disabled: sharing.isPending,
+    onToggle: () => {
+      sharing.mutate([!data.enabled], {
+        onError: (err) => {
+          toast(err.message);
+        }
+      });
+    }
+  };
+}
 
 /** The title of the Battle.net row: how many of the characters are proven. */
 function battlenetTitleFor(anyVerified: boolean, allVerified: boolean): string {
@@ -100,6 +126,7 @@ export function useAccount({ community }: IAccountProps): IAccountView {
               setEditingTimes(false);
             }
           },
+    sharing: useSharingRow(),
     messages: messagesView,
     onSignOut: () => {
       signOut.mutate([]);

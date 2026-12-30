@@ -80,6 +80,13 @@ switched the bot's messages off, and Discord did not refuse the latest message t
   community is shown in another.
 - Raids: The Barrow Deeps (10 players), Hyjal Summit (20) and Onyxia's Lair (40).
 
+## Sharing recipes in Crafting
+
+Crafting normally shows recipes for the character a player uses in that community. Under Account, **Share recipes**
+adds the recipes of their other characters to all their communities. **Stop sharing** turns this off again.
+Each recipe lists a player once. When another character makes it, their first name follows the player's name in
+parentheses. The link still opens the player's community profile.
+
 ## Availability and raid times
 
 - Players set their usual times as days and times, to the quarter of an hour. The bot asks each week whether anything

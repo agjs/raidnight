@@ -133,3 +133,8 @@ No new column. `users.time_zone` is rewritten for every player to the clock of t
 (Europe's for a player with no character). Times are stored as instants, so nothing moves; only the clock they are
 read on changes. The old server, while it still runs, writes the browser's zone again for a player who signs in
 during the rollout; that player reads their own zone until they next save a character. No second step.
+
+## 0009: other characters in Crafting
+
+`users.share_alt_crafts` defaults to false for existing and new accounts. The previous server ignores it and
+continues to show only the character chosen for the community. No second step.

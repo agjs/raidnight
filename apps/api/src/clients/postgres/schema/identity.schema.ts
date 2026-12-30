@@ -31,6 +31,7 @@ export const users = pgTable("users", {
   battlenetId: text("battlenet_id").unique(),
   // the player asked the bot to stop writing to them: nothing is sent, and leaders see that they cannot be reached
   messagesOff: boolean("messages_off").notNull().default(false),
+  shareAltCrafts: boolean("share_alt_crafts").notNull().default(false),
   /*
    * the product's own Discord server (DISCORD_HOME_GUILD_ID), which a bot must share with a player to message them:
    * when Discord last confirmed the player is in it, why the last try to add them failed (lib/reach), and when the
