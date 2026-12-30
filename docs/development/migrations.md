@@ -133,3 +133,13 @@ No new column. `users.time_zone` is rewritten for every player to the clock of t
 (Europe's for a player with no character). Times are stored as instants, so nothing moves; only the clock they are
 read on changes. The old server, while it still runs, writes the browser's zone again for a player who signs in
 during the rollout; that player reads their own zone until they next save a character. No second step.
+
+## 0009: a community's channel in Discord
+
+Three new columns; nothing is changed or copied, and there is no second step.
+
+- `communities.discord_role_id` and `communities.discord_channel_id`: the community's private channel in the product's
+  own Discord server and the role that sees it. Empty for every community that exists; the bot fills them on its first
+  run after the release.
+- `memberships.channel_granted_at`: when the bot gave the member that role. Empty for every member that exists.
+- The old server never reads any of them, so it keeps working beside the new one.

@@ -64,6 +64,13 @@
       "when": 1798577494652,
       "tag": "0008_server_time",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798664083008,
+      "tag": "0009_community_channels",
+      "breakpoints": true
     }
   ]
 }
