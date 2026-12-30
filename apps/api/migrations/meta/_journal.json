@@ -85,6 +85,13 @@
       "when": 1798669483847,
       "tag": "0011_share_alt_crafts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798670944318,
+      "tag": "0012_raid_entry_quests",
+      "breakpoints": true
     }
   ]
 }

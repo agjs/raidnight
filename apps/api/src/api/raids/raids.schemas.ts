@@ -205,12 +205,28 @@ const RemovalView = t.Object({
   at: t.String(),
 });
 
+// the quest chain the raid asks for, for the viewer's faction; no progress when the game has not been read
+const EntryView = t.Object({
+  name: t.String(),
+  start: t.String(),
+  progress: t.Union([
+    t.Object({
+      finished: t.Boolean(),
+      questsDone: Type.Integer(),
+      questsTotal: Type.Integer(),
+      checkedAt: t.String(),
+    }),
+    t.Null(),
+  ]),
+});
+
 const MyView = t.Object({
   characterId: t.String(),
   standing: StandingLiteral,
   // the viewer's yes is tentative
   tentative: t.Boolean(),
   picks: t.Array(Type.Integer()),
+  entry: t.Union([EntryView, t.Null()]),
   plan: t.Record(t.String(), MyPlanSeat),
   // set when a leader took the viewer out of this raid: they cannot sign up again themself
   removed: t.Nullable(RemovalView),
@@ -267,6 +283,24 @@ const RemovedPlayerView = t.Object({
   at: t.String(),
 });
 
+// a signed-up player the game does not list as done with the raid's entry quests; read false: never read
+const EntryWaitingView = t.Object({
+  characterId: t.String(),
+  name: t.String(),
+  cls: t.String(),
+  read: t.Boolean(),
+});
+
+// how reading the viewer's entry quests from the game again went; "off": this server has no keys to read with
+export const EntryCheckResponse = t.Object({
+  status: t.Union([
+    t.Literal("synced"),
+    t.Literal("kept"),
+    t.Literal("unknown"),
+    t.Literal("off"),
+  ]),
+});
+
 export const RaidPageResponse = t.Object({
   raid: t.Object({
     id: t.String(),
@@ -305,6 +339,8 @@ export const RaidPageResponse = t.Object({
   // the characters whose yes is tentative: drawn apart in the line-up
   tentative: t.Array(t.String()),
   gear: GearView,
+  // the signed-up players who cannot enter yet; empty for everyone who does not lead
+  entryWaiting: t.Array(EntryWaitingView),
   record: t.Nullable(
     t.Object({
       lineUp: Type.Integer(),

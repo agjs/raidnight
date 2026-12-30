@@ -528,6 +528,39 @@ describe("signing a player up for a settled raid", () => {
     expect(await noticesOf("Quill", barrow)).toHaveLength(1);
   });
 
+  test("a character the game says is not attuned is still signed up by the leader: it is the leader's call", async () => {
+    const [candidate] = bodyOf(
+      ASSIGNABLE,
+      await assignable(vexa, onyxia, "damage")
+    ).players;
+    const player = must(candidate, "someone not in the raid yet");
+
+    // on record as read from the game, three quests short of the raid's chain
+    await db()
+      .insert(schema.characterRaidEntry)
+      .values({
+        characterId: player.characterId,
+        raidKey: "onyxias-lair",
+        finished: false,
+        questsDone: 11,
+        questsTotal: 14,
+      })
+      .onConflictDoUpdate({
+        target: [
+          schema.characterRaidEntry.characterId,
+          schema.characterRaidEntry.raidKey,
+        ],
+        set: { finished: false, questsDone: 11 },
+      });
+
+    expect(
+      await statusOf(assign(player.name, vexa, onyxia, { group: "damage" }))
+    ).toBe(200);
+    expect(
+      must(await answerOf(player.name, onyxia), "the leader's yes").answer
+    ).toBe("in");
+  });
+
   test("a gear bar does not stop it: the leader's choice lets the player in", async () => {
     expect(
       await statusOf(

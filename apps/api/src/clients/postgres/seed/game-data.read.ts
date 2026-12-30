@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ApiErrors } from "../../../lib/errors";
 import { isObjectRecord } from "../../http/values.utils";
+import {
+  type IEntryChain,
+  type IEntryQuests,
+} from "../../../lib/raid-entry/raid-entry.types";
 
 // The repo's data/ folder: six levels up from this file.
 export const DATA_DIR = resolve(import.meta.dir, "../../../../../../data");
@@ -29,6 +33,8 @@ export interface IRaidEntry {
   guide: string | null;
   note: string | null;
   requiresLevel: number | null;
+  requires: string[];
+  entryQuests: IEntryQuests | null;
   bosses: IBossEntry[];
 }
 
@@ -46,7 +52,6 @@ export interface ILootGroup {
 
 export interface ILootRaid {
   key: string;
-  requires: string[];
   bosses: ILootBoss[];
   otherDrops: ILootGroup[];
 }
@@ -167,6 +172,29 @@ function readBoss(value: unknown): IBossEntry {
   };
 }
 
+function readEntryChain(value: unknown): IEntryChain {
+  const chain = recordOrEmpty(value);
+
+  return {
+    start: textOf(chain.start, "entry quests start"),
+    quests: listOf(chain.quests, "entry quests").map((quest) =>
+      numberOf(quest, "entry quest id")
+    ),
+  };
+}
+
+function readEntryQuests(value: unknown): IEntryQuests | null {
+  if (!isObjectRecord(value)) {
+    return null;
+  }
+
+  return {
+    name: textOf(value.name, "entry quests name"),
+    alliance: readEntryChain(value.alliance),
+    horde: readEntryChain(value.horde),
+  };
+}
+
 function readRaid(value: unknown): IRaidEntry {
   const raid = recordOrEmpty(value);
 
@@ -178,6 +206,8 @@ function readRaid(value: unknown): IRaidEntry {
     guide: textOrNull(raid.guide),
     note: textOrNull(raid.note),
     requiresLevel: numberOrNull(raid.requires_level),
+    requires: textList(raid.requires),
+    entryQuests: readEntryQuests(raid.entry_quests),
     bosses: listOf(raid.bosses, "raid bosses").map(readBoss),
   };
 }
@@ -212,7 +242,6 @@ function readLootRaid(value: unknown): ILootRaid {
 
   return {
     key: textOf(raid.key, "loot raid key"),
-    requires: textList(raid.requires),
     bosses: listOf(raid.bosses, "loot raid bosses").map(readLootBoss),
     otherDrops: Array.isArray(raid.other_drops)
       ? raid.other_drops.map(readLootGroup)

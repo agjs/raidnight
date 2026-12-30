@@ -9,6 +9,7 @@ import {
   signupsFor,
   tentativeIn,
 } from "./raids-detail.service";
+import { notReadyToEnter, raidEntryOf } from "./raids-entry.service";
 import { raidRecordOf } from "./raids-past.service";
 import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
 import { removalOf, removedFrom } from "./raids-removals.service";
@@ -70,6 +71,7 @@ async function myStandingOf(
       ? { by: removal.by, reason: removal.reason, at: removal.at }
       : null,
     picks: await picksOf(raid.id, mine.id),
+    entry: await raidEntryOf(raid.raidKey, mine.id),
     plan: Object.fromEntries(
       plan.flatMap((pick) => {
         const position = bossPos.get(pick.bossId);
@@ -217,6 +219,8 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
     removed: await removedForLeaders(member, raid),
     tentative: await tentativeIn(raid.id),
     gear: await gearViewFor(member, raid, chars, mine),
+    // the signed-up players who cannot enter yet; empty for everyone who does not lead
+    entryWaiting: isLeader(member) ? await notReadyToEnter(raid, chars) : [],
     // once the raid is over: how many played and what happened to the viewer
     record: await raidRecordOf(raid, member),
   };

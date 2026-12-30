@@ -21,6 +21,7 @@ import {
 } from "../enums";
 import { users, characters } from "./identity.schema";
 import { priorityPresets } from "./loot.schema";
+import { type IEntryQuests } from "../../../lib/raid-entry/raid-entry.types";
 
 // ---- game data --------------------------------------------------------------------------------
 export const raids = pgTable("raids", {
@@ -32,6 +33,8 @@ export const raids = pgTable("raids", {
   note: text("note"),
   requiresLevel: integer("requires_level"),
   requires: jsonb("requires").$type<string[]>().notNull().default([]),
+  // the quest chain a player must finish to enter; null when the raid has none
+  entryQuests: jsonb("entry_quests").$type<IEntryQuests>(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -39,6 +42,35 @@ export const raids = pgTable("raids", {
     .notNull()
     .defaultNow(),
 });
+
+/*
+ * How far a character is in the quest chain a raid asks for, as last read from the game. No row means it was never
+ * read: that is "unknown", not "nothing done".
+ */
+export const characterRaidEntry = pgTable(
+  "character_raid_entry",
+  {
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    raidKey: text("raid_key")
+      .notNull()
+      .references(() => raids.key, { onDelete: "cascade" }),
+    finished: boolean("finished").notNull(),
+    questsDone: integer("quests_done").notNull(),
+    questsTotal: integer("quests_total").notNull(),
+    syncedAt: timestamp("synced_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.raidKey] })]
+);
 
 export const bosses = pgTable(
   "bosses",

@@ -45,6 +45,23 @@ describe("Blizzard client", () => {
     expect(headerOf(equipmentCall, "authorization")).toBe("Bearer tok");
   });
 
+  test("finished quests are read from the character's own page", async () => {
+    const fake = fakeFetch((url) =>
+      isTokenCall(url)
+        ? jsonResponse({ access_token: "tok", expires_in: 3600 })
+        : jsonResponse({ quests: [] })
+    );
+
+    await createBlizzardClient(cfg, { fetch: fake.fetch }).completedQuests(
+      "eu",
+      "Vexa",
+      "Nightfall"
+    );
+    expect(callAt(fake.calls, 1).url).toBe(
+      "https://eu.api.blizzard.com/profile/wow/character/vexa-nightfall/quests/completed?namespace=profile-forever-eu&locale=en_US"
+    );
+  });
+
   test("the token is cached until it nearly expires", async () => {
     let clock = 0;
     const fake = fakeFetch((url) =>

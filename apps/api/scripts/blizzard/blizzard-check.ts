@@ -17,6 +17,7 @@ import {
   matchItems,
   mappingSummary,
   parseEquipment,
+  parseCompletedQuests,
   parseProfessions,
 } from "../../src/lib/blizzard/blizzard-map";
 import {
@@ -97,6 +98,22 @@ async function printProfessions(
   );
 }
 
+/** The raid entry chains need the finished quests: how many the answer lists, or that it holds no list. */
+async function printQuests(
+  api: IBlizzardApi,
+  region: Region,
+  first: string,
+  surname: string
+): Promise<void> {
+  const quests = parseCompletedQuests(
+    await api.completedQuests(region, first, surname)
+  );
+
+  console.log(
+    `finished quests: ${quests === null ? "(no list in the answer)" : quests.size}`
+  );
+}
+
 export async function check(argv: string[]): Promise<number> {
   const [region = "", first = "", surname = ""] = argv;
 
@@ -134,6 +151,7 @@ export async function check(argv: string[]): Promise<number> {
     const { unmatched } = await printEquipment(equipmentRaw);
 
     await printProfessions(api, region, first, surname);
+    await printQuests(api, region, first, surname);
     console.log(
       unmatched > 0
         ? "Unmatched ids are kept in character_equipment and do not count toward gear score."

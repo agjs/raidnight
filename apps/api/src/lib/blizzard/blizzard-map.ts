@@ -18,4 +18,5 @@ export {
   parseTalents,
   parseAsset,
   parseProfessions,
+  parseCompletedQuests,
 } from "./blizzard-profile";

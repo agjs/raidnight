@@ -1,6 +1,7 @@
 import type { IRaidLoot } from "@/lib/loot/loot.types";
 import type {
   IBelowBarPlayer,
+  IEntryWaiting,
   ILineUpChange,
   IParty,
   IRaidBuffs,
@@ -61,6 +62,8 @@ export interface ILineUpView {
   removed: IRemovedPlayer[];
   /** The players under the raid's gear bar. Only a leader's screen lists them. */
   belowBar: IBelowBarPlayer[];
+  /** The signed-up players who cannot enter yet. Only a leader's screen lists them. */
+  entryWaiting: IEntryWaiting[];
   /** Opens the removal drawer for a player. */
   onRemove: (player: IRemoving) => void;
   /** The player whose removal drawer is open. */

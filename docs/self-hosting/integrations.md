@@ -47,7 +47,7 @@ Every message that will never arrive is logged once as `bot.delivery.failed`, wi
 message and Discord's error code (50007: cannot send messages to this user; 50278: no shared server). The code is
 also kept on the message (`outbox.discord_error_code`).
 
-## Battle.net profile (gear score)
+## Battle.net profile (gear score, raid entry quests)
 
 - Code: `apps/api/src/clients/blizzard/` (the client), `apps/api/src/lib/blizzard/` (mapping); job handlers in
   `apps/api/src/queues/integration-sweeps.jobs.ts`.
@@ -55,6 +55,9 @@ also kept on the message (`outbox.discord_error_code`).
 - Runs when a character is saved, and weekly (`blizzard-sweep`, booked at start-up only when the keys exist). Equipped
   items go to `character_equipment` (every row) and matched ones to `character_items`. Gear score comes from those items
   through `apps/api/src/lib/gear/gear.ts`.
+- Finished quests say whether a character can enter a raid that asks for a quest chain (`entry_quests` in
+  `data/raids.json`): progress goes to `character_raid_entry` and shows on the raid's page. A character that was never
+  read has no row and is shown as neither ready nor not.
 - Check (read only): `bun run blizzard:check <us|eu|kr|tw> <first-name> <surname>`, from the repository root.
 - To prove with keys: the namespace and paths, the equipment JSON shape, that item ids match our `items.id` (the check
   prints the unmatched count), the rate limit, and whether the terms allow keeping character data.

@@ -3,6 +3,7 @@ import {
   refreshCharacterGear,
   refreshCharacterLooks,
   refreshCharacterProfessions,
+  refreshCharacterQuests,
   storeGearScore,
 } from "../api/battlenet";
 import { findReportForRaid, syncRaidLog } from "../api/wcl";
@@ -73,6 +74,7 @@ export async function runBlizzardRefresh(
     await storeGearScore(characterId);
     await refreshCharacterProfessions(api, characterId, at);
     await refreshCharacterLooks(api, characterId);
+    await refreshCharacterQuests(api, characterId, at);
   }
 
   return gear;

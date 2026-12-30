@@ -6,6 +6,7 @@ import { AssignPlayerDialog } from "@/features/raid/components/AssignPlayerDialo
 import { BossChanges } from "@/features/raid/components/BossChanges/index";
 import { BossHeader } from "@/features/raid/components/BossHeader/index";
 import { BossStrip } from "@/features/raid/components/BossStrip/index";
+import { EntryList } from "@/features/raid/components/EntryList/index";
 import { GearList } from "@/features/raid/components/GearList/index";
 import { useLineUp } from "@/features/raid/components/LineUp/LineUp.hooks";
 import type { ILineUpProps } from "@/features/raid/components/LineUp/LineUp.types";
@@ -81,6 +82,7 @@ export function LineUp(props: ILineUpProps) {
           below={view.belowBar}
           onRemove={view.onRemove}
         />
+        <EntryList waiting={view.entryWaiting} />
         <RemovedList raidId={view.raid.id} removed={view.removed} />
       </div>
       {view.assigning !== null && (

@@ -14,6 +14,12 @@ export interface IBlizzardApi {
     firstName: string,
     surname: string
   ) => Promise<unknown>;
+  /** Every quest the character has finished. */
+  completedQuests: (
+    region: Region,
+    firstName: string,
+    surname: string
+  ) => Promise<unknown>;
   /** How talent points are spent in each spec. */
   specializations: (
     region: Region,

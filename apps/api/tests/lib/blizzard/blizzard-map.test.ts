@@ -5,6 +5,7 @@ import {
   matchItems,
   mappingSummary,
   parseEquipment,
+  parseCompletedQuests,
   parseProfessions,
   tooltipOf,
 } from "../../../src/lib/blizzard/blizzard-map";
@@ -184,4 +185,20 @@ test("an item's tooltip lines follow the game's order, in Blizzard's words", () 
     { kind: "dim", text: "(3) Set: B" },
   ]);
   expect(tooltipOf({})).toEqual([]);
+});
+
+describe("finished quests", () => {
+  test("reads the ids and skips what has none", () => {
+    expect(
+      parseCompletedQuests({
+        quests: [{ id: 6502, name: "Drakefire Amulet" }, { name: "no id" }],
+      })
+    ).toEqual(new Set([6502]));
+    expect(parseCompletedQuests({ quests: [] })).toEqual(new Set());
+  });
+
+  test("an answer without a list is unknown, not nothing done", () => {
+    expect(parseCompletedQuests({})).toBeNull();
+    expect(parseCompletedQuests(null)).toBeNull();
+  });
 });

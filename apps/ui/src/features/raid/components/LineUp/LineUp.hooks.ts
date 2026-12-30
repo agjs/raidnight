@@ -142,6 +142,7 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
       : [],
     removed: leads ? (plan.removed ?? []) : [],
     belowBar: leads ? (plan.gear?.below ?? []) : [],
+    entryWaiting: leads ? (plan.entryWaiting ?? []) : [],
     onRemove: setRemoving,
     removing,
     onCloseRemoving: () => {
