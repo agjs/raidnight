@@ -25,7 +25,11 @@ export function LootTab(props: ILootTabProps) {
 
   return (
     <div className='mb-[26px] min-[1000px]:grid min-[1000px]:grid-cols-[200px_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-x-8 min-[1000px]:gap-y-0'>
-      <LootNav filterItems={view.filterItems} kindItems={view.kindItems} />
+      <LootNav
+        filterItems={view.filterItems}
+        kindItems={view.kindItems}
+        picked={view.pickedText}
+      />
       {view.isBoard ? (
         <div className='min-w-0'>
           <ReserveBoard raidId={props.plan.raid.id} loot={view.loot} />

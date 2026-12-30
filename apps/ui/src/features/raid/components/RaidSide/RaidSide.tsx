@@ -2,6 +2,8 @@
  * The panel on the right of the raid page: your reserves, boss requests, your actions, and a leader's tools.
  * The raid page renders it once, beside whichever tab is open, so it is the same panel in the same place on both.
  */
+import { cn } from "@/lib/classnames/cn";
+
 import { Cap } from "@/components/ui/Cap/index";
 
 import { PicksPanel } from "@/features/raid/components/PicksPanel/index";
@@ -28,7 +30,7 @@ export function RaidSide(props: IRaidSideProps) {
         leaderTools={view.isLootTab && !props.ended}
         onPickFromLoot={onPickFromLoot}
         youExtra={
-          <>
+          <div className={cn(view.isLootTab && "max-[999px]:hidden")}>
             {view.isOwnRequestsShown && (
               <RaidSideRequests requests={view.openRequests} plan={plan} />
             )}
@@ -54,7 +56,7 @@ export function RaidSide(props: IRaidSideProps) {
                 />
               </nav>
             )}
-          </>
+          </div>
         }
         leaderExtra={null}
       />

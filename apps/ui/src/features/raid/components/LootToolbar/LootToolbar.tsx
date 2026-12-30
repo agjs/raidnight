@@ -21,26 +21,28 @@ export function LootToolbar(props: ILootToolbarProps) {
           onChange={view.onSearch}
         />
       </Search>
-      <Seg role='group' aria-label={COPY.viewLabel}>
-        <SegButton
-          size='small'
-          on={view.isCards}
-          aria-pressed={view.isCards}
-          onClick={view.onShowCards}
-        >
-          <Icon name='grid' />
-          {COPY.cards}
-        </SegButton>
-        <SegButton
-          size='small'
-          on={view.isList}
-          aria-pressed={view.isList}
-          onClick={view.onShowList}
-        >
-          <Icon name='record' />
-          {COPY.list}
-        </SegButton>
-      </Seg>
+      <div className='max-[800px]:hidden'>
+        <Seg role='group' aria-label={COPY.viewLabel}>
+          <SegButton
+            size='small'
+            on={view.isCards}
+            aria-pressed={view.isCards}
+            onClick={view.onShowCards}
+          >
+            <Icon name='grid' />
+            {COPY.cards}
+          </SegButton>
+          <SegButton
+            size='small'
+            on={view.isList}
+            aria-pressed={view.isList}
+            onClick={view.onShowList}
+          >
+            <Icon name='record' />
+            {COPY.list}
+          </SegButton>
+        </Seg>
+      </div>
     </div>
   );
 }

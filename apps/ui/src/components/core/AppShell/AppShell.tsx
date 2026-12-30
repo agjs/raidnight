@@ -16,6 +16,7 @@ import {
 } from "@/components/core/AppShell/AppShell.utils";
 import { Hud } from "@/components/core/AppTopBar/AppTopBar";
 import { Screen } from "@/components/core/Loading/index";
+import { PhoneBar } from "@/components/core/PhoneBar/index";
 import { ReachLine } from "@/components/core/ReachLine/index";
 import { VerifyLine } from "@/components/core/VerifyLine/VerifyLine";
 import { useVerifyOutcome } from "@/components/core/VerifyLine/VerifyLine.hooks";
@@ -45,6 +46,7 @@ export function Shell() {
         }
       />
       <Screen />
+      <PhoneBar />
     </div>
   );
 }

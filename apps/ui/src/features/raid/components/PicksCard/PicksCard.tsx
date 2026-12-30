@@ -1,4 +1,6 @@
 /** Your reserves: what you picked, a short list to pick from, and when the picks lock. */
+import { cn } from "@/lib/classnames/cn";
+
 import { Button } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
 import { Icon } from "@/components/ui/Icon/index";
@@ -20,6 +22,7 @@ export function PicksCard(props: IPicksCardProps) {
     onPickFromLoot
   } = usePicksCard(props);
 
+  const isBare = picked.length === 0 && suggested.length === 0;
   const pickedList = picked.map((row) => (
     <PicksRow
       key={row.item.id}
@@ -48,7 +51,13 @@ export function PicksCard(props: IPicksCardProps) {
   ));
 
   return (
-    <section className='border-t border-hairline py-[22px] first:border-t-0 first:pt-0'>
+    <section
+      className={cn(
+        "border-t border-hairline py-[22px] first:border-t-0 first:pt-0",
+        // with nothing picked and nothing to suggest, a phone leaves the room to the loot: the tab says the count
+        isBare && "max-[800px]:hidden"
+      )}
+    >
       <div className='pick-start mb-3 flex items-center justify-between gap-3'>
         <Cap as='h3'>{COPY.title}</Cap>
         <span className='inline-flex items-center gap-[5px] rounded-[99px] bg-card-raised px-[9px] py-[2px] text-[12px] font-bold text-fg'>

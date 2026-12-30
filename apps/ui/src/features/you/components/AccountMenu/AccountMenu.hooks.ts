@@ -14,7 +14,7 @@ import type { IAccountMenuView } from "@/features/you/components/AccountMenu/Acc
  * The menu on the player's name: it opens on a click and closes on a press outside it or on Escape. Raid times
  * open their drawer from here, so the menu closes first.
  */
-export function useAccountMenu(): IAccountMenuView & {
+export function useAccountMenu(asPage: boolean): IAccountMenuView & {
   boxRef: RefObject<HTMLDivElement | null>;
 } {
   const [open, setOpen] = useState(false);
@@ -34,6 +34,8 @@ export function useAccountMenu(): IAccountMenuView & {
   return {
     boxRef,
     open,
+    itemRole: asPage ? undefined : "menuitem",
+    compact: !asPage,
     onToggle: () => {
       setOpen((wasOpen) => !wasOpen);
     },
