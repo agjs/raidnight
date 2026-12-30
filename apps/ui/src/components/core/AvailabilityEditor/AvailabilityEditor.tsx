@@ -27,8 +27,6 @@ import {
 } from "@/components/ui/Select/index";
 import { Switch } from "@/components/ui/Switch/index";
 
-export { RESET_DAY } from "@/components/core/AvailabilityEditor/AvailabilityEditor.constants";
-
 export function AvailabilityEditor(props: IAvailabilityEditorProps) {
   const view = useAvailabilityEditor(props);
 

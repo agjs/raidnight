@@ -1,8 +1,9 @@
 /**
- * "My raid times": the usual days, edited in a drawer. Each change saves on its own. Opened from the Week tab and
- * from the account page.
+ * "My raid times": the usual days, edited in a drawer. Each change saves on its own. Under them, single
+ * days away. Opened from the Raids page, the account menu and the account page.
  */
 import { AvailabilityEditor } from "@/components/core/AvailabilityEditor/index";
+import { DaysAway } from "@/components/core/DaysAway/index";
 import { COPY } from "@/components/core/RaidTimesDialog/RaidTimesDialog.constants";
 import { useRaidTimesTitleId } from "@/components/core/RaidTimesDialog/RaidTimesDialog.hooks";
 import type { IRaidTimesDialogProps } from "@/components/core/RaidTimesDialog/RaidTimesDialog.types";
@@ -29,6 +30,7 @@ export function RaidTimesDialog({ usual, onClose }: IRaidTimesDialogProps) {
         </div>
       </header>
       <AvailabilityEditor usual={usual} />
+      <DaysAway />
       <DrawerFoot>
         <Button onClick={onClose}>
           <Icon name='tick' />

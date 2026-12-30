@@ -13,7 +13,7 @@ export function tabOf(
   hasAttendance: boolean,
   hasRecord = false
 ): RaidTab {
-  if (param === "loot" || param === "week") {
+  if (param === "loot") {
     return param;
   }
 

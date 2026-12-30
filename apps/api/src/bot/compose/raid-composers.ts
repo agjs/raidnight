@@ -2,6 +2,7 @@ import { shortageFor, shortNotice } from "../../api/lead";
 import { gearCheckFor, removalOf } from "../../api/raids";
 import { gearNeedLine } from "../../lib/gear/gear-bar";
 import { siteLinks } from "../core/links";
+import { sameLocalDay } from "../core/time";
 import {
   heldLinesFor,
   planFor,
@@ -126,6 +127,7 @@ export async function composeReminder({
         ? null
         : { picked: reserves.picks.length, limit: reserves.limit },
       timeZone: player.timeZone,
+      today: sameLocalDay(player.timeZone, nowMs, info.raid.startsAt.getTime()),
     }),
   };
 }

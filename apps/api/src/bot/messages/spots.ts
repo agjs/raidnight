@@ -92,10 +92,13 @@ export function raidReminder(input: {
   plan: IPlanView | null;
   reserves: IReserveCount | null;
   timeZone?: string;
+  /** The raid is on the reader's own day: a reminder held through the night no longer says "tomorrow". */
+  today?: boolean;
 }): IOutMessage {
+  const day = input.today === true ? "today" : "tomorrow";
   const head =
     input.hours === 24
-      ? `**${input.name}** is in 24 hours, ${when(input.startsAt)}.`
+      ? `**${input.name}** is ${day}, ${when(input.startsAt)}.`
       : `**${input.name}** starts ${when(input.startsAt)}, in about one hour.`;
   const open = openReserves(input.reserves);
   const parts = [
@@ -116,7 +119,7 @@ export function raidReminder(input: {
     card: {
       title:
         input.hours === 24
-          ? `${input.name} is tomorrow`
+          ? `${input.name} is ${day}`
           : `${input.name} starts in an hour`,
       note: cardWhen(input.startsAt, input.timeZone),
       thumb: "bot-reminder.jpg",

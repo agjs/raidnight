@@ -43,12 +43,12 @@ const plan: IRaidPlan = {
 const noop = () => undefined;
 
 describe("RaidColumns", () => {
-  test("stays in the page but hidden on the week tab", () => {
+  test("stays in the page but hidden on the record tab", () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
           <RaidColumns
-            tab='week'
+            tab='record'
             ended={false}
             opensOnReserves={false}
             pickRequests={0}

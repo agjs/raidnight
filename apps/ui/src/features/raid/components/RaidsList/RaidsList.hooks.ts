@@ -3,17 +3,17 @@ import { useState } from "react";
 import { useCalendar } from "@/lib/calendar/Calendar.queries";
 import { permissionsOf } from "@/lib/community/permissions";
 import { useCharacter, useSession } from "@/lib/session/Session.queries";
-
-import { COPY } from "@/features/raid/components/RaidsList/RaidsList.constants";
-import type { IRaidsListView } from "@/features/raid/components/RaidsList/RaidsList.types";
-import { raidsRow } from "@/features/raid/components/RaidsList/RaidsList.utils";
 import {
   addDays,
   countText,
   openingPage,
   weekStart,
   weekTitle
-} from "@/features/raid/components/WeekGrid/WeekGrid.dates.utils";
+} from "@/lib/time/raid-week";
+
+import { COPY } from "@/features/raid/components/RaidsList/RaidsList.constants";
+import type { IRaidsListView } from "@/features/raid/components/RaidsList/RaidsList.types";
+import { raidsRow } from "@/features/raid/components/RaidsList/RaidsList.utils";
 
 /** Every raid ahead, split into this raid week and later. Null until the calendar has arrived. */
 export function useRaidsList(): IRaidsListView | null {

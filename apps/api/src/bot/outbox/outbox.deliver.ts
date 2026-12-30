@@ -16,7 +16,7 @@ import { playerById, raidInfo } from "../data/data";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { cardFor, rememberCard, type IRaidCardRow } from "./outbox.cards";
 import { CARD_KINDS, OUTBOX_NOTE } from "./outbox.constants";
-import { isOvertakenByNewerNews } from "./outbox.news";
+import { isOvertakenByNewerNews, isToldByPlaceMessage } from "./outbox.news";
 import { markFailed, markSent, postponeUntil, retryLater } from "./outbox.rows";
 import { type DeliveryOutcome, type IDeliveryDeps } from "./outbox.types";
 import { errorText } from "./outbox.utils";
@@ -44,6 +44,12 @@ export async function deliver(
 
   if (await isOvertakenByNewerNews(row)) {
     await markSent(row.id, nowMs, OUTBOX_NOTE.newerNews);
+
+    return "skipped";
+  }
+
+  if (await isToldByPlaceMessage(row, nowMs)) {
+    await markSent(row.id, nowMs, OUTBOX_NOTE.toldAlready);
 
     return "skipped";
   }
