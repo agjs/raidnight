@@ -44,7 +44,7 @@ describe("planText", () => {
 });
 
 describe("organizeHref", () => {
-  test("links to the raid on the Organize screen", () => {
-    expect(organizeHref("r1")).toBe("/organize?raid=r1");
+  test("links to the raid with the leader's drawer open", () => {
+    expect(organizeHref("r1")).toBe("/raid/r1?run=1");
   });
 });

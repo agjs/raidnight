@@ -1,6 +1,4 @@
 export interface IRaidToolsProps {
-  raidId: string;
-  canOrganize: boolean;
   /** Opens the addon's drawer. Null for a member who does not lead or help. */
   onOpenAddon: (() => void) | null;
   /** Copies the raid's own link, which invites while the raid is open. Null once the raid is over or cancelled. */

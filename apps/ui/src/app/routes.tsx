@@ -11,6 +11,7 @@ import { Communities } from "@/features/communities/components/Communities/index
 import { CommunityPage } from "@/features/communities/components/CommunityPage/index";
 import { HOW_PATH } from "@/features/how-it-works/components/HowItWorks/HowItWorks.constants";
 import { HowItWorks } from "@/features/how-it-works/components/HowItWorks/index";
+import { CancelledRaids } from "@/features/lead/components/CancelledRaids/index";
 import { LeadPage } from "@/features/lead/components/LeadPage/index";
 import { Organize } from "@/features/lead/components/Organize/index";
 import { RunRaid } from "@/features/lead/components/RunRaid/index";
@@ -54,7 +55,7 @@ function communityRoutes(slug: string): RouteObject[] {
           element: <Shell />,
           children: [
             { path: "/calendar", element: <Navigate to='/raid' replace /> },
-            { path: "/raid", element: <RaidsList /> },
+            { path: "/raid", element: <RaidsList foot={<CancelledRaids />} /> },
             {
               path: "/raid/:raidId",
               element: <RaidPage runDrawer={renderRunRaid} />

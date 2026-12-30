@@ -95,15 +95,6 @@ function HudLogo({
 function LeadTabs({ home, inside }: ILeadTabsProps) {
   return (
     <nav className={SHELL_CLASS.leadTabs} aria-label={SHELL_COPY.leadTools}>
-      {home.leads && (
-        <HudTab
-          to={SHELL_PATHS.organize}
-          label='Organize'
-          icon={SHELL_ICONS.organize}
-          inside={inside}
-          href={tabHref(home, SHELL_PATHS.organize)}
-        />
-      )}
       {home.admin && (
         <HudTab
           to={SHELL_PATHS.settings}

@@ -26,5 +26,5 @@ export function planText(proposedName: string | null): string {
 }
 
 export function organizeHref(raidId: string): string {
-  return `/organize?raid=${encodeURIComponent(raidId)}`;
+  return `/raid/${encodeURIComponent(raidId)}?run=1`;
 }

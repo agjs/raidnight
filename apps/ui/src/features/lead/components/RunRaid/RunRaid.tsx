@@ -1,6 +1,5 @@
 /*
  * Everything a leader does for one raid, in the order it happens, in a drawer opened from that raid's own page.
- * The same four steps as the Organize page.
  */
 import { Button } from "@/components/ui/Button/index";
 import { Dialog, DrawerFoot } from "@/components/ui/Dialog/index";

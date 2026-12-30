@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { ICalendarRaid } from "@/lib/calendar/Calendar.types";
 import type { Standing } from "@/lib/raid/Raid.types";
 import type { IUsualSlot } from "@/lib/time/Time.types";
@@ -30,4 +32,9 @@ export interface IRaidsListView {
   isTimesOpen: boolean;
   onOpenTimes: () => void;
   onCloseTimes: () => void;
+}
+
+export interface IRaidsListProps {
+  /** What a leader sees under the list: the cancelled raids, which another feature owns. */
+  foot?: ReactNode;
 }

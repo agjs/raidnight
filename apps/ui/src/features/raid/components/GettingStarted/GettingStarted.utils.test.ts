@@ -30,7 +30,7 @@ describe("gettingStarted utils", () => {
     expect(planText("Onyxia")).toBe("Onyxia is proposed.");
   });
 
-  test("links to the raid to organize", () => {
-    expect(organizeHref("a b&c")).toBe("/organize?raid=a%20b%26c");
+  test("links to the raid with the leader's drawer open", () => {
+    expect(organizeHref("a b&c")).toBe("/raid/a%20b%26c?run=1");
   });
 });

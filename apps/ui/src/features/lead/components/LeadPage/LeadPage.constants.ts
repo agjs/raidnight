@@ -4,7 +4,7 @@ export const SECTION_HEADINGS = {
   rules: { title: "Rules", art: "hero-rules" }
 } as const;
 
-/** Sections that moved to Organize, one raid at a time; old links go there. */
+/** Sections that moved to each raid's own page; old links go there. */
 export const MOVED_SECTIONS = ["times", "priorities", "attendance"];
 
 export const COPY = {

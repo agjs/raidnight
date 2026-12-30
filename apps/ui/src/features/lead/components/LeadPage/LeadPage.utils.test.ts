@@ -15,10 +15,10 @@ describe("resolveSection", () => {
 });
 
 describe("redirectTarget", () => {
-  test("sends moved sections to Organize, keeping the raid", () => {
-    expect(redirectTarget("times", "a b")).toBe("/organize?raid=a%20b");
-    expect(redirectTarget("priorities", "")).toBe("/organize");
-    expect(redirectTarget("attendance", null)).toBe("/organize");
+  test("sends moved sections to the raid they named, or the list of raids", () => {
+    expect(redirectTarget("times", "a b")).toBe("/raid/a%20b?run=1");
+    expect(redirectTarget("priorities", "")).toBe("/raid");
+    expect(redirectTarget("attendance", null)).toBe("/raid");
   });
 
   test("sends settings away and keeps other pages", () => {
