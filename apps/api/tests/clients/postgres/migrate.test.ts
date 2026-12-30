@@ -977,6 +977,13 @@ describe("0006: a yes can be tentative", () => {
         "SELECT count(*) AS n FROM memberships WHERE channel_granted_at IS NOT NULL"
       )
     ).toBe(0);
+    // 0010, on the same database: no raid has been posted in a channel yet
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE channel_posted_at IS NOT NULL"
+      )
+    ).toBe(0);
     // an old server's insert names none of the new columns
     expect(
       await isRefused(scratch, sql`UPDATE memberships SET removed_at = now()`)

@@ -9,3 +9,6 @@ export const WELCOME_WITHIN_MS = 24 * 3600_000;
 
 // Discord's limits on names.
 export const MAX_ROLE_NAME = 100;
+
+// The most raids posted in one run.
+export const MAX_RAID_POSTS = 10;

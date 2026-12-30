@@ -34,6 +34,7 @@ export const LOG_EVENTS = [
   "channels.create_failed",
   "channels.failed",
   "channels.grant_failed",
+  "channels.post_failed",
   "channels.revoke_failed",
   "channels.synced",
   "channels.welcome_failed",

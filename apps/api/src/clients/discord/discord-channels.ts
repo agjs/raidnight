@@ -5,10 +5,14 @@ import {
 import { API } from "./discord-client.constants";
 import { TransportError } from "./discord-transport";
 import { type FetchLike } from "../http/http-client.types";
+import { sleep } from "../http/sleep.utils";
 import { fieldOf } from "../http/values.utils";
 
 const TIMEOUT_MS = 15_000;
 const NOT_FOUND = 404;
+const TOO_MANY_REQUESTS = 429;
+const MAX_RETRY_SECONDS = 10;
+const DEFAULT_RETRY_SECONDS = 1;
 const TEXT_CHANNEL = 0;
 const OVERWRITE_ROLE = 0;
 const OVERWRITE_MEMBER = 1;
@@ -56,18 +60,22 @@ function overwritesOf(config: IGuildChannelsConfig, roleId: string) {
   ];
 }
 
+/** Discord's retry_after, in seconds, capped so one call cannot stall the run for long. */
+function retryDelayMs(body: unknown): number {
+  const seconds = Number(fieldOf(body, "retry_after") ?? DEFAULT_RETRY_SECONDS);
+
+  return Math.min(seconds, MAX_RETRY_SECONDS) * 1000;
+}
+
 export function createGuildChannels(
   config: IGuildChannelsConfig,
-  fetchFn: FetchLike = fetch
+  fetchFn: FetchLike = fetch,
+  wait: (ms: number) => Promise<void> = sleep
 ): IGuildChannels {
   const guild = `/guilds/${encodeURIComponent(config.guildId)}`;
 
-  async function call(
-    method: string,
-    path: string,
-    body?: unknown
-  ): Promise<IAnswer> {
-    const res = await fetchFn(API + path, {
+  function send(method: string, path: string, body: unknown) {
+    return fetchFn(API + path, {
       method,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
@@ -76,6 +84,23 @@ export function createGuildChannels(
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+  }
+
+  /** Discord's rate limit says how long to wait: the call waits that long, once, and is sent again. */
+  async function call(
+    method: string,
+    path: string,
+    body?: unknown
+  ): Promise<IAnswer> {
+    let res = await send(method, path, body);
+
+    if (res.status === TOO_MANY_REQUESTS) {
+      const limit: unknown = await res.json().catch(() => null);
+
+      await wait(retryDelayMs(limit));
+      res = await send(method, path, body);
+    }
+
     const text = await res.text();
     const parsed: unknown = text === "" ? null : JSON.parse(text);
 
@@ -141,7 +166,10 @@ export function createGuildChannels(
       const answer = await call(
         "POST",
         `/channels/${encodeURIComponent(channelId)}/messages`,
-        { content, allowed_mentions: { users: [mention] } }
+        {
+          content,
+          allowed_mentions: { users: mention === undefined ? [] : [mention] },
+        }
       );
 
       if (answer.status !== 0) {

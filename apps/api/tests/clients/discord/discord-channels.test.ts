@@ -85,6 +85,30 @@ describe("the bot's calls for a community's channel", () => {
       content: "Welcome, <@42>.",
       allowed_mentions: { users: ["42"] },
     });
+
+    await discord.say("c1", "A raid.");
+    expect(JSON.parse(bodyOf(callAt(calls, 1)))).toEqual({
+      content: "A raid.",
+      allowed_mentions: { users: [] },
+    });
+  });
+
+  test("a rate limit is waited out as long as Discord says, and the call is sent again", async () => {
+    const waits: number[] = [];
+    const fake = fakeFetch((_url, _init, callNumber) =>
+      callNumber === 1
+        ? jsonResponse({ retry_after: 2.5 }, 429)
+        : new Response(null, { status: 204 })
+    );
+    const discord = createGuildChannels(CONFIG, fake.fetch, (ms) => {
+      waits.push(ms);
+
+      return Promise.resolve();
+    });
+
+    expect(await discord.addRole("42", "r1")).toBe(true);
+    expect(fake.calls.length).toBe(2);
+    expect(waits).toEqual([2500]);
   });
 
   test("a refusal is thrown with Discord's status and code", async () => {
