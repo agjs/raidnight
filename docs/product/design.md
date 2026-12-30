@@ -22,19 +22,19 @@ Every text a person reads (a Discord card, a reply, a toast, a notice) follows o
 - A message does not repeat what its card already shows, and does not carry links the raid page has.
 - Plain, short sentences. No exclamation marks, no emoji.
 
-| Where | Not this | This |
-| --- | --- | --- |
-| Toast after a move over several bosses | one clause for every boss | `Oxhide heals on 8 bosses. Each is a tank short.` |
-| The same, one boss | | `Oxhide heals on Chillhowl. It is a tank short.` |
-| The same, some bosses short | | `Oxhide heals on 8 bosses. 6 are a tank short.` |
-| The same, a few bosses short | | `Oxhide heals on 8 bosses. Chillhowl and Amethrax are a tank short.` |
-| Weekly check, the same times each day | seven identical rows | `Every day · 22:00 to 02:00` |
-| Weekly check, a week that differs | | `Mon to Fri · 20:00 to 23:00`, `Sat and Sun · 14:00 to 23:00` |
-| A player's place, on every boss | all 13 boss names | `You play: all 13 bosses` |
-| A player's place, with sit-outs | | `You play: 11 of 13 bosses`, `You sit out: Bandalar and Anara Chillwind` |
-| More than three sit-outs | | `You sit out: 5 bosses` |
-| Status reply | role, then 13 names | `Hyjal Summit, Sunday 22:30. You are signed up as Ranged, on all 13 bosses.` |
-| A leader's move, told to the player | the first boss only, or every boss | `Vexa changed your place in Hyjal Summit: moved from tank to healer on 8 bosses.` |
+| Where                                  | Not this                           | This                                                                              |
+| -------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
+| Toast after a move over several bosses | one clause for every boss          | `Oxhide heals on 8 bosses. Each is a tank short.`                                 |
+| The same, one boss                     |                                    | `Oxhide heals on Chillhowl. It is a tank short.`                                  |
+| The same, some bosses short            |                                    | `Oxhide heals on 8 bosses. 6 are a tank short.`                                   |
+| The same, a few bosses short           |                                    | `Oxhide heals on 8 bosses. Chillhowl and Amethrax are a tank short.`              |
+| Weekly check, the same times each day  | seven identical rows               | `Every day · 22:00 to 02:00`                                                      |
+| Weekly check, a week that differs      |                                    | `Mon to Fri · 20:00 to 23:00`, `Sat and Sun · 14:00 to 23:00`                     |
+| A player's place, on every boss        | all 13 boss names                  | `You play: all 13 bosses`                                                         |
+| A player's place, with sit-outs        |                                    | `You play: 11 of 13 bosses`, `You sit out: Bandalar and Anara Chillwind`          |
+| More than three sit-outs               |                                    | `You sit out: 5 bosses`                                                           |
+| Status reply                           | role, then 13 names                | `Hyjal Summit, Sunday 22:30. You are signed up as Ranged, on all 13 bosses.`      |
+| A leader's move, told to the player    | the first boss only, or every boss | `Vexa changed your place in Hyjal Summit: moved from tank to healer on 8 bosses.` |
 
 An evening that runs past midnight is one span on the evening's day (`22:00 to 02:00`), not a piece on each
 side of midnight. Fight guides are linked from each boss on the raid page, not from Discord messages. The detail
@@ -83,7 +83,7 @@ switched the bot's messages off, and Discord did not refuse the latest message t
 ## Sharing recipes in Crafting
 
 Crafting normally shows recipes for the character a player uses in that community. Under Account, **Share recipes**
-adds the recipes of their other characters to all their communities. **Stop sharing** turns this off again.
+adds the recipes of their other characters in the same region to all their communities. **Stop sharing** turns this off again.
 Each recipe lists a player once. When another character makes it, their first name follows the player's name in
 parentheses. The link still opens the player's community profile.
 

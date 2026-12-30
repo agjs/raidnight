@@ -4,10 +4,9 @@ export const COPY = {
   anotherHint: "You play one character in each community.",
   addCharacter: "Add a character",
   craftSharing: "Other characters in Crafting",
-  craftsHidden:
-    "Share your other characters’ names and recipes with all your communities.",
+  craftsHidden: "Off. Only the character you play here is listed.",
   craftsShared:
-    "All your communities can see your other characters’ names and recipes in Crafting.",
+    "On. Your communities see your other characters’ names and recipes.",
   shareCrafts: "Share recipes",
   hideCrafts: "Stop sharing",
   battlenetHeading: "Battle.net",

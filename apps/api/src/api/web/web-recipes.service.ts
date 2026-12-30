@@ -38,7 +38,9 @@ export async function guideRecipesOf(
           characters.map((character) => character.id)
         ),
         eq(schema.users.shareAltCrafts, true),
-        ne(alt.id, main.id)
+        ne(alt.id, main.id),
+        // a character in another region cannot make anything for this one's community
+        eq(alt.region, main.region)
       )
     )
     .orderBy(alt.firstName, alt.id);

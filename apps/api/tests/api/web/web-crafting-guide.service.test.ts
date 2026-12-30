@@ -11,6 +11,7 @@ import {
 
 const SETTING = "/api/me/crafting";
 const RECIPE = "Moonlit Tonic";
+const ABROAD_RECIPE = "Farshore Tonic";
 let owner = "";
 let member = "";
 
@@ -25,7 +26,7 @@ beforeAll(async () => {
       userId: await userIdOf("Quill"),
       firstName: "Willow",
       surname: "Spring",
-      region: "eu",
+      region: "EU",
       faction: "alliance",
       class: "Mage",
       mainRole: "ranged",
@@ -41,6 +42,30 @@ beforeAll(async () => {
       name: RECIPE,
       profession: "Alchemy",
     });
+
+  // a character on the American realms can make nothing for a community in Europe
+  const [abroad] = await db()
+    .insert(schema.characters)
+    .values({
+      userId: await userIdOf("Quill"),
+      firstName: "Farwillow",
+      surname: "Spring",
+      region: "US",
+      faction: "alliance",
+      class: "Mage",
+      mainRole: "ranged",
+      spec: "Frost",
+    })
+    .returning();
+
+  await db()
+    .insert(schema.characterRecipes)
+    .values({
+      characterId: must(abroad, "a character abroad").id,
+      recipeId: 12346,
+      name: ABROAD_RECIPE,
+      profession: "Alchemy",
+    });
 });
 
 async function guide() {
@@ -52,7 +77,11 @@ async function guide() {
     .flatMap((profession) => arrayField(profession, "recipes"))
     .find((item) => item.name === RECIPE);
 
-  return { players: page.players, recipe };
+  const abroad = arrayField(page, "professions")
+    .flatMap((profession) => arrayField(profession, "recipes"))
+    .find((item) => item.name === ABROAD_RECIPE);
+
+  return { players: page.players, recipe, abroad };
 }
 
 async function setting(token: string) {
@@ -83,6 +112,9 @@ describe("sharing recipes from other characters", () => {
       players: before.players,
       recipe: { makers: [{ name: "Quill", altName: "Willow" }] },
     });
+    const shared = await guide();
+
+    expect(shared.abroad).toBeUndefined();
     await share(false);
     expect(await guide()).toEqual(before);
   });
