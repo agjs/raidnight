@@ -36,9 +36,24 @@ export const CARD_KINDS = new Set([
   "raid-signed-up",
 ]);
 
+// The messages that tell a player they play: their role and bosses, which is also all a reminder says.
+export const PLACE_KINDS = [
+  "spot-offer",
+  "raid-confirmed",
+  "raid-let-in",
+  "raid-added-back",
+  "raid-signed-up",
+];
+
+export const REMINDER_KINDS = ["reminder-24h", "reminder-1h"];
+
+// A reminder this soon after the place message would say the same thing twice.
+export const SAME_NEWS_MS = 3 * 3_600_000;
+
 // Why a row was sent nothing, as stored on the row (leaders read these).
 export const OUTBOX_NOTE = {
   messagesOff: "skipped: messages off",
   newerNews: "skipped: newer news is queued",
+  toldAlready: "skipped: the place message says it",
   noCard: "skipped: no card to bring up to date",
 } as const;

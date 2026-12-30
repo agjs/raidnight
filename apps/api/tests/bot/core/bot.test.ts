@@ -1041,6 +1041,56 @@ describe("outbox delivery", () => {
     expect(offer.id).toBeTruthy();
   });
 
+  test("a reminder that lands beside the place message is not sent: the two say the same thing", async () => {
+    const { transport, now } = botAt(clockBefore(barrow));
+    const queue = async (kind: string, sentAt: Date | null) =>
+      must(
+        requireFirst(
+          await db()
+            .insert(schema.outbox)
+            .values({
+              userId: member.id,
+              kind,
+              text: "x",
+              raidId: barrow.id,
+              sentAt,
+            })
+            .returning(),
+          kind
+        ),
+        kind
+      );
+    const noteOf = async (id: string) =>
+      must(
+        requireFirst(
+          await db()
+            .select()
+            .from(schema.outbox)
+            .where(eq(schema.outbox.id, id)),
+          "row"
+        ),
+        "row"
+      ).lastError;
+
+    await db().delete(schema.outbox).where(eq(schema.outbox.raidId, barrow.id));
+    // the place went out a minute ago (both were held through the night and let go together)
+    await queue("spot-offer", new Date(now - 60_000));
+    const beside = await queue("reminder-24h", null);
+
+    await runAt(now, transport);
+    expect(await noteOf(beside.id)).toBe("skipped: the place message says it");
+
+    // hours later the reminder is news again
+    await db().delete(schema.outbox).where(eq(schema.outbox.raidId, barrow.id));
+    await queue("spot-offer", new Date(now - 4 * 3_600_000));
+    const later = await queue("reminder-1h", null);
+
+    await runAt(now, transport);
+    expect(await noteOf(later.id)).not.toBe(
+      "skipped: the place message says it"
+    );
+  });
+
   test("reserves lock: a locked raid sends each rostered player their final picks", async () => {
     const raidRow = requireFirst(
       await db()

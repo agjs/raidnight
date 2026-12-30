@@ -88,6 +88,23 @@ describe("spots", () => {
     expect(m.content).not.toContain("Bandalar");
   });
 
+  test("a day-before reminder says today once the raid is on the reader's own day", () => {
+    const input = {
+      hours: 24 as const,
+      raidId: "1",
+      name: HYJAL_NAME,
+      startsAt: 1767225600000,
+      site,
+      plan: null,
+      reserves: null,
+    };
+
+    expect(raidReminder(input).card?.title).toBe(`${HYJAL_NAME} is tomorrow`);
+    expect(raidReminder({ ...input, today: true }).card?.title).toBe(
+      `${HYJAL_NAME} is today`
+    );
+  });
+
   test("a few sit-outs are named; the bosses played are counted", () => {
     const m = spotOffer({
       raidId: "5",
