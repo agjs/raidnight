@@ -195,5 +195,9 @@ describe("raid entry quests", () => {
     expect(await recheckEntry(ONYXIA, characterId, null, NOW)).toEqual({
       status: "off",
     });
+    // a raid that asks for no quests is never a reason to ask the game
+    expect(
+      await recheckEntry("barrow-deeps", characterId, failing("auth"), NOW)
+    ).toEqual({ status: "off" });
   });
 });

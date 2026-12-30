@@ -10,4 +10,6 @@ export const SENSITIVE = [
   /^\/api\/communities$/,
   /^\/api\/communities\/[^/]+\/requests$/,
   /^\/api\/join\//,
+  // each call asks the game about the player's character: a handful is plenty
+  /^\/api\/raids\/[^/]+\/entry\/check$/,
 ];

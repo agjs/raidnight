@@ -129,7 +129,7 @@ function liveGame(): IBlizzardApi | null {
 /*
  * Reads the character's finished quests from the game again, now. The player presses this after finishing a
  * quest, and a sure yes asks for it before it is refused, so nobody is held back by yesterday's reading. A reading
- * younger than a minute is not repeated. "off": no keys, nothing was read. "kept": the game gave no answer, what
+ * younger than a minute is not repeated. "off": no keys, or a raid that asks for nothing, so nothing was read. "kept": the game gave no answer, what
  * was stored stands. "unknown": the game does not know the character, so nothing is stored about it.
  */
 export async function recheckEntry(
@@ -143,7 +143,13 @@ export async function recheckEntry(
   }
 
   const before = await raidEntryOf(raidKey, characterId);
-  const readAt = before?.progress?.checkedAt;
+
+  // a raid that asks for no quests has nothing to read
+  if (before === null) {
+    return { status: "off" };
+  }
+
+  const readAt = before.progress?.checkedAt;
 
   const isFresh =
     readAt !== undefined && now - Date.parse(readAt) < RECHECK_EVERY_MS;
