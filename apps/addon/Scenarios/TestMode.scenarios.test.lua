@@ -148,7 +148,7 @@ describe("test mode with no plan", function()
     press(ns, "test", "Loot drops")
     expect(tabText(ns, "loot")).toContain("For sale at 300 gold")
     press(ns, "loot", "Start the roll", 2) -- the item nobody reserved
-    expect(printed("has no reserves. Anyone who can use it: /roll now.")).toBe(true)
+    expect(printed("has no reserves. Anyone who can use it: /roll for main spec, /roll 99 for off spec.")).toBe(true)
     press(ns, "test", "Players roll")
     mock.advance(21) -- the first rolls of a test are a tie: the timer starts the roll again
     expect(printed("tied on 95")).toBe(true)

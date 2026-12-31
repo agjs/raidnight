@@ -81,6 +81,22 @@ describe("Views.loot", function()
     )
   end)
 
+  it("marks off-spec rolls, and puts them after the main-spec rolls whatever their number", function()
+    local rolls = { { "Odo Fennick", 90, "off" }, { "Corvin Ashgrove", 71, "main" }, { "Quill Greymantle", 40, "off" } }
+    expect(Views.text(loot({ roll = { i = 17064, rolls = rolls } }))).toContain(
+      "Rolling: Corvin 71, Odo 90 (off spec), Quill 40 (off spec)"
+    )
+  end)
+
+  it("says so when the item was won, or tied, with an off-spec roll", function()
+    local won = { [17064] = { winners = { "Quill Greymantle" }, high = 40, tier = "off" } }
+    expect(Views.text(loot({ results = won }))).toContain("Quill won with 40 (off spec)")
+    local tied = { [17064] = { winners = { "Quill Greymantle", "Vexa Nightbloom" }, high = 40, tier = "off" } }
+    expect(Views.text(loot({ results = tied }))).toContain("Tied on 40 (off spec): Quill and Vexa")
+    local main = { [17064] = { winners = { "Quill Greymantle" }, high = 40, tier = "main" } }
+    expect(Views.text(loot({ results = main }))).toContain("Quill won with 40\n")
+  end)
+
   it("switches the roll button of the other drops off while one item is rolled for", function()
     local blade = { id = 17001, link = fixtures.link(17001, "Plain Blade"), name = "Plain Blade" }
     local blocks = loot({ drops = { shard, blade }, roll = { i = 17064, rolls = {} } })

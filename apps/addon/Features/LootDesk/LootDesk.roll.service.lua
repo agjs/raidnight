@@ -70,7 +70,8 @@ function finish()
     begin(Loot.rerollTie(roll, Api.now()), roll.link, roll.rerolls + 1)
     return
   end
-  local kept = { winners = result.winners, high = result.high, rolls = roll.rolls, how = Loot.how(roll), t = Api.now() }
+  local kept = { winners = result.winners, high = result.high, tier = result.tier, rolls = roll.rolls }
+  kept.how, kept.t = Loot.how(roll), Api.now()
   Desk.results[roll.i] = kept
   rolledOn[kept] = startedOn[roll.i]
   Desk.roll = nil
@@ -143,8 +144,12 @@ local function onSystemMessage(_, text)
     return
   end
   local parsed = Loot.parseRoll(patterns, text)
-  local name = parsed and rollerName(roll, parsed.name)
-  if not parsed or not name then
+  if not parsed then
+    return
+  end
+  local name = rollerName(roll, parsed.name)
+  if not name then
+    Loot.noteRefused(roll, parsed.name, parsed.roll, parsed.low, parsed.high, "not-allowed") -- not one of the group
     return
   end
   if Loot.addRoll(roll, name, parsed.roll, parsed.low, parsed.high) then

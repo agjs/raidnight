@@ -11,6 +11,7 @@
 ---@class RaidNightTestRoll
 ---@field name string
 ---@field value integer
+---@field high integer? 99 for an off-spec roll (/roll 99); a plain roll has none
 
 local _, ns = ...
 ---@class FeaturesTestMode
@@ -234,12 +235,14 @@ function World.rollers(roll, members)
   return rollers, outsider
 end
 
--- A roll for each name, no two alike, except that with `tie` the first two share the highest.
+-- A roll for each name, no two alike, except that with `tie` the first two share the highest. With `offSpec` the
+-- last of three or more rolls for off spec, so a roll that anyone may roll on shows both kinds.
 ---@param names string[]
 ---@param tie boolean
 ---@param random fun(low: integer, high: integer): integer
+---@param offSpec boolean?
 ---@return RaidNightTestRoll[]
-function World.rolls(names, tie, random)
+function World.rolls(names, tie, random, offSpec)
   local rolls, used = {}, {}
   for i = 1, #names do
     local value = random(1, 89)
@@ -251,6 +254,9 @@ function World.rolls(names, tie, random)
   end
   if tie and #rolls >= 2 then
     rolls[1].value, rolls[2].value = 95, 95
+  end
+  if offSpec and #rolls >= 3 then
+    rolls[#rolls].high = 99
   end
   return rolls
 end

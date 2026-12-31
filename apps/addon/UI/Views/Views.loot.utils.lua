@@ -50,7 +50,14 @@ local function claim(ctx, info)
   return { say("Anyone may roll", "muted") }
 end
 
--- The highest rolls first: "Rolling: Vexa 71, Quill 40", and past the third "and 2 more".
+---@param tier RaidNightRollTier?
+---@return string
+local function offSpec(tier)
+  return tier == "off" and " (off spec)" or ""
+end
+
+-- The rolls as they stand, the leading one first: main spec before off spec, and in each the highest first.
+-- "Rolling: Vexa 71, Quill 40 (off spec)", and past the third "and 2 more".
 ---@param rolls RaidNightRollRow[]
 ---@return RaidNightPart[]
 local function rolling(rolls)
@@ -62,11 +69,14 @@ local function rolling(rolls)
     sorted[i] = rolls[i]
   end
   table.sort(sorted, function(left, right)
+    if (left[3] == "off") ~= (right[3] == "off") then
+      return right[3] == "off"
+    end
     return left[2] > right[2]
   end)
   local shown = {}
   for i = 1, math.min(#sorted, Views.MAX_NAMES) do
-    shown[i] = Text.firstWord(sorted[i][1]) .. " " .. sorted[i][2]
+    shown[i] = Text.firstWord(sorted[i][1]) .. " " .. sorted[i][2] .. offSpec(sorted[i][3])
   end
   local more = #sorted - #shown
   local text = "Rolling: " .. table.concat(shown, ", ") .. (more > 0 and (" and " .. more .. " more") or "")
@@ -77,12 +87,13 @@ end
 ---@param result RaidNightDeskResult
 ---@return RaidNightPart[]
 local function outcome(ctx, result)
+  local high = result.high .. offSpec(result.tier)
   if #result.winners == 1 then
-    return Parts.join(firstNames(ctx, result.winners), { say(" won with " .. result.high, "ivory") })
+    return Parts.join(firstNames(ctx, result.winners), { say(" won with " .. high, "ivory") })
   elseif #result.winners == 0 then
     return { say("Nobody rolled", "ivory") }
   end
-  return Parts.join({ say("Tied on " .. result.high .. ": ", "ivory") }, firstNames(ctx, result.winners))
+  return Parts.join({ say("Tied on " .. high .. ": ", "ivory") }, firstNames(ctx, result.winners))
 end
 
 -- The leader's button for the item's roll: end the one going on, or start one. Nothing for an item that is held

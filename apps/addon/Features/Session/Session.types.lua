@@ -53,10 +53,11 @@
 
 ---@alias RaidNightHow "reserve"|"roll"|"held"|"given"|"looted"
 
--- { name or key, roll }
+-- { name or key, roll, tier }
 ---@class RaidNightRollRow
 ---@field [1] string
 ---@field [2] number
+---@field [3] RaidNightRollTier? "off" for an off-spec roll (/roll 99); a row saved by an older version has none
 
 -- { name, amount }
 ---@class RaidNightMeterRow

@@ -209,14 +209,14 @@ local STEPS = {
       return
     end
     local rollers, outsider = World.rollers(roll, world.members)
-    local rolls = World.rolls(rollers, not world.tied and #rollers >= 2, math.random)
+    local rolls = World.rolls(rollers, not world.tied and #rollers >= 2, math.random, not roll.allowed)
     world.tied = world.tied or #rollers >= 2
     if roll.allowed and outsider then
       table.insert(rolls, 1, { name = outsider, value = 100 }) -- did not reserve it: must not count
     end
     local format = Api.chatFormats().roll
     for i = 1, #rolls do
-      local line = Text.fillFormat(format, rolls[i].name, rolls[i].value, 1, 100)
+      local line = Text.fillFormat(format, rolls[i].name, rolls[i].value, 1, rolls[i].high or 100)
       note(line)
       Events.pretend("CHAT_MSG_SYSTEM", line)
     end

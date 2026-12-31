@@ -36,6 +36,11 @@ release notes, so write it for players.
   once with **x2** after the name, on the Loot tab, in the item's tooltip and in raid chat, and may roll twice: the
   better roll counts. An older addon reads the same plan and gives that player one roll. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
   with one roll each. Plans that name every player once work as before.
+- Off-spec rolls. For an item anyone may roll on, a plain `/roll` is a main-spec roll and `/roll 99` an off-spec
+  roll. Any main-spec roll beats any off-spec roll, and within each the higher number wins. Before, a `/roll 99`
+  was not counted at all. The roll's announcement says "/roll for main spec, /roll 99 for off spec.", and the Loot
+  tab and the winner's line in raid chat add **(off spec)** to such a roll. A tie is rolled off by the number alone.
+  For a reserved item both ways of rolling count the same.
 
 ### Changed
 

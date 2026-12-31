@@ -107,6 +107,41 @@ describe("a roll at the loot desk", function()
     expect(#Desk.resultFor(17001).rolls).toBe(1)
   end)
 
+  it(
+    "ranks a main-spec roll over an off-spec roll, tells the raid how to roll, and keeps what did not count",
+    function()
+      local blade = fixtures.link(17001, "Plain Blade")
+      local Desk = start({ loot = { blade } })
+      Desk.start(17001)
+      expect(mock.registry.said[#mock.registry.said].text).toContain(
+        "has no reserves. Anyone who can use it: /roll for main spec, /roll 99 for off spec."
+      )
+      mock.fire("CHAT_MSG_SYSTEM", "A Stranger rolls 100 (1-100)") -- stands nearby, not in the raid
+      mock.fire("CHAT_MSG_SYSTEM", "Vexa rolls 300 (1-1000)")
+      mock.fire("CHAT_MSG_SYSTEM", "Quill rolls 98 (1-99)")
+      expect(Desk.roll.refused).toEqual({
+        { name = "A Stranger", value = 100, low = 1, high = 100, why = "not-allowed" },
+        { name = "Vexa Nightbloom", value = 300, low = 1, high = 1000, why = "range" },
+      })
+      mock.advance(21)
+      expect(Desk.resultFor(17001).winners).toEqual({ "Quill Greymantle" })
+      expect(Desk.resultFor(17001).tier).toBe("off")
+      expect(mock.registry.said[#mock.registry.said].text).toContain("Quill Greymantle wins")
+      expect(mock.registry.said[#mock.registry.said].text).toContain("with 98 (off spec).")
+      Desk.start(17001)
+      mock.fire("CHAT_MSG_SYSTEM", "Quill rolls 98 (1-99)")
+      mock.fire("CHAT_MSG_SYSTEM", "Brakk rolls 3 (1-100)")
+      mock.advance(21)
+      expect(Desk.resultFor(17001).winners).toEqual({ "Brakk Stonehollow" })
+      expect(Desk.resultFor(17001).tier).toBe("main")
+      expect(Desk.resultFor(17001).rolls).toEqual({
+        { "Quill Greymantle", 98, "off" },
+        { "Brakk Stonehollow", 3, "main" },
+      })
+      expect(mock.registry.errors).toEqual({})
+    end
+  )
+
   it("remembers which loot a roll was started on, in memory only", function()
     local Desk = start()
     Desk.start(17064)

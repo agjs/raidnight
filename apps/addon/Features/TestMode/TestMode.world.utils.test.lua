@@ -169,5 +169,12 @@ describe("the rolls of the pretend raid", function()
     expect(tied[2].value).toBe(95)
     expect(tied[3].value).toBe(3)
     expect(World.rolls({ "one" }, true, always)[1].value).toBe(1)
+    -- when anyone may roll, the last of three rolls for off spec
+    expect(World.rolls({ "one", "two", "three" }, false, always, true)[3]).toEqual({
+      name = "three",
+      value = 3,
+      high = 99,
+    })
+    expect(World.rolls({ "one", "two" }, false, always, true)[2].high).toBeNil()
   end)
 end)

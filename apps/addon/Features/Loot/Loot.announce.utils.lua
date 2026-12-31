@@ -13,7 +13,7 @@ local Text = ns.module("Core.Text")
 function Loot.announceStart(link, reservedNames)
   local names = Text.counted(reservedNames or {})
   if #names == 0 then
-    return link .. " has no reserves. Anyone who can use it: /roll now."
+    return link .. " has no reserves. Anyone who can use it: /roll for main spec, /roll 99 for off spec."
   end
   local who = #names > Loot.MAX_NAMES_IN_CHAT and (#names .. " players") or Text.list(names)
   local how = #names < #reservedNames and "/roll now, once for each reserve." or "/roll now."
@@ -27,8 +27,9 @@ function Loot.announceResult(link, result)
   if #result.winners == 0 then
     return "Nobody rolled for " .. link .. "."
   end
+  local high = result.high .. (result.tier == "off" and " (off spec)" or "")
   if #result.winners > 1 then
-    return Text.list(result.winners) .. " tied on " .. result.high .. " for " .. link .. ". Those players: /roll again."
+    return Text.list(result.winners) .. " tied on " .. high .. " for " .. link .. ". Those players: /roll again."
   end
-  return result.winners[1] .. " wins " .. link .. " with " .. result.high .. "."
+  return result.winners[1] .. " wins " .. link .. " with " .. high .. "."
 end
