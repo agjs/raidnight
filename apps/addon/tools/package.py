@@ -27,7 +27,8 @@ FOLDER = "RaidNight"
 NON_SOURCE = ("tools", "types", "vectors", "docs", "dist")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 MEDIA = "Media"
-MEDIA_KINDS = (".tga", ".ttf")
+# .txt: a font's licence has to travel with the font (Media/Fonts/OFL.txt)
+MEDIA_KINDS = (".tga", ".ttf", ".txt")
 
 
 def toc():
