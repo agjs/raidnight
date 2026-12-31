@@ -7,6 +7,7 @@ import {
   getSetting,
   refreshCard,
   refuseBelowBar,
+  refuseNotAttuned,
   refuseRemoved,
   type ICharacterRow,
   type RaidRow,
@@ -50,6 +51,11 @@ export async function setStanding(
   // a raid's gear bar turns a new yes away, and says why; a leader can let the player in
   if (answer === "in") {
     await refuseBelowBar(raid, character, tentative);
+  }
+
+  // a raid that asks for a quest chain takes no yes from a character the game says has not finished it
+  if (answer === "in") {
+    await refuseNotAttuned(raid, character);
   }
 
   const cutoff = await getSetting<number>(

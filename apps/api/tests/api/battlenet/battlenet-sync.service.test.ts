@@ -101,6 +101,7 @@ function fakeApi(equipment: () => unknown): IBlizzardApi {
     equipment: (_r: Region, _f: string, _s: string) =>
       Promise.resolve(equipment()),
     professions: () => Promise.resolve({ primaries: [] }),
+    completedQuests: () => Promise.resolve({}),
     specializations: () => Promise.resolve({}),
     media: () => Promise.resolve({}),
     itemMedia: () => Promise.resolve({}),

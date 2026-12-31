@@ -3,6 +3,7 @@
  * night that is over. /raid/:raidId (line-up), /raid/:raidId/loot and /raid/:raidId/record. The arrows step through every raid, past ones included, in date
  * order. A raid that has started stays the raid until it is ended; after that its page is the record of the night.
  */
+import { EntryNotice } from "@/features/raid/components/EntryNotice/index";
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
 import { RaidAttendance } from "@/features/raid/components/RaidAttendance/index";
 import { RaidColumns } from "@/features/raid/components/RaidColumns/index";
@@ -44,6 +45,15 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
         onAnswerIn={view.onAnswerIn}
         onAnswerOut={view.onAnswerOut}
       />
+      {/* above the tabs, on every tab: a quest chain has to be seen in time to do it */}
+      {!view.played && (
+        <EntryNotice
+          raidId={view.raidId}
+          requires={plan.raid.requires}
+          guideUrl={plan.raid.guideUrl}
+          entry={plan.entry ?? null}
+        />
+      )}
       {view.hasRequestsToAnswer && (
         <RequestsToAnswer requests={view.requests} plan={plan} />
       )}

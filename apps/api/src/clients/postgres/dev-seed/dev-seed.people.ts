@@ -13,6 +13,7 @@ import {
   type ISamplePlay,
 } from "./dev-seed.characters";
 import { writeSampleProfessions } from "./dev-seed.professions";
+import { writeSampleRaidEntry } from "./dev-seed.raid-entry";
 import { NAMES } from "./dev-seed.sample-data";
 import { type ISeedCalendar } from "./dev-seed.calendar";
 import { writeUsualTimes } from "./dev-seed.usual-times";
@@ -20,6 +21,8 @@ import { JOIN_FAILURE } from "../../../lib/reach/reach.constants";
 import { type JoinFailure } from "../../../lib/reach/reach.types";
 import { nowMs } from "../../../lib/time/now";
 import { DAY_MS } from "../../../lib/time/time.constants";
+
+const SAMPLE_FACTION = "Horde";
 
 const SAMPLE_COMMUNITY = {
   name: "The Late Shift",
@@ -135,7 +138,7 @@ async function insertCharacter(
         firstName: name,
         surname: surnameFor(index),
         region: "EU",
-        faction: "Horde",
+        faction: SAMPLE_FACTION,
         class: play.classKey,
         mainRole: play.mainRole,
         secondRole: play.secondRole,
@@ -198,6 +201,11 @@ export async function createSamplePeople(
       await writeSampleProfessions(tx, characterId, index);
     }
 
+    await writeSampleRaidEntry(
+      tx,
+      { characterId, faction: SAMPLE_FACTION },
+      index
+    );
     await writeUsualTimes(tx, { name, index, userId }, calendar.now);
 
     people.set(name, {

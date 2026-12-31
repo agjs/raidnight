@@ -13,6 +13,7 @@ export async function syncCharacterOf(
       region: schema.characters.region,
       firstName: schema.characters.firstName,
       surname: schema.characters.surname,
+      faction: schema.characters.faction,
     })
     .from(schema.characters)
     .where(eq(schema.characters.id, characterId));

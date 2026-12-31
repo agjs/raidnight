@@ -43,8 +43,9 @@ import { queueMessages } from "../../queues/notify";
  * A leader signs a member up for a raid on their behalf and puts them in a place: a player who said they will
  * come but cannot sign up themself. It ends where the player's own yes followed by a leader's move would: the
  * answer is yes, and they play the chosen role on the chosen boss and on every other boss with a place open for
- * it. It is the leader's call, so a gear bar does not stop it, a player removed from the raid is added back by it,
- * and a "can't make it" becomes a yes. The one rule it keeps is every yes's rule: not two raids at the same time.
+ * it. It is the leader's call, so a gear bar does not stop it, nor does a raid's entry quests the game lists as
+ * unfinished (the reading may be wrong, and the leader knows their players), a player removed from the raid is
+ * added back by it, and a "can't make it" becomes a yes. The one rule it keeps is every yes's rule: not two raids at the same time.
  * The player is told, and their card lets them say no.
  */
 function assertOpen(raid: RaidRow): void {

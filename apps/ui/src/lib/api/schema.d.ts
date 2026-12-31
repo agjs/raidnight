@@ -472,6 +472,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raids/{id}/entry/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the viewer's entry quests from the game again */
+        post: operations["postApiRaidsByIdEntryCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/raids/{id}/requests": {
         parameters: {
             query?: never;
@@ -4334,6 +4351,16 @@ export interface operations {
                             standing: "in" | "out" | "free" | "busy";
                             tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4380,6 +4407,12 @@ export interface operations {
                                 signedUp: boolean;
                             }[];
                         };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4547,6 +4580,16 @@ export interface operations {
                             standing: "in" | "out" | "free" | "busy";
                             tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4593,6 +4636,12 @@ export interface operations {
                                 signedUp: boolean;
                             }[];
                         };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4760,6 +4809,16 @@ export interface operations {
                             standing: "in" | "out" | "free" | "busy";
                             tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4806,6 +4865,12 @@ export interface operations {
                                 signedUp: boolean;
                             }[];
                         };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -5091,6 +5156,35 @@ export interface operations {
                         tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
+                    };
+                };
+            };
+        };
+    };
+    postApiRaidsByIdEntryCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: "synced" | "kept" | "unknown" | "off";
+                    };
+                    "multipart/form-data": {
+                        status: "synced" | "kept" | "unknown" | "off";
+                    };
+                    "text/plain": {
+                        status: "synced" | "kept" | "unknown" | "off";
                     };
                 };
             };

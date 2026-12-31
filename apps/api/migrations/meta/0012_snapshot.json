@@ -1,5 +1,5 @@
 {
-  "id": "9c7eab91-8f34-458e-af90-3036811b26c4",
+  "id": "e451f2ab-82ac-4cc7-b6f8-dbd44f836365",
   "prevId": "4ac9663d-f361-40ac-a630-2a2dfe5eb923",
   "version": "7",
   "dialect": "postgresql",
@@ -262,208 +262,6 @@
       },
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.craft_orders": {
-      "name": "craft_orders",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "community_id": {
-          "name": "community_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "crafter_id": {
-          "name": "crafter_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "batch_id": {
-          "name": "batch_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "customer": {
-          "name": "customer",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "crafter": {
-          "name": "crafter",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "profession": {
-          "name": "profession",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "recipe": {
-          "name": "recipe",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quantity": {
-          "name": "quantity",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'pending'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "craft_orders_cart_recipe": {
-          "name": "craft_orders_cart_recipe",
-          "columns": [
-            {
-              "expression": "community_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "batch_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "profession",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "recipe",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "craft_orders_crafter": {
-          "name": "craft_orders_crafter",
-          "columns": [
-            {
-              "expression": "community_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "crafter_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "craft_orders_community_id_communities_id_fk": {
-          "name": "craft_orders_community_id_communities_id_fk",
-          "tableFrom": "craft_orders",
-          "tableTo": "communities",
-          "columnsFrom": [
-            "community_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "craft_orders_customer_id_users_id_fk": {
-          "name": "craft_orders_customer_id_users_id_fk",
-          "tableFrom": "craft_orders",
-          "tableTo": "users",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "craft_orders_crafter_id_users_id_fk": {
-          "name": "craft_orders_crafter_id_users_id_fk",
-          "tableFrom": "craft_orders",
-          "tableTo": "users",
-          "columnsFrom": [
-            "crafter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "craft_orders_quantity": {
-          "name": "craft_orders_quantity",
-          "value": "\"craft_orders\".\"quantity\" between 1 and 999"
-        },
-        "craft_orders_players": {
-          "name": "craft_orders_players",
-          "value": "\"craft_orders\".\"crafter_id\" <> \"craft_orders\".\"customer_id\""
-        },
-        "craft_orders_status": {
-          "name": "craft_orders_status",
-          "value": "\"craft_orders\".\"status\" in ('pending','accepted','declined','completed')"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.join_requests": {
@@ -4718,6 +4516,105 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.character_raid_entry": {
+      "name": "character_raid_entry",
+      "schema": "",
+      "columns": {
+        "character_id": {
+          "name": "character_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raid_key": {
+          "name": "raid_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished": {
+          "name": "finished",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quests_done": {
+          "name": "quests_done",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quests_total": {
+          "name": "quests_total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "synced_at": {
+          "name": "synced_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "character_raid_entry_character_id_characters_id_fk": {
+          "name": "character_raid_entry_character_id_characters_id_fk",
+          "tableFrom": "character_raid_entry",
+          "tableTo": "characters",
+          "columnsFrom": [
+            "character_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "character_raid_entry_raid_key_raids_key_fk": {
+          "name": "character_raid_entry_raid_key_raids_key_fk",
+          "tableFrom": "character_raid_entry",
+          "tableTo": "raids",
+          "columnsFrom": [
+            "raid_key"
+          ],
+          "columnsTo": [
+            "key"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "character_raid_entry_character_id_raid_key_pk": {
+          "name": "character_raid_entry_character_id_raid_key_pk",
+          "columns": [
+            "character_id",
+            "raid_key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.lineup_pins": {
       "name": "lineup_pins",
       "schema": "",
@@ -5478,6 +5375,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
+        },
+        "entry_quests": {
+          "name": "entry_quests",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

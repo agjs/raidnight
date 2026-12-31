@@ -44,6 +44,38 @@ const plan: IRaidPlan = {
 };
 
 describe("RaidHeader", () => {
+  test("offers no answer to a player whose character cannot enter the raid, and all of them once it can", () => {
+    const entry = (finished: boolean) => ({
+      name: "Amulet",
+      start: "",
+      progress: { finished, questsDone: 3, questsTotal: 14, checkedAt: "" }
+    });
+    const render = (finished: boolean) =>
+      renderToStaticMarkup(
+        <RaidHeader
+          raidId='r1'
+          plan={{ ...plan, entry: entry(finished) }}
+          characterName='Ann'
+          played={false}
+          live={false}
+          standing='ask'
+          hasStepper={false}
+          hasPrevious={false}
+          hasNext={false}
+          onPrevious={noop}
+          onNext={noop}
+          isAnswerPending={false}
+          onCantMakeIt={noop}
+          onAnswerIn={noop}
+          onAnswerOut={noop}
+        />
+      );
+
+    expect(render(false)).not.toContain("I can make it");
+    expect(render(false)).not.toContain("Tentative");
+    expect(render(true)).toContain("I can make it");
+  });
+
   test("names a raid without a time and hides answers once played", () => {
     const html = renderToStaticMarkup(
       <RaidHeader

@@ -950,7 +950,7 @@ describe("0006: a yes can be tentative", () => {
       )
     ).toBe(1);
 
-    // 0012: no orders are invented for existing communities.
+    // 0013: no orders are invented for existing communities.
     expect(
       await numberOf(scratch, "SELECT count(*) AS n FROM craft_orders")
     ).toBe(0);
@@ -1000,6 +1000,37 @@ describe("0006: a yes can be tentative", () => {
     // an old server's insert names none of the new columns
     expect(
       await isRefused(scratch, sql`UPDATE memberships SET removed_at = now()`)
+    ).toBe(false);
+  });
+});
+
+describe("0012: raid entry quests", () => {
+  test("raids and characters stay as they were, nobody has progress, and the old server can still write raids", async () => {
+    const scratch = await scratchDatabase("entry");
+
+    await atSchemaAfter(scratch, 12);
+    await scratch.db.execute(
+      sql.raw(
+        `INSERT INTO raids (key, name, size, source_slug, requires) VALUES ('old', 'Old raid', 40, 'old', '["Key"]')`
+      )
+    );
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        `SELECT count(*) AS n FROM raids WHERE key = 'old' AND requires = '["Key"]' AND entry_quests IS NULL`
+      )
+    ).toBe(1);
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM character_raid_entry")
+    ).toBe(0);
+    expect(
+      await isRefused(
+        scratch,
+        sql.raw(
+          `INSERT INTO raids (key, name, size, source_slug) VALUES ('late', 'Late raid', 10, 'late')`
+        )
+      )
     ).toBe(false);
   });
 });

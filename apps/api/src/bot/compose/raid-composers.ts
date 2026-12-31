@@ -5,6 +5,7 @@ import { siteLinks } from "../core/links";
 import { sameLocalDay } from "../core/time";
 import {
   heldLinesFor,
+  isAttendanceKnown,
   planFor,
   reservesFor,
   standingFor,
@@ -20,7 +21,7 @@ import {
 import { raidReminder, spotOffer, replacementOffer } from "../messages/spots";
 import { type Composed, type IComposeContext } from "./compose.types";
 import { raidCard } from "./raid-card";
-import { idOf, raidInfoOf, reservesUnlocked, skip } from "./compose.utils";
+import { idOf, raidInfoOf, skip } from "./compose.utils";
 import { SKIP_REASON } from "./compose.constants";
 
 /*
@@ -58,19 +59,20 @@ export async function composeAnnouncement({
     };
   }
 
-  const { standing, counted } = await standingFor(info.raid, character);
+  const { standing } = await standingFor(info.raid, character);
   const gear = await gearCheckFor(info.raid, character);
 
-  // the raid's gear bar stands in the way of this player's yes: their card says what it asks for
-  if (standing !== "in" && gear.blocked) {
+  /*
+   * A player who already said yes (a night's messages wait for the morning) gets the card every signed-up player
+   * has, not an invitation. So does one the raid's gear bar stands in the way of: it says what the bar asks for.
+   */
+  if (standing === "in" || gear.blocked) {
     return {
       message: await raidCard(info, player, character, site, nowMs),
     };
   }
 
   const confirmed = row.kind === "raid-confirmed";
-  // reserves are open for players who are signed up: said in the same message
-  const open = confirmed && counted && reservesUnlocked(info.raid, nowMs);
 
   return {
     message: raidAnnounced({
@@ -83,7 +85,6 @@ export async function composeAnnouncement({
       held: await heldLinesFor(info.raid.id),
       community: info.community,
       raidKey: info.raid.raidKey,
-      reserves: open ? info.raid.reserveLimit : undefined,
       needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       timeZone: player.timeZone,
       now: nowMs,
@@ -112,6 +113,10 @@ export async function composeReminder({
     return skip(SKIP_REASON.raidOver);
   }
 
+  if (info.raid.startsAt.getTime() <= nowMs) {
+    return skip(SKIP_REASON.raidStarted);
+  }
+
   const plan = await planFor(info.raid.id, character);
   const reserves = await reservesFor(info.raid, character.id, nowMs);
 
@@ -132,13 +137,19 @@ export async function composeReminder({
   };
 }
 
+// A player whose attendance a leader, the addon or a log already recorded is not asked.
 export async function composeAttendance({
   row,
+  character,
 }: IComposeContext): Promise<Composed> {
   const info = await raidInfoOf(row.raidId);
 
   if (!info) {
     return skip(SKIP_REASON.raidGone);
+  }
+
+  if (character && (await isAttendanceKnown(info.raid.id, character.id))) {
+    return skip(SKIP_REASON.attendanceKnown);
   }
 
   return {
@@ -184,6 +195,11 @@ export async function composeReservesFinal({
 
   if (!character) {
     return skip(SKIP_REASON.noCharacter);
+  }
+
+  // the lock is news while the raid is on; told later it is about a night that is over
+  if (info.raid.status !== "confirmed") {
+    return skip(SKIP_REASON.raidOver);
   }
 
   const reserves = await reservesFor(info.raid, character.id, nowMs);
