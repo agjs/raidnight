@@ -6,9 +6,26 @@ import {
   matchesSearch,
   sortForKind
 } from "@/lib/loot/loot";
+import { isOwned } from "@/lib/loot/loot.owned";
+import type { IRaidLoot } from "@/lib/loot/loot.types";
 
 import type { IReserveBoard } from "@/features/raid/Raid.types";
 import type { ILootSection } from "@/features/raid/components/LootResults/index";
+
+/** A personal filter never hides a current pick or the raid's hold and sale actions. */
+export function withoutOwned(
+  rows: LootRow[],
+  loot: IRaidLoot,
+  picks: number[]
+): LootRow[] {
+  return rows.filter(
+    ({ item }) =>
+      !isOwned(item, loot) ||
+      picks.includes(item.id) ||
+      loot.holds[item.id] !== undefined ||
+      loot.sales[item.id] !== undefined
+  );
+}
 
 export function shownRows(
   rows: LootRow[],

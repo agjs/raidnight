@@ -10,8 +10,9 @@ import type { IRaidColumnsProps } from "@/features/raid/components/RaidColumns/R
 import { RaidSide } from "@/features/raid/components/RaidSide/index";
 
 export function RaidColumns(props: IRaidColumnsProps) {
-  const { plan, loot, reserves } = props;
+  const { plan, reserves } = props;
   const view = useRaidColumns(props);
+  const { loot } = view;
 
   return (
     <div
@@ -25,6 +26,7 @@ export function RaidColumns(props: IRaidColumnsProps) {
             plan={plan}
             loot={loot}
             character={props.character}
+            onToggleOwned={view.onToggleOwned}
             reserves={reserves}
             canHold={props.canHold}
             opensOnReserves={props.opensOnReserves && props.pickRequests === 0}

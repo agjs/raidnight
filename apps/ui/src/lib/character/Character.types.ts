@@ -1,6 +1,8 @@
 import type { ClassName, Faction, Region } from "@/lib/game/Game.types";
 
 export interface ICharacter {
+  /** Absent while setting up a new character. */
+  id?: string;
   firstName: string;
   surname: string;
   region: Region;

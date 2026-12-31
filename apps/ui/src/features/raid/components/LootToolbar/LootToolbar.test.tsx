@@ -13,6 +13,23 @@ function renderToStaticMarkup(node: ReactNode): string {
 const noop = () => undefined;
 
 describe("LootToolbar", () => {
+  test("offers to reveal and hide owned matches", () => {
+    const render = (count: number, shown: boolean) =>
+      renderToStaticMarkup(
+        <LootToolbar
+          query=''
+          onQueryChange={noop}
+          viewMode='cards'
+          onViewModeChange={noop}
+          owned={{ count, shown, onToggle: noop }}
+        />
+      );
+
+    expect(render(0, false)).not.toContain("Show owned");
+    expect(render(2, false)).toContain("Show owned (2)");
+    expect(render(1, true)).toContain("Hide owned (1)");
+  });
+
   test("shows the query and which view is on", () => {
     const html = renderToStaticMarkup(
       <LootToolbar

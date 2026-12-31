@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { unwrap } from "@/lib/api/client";
 import { apiClient } from "@/lib/http/apiClient";
 import { forgetShared } from "@/lib/session/Session.record";
 
@@ -44,18 +43,17 @@ export function useRemindReservesMutation() {
   });
 }
 
-export function useToggleReserveMutation() {
+export function useSetReserveMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ([raidId, itemId]: [raidId: string, itemId: number]) => {
-      const { picks } = await unwrap(
-        apiClient.GET("/api/raids/{id}/reserves", {
-          params: { path: { id: raidId } }
-        })
-      );
-
-      if (picks.includes(itemId)) {
+    // Act on the button the player pressed. A stale Undo must never add a pick.
+    mutationFn: async ([raidId, itemId, action]: [
+      raidId: string,
+      itemId: number,
+      action: "reserve" | "undo"
+    ]) => {
+      if (action === "undo") {
         await apiClient.DELETE("/api/raids/{id}/reserves/{itemId}", {
           params: { path: { id: raidId, itemId } }
         });
@@ -66,7 +64,7 @@ export function useToggleReserveMutation() {
         });
       }
     },
-    onSuccess: () => {
+    onSettled: () => {
       forgetShared();
 
       return queryClient.invalidateQueries();

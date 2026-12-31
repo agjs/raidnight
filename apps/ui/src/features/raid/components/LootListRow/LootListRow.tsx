@@ -31,7 +31,7 @@ export function LootListRow(props: ILootListRowProps) {
           </small>
         )}
         {view.tag !== null && (
-          <small className="mt-[5px] block text-[11px] font-extrabold tracking-[.12em] whitespace-nowrap text-brass uppercase before:content-['★_']">
+          <small className="mt-[5px] block text-[11px] font-extrabold tracking-[.12em] text-brass uppercase before:content-['★_']">
             {view.tag}
           </small>
         )}
@@ -54,7 +54,7 @@ export function LootListRow(props: ILootListRowProps) {
           holdable={holdable}
         />
       </div>
-      <div className='ctx-list flex flex-none flex-wrap justify-end gap-2 max-[800px]:max-w-[46%]'>
+      <div className='ctx-list flex max-w-[46%] flex-none flex-wrap justify-end gap-2'>
         <ItemActions {...props} />
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { PlayerLink } from "@/components/core/PlayerLink/index";
+import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
 import { HoldControls } from "@/features/raid/components/HoldControls/index";
@@ -38,6 +39,16 @@ export function ItemActions(props: IItemActionsProps) {
           canEquip={row.canEquip}
           cls={cls}
         />
+      )}
+      {view.ownedAction && (
+        <Button
+          variant='quiet'
+          size='small'
+          aria-label={view.ownedAction.description}
+          onClick={view.ownedAction.onClick}
+        >
+          {view.ownedAction.label}
+        </Button>
       )}
       {view.showHoldControls && (
         <HoldControls

@@ -28,7 +28,8 @@ import type {
 import {
   reserveCount,
   sectionsOf,
-  shownRows
+  shownRows,
+  withoutOwned
 } from "@/features/raid/components/LootTab/LootTab.utils";
 import type { LootViewMode } from "@/features/raid/components/LootToolbar/index";
 
@@ -38,7 +39,8 @@ export function useLootTab({
   character,
   reserves,
   canHold,
-  opensOnReserves
+  opensOnReserves,
+  onToggleOwned
 }: ILootTabProps): ILootTabView | null {
   const { data: specs } = useSpecs();
   const { data: board } = useReserveBoard(plan.raid.id);
@@ -49,15 +51,18 @@ export function useLootTab({
   const [selling, setSelling] = useState<LootRow | null>(null);
   const [kind, setKind] = useState<KindId>("all");
   const [viewMode, setViewMode] = useState<LootViewMode>("cards");
+  const [showOwned, setShowOwned] = useState(false);
   const [query, setQuery] = useState("");
   const isPhone = useIsPhone();
 
-  const rows = useMemo(() => (loot ? rowsOf(loot) : []), [loot]);
+  const allRows = useMemo(() => (loot ? rowsOf(loot) : []), [loot]);
 
   if (!loot || !specs) {
     return null;
   }
 
+  const unowned = withoutOwned(allRows, loot, reserves.picks);
+  const rows = showOwned ? allRows : unowned;
   const spec = specs.find((candidate) => candidate.id === character.spec);
   // a search looks through every item of the raid, whatever list is open: a name typed is a name wanted
   const isSearching = query.trim() !== "";
@@ -68,6 +73,10 @@ export function useLootTab({
       ? 0
       : rowsFor(rows, "usable").length - inFilter.length;
   const shown = shownRows(inFilter, kind, query);
+  const matching = isSearching ? allRows : rowsFor(allRows, filter);
+  const candidates = shownRows(matching, kind, query);
+  const ownedCount =
+    candidates.length - withoutOwned(candidates, loot, reserves.picks).length;
   const filterItems: ILootNavItem[] = FILTERS.map((option) => ({
     key: option.id,
     label: option.label,
@@ -99,7 +108,7 @@ export function useLootTab({
       setKind("all");
     }
   };
-  const oneKind: ILootNavItem[] = kindCounts(inFilter).map((entry) => ({
+  const oneKind: ILootNavItem[] = kindCounts(inFilter, kind).map((entry) => ({
     key: entry.kind,
     label: KIND_LABELS[entry.kind],
     icon: KIND_ICONS[entry.kind],
@@ -117,11 +126,18 @@ export function useLootTab({
     pickedText: `${String(reserves.picks.length)} ${COPY.of} ${String(reserves.limit)}`,
     query,
     onQueryChange: setQuery,
+    owned: {
+      count: ownedCount,
+      shown: showOwned,
+      onToggle: () => {
+        setShowOwned(!showOwned);
+      }
+    },
     // a card fills half a phone screen, so a phone always gets the list
     viewMode: isPhone ? "list" : viewMode,
     onViewModeChange: setViewMode,
     loot,
-    rows,
+    rows: allRows,
     filter,
     specName: `${spec?.name ?? ""} ${character.cls}`.trim(),
     sections: sectionsOf(shown, plan.bosses, kind, filter),
@@ -143,6 +159,15 @@ export function useLootTab({
       loot,
       you: plan.players.find((player) => player.isYou)?.id ?? null,
       holdable: canHold,
+      onToggleOwned:
+        onToggleOwned &&
+        ((id) => {
+          if (!loot.markedOwned?.has(id)) {
+            setShowOwned(false);
+          }
+
+          onToggleOwned(id);
+        }),
       onHold: setHolding,
       onSell: setSelling
     },

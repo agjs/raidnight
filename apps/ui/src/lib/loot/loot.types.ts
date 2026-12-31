@@ -47,6 +47,8 @@ export interface ISlotScore {
 export interface IItem {
   id: number;
   name: string;
+  /** Equipped, or a token for a piece already equipped, according to the game. */
+  wearing?: boolean;
   /** "unknown" for an item only seen in a raid that no table describes. */
   quality:
     "epic" | "rare" | "uncommon" | "legendary" | "common" | "poor" | "unknown";
@@ -95,6 +97,8 @@ export interface IBossLoot {
 export interface IRaidLoot {
   raidId: string;
   bosses: IBossLoot[];
+  /** Extra items the character marked as owned in this browser. */
+  markedOwned?: ReadonlySet<number>;
   /** Other players who reserved each item, by item id. */
   reservedBy: Record<number, string[]>;
   /** Held items, by item id. A held item has no soft reserves. */

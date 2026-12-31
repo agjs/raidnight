@@ -67,6 +67,7 @@ export function toRaidLoot(
     const entry: LootEntry = {
       id: i.id,
       name: i.name,
+      wearing: i.wearing,
       quality: qualityOf(i.quality),
       slot: i.slot,
       type: i.type,

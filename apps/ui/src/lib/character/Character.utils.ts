@@ -33,6 +33,7 @@ export function toCharacter(character: MeBody["character"]): ICharacter {
   }
 
   return {
+    id: character.id,
     firstName: character.firstName,
     surname: character.surname,
     region: regionOf(character.region),

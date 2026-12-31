@@ -8,6 +8,11 @@ export interface IItemActionsView {
   hold: IHold | undefined;
   heldForYou: boolean;
   showReserve: boolean;
+  ownedAction: {
+    label: string;
+    description: string;
+    onClick: () => void;
+  } | null;
   showHoldControls: boolean;
   releasePending: boolean;
   onRelease: () => void;
