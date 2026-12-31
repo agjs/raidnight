@@ -17,7 +17,7 @@ const COLS =
 
 export function RoleGroup(props: IRoleGroupProps) {
   const { group, label, openRole, members, edit, onProfile } = props;
-  const { size, openKeys, openPick, zoneEdit, canDrag, tentative } =
+  const { size, openKeys, openPick, zoneEdit, canDrag, tentative, dropping } =
     useRoleGroup(props);
   const slots = members.map(({ player, role, note }) => (
     <LineUpSlot
@@ -50,6 +50,9 @@ export function RoleGroup(props: IRoleGroupProps) {
         {label} · {members.length}
         {members.length < size && `${COPY.of}${String(size)}`}
         {tentative > 0 && ` · ${String(tentative)}${COPY.tentative}`}
+        {dropping && (
+          <span className='float-right text-ivory'>{COPY.drop}</span>
+        )}
       </Cap>
       <div className={COLS}>
         {slots}

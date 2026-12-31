@@ -24,6 +24,8 @@ export function useRoleGroup({ group, need, members, edit }: IRoleGroupProps) {
     tentative: members.filter(({ player }) => player.tentative === true).length,
     zoneEdit: leaderEdit,
     canDrag: leaderEdit !== null,
+    // while a leader holds a player, every role says it takes them: a full role is not a closed one
+    dropping: leaderEdit !== null && leaderEdit.drag !== null,
     size: Math.max(need, members.length),
     openKeys: Array.from(
       { length: open },
