@@ -3,6 +3,7 @@ import { placeLate, recordVersion, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
+  moreThanOnce,
   raidDetail,
   removalOf,
   signupsFor,
@@ -117,6 +118,7 @@ async function keptNow(raidId: string, characterId: string): Promise<IKept> {
       characterId: row.characterId,
       itemId: row.itemId,
       at: row.createdAt.toISOString(),
+      ...moreThanOnce(row.times),
     })),
     holds: holds.map((row) => ({
       itemId: row.itemId,

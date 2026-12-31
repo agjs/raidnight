@@ -1,5 +1,5 @@
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 
 import { presetsFor, settingsOf, setSetting } from "../raids";
 import { db } from "../../clients/postgres/connection";
@@ -10,7 +10,9 @@ import {
   DEFAULT_PRESET_SLUG,
 } from "../../lib/priorities/priorities.constants";
 import { availableWeights } from "../../lib/priorities/priorities";
+import { reserveRules } from "../../lib/reserves/reserves";
 import { DEFAULT_SETTINGS } from "../../lib/settings/settings";
+import { nowMs } from "../../lib/time/now";
 import { type Member } from "../../middleware/viewer.types";
 import { SETTING_KEYS } from "./lead.constants";
 import { type IPresetInput } from "./lead.types";
@@ -56,7 +58,29 @@ export async function saveLeadSettings(
     await setSetting(actor.communityId, key, value);
   }
 
+  await applyReserveRules(actor.communityId);
+
   return { ok: true };
+}
+
+/*
+ * The community's reserve rules reach every raid of it that has not started, so a leader who allows double
+ * reserves does not have to make the week's raids again. A raid that has started keeps the rules it was played by.
+ * Picks already made stay as they are, also when the new rules would not allow them.
+ */
+async function applyReserveRules(communityId: string): Promise<void> {
+  const rules = reserveRules(await settingsOf(communityId));
+
+  await db()
+    .update(schema.scheduledRaids)
+    .set(rules)
+    .where(
+      and(
+        eq(schema.scheduledRaids.communityId, communityId),
+        inArray(schema.scheduledRaids.status, ["proposed", "confirmed"]),
+        gt(schema.scheduledRaids.startsAt, new Date(nowMs()))
+      )
+    );
 }
 
 export async function presetList(actor: Member) {

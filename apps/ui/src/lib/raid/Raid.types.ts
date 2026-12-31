@@ -244,9 +244,11 @@ export interface IBossRequest {
 }
 
 export interface IReserveState {
-  /** Item ids the player has reserved for this raid. */
+  /** Item ids the player has reserved for this raid; a double reserve lists its item twice. */
   picks: number[];
   limit: number;
+  /** How many of the picks may go on one item: 2 when the raid allows a double reserve. */
+  perItem: number;
   started: boolean;
   /** The leader's override; null means follow the raid start. */
   leaderLock: boolean | null;

@@ -13,6 +13,8 @@ const id = (n: number) =>
 
 const START = new Date(1767040000 * 1000);
 
+const SHARD = "Shard of the Scale";
+
 const planInput: IPlanInput = {
   raid: {
     id: id(100),
@@ -80,8 +82,8 @@ const planInput: IPlanInput = {
     },
   ],
   reserves: [
-    { itemId: 17064, itemName: "Shard of the Scale", characterId: id(3) },
-    { itemId: 17064, itemName: "Shard of the Scale", characterId: id(5) },
+    { itemId: 17064, itemName: SHARD, characterId: id(3) },
+    { itemId: 17064, itemName: SHARD, characterId: id(5) },
     { itemId: 17070, itemName: "Fang of the Deep", characterId: id(999) },
   ],
   holds: [{ itemId: 17080, itemName: "Crown of Frost", characterId: id(2) }],
@@ -115,11 +117,39 @@ describe("the plan", () => {
   });
 
   test("leaves out characters that are not on the roster", () => {
-    expect(plan.reserves).toEqual([
-      { i: 17064, n: "Shard of the Scale", p: [4, 5] },
-    ]);
+    expect(plan.reserves).toEqual([{ i: 17064, n: SHARD, p: [4, 5] }]);
     expect(plan.holds).toEqual([{ i: 17080, n: "Crown of Frost", p: 3 }]);
     expect(plan.sales).toEqual([{ i: 17090, n: "Ember of the Deep", g: 500 }]);
+  });
+
+  test("a double reserve keeps its player once in the list an older addon reads, and marks the second apart", () => {
+    const doubled = buildPlan({
+      ...planInput,
+      reserves: [
+        ...planInput.reserves,
+        { itemId: 17064, itemName: SHARD, characterId: id(5) },
+      ],
+    });
+
+    expect(doubled.reserves).toEqual([
+      { i: 17064, n: SHARD, p: [4, 5], x: [5] },
+    ]);
+  });
+
+  test("says which boss drops a reserved or held item, when a boss of the plan does", () => {
+    const withBosses = buildPlan({
+      ...planInput,
+      bossOf: new Map([
+        [17064, 1],
+        [17080, 9],
+      ]),
+    });
+
+    expect(withBosses.reserves).toEqual([
+      { i: 17064, n: SHARD, p: [4, 5], b: 1 },
+    ]);
+    // boss 9 is not in this plan: the hold says nothing about a boss
+    expect(withBosses.holds).toEqual([{ i: 17080, n: "Crown of Frost", p: 3 }]);
   });
 
   test("writes a class the way the game does", () => {

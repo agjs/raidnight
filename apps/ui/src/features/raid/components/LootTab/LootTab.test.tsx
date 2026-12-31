@@ -55,6 +55,7 @@ describe("LootTab", () => {
             reserves={{
               picks: [],
               limit: 2,
+              perItem: 1,
               started: false,
               leaderLock: null,
               locked: false,

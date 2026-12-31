@@ -6,8 +6,15 @@ import { useReserveButton } from "@/features/raid/components/ReserveButton/Reser
 import type { IReserveButtonProps } from "@/features/raid/components/ReserveButton/ReserveButton.types";
 
 export function ReserveButton(props: IReserveButtonProps) {
-  const { label, buttonVariant, isDisabled, handleClick } =
-    useReserveButton(props);
+  const {
+    label,
+    buttonVariant,
+    isDisabled,
+    handleClick,
+    canReserveAgain,
+    againLabel,
+    handleAgain
+  } = useReserveButton(props);
 
   if (!props.canEquip) {
     return (
@@ -20,7 +27,7 @@ export function ReserveButton(props: IReserveButtonProps) {
 
   // in a card the button fills the card's width
   return (
-    <div className='[.ctx-card_&>button]:w-full'>
+    <div className='flex flex-wrap gap-2 [.ctx-card_&>button]:w-full'>
       <Button
         variant={buttonVariant}
         size='small'
@@ -29,6 +36,11 @@ export function ReserveButton(props: IReserveButtonProps) {
       >
         {label}
       </Button>
+      {canReserveAgain && (
+        <Button variant='steel' size='small' onClick={handleAgain}>
+          {againLabel}
+        </Button>
+      )}
     </div>
   );
 }

@@ -86,6 +86,7 @@ export async function restoreKept(
           raidId,
           characterId: reserve.characterId,
           itemId: reserve.itemId,
+          times: reserve.times ?? 1,
           createdAt: keptDate(reserve.at, now),
         }))
       )

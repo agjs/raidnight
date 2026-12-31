@@ -16,11 +16,18 @@ export interface IBoardItemView {
   name: string;
   item: IItem | null;
   bossName: string;
+  /** " ×2" when the player put two reserves on it, else empty. */
+  timesText?: string;
+}
+
+/** A player on an item's line, with " ×2" when both their reserves are on it. */
+export interface IBoardReserver extends IBoardPerson {
+  timesText: string;
 }
 
 /** One reserved, held or sold item under its boss, with everyone who reserved it in the order they did. */
 export interface IBoardItemRow extends IBoardItemView {
-  reservedBy: IBoardPerson[];
+  reservedBy: IBoardReserver[];
   heldFor: IBoardPerson | null;
   /** Why a leader holds it, when they said. */
   holdReason: string | null;

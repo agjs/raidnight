@@ -111,6 +111,7 @@ const plan: IRaidPlan = {
 const reserves: IReserveState = {
   picks: [7],
   limit: 2,
+  perItem: 1,
   started: false,
   leaderLock: null,
   locked: false,
@@ -128,6 +129,15 @@ describe("pickedRows", () => {
       ""
     ]);
     expect(rows[0]?.bossName).toBe("Ada");
+  });
+
+  test("a double reserve is one row, marked as two", () => {
+    const rows = pickedRows(loot, [2, 1, 2]);
+
+    expect(rows.map((r) => [r.item.id, r.times])).toEqual([
+      [2, 2],
+      [1, 1]
+    ]);
   });
 
   test("is empty without loot", () => {

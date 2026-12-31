@@ -62,6 +62,7 @@ export function toReserveState(r: IReservesBody): IReserveState {
   return {
     picks: r.picks,
     limit: r.limit,
+    perItem: r.perItem,
     started: r.started,
     leaderLock: r.leaderLock,
     locked: r.locked,

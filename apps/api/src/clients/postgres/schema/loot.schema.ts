@@ -159,6 +159,8 @@ export const softReserves = pgTable(
     itemId: integer("item_id")
       .notNull()
       .references(() => items.id, { onDelete: "cascade" }),
+    // how many of the player's reserves are on this item: 2 is a double reserve
+    times: integer("times").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
