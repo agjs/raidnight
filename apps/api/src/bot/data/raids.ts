@@ -63,6 +63,24 @@ export async function standingFor(
   };
 }
 
+// Whether a raid already has an attendance record for a character, whoever made it.
+export async function isAttendanceKnown(
+  raidId: string,
+  characterId: string
+): Promise<boolean> {
+  const [record] = await db()
+    .select({ result: schema.attendanceRecords.result })
+    .from(schema.attendanceRecords)
+    .where(
+      and(
+        eq(schema.attendanceRecords.raidId, raidId),
+        eq(schema.attendanceRecords.characterId, characterId)
+      )
+    );
+
+  return record !== undefined;
+}
+
 // Upcoming raids (proposed or confirmed) in the player's communities, soonest first.
 export async function upcomingRaids(
   player: IPlayer,

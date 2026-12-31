@@ -45,6 +45,12 @@ export const PLACE_KINDS = [
   "raid-signed-up",
 ];
 
+/*
+ * Messages that are only true around the raid's start: the reminder an hour before, and the reserves lock at the
+ * start. Quiet hours do not hold them, because in the morning they would be about a night that is over.
+ */
+export const AT_START_KINDS = new Set(["reminder-1h", "reserves-final"]);
+
 export const REMINDER_KINDS = ["reminder-24h", "reminder-1h"];
 
 // A reminder this soon after the place message would say the same thing twice.
