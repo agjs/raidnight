@@ -33,7 +33,7 @@ end
 describe("Window.button", function()
   it("is as wide as its label, and never narrower than a button may be", function()
     local Button, _, button = make()
-    local short = Button.set(button, { text = "Go", action = { type = "share" } })
+    local short = Button.set(button, { text = "", action = { type = "share" } })
     local long = Button.set(button, { text = "Try it with a pretend raid", action = { type = "share" } })
     expect(short).toBe(Button.MIN_WIDTH)
     expect(long).toBe(math.ceil(button.label:GetStringWidth()) + Button.PAD * 2)
@@ -42,42 +42,66 @@ describe("Window.button", function()
     noErrors()
   end)
 
+  it("is smaller at the end of a list's line", function()
+    local Button, Style, button = make()
+    local wide = Button.set(button, { text = "Skip" })
+    expect(button:GetHeight()).toBe(Style.BUTTON_HEIGHT)
+    local small = Button.set(button, { text = "Skip" }, true)
+    expect(button:GetHeight()).toBe(Style.SMALL_BUTTON)
+    expect(small < wide).toBe(true)
+    noErrors()
+  end)
+
   it("looks different at rest, under the mouse and pressed, and goes back", function()
     local Button, Style, button = make()
     Button.set(button, { text = "Invite", action = { type = "invite" } })
-    local look = Style.BUTTON.quiet
-    expect(color(button.fill)).toEqual(full(look.fill))
+    expect(color(button.shade)[4]).toBe(0)
     button:GetScript("OnEnter")(button)
-    expect(color(button.fill)).toEqual(full(look.hover))
+    expect(color(button.shade)).toEqual(full(Style.COLOR.hover))
     button:GetScript("OnMouseDown")(button)
-    expect(color(button.fill)).toEqual(full(look.down))
+    expect(color(button.shade)).toEqual(full(Style.COLOR.pressed))
     expect({ button.label:GetPoint() }).toEqual({ "CENTER", button, "CENTER", 0, -1 }) -- the label gives way
     button:GetScript("OnMouseUp")(button)
-    expect(color(button.fill)).toEqual(full(look.hover))
+    expect(color(button.shade)).toEqual(full(Style.COLOR.hover))
     button:GetScript("OnMouseDown")(button)
     button:GetScript("OnLeave")(button) -- the mouse left with the button down
-    expect(color(button.fill)).toEqual(full(look.fill))
+    expect(color(button.shade)[4]).toBe(0)
     expect({ button.label:GetPoint() }).toEqual({ "CENTER", button, "CENTER", 0, 0 })
     noErrors()
   end)
 
-  it("gives every kind of button its own look", function()
+  it("has two looks only: gold for the one thing to press, steel for everything else", function()
     local Button, Style, button = make()
-    local fills = {}
-    for _, style in ipairs({ "primary", "quiet", "commit", "danger", "ghost" }) do
+    ---@param style string
+    ---@return string
+    local function look(style)
       Button.set(button, { text = "Do it", action = { type = "share" }, style = style })
-      fills[#fills + 1] = table.concat(color(button.fill), ",")
-      expect(color(button.fill)).toEqual(full(Style.BUTTON[style].fill))
+      local top = button.halves[1]._set.SetGradient[3]
+      expect(color(button.edge)).toEqual(full(Style.BUTTON[style].edge))
+      expect(button.rim:IsShown()).toBe(true)
+      return table.concat({ top.r, top.g, top.b }, ",")
     end
-    table.sort(fills)
-    for index = 2, #fills do
-      expect(fills[index] ~= fills[index - 1]).toBe(true)
+    expect(look("primary")).toBe(look("commit"))
+    expect(look("quiet")).toBe(look("danger"))
+    expect(look("primary") ~= look("quiet")).toBe(true)
+    -- no button is ivory or white: the lightest fill is dark gold
+    for _, style in ipairs({ "primary", "quiet", "on", "off", "close" }) do
+      for _, shade in ipairs(Style.BUTTON[style].fill) do
+        expect(shade[1] < 0.7 and shade[2] < 0.5).toBe(true)
+      end
     end
-    -- dark text on a filled button has no shadow; light text keeps the font's own
-    Button.set(button, { text = "Do it", style = "primary" })
-    expect(button.label._set.SetShadowOffset).toEqual({ n = 2, 0, 0 })
-    Button.set(button, { text = "Do it" })
-    expect(button.label._set.SetShadowOffset).toEqual({ n = 2, 1, -1 })
+    noErrors()
+  end)
+
+  it("is words alone as a link of the guide, and lights up under the mouse", function()
+    local Button, Style, button = make()
+    Button.set(button, { text = "Leave test mode", style = "ghost" })
+    expect(button.rim:IsShown()).toBe(false)
+    expect(button.halves[1]:IsShown()).toBe(false)
+    button:GetScript("OnEnter")(button)
+    expect(button.label._set.SetTextColor).toEqual({ n = 3, unpack(Style.COLOR.ivory) })
+    button:GetScript("OnLeave")(button)
+    expect(button.label._set.SetTextColor).toEqual({ n = 3, unpack(Style.COLOR.muted) })
     noErrors()
   end)
 
@@ -105,18 +129,15 @@ describe("Window.button", function()
     noErrors()
   end)
 
-  it("gets a thick brass line around it when the tour asks for it", function()
+  it("gets a bright line around it when the tour asks for it", function()
     local Button, Style, button = make()
     Button.set(button, { text = "Sort the groups", action = { type = "sort", boss = 1 }, marked = true })
     expect(button.marked).toBe(true)
-    expect({ button.edges[1]._height, button.edges[3]._width }).toEqual({ 2, 2 })
-    expect(color(button.edges[1])).toEqual({ Style.COLOR.brass[1], Style.COLOR.brass[2], Style.COLOR.brass[3], 1 })
-    -- a brass button is marked in ivory: brass on brass would not show
-    Button.set(button, { text = "Hand out this loot", action = { type = "handOut" }, style = "commit", marked = true })
-    expect(color(button.edges[1])).toEqual({ Style.COLOR.ivory[1], Style.COLOR.ivory[2], Style.COLOR.ivory[3], 1 })
+    expect({ button.ring[1]._height, button.ring[3]._width }).toEqual({ 2, 2 })
+    expect(color(button.ring[1])).toEqual(full(Style.COLOR.bright))
     Button.set(button, { text = "Sort the groups", action = { type = "sort", boss = 1 } })
     expect(button.marked).toBe(false)
-    expect({ button.edges[1]._height, button.edges[3]._width }).toEqual({ 1, 1 })
+    expect(color(button.ring[1])[4]).toBe(0)
     expect(#mock.marked()).toBe(0)
     noErrors()
   end)

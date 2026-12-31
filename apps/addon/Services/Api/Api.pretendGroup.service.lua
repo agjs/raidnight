@@ -126,6 +126,20 @@ function answers.sayToGroup(text)
   return #lines > 0
 end
 
+-- A raid warning is held back like any other line.
+---@param text string
+---@return boolean
+function answers.warnGroup(text)
+  return answers.sayToGroup(text)
+end
+
+-- A roll of the player's own: the raid of a test rolls by itself.
+---@return boolean
+function answers.roll()
+  note("Your own /roll is held back: the pretend raid rolls by itself.")
+  return true
+end
+
 ---@return boolean
 function answers.sendToGroup()
   world().held.addon = world().held.addon + 1

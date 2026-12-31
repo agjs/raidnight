@@ -22,6 +22,39 @@ local Groups = ns.module("Features.Groups")
 local Recorder = ns.module("Features.Recorder")
 ---@type FeaturesTestMode
 local TestMode = ns.module("Features.TestMode")
+---@type UIViews
+local Views = ns.module("UI.Views")
+
+---@type table<string, integer> how far each long list is paged, in lines
+local paged = {}
+
+-- How many lines a long list can be paged down at most.
+---@param list string
+---@return integer
+local function lastPage(list)
+  if list == "invites" and Current.plan then
+    local ctx = { plan = Current.plan, index = Current.index, members = Api.members(), skipped = Current.skipped() }
+    return math.max(0, #Views.lineup(ctx --[[@as RaidNightViewContext]]).wanted - Views.INVITE_ROWS)
+  end
+  return 0
+end
+
+-- Pages a long list by so many lines, never past either end: the mouse wheel over it.
+---@param list string
+---@param by integer
+function Context.page(list, by)
+  paged[list] = math.max(0, math.min(lastPage(list), (paged[list] or 0) + by))
+end
+
+-- The leader's switches, as the Leader tab shows them.
+---@return table<RaidNightSettingKey, boolean>
+local function settings()
+  local out = {}
+  for _, key in ipairs({ "autoLoot", "announce", "rollWarning" }) do
+    out[key] = Store.setting(key) == true
+  end
+  return out
+end
 
 -- The last record, as tonight's or as an earlier night's: one from another raid than the plan's, or one nothing
 -- was added to for hours, is not tonight's. The views show tonight's; an earlier one is only there to copy.
@@ -38,7 +71,12 @@ end
 ---@return RaidNightViewContext
 function Context.read()
   local session, earlier = Context.sessions()
+  local _, _, pastedAt = Store.plan()
   return {
+    me = Api.playerName(),
+    paged = paged,
+    settings = settings(),
+    pastedAt = pastedAt and Api.clock(pastedAt) or nil,
     plan = Current.plan,
     index = Current.index,
     from = Current.from,

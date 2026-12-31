@@ -20,8 +20,8 @@ local Api = ns.module("Services.Api")
 ---@field link string the item's link, for the tooltip; "" when the row is not in use
 ---@field itemName string
 
-local COLOR, INNER = Style.COLOR, Style.INNER
-local HEIGHT, ICON = 42, 28
+local COLOR = Style.COLOR
+local HEIGHT, ICON = 46, 28
 local TEXT_LEFT = ICON + 12
 
 ---@type { take: (fun(): RaidNightItemRow), rest: fun() }
@@ -44,6 +44,7 @@ end
 local function create()
   ---@type RaidNightItemRow
   local row = CreateFrame("Frame", nil, Canvas.content())
+  row:SetFrameLevel(Canvas.content():GetFrameLevel() + 2)
   row:EnableMouse(true)
   row.link, row.itemName = "", ""
   row.glow = Widgets.texture(row, "BACKGROUND", COLOR.hover)
@@ -51,8 +52,8 @@ local function create()
   row.glow:Hide()
   Widgets.hairline(row, "BOTTOM", COLOR.rule)
   addIcon(row)
-  row.name = Widgets.fontString(row, "GameFontHighlight", COLOR.ivory)
-  row.claim = Widgets.fontString(row, "GameFontHighlightSmall", COLOR.muted)
+  row.name = Widgets.fontString(row, "big", COLOR.ivory)
+  row.claim = Widgets.fontString(row, "sub", COLOR.muted)
   row:SetScript("OnEnter", function(self)
     self.glow:Show()
     Api.showItemTooltip(self, self.link, self.itemName)
@@ -98,18 +99,20 @@ end
 -- Draws one item `top` below the canvas's top.
 ---@param block RaidNightBlock
 ---@param top number
+---@param left number
+---@param width number
 ---@return number
-function Items.draw(block, top)
+function Items.draw(block, top, left, width)
   local row = rows.take()
-  local right = Canvas.buttons(block.buttons or {}, INNER, top, HEIGHT) - 12
+  local right = Canvas.buttons(block.buttons or {}, left + width, top, HEIGHT) - left - 12
   row:ClearAllPoints()
-  row:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", 0, -top)
-  row:SetSize(INNER, HEIGHT)
+  row:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
+  row:SetSize(width, HEIGHT)
   row.link, row.itemName = block.link or "", block.name or ""
   showIcon(row, block.id or 0)
   Widgets.span(row.name, row, TEXT_LEFT, right, 6)
   row.name:SetText(block.link or "")
-  Widgets.span(row.claim, row, TEXT_LEFT, right, 23)
+  Widgets.span(row.claim, row, TEXT_LEFT, right, 25)
   row.claim:SetText(secondLine(block))
   return HEIGHT
 end

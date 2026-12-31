@@ -63,7 +63,7 @@ end
 ---@return string text
 ---@return number size
 local function shownText(self)
-  return metrics.plain(rawget(self, "_text")), metrics.font(self._font or nil).size
+  return metrics.plain(rawget(self, "_text")), rawget(self, "_fontSize") or metrics.font(self._font or nil).size
 end
 
 function IMPL.GetUnboundedStringWidth(self)

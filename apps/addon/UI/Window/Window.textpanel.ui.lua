@@ -16,7 +16,7 @@ local Actions = ns.module("UI.Window.Actions")
 
 ---@alias RaidNightPanelMode "import"|"export"
 local COLOR = Style.COLOR
-local HINT_HEIGHT, BUTTON_ROW = 26, 34
+local HINT_HEIGHT, BUTTON_ROW = 26, 38
 
 ---@type ForeverFrame
 local panel
@@ -125,7 +125,7 @@ local function buildBox()
   box:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, BUTTON_ROW)
   Widgets.texture(box, "BACKGROUND", COLOR.well):SetAllPoints(box)
   boxEdges = Widgets.outline(box, COLOR.line)
-  placeholder = Widgets.fontString(box, "GameFontHighlight", COLOR.dim)
+  placeholder = Widgets.fontString(box, "body", COLOR.dim)
   placeholder:SetPoint("TOPLEFT", box, "TOPLEFT", 9, -9)
   placeholder:SetText("The text shows here once you paste it.")
   Widgets.wheelScroll(box)
@@ -141,7 +141,7 @@ function TextPanel.build(frame)
   panel:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -Style.HEADER)
   panel:SetSize(Style.INNER, Style.PANEL_HEIGHT)
   panel:Hide()
-  hintText = Widgets.fontString(panel, "GameFontHighlight", COLOR.ivory)
+  hintText = Widgets.fontString(panel, "body", COLOR.ivory)
   Widgets.span(hintText, panel, 0, Style.INNER, 2)
   buildBox()
   confirmButton = Button.create(panel, Actions.confirmText)

@@ -52,10 +52,16 @@ node tools/preview/shoot.js /tmp/rn-dumps /tmp/rn-pictures --scale 2
   colours, layers, strata, scroll and mouse state (`tools/mock/widgets.lua`, `tools/mock/regions.lua`).
   `tools/mock/dump.lua` writes them all down as JSON, with the glyph widths the mock measures text with.
 - **The states.** `tools/preview/states.lua` plays the addon into each state worth looking at (no plan, the paste
-  box, a leader's raid, sorting, loot dropped, a roll running and won, the hand-out, the report, a member's view,
-  every step of the tour) and writes one dump per state. `tools/preview/stage.lua` holds what the states are built
+  box, a leader's raid, sorting, the Invites and Leader tabs, loot dropped, a roll running and won, the hand-out,
+  the report, a member's view, every step of the tour) and writes one dump per state. `tools/preview/stage.lua` holds what the states are built
   from. Add a state there when you add something a player can see.
-- **The picture.** `tools/preview/render.js` resolves the anchors as the client does and draws the dump on a canvas.
+- **Pictures and fonts.** The window's own pictures are in `apps/addon/Media/Textures/` as TGA files, which is what
+  the game reads; `tools/preview/media/` holds the same pictures as PNG, which is what the previewer draws. Keep the
+  two in step. The font files go in `apps/addon/Media/Fonts/` under the names in `UI/Window/Window.constants.lua`
+  (`Style.FONT`); while a file is not there the game's standard font is used, at the same size. `tools/package.py`
+  puts everything under `Media/` in the zip.
+- **The picture.** `tools/preview/render.js` resolves the anchors as the client does and draws the dump on a canvas:
+  solid colours, two-colour gradients, the addon's pictures in the colour they were given, and text at its size.
   `render.html` shows a dump you drop on it. `shoot.js` makes a PNG of every dump with headless Chrome; it needs
   `playwright-core` (set `PLAYWRIGHT_CORE` to its folder when it is not installed here). With `--backdrop` it also
   draws the window over a screenshot of the game. It lists the texts that were cut short, and exits with 1 when a

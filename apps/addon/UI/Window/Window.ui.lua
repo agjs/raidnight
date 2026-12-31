@@ -42,10 +42,11 @@ local frame
 local currentTab = "raid"
 
 ---@param id RaidNightTab|string|nil
+---@param tabs RaidNightTabSpec[]|RaidNightShownTab[]
 ---@return boolean
-local function isTab(id)
-  for i = 1, #Views.TABS do
-    if Views.TABS[i].id == id then
+local function isTab(id, tabs)
+  for i = 1, #tabs do
+    if tabs[i].id == id then
       return true
     end
   end
@@ -57,13 +58,13 @@ function Window.refresh()
     return
   end
   local ctx = Context.read()
-  local hasTest = Views.hasTestTab(ctx)
-  if currentTab == "test" and not hasTest then
-    currentTab = "raid" -- the Test tab went away with test mode, or with its tour
+  local tabs = Views.tabs(ctx)
+  if not isTab(currentTab, tabs) then
+    currentTab = "raid" -- the tab went away: with test mode or its tour, or with the lead of the group
   end
   local tour = ctx.tour
   Frame.setStatus(Views.status(ctx))
-  Tabs.mark(currentTab, hasTest, tour and tour.tab)
+  Tabs.show(tabs, currentTab, tour and tour.tab)
   local top = Style.HEADER + Guide.show(Views.guide(ctx))
   Canvas.setTop(top)
   TextPanel.setTop(top)
@@ -105,7 +106,7 @@ function Window.show(tab)
     build()
   end
   ---@cast frame -? -- set above by `build`
-  if isTab(tab) then
+  if isTab(tab, Views.TABS) then
     currentTab = tab --[[@as RaidNightTab]]
   end
   if TextPanel.mode() then
@@ -113,6 +114,12 @@ function Window.show(tab)
   end
   frame:Show()
   Window.refresh()
+end
+
+-- The plan and its next boss in one line, as under the window's title: for the minimap button's tooltip.
+---@return string
+function Window.statusLine()
+  return Views.status(Context.read())
 end
 
 function Window.toggle()
@@ -125,7 +132,7 @@ end
 
 -- Opens the window on the box where a plan is pasted.
 function Window.showImport()
-  Window.show("raid")
+  Window.show()
   Actions.run({ type = "import" })
 end
 
@@ -138,7 +145,7 @@ end
 -- Drops just arrived: bring a leader straight to them.
 local function showDrops()
   local open = frame and frame:IsShown() and not TextPanel.mode()
-  if open and Api.canLead() and #Desk.drops > 0 and currentTab == "raid" then
+  if open and Api.canLead() and #Desk.drops > 0 and (currentTab == "raid" or currentTab == "invites") then
     currentTab = "loot"
   end
 end

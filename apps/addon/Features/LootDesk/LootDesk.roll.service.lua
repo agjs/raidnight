@@ -39,6 +39,17 @@ local function announce(text)
   end
 end
 
+-- The line that starts a roll: as a raid warning when the player wants that, else like every other line. A desk
+-- told to stay quiet says neither.
+---@param text string
+local function announceStart(text)
+  if Store.setting("announce") and Store.setting("rollWarning") then
+    Api.warnGroup(text)
+  else
+    announce(text)
+  end
+end
+
 ---@type fun()
 local finish
 
@@ -104,7 +115,7 @@ function Desk.start(itemId)
   if why then
     return false, why
   end
-  announce(Loot.announceStart(drop.link, info.reserved))
+  announceStart(Loot.announceStart(drop.link, info.reserved))
   startedOn[itemId] = Corpse.stamp()
   begin(Loot.newRoll(itemId, drop.name, info.reserved, Api.now()), drop.link, 0)
   return true

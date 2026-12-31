@@ -43,9 +43,11 @@
       const scaleInput = document.getElementById("scale");
       let current = null;
 
-      // Called by shoot.js as well: draws a dump and returns what the renderer reports.
-      window.show = (dump, options) => {
+      // Called by shoot.js as well: draws a dump and returns what the renderer reports. The addon's pictures
+      // are read from media/ beside this file first.
+      window.show = async (dump, options) => {
         current = dump;
+        await RaidNightPreview.load(dump, "media");
         return RaidNightPreview.draw(canvas, dump, options);
       };
 

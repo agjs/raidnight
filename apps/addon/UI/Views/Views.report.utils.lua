@@ -82,7 +82,11 @@ function Views.report(ctx)
     return nothingYet(ctx)
   end
   local blocks = {}
-  add(blocks, { kind = "section", text = ctx.recording and "Recording this raid night" or "The last raid night" })
+  add(blocks, {
+    kind = "caption",
+    text = ctx.recording and "Recording this raid night" or "The last raid night",
+    status = ctx.recording and { text = "Recording", tone = "green" } or nil,
+  })
   add(blocks, numbers(Views.summary(session)))
   add(blocks, { kind = "gap" })
   add(blocks, {

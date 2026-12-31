@@ -70,6 +70,9 @@ local function plainArg(value)
   if type(value) ~= "table" then
     return value
   end
+  if value.r and value.g and value.b then
+    return { value.r, value.g, value.b, value.a or 1 } -- a colour, as CreateColor makes it
+  end
   return value._id and { ref = value._id } or nil
 end
 
@@ -138,6 +141,7 @@ local function describe(object)
     layer = object._layer or nil,
     sublevel = rawget(object, "_sublevel"),
     font = object._font or nil,
+    fontSize = rawget(object, "_fontSize"),
     text = rawget(object, "_text"),
     scroll = rawget(object, "_scroll"),
     scrollChild = idOf(object._scrollChild),

@@ -40,6 +40,9 @@ local function repairPlan(db, readPlan)
       db.planFrom = nil
     end
   end
+  if db.plan == nil or type(db.planAt) ~= "number" then
+    db.planAt = nil
+  end
 end
 
 -- Reads RaidNightDB. `readPlan` is Plan.read, passed in so this file needs no feature.
@@ -77,23 +80,27 @@ end
 
 -- ---------- the plan ----------
 
--- `from` is "site" for a plan the player pasted, or the name of the leader whose addon sent it.
+-- `from` is "site" for a plan the player pasted, or the name of the leader whose addon sent it. `at` is when.
 ---@param plan RaidNightPlan
 ---@param from string
-function Store.savePlan(plan, from)
+---@param at number?
+function Store.savePlan(plan, from, at)
   Store.db.plan = plan
   Store.db.planFrom = from
+  Store.db.planAt = at
 end
 
 ---@return RaidNightPlan? plan
 ---@return string? from
+---@return number? at
 function Store.plan()
-  return Store.db.plan, Store.db.planFrom
+  return Store.db.plan, Store.db.planFrom, Store.db.planAt
 end
 
 function Store.clearPlan()
   Store.db.plan = nil
   Store.db.planFrom = nil
+  Store.db.planAt = nil
 end
 
 -- ---------- the players no longer invited ----------

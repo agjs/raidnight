@@ -1,5 +1,6 @@
--- The window itself: where it sits, its background, the title with the status beside it, and the close button.
--- A player can drag it, and it stays where it was left. It is as high as what it shows, from its top down.
+-- The window itself: where it sits, the title with the line under it, and the close button. A player can drag it,
+-- and it stays where it was left. It is as high as what it shows, from its top down. Window.chrome.ui.lua draws
+-- its metal.
 local _, ns = ...
 ---@class UIWindowFrame
 local Frame = ns.module("UI.Window.Frame")
@@ -7,12 +8,20 @@ local Frame = ns.module("UI.Window.Frame")
 local Style = ns.module("UI.Window.Style")
 ---@type UIWindowWidgets
 local Widgets = ns.module("UI.Window.Widgets")
+---@type UIWindowPaint
+local Paint = ns.module("UI.Window.Paint")
+---@type UIWindowChrome
+local Chrome = ns.module("UI.Window.Chrome")
+---@type UIWindowButton
+local Button = ns.module("UI.Window.Button")
 ---@type CoreStore
 local Store = ns.module("Core.Store")
 
 ---@type string
 local NAME = "RaidNightWindow"
 local COLOR = Style.COLOR
+-- The title stands to the right of the emblem.
+local TITLE_LEFT = Chrome.EMBLEM - 18 + 16
 ---@type ForeverFrame
 local window
 ---@type ForeverFontString
@@ -48,7 +57,7 @@ local function place(frame)
     frame:SetPoint(saved[1], UIParent, saved[2] or saved[1], tonumber(saved[3]) or 0, tonumber(saved[4]) or 0)
     hangByTopLeft(frame) -- a place saved by an older version may hang by its middle
   else
-    frame:SetPoint("TOP", UIParent, "TOP", 0, -140)
+    frame:SetPoint("TOP", UIParent, "TOP", 0, -120)
   end
 end
 
@@ -69,63 +78,40 @@ local function shell()
 end
 
 ---@param frame ForeverFrame
-local function background(frame)
-  Widgets.texture(frame, "BACKGROUND", COLOR.page):SetAllPoints(frame)
-  Widgets.outline(frame, COLOR.frame)
-  local rule = Widgets.texture(frame, "BORDER", COLOR.line)
-  rule:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -(Style.HEADER - 9))
-  rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -(Style.HEADER - 9))
-  rule:SetHeight(1)
-end
-
----@param frame ForeverFrame
 ---@param close ForeverButton
 local function title(frame, close)
-  local titleText = Widgets.fontString(frame, "GameFontNormalLarge", COLOR.ivory)
-  titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -12)
+  local titleText = Widgets.fontString(frame, "title", COLOR.gold)
+  titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", TITLE_LEFT, -11)
   titleText:SetText("Raid Night")
-  statusText = Widgets.fontString(frame, "GameFontHighlightSmall", COLOR.muted)
-  local room = Style.WIDTH - Style.PAD - (titleText:GetStringWidth() or 0) - 12 - (close:GetWidth() + 18)
-  Widgets.after(statusText, titleText, 12, room, 2)
+  statusText = Widgets.fontString(frame, "sub", { 0.725, 0.698, 0.627 })
+  Widgets.span(statusText, frame, TITLE_LEFT, Style.WIDTH - close:GetWidth() - 28, 35)
 end
 
--- The line beside the title: the plan and its next boss.
+-- The line under the title: the plan and its next boss.
 ---@param text string
 function Frame.setStatus(text)
   statusText:SetText(text)
 end
 
+-- The close button is a button like the others, in red, with a cross drawn on it.
 ---@param frame ForeverFrame
----@return RaidNightLabelButton
+---@return RaidNightUiButton
 local function closeButton(frame)
-  ---@type RaidNightLabelButton
-  local close = CreateFrame("Button", nil, frame)
-  close:SetSize(22, 22)
-  close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
-  local glow = Widgets.texture(close, "BACKGROUND", COLOR.hover)
-  glow:SetAllPoints(close)
-  glow:Hide()
-  close.label = Widgets.fontString(close, "GameFontNormalLarge", COLOR.muted, "CENTER")
-  close.label:SetPoint("CENTER", close, "CENTER", 0, 1)
-  close.label:SetText("\195\151") -- the multiplication sign, which every font of the game has
-  close:SetScript("OnEnter", function()
-    glow:Show()
-    Widgets.textColor(close.label, COLOR.ivory)
-  end)
-  close:SetScript("OnLeave", function()
-    glow:Hide()
-    Widgets.textColor(close.label, COLOR.muted)
-  end)
-  close:SetScript("OnClick", function()
+  local close = Button.create(frame, function()
     frame:Hide()
   end)
+  Button.set(close, { text = "", style = "close" })
+  close:SetSize(Style.BUTTON_HEIGHT, Style.BUTTON_HEIGHT)
+  close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -16, -17)
+  local cross = Paint.picture(close, "OVERLAY", "close", 14, Style.BUTTON.close.text)
+  cross:SetPoint("CENTER", close, "CENTER", 0, 0)
   return close
 end
 
 ---@return ForeverFrame
 function Frame.create()
   window = shell()
-  background(window)
+  Chrome.dress(window)
   title(window, closeButton(window))
   return window
 end

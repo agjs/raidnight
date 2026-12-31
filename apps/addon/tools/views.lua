@@ -41,14 +41,15 @@ function Helpers.context(ns, overrides)
   return ctx
 end
 
--- Every button of some blocks, in the order a player meets them.
-local function buttons(blocks)
-  local out = {}
+-- Every button of some blocks, in the order a player meets them: a panel's own, then those of its rows.
+local function buttons(blocks, out)
+  out = out or {}
   for _, block in ipairs(blocks) do
     out[#out + 1] = block.button
     for _, button in ipairs(block.buttons or {}) do
       out[#out + 1] = button
     end
+    buttons(block.rows or {}, out)
   end
   return out
 end

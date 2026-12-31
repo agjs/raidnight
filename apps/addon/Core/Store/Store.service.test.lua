@@ -115,10 +115,28 @@ describe("Store plan", function()
   it("saves and clears the plan with where it came from", function()
     RaidNightDB = nil
     Store.load(readPlan)
-    Store.savePlan({ kind = "plan" }, "Brakk")
+    Store.savePlan({ kind = "plan" }, "Brakk", 1700)
     expect(select(2, Store.plan())).toBe("Brakk")
+    expect(select(3, Store.plan())).toBe(1700)
     Store.clearPlan()
     expect(Store.plan()).toBeNil()
+    expect(select(3, Store.plan())).toBeNil()
+  end)
+
+  it("drops a time of the plan that is no number, or that has no plan", function()
+    RaidNightDB = { schema = 1, plan = { kind = "plan" }, planFrom = "site", planAt = "late" }
+    Store.load(readPlan)
+    expect(select(3, Store.plan())).toBeNil()
+    RaidNightDB = { schema = 1, planAt = 1700 }
+    Store.load(readPlan)
+    expect(Store.db.planAt).toBeNil()
+  end)
+
+  it("warns the raid when a roll starts and shows the button on the minimap, unless told otherwise", function()
+    RaidNightDB = { schema = 1, settings = { rollWarning = "yes", minimap = "left" } }
+    Store.load(readPlan)
+    expect(Store.setting("rollWarning")).toBe(true)
+    expect(Store.setting("minimap")).toBe(215)
   end)
 end)
 

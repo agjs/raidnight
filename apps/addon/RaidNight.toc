@@ -42,6 +42,7 @@ Services\Api\Api.meter.service.lua
 Services\Api\Api.deaths.service.lua
 Services\Api\Api.tooltip.service.lua
 Services\Api\Api.look.service.lua
+Services\Api\Api.draw.service.lua
 Services\Api\Api.compression.service.lua
 Services\Api\Api.diagnose.service.lua
 Services\Api\Api.pretend.service.lua
@@ -132,16 +133,23 @@ UI\Views\Views.parts.utils.lua
 UI\Views\Views.utils.lua
 UI\Views\Views.guide.utils.lua
 UI\Views\Views.raid.utils.lua
+UI\Views\Views.player.utils.lua
+UI\Views\Views.invites.utils.lua
+UI\Views\Views.leader.utils.lua
 UI\Views\Views.loot.utils.lua
 UI\Views\Views.report.utils.lua
 UI\Views\Views.testmode.utils.lua
 UI\Window\Window.constants.lua
 UI\Window\Window.widgets.ui.lua
+UI\Window\Window.paint.ui.lua
+UI\Window\Window.pieces.ui.lua
 UI\Window\Window.button.ui.lua
 UI\Window\Window.canvas.ui.lua
+UI\Window\Window.rows.ui.lua
 UI\Window\Window.roster.ui.lua
 UI\Window\Window.items.ui.lua
 UI\Window\Window.blocks.ui.lua
+UI\Window\Window.chrome.ui.lua
 UI\Window\Window.frame.ui.lua
 UI\Window\Window.tabs.ui.lua
 UI\Window\Window.guide.ui.lua
@@ -149,6 +157,9 @@ UI\Window\Window.textpanel.ui.lua
 UI\Window\Window.context.service.lua
 UI\Window\Window.actions.service.lua
 UI\Window\Window.ui.lua
+UI\Minimap\Minimap.constants.lua
+UI\Minimap\Minimap.utils.lua
+UI\Minimap\Minimap.ui.lua
 
 Commands\Slash\Slash.constants.lua
 Commands\Slash\Slash.service.lua

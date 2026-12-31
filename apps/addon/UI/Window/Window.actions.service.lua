@@ -22,6 +22,10 @@ local Sync = ns.module("Features.Sync")
 local Groups = ns.module("Features.Groups")
 ---@type FeaturesTestMode
 local TestMode = ns.module("Features.TestMode")
+---@type UIWindowContext
+local Context = ns.module("UI.Window.Context")
+---@type CoreStore
+local Store = ns.module("Core.Store")
 
 ---@param ok boolean
 ---@param message string?
@@ -91,6 +95,19 @@ local HANDLERS = {
   ---@param action RaidNightNameAction
   unskip = function(action)
     Current.setSkipped(action.name, false)
+  end,
+  ---@param action RaidNightPageAction
+  page = function(action)
+    Context.page(action.list, action.by)
+  end,
+  -- the desk's own switch also starts or stops handing out; the others are only remembered
+  ---@param action RaidNightSettingAction
+  setting = function(action)
+    if action.key == "autoLoot" then
+      Desk.setAuto(action.value)
+    else
+      Store.set(action.key, action.value)
+    end
   end,
   ---@param action RaidNightSayAction
   say = function(action)

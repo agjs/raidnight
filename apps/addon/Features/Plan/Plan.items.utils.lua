@@ -60,7 +60,9 @@ local function readNamed(raw, what, count, readWho)
     if not who then
       return nil, "One of the " .. what .. " in the plan names a player who is not in it."
     end
-    out[#out + 1] = { i = entry.i, n = itemName(entry), p = who }
+    -- `b` is the position of the boss that drops the item: an older plan has none, and one that is no number goes
+    local boss = Check.isInteger(entry.b) and entry.b >= 1 and entry.b or nil
+    out[#out + 1] = { i = entry.i, n = itemName(entry), p = who, b = boss }
   end
   return out
 end

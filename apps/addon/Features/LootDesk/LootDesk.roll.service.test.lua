@@ -75,6 +75,32 @@ describe("a roll at the loot desk", function()
     expect(mock.registry.errors).toEqual({})
   end)
 
+  it("starts a roll with a raid warning, with a line in raid chat when told so, and with neither when quiet", function()
+    local Desk = start()
+    Desk.start(17064)
+    expect(mock.registry.said[1].channel).toBe("RAID_WARNING")
+    expect(mock.registry.said[1].text).toContain("is reserved by Quill Greymantle and Vexa Nightbloom")
+    Desk.finishNow()
+    expect(mock.registry.said[2].channel).toBe("RAID") -- the result is no warning
+    RaidNightDB.settings.rollWarning = false
+    Desk.start(17064)
+    expect(mock.registry.said[3].channel).toBe("RAID")
+    Desk.finishNow()
+    RaidNightDB.settings.rollWarning, RaidNightDB.settings.announce = true, false
+    local said = #mock.registry.said
+    Desk.start(17064)
+    Desk.finishNow()
+    expect(#mock.registry.said).toBe(said)
+  end)
+
+  it("warns in raid chat instead when the player may not send a raid warning", function()
+    local Desk = start({ leader = false, assistant = false })
+    expect(Desk.start(17064)).toBe(false)
+    local party = start({ raid = false })
+    party.start(17064)
+    expect(mock.registry.said[1].channel).toBe("PARTY")
+  end)
+
   it("gives a reroll its full time when the first roll ended early", function()
     local Desk = start()
     Desk.start(17064)

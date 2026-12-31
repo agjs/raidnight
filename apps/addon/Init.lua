@@ -16,6 +16,7 @@ local PARTS = {
   "Features.Groups",
   "Features.TestMode",
   "UI.Window",
+  "UI.Minimap",
 }
 
 Events.on("ADDON_LOADED", function(_, name)

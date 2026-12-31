@@ -78,6 +78,43 @@ state("raid-member", function()
   window("UI.Window").show("raid")
 end)
 
+state("raid-member-double-reserve", function()
+  start({ name = "Corvin Ashgrove", leader = false })
+  mock.state.members = raidMembers(false)
+  local raw = window("Features.TestMode").SAMPLE
+  local copy = window("Core.Json").decode(window("Core.Json").encode(raw))
+  copy.reserves[1].x = { copy.reserves[1].p[1] }
+  copy.reserves[1].b, copy.holds[1].b = 1, 2
+  window("Core.Store").savePlan(assert(window("Features.Plan").read(copy)), "Sella Brightwater", mock.now())
+  window("Features.PlanInUse").restore()
+  window("UI.Window").show("raid")
+end)
+
+state("invites", function()
+  leader()
+  window("UI.Window").show("invites")
+end)
+
+-- most of the raid is still missing: the list pages, and two players were skipped
+state("invites-many", function()
+  leader()
+  mock.state.members = { mock.state.members[1] }
+  mock.fire("GROUP_ROSTER_UPDATE")
+  window("UI.Window").show("invites")
+  mock.click("Skip", 2)
+  mock.click("Skip", 4)
+end)
+
+state("leader", function()
+  leader()
+  window("UI.Window").show("leader")
+end)
+
+state("leader-no-plan", function()
+  start({ members = {}, name = "Torvald Ironbrook" })
+  window("UI.Window").show("leader")
+end)
+
 state("loot-empty", function()
   leader()
   window("UI.Window").show("loot")
@@ -205,9 +242,8 @@ state("buttons-hover-pressed", function()
     local text = label and rawget(label, "_text")
     if text == "Sort the groups" then
       object:GetScript("OnEnter")(object)
-    elseif text == "Invite" then
+    elseif text == "Leader" then
       object:GetScript("OnEnter")(object)
-      object:GetScript("OnMouseDown")(object)
     elseif text == "Loot" then
       object:GetScript("OnEnter")(object)
     end

@@ -62,12 +62,15 @@ function screen.marked()
 end
 
 -- The texts on screen that contain `text`, as a player reads them (no colour codes), in the order they were made.
+-- A heading the window writes in capitals is found by its words as well: "Not here yet" finds "NOT HERE YET".
 function screen.texts(text)
   local out = {}
+  local wanted = text or ""
   for _, frame in ipairs(context.registry.frames) do
     if frame._kind == "FontString" and onScreen(frame) then
       local shown = metrics.plain(rawget(frame, "_text"))
-      if shown ~= "" and shown:find(text or "", 1, true) then
+      local inCapitals = shown == shown:upper() and shown:find(wanted:upper(), 1, true)
+      if shown ~= "" and (shown:find(wanted, 1, true) or inCapitals) then
         out[#out + 1] = shown
       end
     end

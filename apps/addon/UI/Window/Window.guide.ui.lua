@@ -13,7 +13,7 @@ local Button = ns.module("UI.Window.Button")
 ---@type UIWindowActions
 local Actions = ns.module("UI.Window.Actions")
 
-Guide.HEIGHT = 56
+Guide.HEIGHT = 48
 
 local COLOR = Style.COLOR
 local LINK_HEIGHT = 18
@@ -32,15 +32,15 @@ local buttons
 ---@param frame ForeverFrame
 function Guide.build(frame)
   strip = CreateFrame("Frame", nil, frame)
-  strip:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -(Style.HEADER - 8))
-  strip:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -(Style.HEADER - 8))
-  strip:SetHeight(Guide.HEIGHT - 8)
+  strip:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(Style.TITLE + Style.TABS))
+  strip:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -(Style.TITLE + Style.TABS))
+  strip:SetHeight(Guide.HEIGHT)
   Widgets.texture(strip, "BACKGROUND", COLOR.guide):SetAllPoints(strip)
   Widgets.hairline(strip, "BOTTOM", COLOR.line)
-  tag = Widgets.fontString(strip, "GameFontHighlightSmall", COLOR.brass)
-  tag:SetPoint("TOPLEFT", strip, "TOPLEFT", Style.PAD - 1, -8)
-  note = Widgets.fontString(strip, "GameFontHighlightSmall", COLOR.muted)
-  sentence = Widgets.fontString(strip, "GameFontHighlight", COLOR.ivory)
+  tag = Widgets.fontString(strip, "cap", COLOR.brass)
+  tag:SetPoint("TOPLEFT", strip, "TOPLEFT", Style.PAD, -8)
+  note = Widgets.fontString(strip, "small", COLOR.muted)
+  sentence = Widgets.fontString(strip, "strong", COLOR.bright)
   buttons = Widgets.pool(function()
     return Button.create(strip, function(button)
       Actions.run(button.action)
@@ -53,7 +53,7 @@ end
 ---@param links RaidNightButton[]
 ---@return number
 local function placeLinks(links)
-  local right = Style.PAD - 8
+  local right = Style.PAD - 10
   for i = #links, 1, -1 do
     local button = buttons.take()
     local width = Button.set(button, links[i], true)
@@ -72,10 +72,9 @@ local function placePrimary(spec)
     return 0
   end
   local button = buttons.take()
-  local width = Button.set(button, spec)
-  button:SetHeight(Style.BUTTON_HEIGHT - 2)
+  local width = Button.set(button, spec, true)
   button:ClearAllPoints()
-  button:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", -(Style.PAD - 1), 5)
+  button:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", -Style.PAD, 5)
   return width + 12
 end
 
@@ -88,12 +87,12 @@ function Guide.show(guide)
     return 0
   end
   strip:Show()
-  local left, width = Style.PAD - 1, Style.WIDTH - 2
-  tag:SetText(guide.tag)
+  local left, width = Style.PAD, Style.WIDTH
+  tag:SetText(Widgets.caps(guide.tag))
   note:SetText(guide.note)
   Widgets.after(note, tag, 10, width - left - (tag:GetStringWidth() or 0) - 10 - placeLinks(guide.links) - 8)
   sentence:SetText(guide.text)
-  Widgets.span(sentence, strip, left, width - left - placePrimary(guide.primary), 27)
+  Widgets.span(sentence, strip, left, width - left - placePrimary(guide.primary), 25)
   buttons.rest()
   return Guide.HEIGHT
 end

@@ -1,13 +1,19 @@
 -- What a view hands the window: blocks. A view decides what is shown and in which order; the window decides how a
 -- block is drawn. No frames, no sizes and no colours here, only what a thing is.
 --
---   hero     the one thing a tab is about, large: a small label, the text, a quiet note at the right
+--   caption  the slim first line of a tab: a small heading in capitals at the left, and at the right how many of
+--            the raid are here (a bar) or a status
+--   panel    a sunken box: a heading in capitals with a note and one button, then its rows (lines and settings),
+--            and a quiet last line ("3 more below"). With `wheel` the mouse wheel pages through its rows.
+--   line     one line of text made of parts (names are coloured by class), with a label in a column of its own,
+--            a class tile and a role picture before the text, a plaque after it, a value at the right and buttons.
+--            With `item` the mouse on it shows the game's tooltip for that item.
+--   setting  a thing to decide: its name, a sentence about it, and its buttons at the right. A switch is two
+--            buttons in the styles "on" and "off".
 --   section  a heading for what follows, with a quiet note and one button at its right
 --   stats    a few counts side by side: a number over its label
---   line     one line of text made of parts (names are coloured by class), with a label, a value at the right
---            and one button
---   groups   the raid's groups as boxes of up to five names; a seat says where its player sits now when that is
---            another group
+--   groups   the raid's groups as boxes of up to five names, two side by side; a seat says where its player
+--            sits now when that is another group, and which one is the player
 --   item     a dropped item: icon and name (the game's tooltip on hover), who it is for, how its roll stands, and
 --            its buttons
 --   action   a sentence at the left and its buttons at the right
@@ -15,9 +21,23 @@
 --   empty    a tab with nothing to show yet: one sentence and at most two buttons, centred
 --   gap      space between two groups of blocks
 
----@alias RaidNightBlockKind "hero"|"section"|"stats"|"line"|"groups"|"item"|"action"|"option"|"empty"|"gap"
----@alias RaidNightTone "ivory"|"muted"|"dim"|"brass"|"red"
----@alias RaidNightButtonStyle "primary"|"quiet"|"commit"|"danger"|"ghost"
+---@alias RaidNightBlockKind
+---| "caption"
+---| "panel"
+---| "line"
+---| "setting"
+---| "section"
+---| "stats"
+---| "groups"
+---| "item"
+---| "action"
+---| "option"
+---| "empty"
+---| "gap"
+---@alias RaidNightTone "ivory"|"muted"|"dim"|"brass"|"red"|"gold"|"bright"|"epic"|"green"
+---@alias RaidNightButtonStyle "primary"|"quiet"|"commit"|"danger"|"ghost"|"on"|"off"|"close"
+---@alias RaidNightPillLook "dark"|"gold"
+---@alias RaidNightRoleIcon "tank"|"healer"|"damage"
 
 -- A piece of a line. With `class`, the window gives it the game's colour for that class.
 ---@class RaidNightPart
@@ -25,8 +45,8 @@
 ---@field class string?
 ---@field tone RaidNightTone?
 
--- `style`: primary is the one main action of a view, commit cannot be taken back (handing out loot), danger ends
--- something, ghost is a link in the guide. Without one a button is quiet.
+-- `style`: primary and commit are the one thing to press (gold); everything else is steel. `ghost` is a link in
+-- the guide; `on` and `off` are the halves of a switch.
 ---@class RaidNightButton
 ---@field text string
 ---@field action RaidNightAction? what a click asks for; the window's own buttons (the text box's) have none
@@ -38,25 +58,51 @@
 ---@field label string
 ---@field value string
 
+-- A few words in a small framed box.
+---@class RaidNightPill
+---@field text string
+---@field look RaidNightPillLook?
+
+-- How many of the players a boss needs are in the group.
+---@class RaidNightAttendance
+---@field here integer
+---@field of integer
+
 ---@class RaidNightSeat
 ---@field name string
 ---@field class string?
+---@field role RaidNightRoleIcon?
 ---@field from integer? the group the player sits in now, when it is not this one
+---@field you boolean? this seat is the player's own
 
 ---@class RaidNightGroupBox
 ---@field number integer
 ---@field seats RaidNightSeat[]
 
+-- The item a line is about, for the game's tooltip.
+---@class RaidNightLineItem
+---@field id integer
+---@field name string
+
 ---@class RaidNightBlock
 ---@field kind RaidNightBlockKind
----@field label string? hero, line
----@field text string? hero, section, action, option, empty
----@field note string? hero, section
----@field button RaidNightButton? section, line, option
----@field buttons RaidNightButton[]? item, action, empty
+---@field label string? line: the words in the column before the text
+---@field text string? caption, panel, setting, section, action, option, empty
+---@field note string? panel, setting, section
+---@field bar RaidNightAttendance? caption
+---@field status RaidNightPart? caption: a few words at the right, after a small light when it has a tone
+---@field button RaidNightButton? panel, section, line, option
+---@field buttons RaidNightButton[]? line, setting, item, action, empty
+---@field rows RaidNightBlock[]? panel
+---@field more string? panel: its quiet last line
+---@field wheel string? panel: the list the mouse wheel pages through
 ---@field items RaidNightStat[]? stats
 ---@field parts RaidNightPart[]? line
+---@field tile string? line: a class token, for the tile before the text
+---@field role RaidNightRoleIcon? line
+---@field pill RaidNightPill? line: after the text
 ---@field right RaidNightPart? line
+---@field item RaidNightLineItem? line
 ---@field groups RaidNightGroupBox[]? groups
 ---@field id integer? item
 ---@field link string? item

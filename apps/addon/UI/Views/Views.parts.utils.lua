@@ -116,3 +116,57 @@ function Parts.text(parts)
   end
   return table.concat(out)
 end
+
+-- The picture a role gets: both kinds of damage share one.
+---@param role RaidNightRole?
+---@return RaidNightRoleIcon?
+function Parts.role(role)
+  if role == "tank" then
+    return "tank"
+  elseif role == "healer" then
+    return "healer"
+  end
+  return role and "damage" or nil
+end
+
+-- The role of a name, as the plan has it, or nil for a name the plan does not know.
+---@param ctx RaidNightViewContext
+---@param name string
+---@return RaidNightRoleIcon?
+function Parts.roleOf(ctx, name)
+  local number = ctx.plan and ctx.index and Plan.find(ctx.index, name)
+  return number and ctx.plan and Parts.role(ctx.plan.players[number].r) or nil
+end
+
+---@class RaidNightLineup
+---@field boss integer? the next boss, when one is left
+---@field playing integer how many players that boss needs
+---@field compare { missing: RaidNightPlanPlayer[], sitting: RaidNightPlanPlayer[], unknown: string[] }
+---@field wanted RaidNightPlanPlayer[] missing, and still to invite
+---@field skipped RaidNightPlanPlayer[] missing, and no longer invited
+
+-- The next boss's line-up against the group: who is missing, and which of them the leader skipped.
+---@param ctx RaidNightViewContext a context with a plan
+---@return RaidNightLineup
+function Views.lineup(ctx)
+  local plan, index = ctx.plan, ctx.index
+  ---@cast plan -?
+  ---@cast index -?
+  local boss = Views.nextBoss(plan, index, ctx.session)
+  local compare = Plan.compare(plan, index, boss, ctx.members or {})
+  local wanted, skipped = Plan.withoutSkipped(compare.missing, ctx.skipped)
+  local playing = boss and #plan.bosses[boss]["in"] or 0
+  return { boss = boss, playing = playing, compare = compare, wanted = wanted, skipped = skipped }
+end
+
+-- How many of the next boss's players are here, for the bar of a tab's first line. Nothing outside a group, or
+-- when no boss is left.
+---@param ctx RaidNightViewContext
+---@param lineup RaidNightLineup
+---@return RaidNightAttendance?
+function Parts.attendance(ctx, lineup)
+  if not ctx.inGroup or not lineup.boss then
+    return nil
+  end
+  return { here = lineup.playing - #lineup.compare.missing, of = lineup.playing }
+end

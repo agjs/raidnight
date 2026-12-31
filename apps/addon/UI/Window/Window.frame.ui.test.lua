@@ -5,17 +5,39 @@ local noErrors = scenarios.noErrors
 local night = scenarios.night
 
 describe("Window.frame", function()
-  it("closes with its own button, which lights up under the mouse", function()
-    start()
+  ---@return table close the window's red button
+  local function closeButton()
+    for _, object in ipairs(mock.registry.frames) do
+      if object._kind == "Button" and rawget(object, "style") == "close" then
+        return object
+      end
+    end
+    error("the window has no close button")
+  end
+
+  it("closes with its own button: red, with the cross drawn on it", function()
+    local ns = start()
     SlashCmdList.RAIDNIGHT("")
-    local close = mock.button("\195\151")
-    local before = close.label._set.SetTextColor
-    close:GetScript("OnEnter")(close)
-    expect(close.label._set.SetTextColor).toEqual({ n = 3, 0.94, 0.90, 0.82 })
-    close:GetScript("OnLeave")(close)
-    expect(close.label._set.SetTextColor).toEqual(before)
+    local close = closeButton()
+    local Style = ns.module("UI.Window.Style")
+    expect({ close:GetWidth(), close:GetHeight() }).toEqual({ Style.BUTTON_HEIGHT, Style.BUTTON_HEIGHT })
+    local top = close.halves[1]._set.SetGradient[3]
+    expect(top.r > 0.5 and top.g < 0.3).toBe(true)
+    local crossed = false
+    for _, object in ipairs(mock.registry.frames) do
+      local picture = object._kind == "Texture" and object._parent == close and object._set.SetTexture
+      crossed = crossed or (picture and picture[1]:find("close.tga", 1, true) ~= nil)
+    end
+    expect(crossed).toBe(true)
     close:Click()
     expect(RaidNightWindow:IsShown()).toBe(false)
+    noErrors()
+  end)
+
+  it("is 560 wide", function()
+    start()
+    SlashCmdList.RAIDNIGHT("")
+    expect(RaidNightWindow:GetWidth()).toBe(560)
     noErrors()
   end)
 
@@ -23,9 +45,9 @@ describe("Window.frame", function()
     local ns = start()
     SlashCmdList.RAIDNIGHT("")
     RaidNightWindow:GetScript("OnDragStop")(RaidNightWindow)
-    -- the mock's screen is 1365 by 768: the window starts 140 below the middle of its top
-    expect(ns.module("Core.Store").setting("position")).toEqual({ "TOPLEFT", "BOTTOMLEFT", 422.5, 628 })
-    expect({ RaidNightWindow:GetPoint() }).toEqual({ "TOPLEFT", rawget(_G, "UIParent"), "BOTTOMLEFT", 422.5, 628 })
+    -- the mock's screen is 1365 by 768: the window starts 120 below the middle of its top
+    expect(ns.module("Core.Store").setting("position")).toEqual({ "TOPLEFT", "BOTTOMLEFT", 402.5, 648 })
+    expect({ RaidNightWindow:GetPoint() }).toEqual({ "TOPLEFT", rawget(_G, "UIParent"), "BOTTOMLEFT", 402.5, 648 })
     noErrors()
   end)
 
@@ -38,7 +60,7 @@ describe("Window.frame", function()
     mock.loadToc("", "RaidNight")
     SlashCmdList.RAIDNIGHT("")
     local point, _, toPoint, left, top = RaidNightWindow:GetPoint()
-    expect({ point, toPoint, left }).toEqual({ "TOPLEFT", "BOTTOMLEFT", 422.5 })
+    expect({ point, toPoint, left }).toEqual({ "TOPLEFT", "BOTTOMLEFT", 402.5 })
     expect(top > 384).toBe(true)
     noErrors()
   end)
@@ -50,7 +72,7 @@ describe("Window.frame", function()
     noErrors()
   end)
 
-  it("says beside its title which plan is in use and which boss is next", function()
+  it("says under its title which plan is in use and which boss is next", function()
     start()
     SlashCmdList.RAIDNIGHT("")
     expect(mock.shows("Raid Night")).toBe(true)
@@ -65,7 +87,7 @@ describe("Window.frame", function()
     SlashCmdList.RAIDNIGHT("")
     local Frame, Style = ns.module("UI.Window.Frame"), ns.module("UI.Window.Style")
     local empty = RaidNightWindow:GetHeight()
-    expect(empty < 220).toBe(true)
+    expect(empty < 280).toBe(true)
     ns.module("UI.Window").showImport()
     expect(RaidNightWindow:GetHeight()).toBe(Style.HEADER + Style.PANEL_HEIGHT + Style.PAD)
     Frame.fit(5000)

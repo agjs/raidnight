@@ -27,11 +27,19 @@ release notes, so write it for players.
   your client offers. When it offers neither, or hides a death during a fight, the report has no deaths for that
   fight and the site shows none: no number is better than a wrong one.
 - The Report tab shows **Deaths** as a sixth count once a fight has counted them.
-- **Skip** on the Raid tab. As leader or assistant you now see the count of the missing with **Invite**, and every
-  missing player on a line of their own with **Skip** beside the name. A skipped player is left out of **Invite** and of the count of who is missing, and is
-  listed as **Skipped** with **Invite again** to take that back. The list is kept through a reload and starts empty
-  when you load the plan of another raid. Nothing is skipped by itself: a player who leaves the group stays on the
-  list of the missing until you press **Skip**.
+- An **Invites** tab for the leader and the assistants: who of the next boss's players is not here yet, one line
+  each, and **Invite all** for the lot. **Skip** beside a name leaves that player out of **Invite all** and of the
+  count; they are then listed under **Skipped** with **Invite again**. The list is kept through a reload and starts
+  empty when you load the plan of another raid. Nothing is skipped by itself. A long list is paged with the mouse
+  wheel.
+- A **Leader** tab for the leader and the assistants: the plan in use with **Paste a newer plan** and **Send**, the
+  loot desk's switches, who swaps before the next boss with **Tell the raid**, and the way into test mode.
+- **Raid warning when a roll starts**, a new switch that is on: the line that says who may roll goes out as a raid
+  warning when you lead the raid or assist, and in raid chat otherwise.
+- A button on the minimap, for everyone: the emblem. Click it to open or close the window, right-click to go straight
+  to Loot, drag it to move it along the rim. `/rn` works as ever.
+- Without lead, the Raid tab is about you: your reserves with the boss that drops each (the game's tooltip under the
+  mouse), what is held for you, the bosses you sit out, and the groups as they are in the raid right now.
 - Two reserves on one item. A plan from the site can name a player twice for the same item. That player is shown
   once with **x2** after the name, on the Loot tab, in the item's tooltip and in raid chat, and may roll twice: the
   better roll counts. An older addon reads the same plan and gives that player one roll. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
@@ -44,17 +52,21 @@ release notes, so write it for players.
 
 ### Changed
 
-- The window is new. It is wider and only as high as what it shows.
-  - Buttons are as wide as their label and react to the mouse. Handing out loot is brass, ending the night is red.
-  - The Raid tab shows the next boss with how many of its players are here, and names only who is missing, sitting
-    out or not in the plan. Names have their class colours.
-  - The planned groups are drawn as boxes. A player in the wrong group has the number of that group beside the name.
+- The window is new: dark metal with brass lines, the emblem on its corner, and boxed tabs with pictures. It is
+  wider and only as high as what it shows.
+  - A leader or an assistant has five tabs: Raid, Invites, Loot, Report and Leader. Everyone else has three: Raid,
+    Loot and Report. A tab's plaque counts who is missing and what waits to be handed out.
+  - Every tab starts with one slim line: what it is about, and how many of the next boss's players are here.
+  - The leader's Raid tab shows the planned groups and nothing else, two side by side, with each player's role and
+    class colour. A player in the wrong group has "from" and that group's number on a plaque.
+  - Buttons have two looks: gold for the one thing to press, steel for the rest.
   - The Loot tab shows each item as one row: icon, name with the game's tooltip, who reserved it, how the roll
     stands, and its buttons. An item that was handed out leaves the list.
   - The Report tab shows the night as five counts above **Copy the report**.
   - The box you paste a plan into shows when it has the keyboard, and says in one line what to do.
+  - The window is drawn with the game's font until the addon's own font files are added to it.
 - Shorter button names: **Invite**, **End the roll**, **Give to** a player, **Copy the report**.
-- The line beside the window's title names the plan and its next boss.
+- The line under the window's title names the plan and its next boss.
 - A wipe and the kill right after it on the same boss each get their own damage and healing numbers. Before, a wipe
   could be given the numbers of the kill.
 

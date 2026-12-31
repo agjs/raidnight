@@ -10,6 +10,7 @@
   const STRATA = ["WORLD", "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP"];
   const LAYERS = ["BACKGROUND", "BORDER", "ARTWORK", "OVERLAY", "HIGHLIGHT"];
   // The game's interface font is Friz Quadrata; these are the closest faces a desktop usually has.
+  // and Manrope first, for a text the addon gave one of its own font files
   const FONT_FAMILY = '"Friz Quadrata TT", "Friz Quadrata", Optima, "Gill Sans", Candara, sans-serif';
   const ELLIPSIS = "...";
 
@@ -167,7 +168,11 @@
     const texts = new Map();
     const busy = new Set();
 
-    const fontOf = (object) => dump.metrics.fonts[object.font] || dump.metrics.defaultFont;
+    // a text told its font by file and size (SetFont) has that size; else its font object's
+    const fontOf = (object) => {
+      const base = dump.metrics.fonts[object.font] || dump.metrics.defaultFont;
+      return object.fontSize ? { size: object.fontSize, color: base.color } : base;
+    };
 
     function constraints(object) {
       const found = {};
@@ -332,18 +337,86 @@
     ctx.globalAlpha = 1;
   }
 
+  // The addon's own pictures (Media/Textures/<name>.tga), read from tools/preview/media/<name>.png.
+  const pictures = new Map();
+
+  function pictureName(object) {
+    const path = object.set.SetTexture && object.set.SetTexture[0];
+    const found = typeof path === "string" && /Media[\\/]Textures[\\/]([\w-]+)\.tga$/i.exec(path);
+    return found ? found[1] : null;
+  }
+
+  // Loads every picture a dump names. Resolves when all are there; one that is missing is left out.
+  function load(dump, base) {
+    const names = new Set(dump.objects.map(pictureName).filter(Boolean));
+    const loading = [...names].filter((name) => !pictures.has(name)).map(
+      (name) =>
+        new Promise((resolve) => {
+          const image = new Image();
+          image.onload = () => resolve(pictures.set(name, image));
+          image.onerror = () => resolve(null);
+          image.src = `${base}/${name}.png`;
+        }),
+    );
+    return Promise.all(loading);
+  }
+
+  // A picture in the colour the addon gave it (SetVertexColor multiplies a white picture).
+  function tinted(image, color) {
+    const sheet = document.createElement("canvas");
+    sheet.width = image.width;
+    sheet.height = image.height;
+    const pen = sheet.getContext("2d");
+    pen.drawImage(image, 0, 0);
+    if (color) {
+      pen.globalCompositeOperation = "multiply";
+      pen.fillStyle = rgba([color[0], color[1], color[2]], 1);
+      pen.fillRect(0, 0, sheet.width, sheet.height);
+      pen.globalCompositeOperation = "destination-in";
+      pen.drawImage(image, 0, 0);
+    }
+    return sheet;
+  }
+
+  function drawPicture(ctx, object, box, alpha, image) {
+    const color = object.set.SetVertexColor;
+    const sheet = tinted(image, color);
+    ctx.save();
+    ctx.globalAlpha = alpha * (color && color[3] !== undefined && color[3] !== null ? color[3] : 1);
+    if (object.set.SetHorizTile && object.set.SetHorizTile[0]) {
+      ctx.translate(box.x, box.y);
+      ctx.fillStyle = ctx.createPattern(sheet, "repeat");
+      ctx.fillRect(0, 0, box.w, box.h);
+    } else {
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(sheet, box.x, box.y, box.w, box.h);
+    }
+    ctx.restore();
+  }
+
   function drawTexture(ctx, layout, object, alpha) {
     const box = layout.rect(object);
-    if (object.set.SetTexture && object.set.SetTexture[0]) {
+    const name = pictureName(object);
+    const gradient = object.set.SetGradient;
+    if (name) {
+      if (pictures.has(name)) drawPicture(ctx, object, box, alpha, pictures.get(name));
+    } else if (object.set.SetTexture && object.set.SetTexture[0]) {
       drawIcon(ctx, layout, object, box, alpha);
+    } else if (gradient && gradient[1] && gradient[2]) {
+      // SetGradient("VERTICAL", the colour at the bottom, the colour at the top)
+      const fill = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+      fill.addColorStop(0, rgba(gradient[2], alpha));
+      fill.addColorStop(1, rgba(gradient[1], alpha));
+      ctx.fillStyle = fill;
+      ctx.fillRect(box.x, box.y, box.w, box.h);
     } else if (object.set.SetColorTexture) {
       ctx.fillStyle = rgba(object.set.SetColorTexture, alpha);
       ctx.fillRect(box.x, box.y, box.w, box.h);
     }
   }
 
-  function drawLine(ctx, layout, runs, size, x, y, baseColor, alpha, shadow) {
-    ctx.font = `${size}px ${FONT_FAMILY}`;
+  function drawLine(ctx, layout, runs, size, x, y, baseColor, alpha, shadow, weight) {
+    ctx.font = `${weight || 400} ${size}px ${FONT_FAMILY}`;
     ctx.textBaseline = "alphabetic";
     let at = x;
     for (const run of runs) {
@@ -381,7 +454,9 @@
       const wide = runsWidth(line, text.size, layout.measure);
       const left = box.x + (justifyH === "LEFT" ? 0 : justifyH === "RIGHT" ? box.w - wide : (box.w - wide) / 2);
       const shadow = !(object.set.SetShadowOffset && object.set.SetShadowOffset[0] === 0);
-      drawLine(ctx, layout, line, text.size, left, top + index * text.size, baseColor, alpha, shadow);
+      const file = object.set.SetFont ? String(object.set.SetFont[0]) : "";
+      const weight = /ExtraBold/.test(file) ? 800 : /Bold/.test(file) ? 700 : /Medium/.test(file) ? 500 : 400;
+      drawLine(ctx, layout, line, text.size, left, top + index * text.size, baseColor, alpha, shadow, weight);
     });
   }
 
@@ -449,5 +524,5 @@
     return report;
   }
 
-  root.RaidNightPreview = { draw, parseRuns };
+  root.RaidNightPreview = { draw, load, parseRuns };
 })(typeof window === "undefined" ? globalThis : window);

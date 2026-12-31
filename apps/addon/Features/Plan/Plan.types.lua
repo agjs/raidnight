@@ -11,6 +11,7 @@
 --     reserves = { { i = item id, n = item name, p = { player numbers }, x = { player numbers } or nothing }, ... },
 --       `x` names a player of `p` once for every extra reserve they have on the item: p = { 3, 4 }, x = { 4 }
 --       is two reserves for player 4. A reader that does not know `x` gives every player one.
+--       A reserve and a held item may carry `b`, the position (`p`) of the boss that drops the item.
 --     holds = { { i = item id, n = item name, p = player number }, ... },
 --     sales = { { i = item id, n = item name, g = price in gold }, ... } }   items the raid sells: no roll
 
@@ -32,11 +33,13 @@
 ---@field n string
 ---@field p integer[] the players who reserved the item, each once
 ---@field x integer[]? a player of `p` once for every extra reserve they have on the item
+---@field b integer? the position of the boss that drops the item
 
 ---@class RaidNightPlanHold
 ---@field i integer
 ---@field n string
 ---@field p integer
+---@field b integer? the position of the boss that drops the item
 
 ---@class RaidNightPlanSale
 ---@field i integer

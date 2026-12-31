@@ -1,5 +1,5 @@
 local _, ns = ...
----@alias RaidNightColor "brass"|"ivory"|"white"|"muted"|"dim"|"green"|"red"
+---@alias RaidNightColor "brass"|"ivory"|"white"|"muted"|"dim"|"green"|"red"|"gold"|"bright"|"epic"
 
 ---@class CoreText
 ---@field COLORS table<RaidNightColor, string>
@@ -14,4 +14,7 @@ Text.COLORS = {
   dim = "7d776b",
   green = "7fd1a8",
   red = "e58f7a",
+  gold = "ffd978", -- titles, and the text of a plaque
+  bright = "f6eedb", -- the few words a line is about
+  epic = "b867f2", -- the name of an item of the plan, which is told without its quality
 }

@@ -1,6 +1,6 @@
 -- The window's tabs, in the order they are drawn: each id names the view that fills it. And what a click can ask for.
 local _, ns = ...
----@alias RaidNightTab "raid"|"loot"|"report"|"test"
+---@alias RaidNightTab "raid"|"invites"|"loot"|"report"|"leader"|"test"
 ---@alias RaidNightActionType
 ---| "import"
 ---| "export"
@@ -8,6 +8,8 @@ local _, ns = ...
 ---| "invite"
 ---| "skip"
 ---| "unskip"
+---| "page"
+---| "setting"
 ---| "say"
 ---| "sort"
 ---| "roll"
@@ -28,6 +30,16 @@ local _, ns = ...
 -- "skip" stops inviting one player, "unskip" invites them again.
 ---@class RaidNightNameAction: RaidNightAction
 ---@field name string
+
+-- Moves a long list by so many lines: the mouse wheel over it.
+---@class RaidNightPageAction: RaidNightAction
+---@field list string
+---@field by integer
+
+-- Turns one of the leader's settings on or off.
+---@class RaidNightSettingAction: RaidNightAction
+---@field key RaidNightSettingKey
+---@field value boolean
 
 ---@class RaidNightSayAction: RaidNightAction
 ---@field text string
@@ -56,6 +68,10 @@ local _, ns = ...
 ---@field sorting boolean?
 ---@field canLead boolean
 ---@field skipped table<string, true>? the players the leader no longer invites, by full name
+---@field me string? the player's own name
+---@field paged table<string, integer>? how far each long list is paged, in lines
+---@field settings table<RaidNightSettingKey, boolean>? the leader's switches
+---@field pastedAt string? the time of day the plan was taken into use
 ---@field canGive boolean
 ---@field handOut "offer"|"running"|"always"|nil handing out the open loot as master looter (Desk.autoState)
 ---@field session RaidNightSession? the record of tonight
@@ -79,18 +95,32 @@ local _, ns = ...
 ---@class RaidNightTabSpec
 ---@field id RaidNightTab
 ---@field label string
+---@field icon string? the picture beside the word (Media/Textures)
+---@field leadOnly boolean? only for a leader, an assistant, or a player who is in no group yet
 ---@field testOnly boolean? shown only while a player explores test mode freely
+
+-- A tab as the window shows it right now.
+---@class RaidNightShownTab
+---@field id RaidNightTab
+---@field label string
+---@field icon string?
+---@field count integer? the number on its plaque
 
 ---@class UIViews
 ---@field TABS RaidNightTabSpec[]
 ---@field MAX_NAMES integer
+---@field INVITE_ROWS integer
 local Views = ns.module("UI.Views")
 
 Views.TABS = {
-  { id = "raid", label = "Raid" },
-  { id = "loot", label = "Loot" },
-  { id = "report", label = "Report" },
+  { id = "raid", label = "Raid", icon = "tab-raid" },
+  { id = "invites", label = "Invites", icon = "tab-invites", leadOnly = true },
+  { id = "loot", label = "Loot", icon = "tab-loot" },
+  { id = "report", label = "Report", icon = "tab-report" },
+  { id = "leader", label = "Leader", icon = "tab-leader", leadOnly = true },
   { id = "test", label = "Test", testOnly = true },
 }
+-- So many missing players are listed at once on the Invites tab: the mouse wheel pages through the rest.
+Views.INVITE_ROWS = 7
 -- Never more names in a row than this: the rest are counted.
 Views.MAX_NAMES = 3

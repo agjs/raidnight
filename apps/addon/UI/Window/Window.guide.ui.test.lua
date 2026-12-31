@@ -17,7 +17,7 @@ describe("Window.guide", function()
     SlashCmdList.RAIDNIGHT("test")
     for _, tab in ipairs({ "Raid", "Loot", "Report" }) do
       mock.click(tab)
-      expect(mock.texts("Test: step")).toEqual({ "Test: step 1 of 10" })
+      expect(mock.texts("Test: step")).toEqual({ "TEST: STEP 1 OF 10" })
       expect(mock.shows("Nothing reaches the game.")).toBe(true)
       expect(mock.shows("This is your raid, with players still missing.")).toBe(true)
       expect(mock.button("Next: they join").style).toBe("primary")
@@ -33,7 +33,7 @@ describe("Window.guide", function()
     expect(ns.module("Features.TestMode").status().waiting).toBe(2)
     mock.click("Next: they join")
     expect(ns.module("Features.TestMode").status().waiting).toBe(0)
-    expect(mock.texts("Test: step")).toEqual({ "Test: step 2 of 10" })
+    expect(mock.texts("Test: step")).toEqual({ "TEST: STEP 2 OF 10" })
     expect(mock.hasButton("Next")).toBe(false) -- this step is the player's: the real button is marked
     expect(mock.marked()[1].label:GetText()).toBe("Sort the groups")
     noErrors()
@@ -49,12 +49,12 @@ describe("Window.guide", function()
       note = note or (text == "Nothing reaches the game." and object)
     end
     local next, explore, leave = mock.button("Next:"), mock.button("Explore freely"), mock.button("Leave test mode")
-    local width = RaidNightWindow:GetWidth() - 2 -- the strip, inside the window's line
-    expect(select(4, sentence:GetPoint(2))).toBe(width - 15 - (next:GetWidth() + 12))
-    local links = 8 + leave:GetWidth() + 2 + explore:GetWidth() + 2
+    local width = RaidNightWindow:GetWidth() -- the strip runs from edge to edge
+    expect(select(4, sentence:GetPoint(2))).toBe(width - 20 - (next:GetWidth() + 12))
+    local links = 10 + leave:GetWidth() + 2 + explore:GetWidth() + 2
     local tag = mock.texts("Test: step 1 of 10")
     expect(#tag).toBe(1)
-    expect(note:GetWidth() < width - 15 - links - 8).toBe(true)
+    expect(note:GetWidth() < width - 20 - links - 8).toBe(true)
     expect(note:GetWidth() > 150).toBe(true) -- and it has the room its words need
     expect(note:GetUnboundedStringWidth() <= note:GetWidth()).toBe(true)
     expect(sentence._set.SetWordWrap).toEqual({ n = 1, false })
@@ -67,11 +67,11 @@ describe("Window.guide", function()
     SlashCmdList.RAIDNIGHT("test")
     mock.click("Explore freely")
     local made = #mock.registry.frames
-    expect(mock.texts("Test mode")).toEqual({ "Test mode" })
+    expect(mock.texts("Test mode")).toEqual({ "TEST MODE" })
     expect(mock.hasButton("Next")).toBe(false)
     expect(mock.hasButton("Explore freely")).toBe(false)
     mock.click("Restart the tour")
-    expect(mock.texts("Test: step")).toEqual({ "Test: step 1 of 10" })
+    expect(mock.texts("Test: step")).toEqual({ "TEST: STEP 1 OF 10" })
     expect(mock.hasButton("Next: they join")).toBe(true)
     expect(#mock.registry.frames).toBe(made)
     noErrors()

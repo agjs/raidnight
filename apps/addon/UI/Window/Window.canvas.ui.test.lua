@@ -36,11 +36,22 @@ describe("Window.canvas", function()
   it("centres a row of buttons, or starts it at the left, when asked to", function()
     local ns, Canvas = open()
     local Style = ns.module("UI.Window.Style")
-    Canvas.buttons({ { text = "Paste the raid plan" } }, Style.INNER, 0, 22, true)
+    Canvas.buttons({ { text = "Paste the raid plan" } }, 0, 0, 22, { centred = true })
     local width = mock.button("Paste the raid plan"):GetWidth()
     expect(leftOf("Paste the raid plan")).toBe((Style.INNER - width) / 2)
-    Canvas.buttons({ { text = "Players join" } }, 0, 40, 28, false, true)
+    Canvas.buttons({ { text = "Players join" } }, 0, 40, 28, { fromLeft = true })
     expect(leftOf("Players join")).toBe(0)
+    noErrors()
+  end)
+
+  it("makes the buttons of a list's line small, and joins the halves of a switch", function()
+    local ns, Canvas = open()
+    local Style = ns.module("UI.Window.Style")
+    Canvas.buttons({ { text = "Skip" } }, Style.INNER, 0, 32, { small = true })
+    expect(mock.button("Skip"):GetHeight()).toBe(Style.SMALL_BUTTON)
+    Canvas.buttons({ { text = "On", style = "on" }, { text = "Off", style = "off" } }, 200, 0, 52, { joined = true })
+    local on = mock.button("On")
+    expect(leftOf("Off")).toBe(leftOf("On") + on:GetWidth() - 1) -- they share one line
     noErrors()
   end)
 
@@ -65,7 +76,8 @@ describe("Window.canvas", function()
     local scroll = assert(mock.first("ScrollFrame"))
     local thumb
     for _, object in ipairs(mock.registry.frames) do
-      thumb = thumb or (object._kind == "Texture" and object._width == 2 and object)
+      thumb = thumb
+        or (object._kind == "Texture" and object._width == 3 and object._parent == RaidNightWindow and object)
     end
     Canvas.finish(300, 400)
     expect(thumb:IsShown()).toBe(false)

@@ -22,6 +22,32 @@ describe("Window.actions", function()
     noErrors()
   end)
 
+  it("pages a long list by the lines asked for, never past either end", function()
+    local ns = night()
+    mock.state.members = { mock.state.members[1] }
+    local Actions, Context = ns.module("UI.Window.Actions"), ns.module("UI.Window.Context")
+    Actions.run({ type = "page", list = "invites", by = 3 })
+    expect(Context.read().paged.invites).toBe(0) -- three are missing: all of them fit
+    Actions.run({ type = "page", list = "invites", by = -3 })
+    expect(Context.read().paged.invites).toBe(0)
+    noErrors()
+  end)
+
+  it("turns the leader's switches on and off, and the desk's own through the desk", function()
+    local ns = night()
+    local Actions, Store = ns.module("UI.Window.Actions"), ns.module("Core.Store")
+    Actions.run({ type = "setting", key = "announce", value = false })
+    expect(Store.setting("announce")).toBe(false)
+    Actions.run({ type = "setting", key = "autoLoot", value = true })
+    expect(Store.setting("autoLoot")).toBe(true)
+    expect(ns.module("UI.Window.Context").read().settings).toEqual({
+      autoLoot = true,
+      announce = false,
+      rollWarning = true,
+    })
+    noErrors()
+  end)
+
   it("says so when there is no report to copy", function()
     local ns = start()
     SlashCmdList.RAIDNIGHT("report")

@@ -1,4 +1,6 @@
--- The Raid tab: the next boss, who is here, the groups as the plan wants them, and who swaps.
+-- The Raid tab. A leader or an assistant in the group sees the groups as the plan wants them for the next boss,
+-- and the button that sorts the raid into them. Anyone else sees their own night (Views.player.utils.lua).
+-- Who is missing is on the Invites tab; the plan's own buttons are on the Leader tab.
 local _, ns = ...
 ---@class UIViews
 local Views = ns.module("UI.Views")
@@ -66,9 +68,10 @@ function Views.changesText(plan, bossNumber)
   return "For " .. plan.bosses[bossNumber].n .. ": " .. table.concat(parts, ", ") .. "."
 end
 
+-- What every tab that needs a plan shows without one.
 ---@param ctx RaidNightViewContext
 ---@return RaidNightBlock[]
-local function noPlan(ctx)
+function Views.noPlan(ctx)
   local buttons = { { text = "Paste the raid plan", action = { type = "import" }, style = "primary" } }
   if not ctx.inGroup and not ctx.testing then
     buttons[2] = { text = "Try it with a pretend raid", action = { type = "tour", move = "start" } }
@@ -78,196 +81,134 @@ local function noPlan(ctx)
   }
 end
 
--- The one thing the tab is about: the next boss, and beside it how many of its players are here.
----@param blocks RaidNightBlock[]
----@param ctx RaidNightPlanContext
+---@param left number[][]?
+---@param right number[][]?
+---@return boolean
+local function sameSeats(left, right)
+  if not left or not right or #left ~= #right then
+    return left == right
+  end
+  for group = 1, #left do
+    if table.concat(left[group], ",") ~= table.concat(right[group], ",") then
+      return false
+    end
+  end
+  return true
+end
+
+-- Whether the groups of this boss are its own: false when every boss has the same ones, or none has any.
+---@param plan RaidNightPlan
+---@return boolean
+local function groupsDiffer(plan)
+  for i = 2, #plan.bosses do
+    if not sameSeats(plan.bosses[1].g, plan.bosses[i].g) then
+      return true
+    end
+  end
+  return false
+end
+
+-- The small heading of the tab: whose groups these are.
+---@param plan RaidNightPlan
 ---@param bossNumber number?
----@param missing integer? how many of the boss's players are not here; nil outside a group
-local function hero(blocks, ctx, bossNumber, missing)
-  local plan = ctx.plan
-  if #plan.bosses == 0 then
-    add(blocks, { kind = "hero", label = "Raid plan", text = plan.raid.name })
-  elseif bossNumber then
-    local playing = #plan.bosses[bossNumber]["in"]
-    add(blocks, {
-      kind = "hero",
-      label = "Next boss \194\183 " .. bossNumber .. " of " .. #plan.bosses,
-      text = plan.bosses[bossNumber].n,
-      note = missing and ((playing - missing) .. " of " .. playing .. " here") or nil,
-    })
-  else
-    add(blocks, { kind = "hero", label = "Next boss", text = "All bosses are down" })
+---@return string
+local function heading(plan, bossNumber)
+  if not bossNumber then
+    return #plan.bosses == 0 and "Groups" or "All bosses are down"
+  elseif not groupsDiffer(plan) then
+    return "Groups"
   end
+  return "Groups \194\183 for " .. plan.bosses[bossNumber].n .. ", boss " .. bossNumber .. " of " .. #plan.bosses
 end
 
--- One line per player with one button: what a leader presses to stop inviting a player, or to invite them again.
----@param blocks RaidNightBlock[]
----@param players RaidNightPlanPlayer[]
----@param label string
----@param text string
----@param action "skip"|"unskip"
-local function onePerPlayer(blocks, players, label, text, action)
-  local people = Parts.players(players)
-  for i = 1, #people do
-    add(blocks, {
-      kind = "line",
-      label = label,
-      parts = Parts.people({ people[i] }),
-      button = { text = text, action = { type = action, name = people[i].name } },
-    })
-  end
-end
-
--- Who is missing. A member reads their names in one line. A leader gets the count with the button that invites
--- them, then every missing player on a line of their own with "Skip", and the skipped ones with "Invite again": a
--- skipped player is neither invited nor counted as missing.
----@param blocks RaidNightBlock[]
----@param ctx RaidNightPlanContext
----@param missing RaidNightPlanPlayer[]
-local function absent(blocks, ctx, missing)
-  local wanted, skipped = Plan.withoutSkipped(missing, ctx.canLead and ctx.skipped or nil)
-  if #wanted > 0 then
-    local invite = { text = "Invite", action = { type = "invite", names = names(wanted) } }
-    add(blocks, {
-      kind = "line",
-      label = #wanted .. " missing",
-      parts = not ctx.canLead and Parts.people(Parts.players(wanted)) or nil, -- a leader's lines below name them
-      button = ctx.canLead and invite or nil,
-    })
-  end
-  if ctx.canLead then
-    onePerPlayer(blocks, wanted, "", "Skip", "skip")
-    onePerPlayer(blocks, skipped, "Skipped", "Invite again", "unskip")
-  end
-end
-
--- A line of names for each thing that is not as planned, each with its count: who is missing, who is here but sits
--- this boss out, and who is in the group without a place in the plan. Nothing when all is as planned.
----@param blocks RaidNightBlock[]
----@param ctx RaidNightPlanContext
----@param compare { missing: RaidNightPlanPlayer[], sitting: RaidNightPlanPlayer[], unknown: string[] }
-local function exceptions(blocks, ctx, compare)
-  local sitting, unknown = compare.sitting, compare.unknown
-  absent(blocks, ctx, compare.missing)
-  if #sitting > 0 then
-    local parts = Parts.people(Parts.players(sitting))
-    add(blocks, { kind = "line", label = #sitting .. " sitting out", parts = parts })
-  end
-  if #unknown > 0 then
-    local parts = Parts.people(Parts.allNamed(ctx, unknown))
-    add(blocks, { kind = "line", label = #unknown .. " not in the plan", parts = parts })
-  end
-end
-
--- The groups as boxes: every member in the group they belong in, with where they sit now when that is elsewhere.
----@param wanted RaidNightWanted
----@param members RaidNightMember[]
+-- The groups as boxes, the first to the last that has someone: every member in the group they belong in, with
+-- where they sit now when that is elsewhere.
+---@param ctx RaidNightViewContext
+---@param placed table<integer, integer> raid index to the group to show the member in
+---@param markMe boolean? the player's own seat is marked
 ---@return RaidNightGroupBox[]
-local function boxes(wanted, members)
+function Views.groupBoxes(ctx, placed, markMe)
   local out, last = {}, 0
-  for i = 1, #members do
-    last = math.max(last, wanted[members[i].index] or 0)
+  for i = 1, #ctx.members do
+    last = math.max(last, placed[ctx.members[i].index] or 0)
   end
   for number = 1, last do
     out[number] = { number = number, seats = {} }
   end
-  for i = 1, #members do
-    local member = members[i]
-    local group = wanted[member.index]
+  for i = 1, #ctx.members do
+    local member = ctx.members[i]
+    local group = placed[member.index]
     if group then
       local seats = out[group].seats
-      local from = member.group ~= group and member.group or nil
-      seats[#seats + 1] = { name = member.name, class = member.class, from = from }
+      seats[#seats + 1] = {
+        name = member.name,
+        class = member.class,
+        role = Parts.roleOf(ctx, member.name),
+        from = member.group ~= group and member.group or nil,
+        you = markMe and member.name == ctx.me or nil,
+      }
     end
   end
   return out
 end
 
+-- The groups as they are in the raid right now.
+---@param ctx RaidNightViewContext
+---@param markMe boolean?
+---@return RaidNightGroupBox[]
+function Views.liveGroups(ctx, markMe)
+  local placed = {}
+  for i = 1, #ctx.members do
+    placed[ctx.members[i].index or 0] = ctx.members[i].group
+  end
+  return Views.groupBoxes(ctx, placed, markMe)
+end
+
+-- How the raid stands against the planned groups, and the button that sorts it.
 ---@param blocks RaidNightBlock[]
 ---@param ctx RaidNightPlanContext
 ---@param bossNumber number
-local function groups(blocks, ctx, bossNumber)
-  local wanted = ctx.inRaid and Groups.wanted(ctx.plan, ctx.index, bossNumber, ctx.members)
-  if not wanted then
-    return
-  end
+---@param wanted RaidNightWanted
+local function planned(blocks, ctx, bossNumber, wanted)
   local wrong = Groups.misplaced(wanted, ctx.members)
   local note = ctx.sorting and "Sorting" or (wrong == 0 and "As planned" or (wrong .. " to move"))
   local button
-  if wrong > 0 and ctx.canLead and not ctx.sorting then
+  if wrong > 0 and not ctx.sorting then
     button = { text = "Sort the groups", action = { type = "sort", boss = bossNumber }, style = "primary" }
   end
-  add(blocks, { kind = "section", text = "Groups", note = note, button = button })
-  add(blocks, { kind = "groups", groups = boxes(wanted, ctx.members) })
+  add(blocks, { kind = "line", pill = { text = note }, button = button })
+  add(blocks, { kind = "groups", groups = Views.groupBoxes(ctx, wanted) })
 end
 
--- Who leaves and who comes in before this boss, by first name and two a side at most, and the button that
--- tells the raid.
----@param blocks RaidNightBlock[]
 ---@param ctx RaidNightPlanContext
----@param bossNumber number
-local function swaps(blocks, ctx, bossNumber)
-  local sentence = bossNumber > 1 and Views.changesText(ctx.plan, bossNumber)
-  if not sentence then
-    return
-  end
-  local changes = Plan.changes(ctx.plan, bossNumber - 1, bossNumber)
-  local parts = {}
-  if #changes.out > 0 then
-    Parts.join(parts, Parts.people(Parts.short(Parts.players(changes.out)), 2))
-    parts[#parts + 1] = say(" out", "muted")
-  end
-  if #changes["in"] > 0 then
-    parts[#parts + 1] = #parts > 0 and say(", ", "muted") or nil
-    Parts.join(parts, Parts.people(Parts.short(Parts.players(changes["in"])), 2))
-    parts[#parts + 1] = say(" in", "muted")
-  end
-  local tell = { text = "Tell the raid", action = { type = "say", text = sentence } }
-  add(blocks, { kind = "line", label = "Swaps", parts = parts, button = ctx.canLead and tell or nil })
-end
-
----@param blocks RaidNightBlock[]
----@param ctx RaidNightPlanContext
----@param bossNumber number?
-local function roster(blocks, ctx, bossNumber)
-  if not ctx.inGroup then
-    hero(blocks, ctx, bossNumber)
-    add(blocks, { kind = "line", parts = { say("Join the raid group to see who is here.", "muted") } })
-  elseif bossNumber then
-    local compare = Plan.compare(ctx.plan, ctx.index, bossNumber, ctx.members)
-    hero(blocks, ctx, bossNumber, #compare.missing)
-    exceptions(blocks, ctx, compare)
-    groups(blocks, ctx, bossNumber)
-    swaps(blocks, ctx, bossNumber)
+---@return RaidNightBlock[]
+local function leading(ctx)
+  local blocks = {}
+  local lineup = Views.lineup(ctx)
+  local bossNumber = lineup.boss
+  add(blocks, { kind = "caption", text = heading(ctx.plan, bossNumber), bar = Parts.attendance(ctx, lineup) })
+  local wanted = bossNumber and ctx.inRaid and Groups.wanted(ctx.plan, ctx.index, bossNumber, ctx.members)
+  if bossNumber and wanted then
+    planned(blocks, ctx, bossNumber, wanted)
+  elseif ctx.inRaid then
+    local why = bossNumber and "This plan has no groups for this boss. These are the groups as they are."
+      or "These are the groups as they are."
+    add(blocks, { kind = "line", parts = { say(why, "muted") } })
+    add(blocks, { kind = "groups", groups = Views.liveGroups(ctx) })
   else
-    hero(blocks, ctx, bossNumber)
+    add(blocks, { kind = "line", parts = { say("Groups are sorted in a raid: this is a party.", "muted") } })
   end
-end
-
--- Where the plan came from, and what can be done with it.
----@param blocks RaidNightBlock[]
----@param ctx RaidNightViewContext
-local function footer(blocks, ctx)
-  local buttons = {}
-  if ctx.from == "site" and ctx.canLead and ctx.inGroup then
-    buttons[#buttons + 1] = { text = "Send to the raid", action = { type = "share" } }
-  end
-  buttons[#buttons + 1] = { text = "Paste a newer plan", action = { type = "import" } }
-  local text = ctx.from == "site" and "Pasted from the site." or ("Sent by " .. tostring(ctx.from) .. ".")
-  add(blocks, { kind = "gap" })
-  add(blocks, { kind = "action", text = text, buttons = buttons })
+  return blocks
 end
 
 ---@param ctx RaidNightViewContext
 ---@return RaidNightBlock[]
 function Views.raid(ctx)
   if not ctx.plan then
-    return noPlan(ctx)
+    return Views.noPlan(ctx)
   end
-  local blocks = {}
-  local planned = ctx --[[@as RaidNightPlanContext]]
-  local bossNumber = Views.nextBoss(planned.plan, planned.index, ctx.session)
-  roster(blocks, planned, bossNumber)
-  footer(blocks, ctx)
-  return blocks
+  if ctx.inGroup and ctx.canLead then
+    return leading(ctx --[[@as RaidNightPlanContext]])
+  end
+  return Views.playerRaid(ctx --[[@as RaidNightPlanContext]])
 end

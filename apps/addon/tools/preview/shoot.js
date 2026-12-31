@@ -55,7 +55,8 @@ async function shootAlone(page, dump, file, settings) {
     ([data, scale, background]) => {
       document.getElementById("help").hidden = true;
       document.body.style.background = background || "transparent";
-      return window.show(data, { scale, background, margin: background ? 16 : 0 });
+      // room for the frame's rings and the emblem, which reach outside the window
+      return window.show(data, { scale, background, margin: background ? 30 : 0 });
     },
     [dump, settings.scale, settings.background === "none" ? null : settings.background],
   );
@@ -76,7 +77,7 @@ async function shootOnBackdrop(page, dump, file, settings) {
         await image.decode();
       }
       stage.className = "over";
-      window.show(data, { scale, margin: 0 });
+      await window.show(data, { scale, margin: 0 });
       canvas.style.left = `${at[0]}px`;
       canvas.style.top = `${at[1]}px`;
     },

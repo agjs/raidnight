@@ -34,7 +34,7 @@ local function placeThumb()
     local length = math.max(24, viewHeight * viewHeight / contentHeight)
     local travel = (viewHeight - length) * math.min(1, (scroll:GetVerticalScroll() or 0) / hidden)
     thumb:SetHeight(length)
-    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", Style.PAD - 5, -travel)
+    thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", Style.PAD - 7, -travel)
   end
 end
 
@@ -46,7 +46,7 @@ function Canvas.build(frame)
   Widgets.wheelScroll(scroll)
   scroll:SetScript("OnVerticalScroll", placeThumb)
   thumb = Widgets.texture(frame, "ARTWORK", Style.COLOR.line)
-  thumb:SetWidth(2)
+  thumb:SetWidth(3)
   content = CreateFrame("Frame", nil, scroll)
   content:SetSize(Style.INNER, 1)
   scroll:SetScrollChild(content)
@@ -81,28 +81,44 @@ function Canvas.scrollToTop()
   scroll:SetVerticalScroll(0)
 end
 
+-- Where a row of buttons `total` wide starts: ending at `edge`, in the middle, or starting at `edge`.
+---@param how { centred: boolean?, width: number?, fromLeft: boolean? }
+---@param edge number
+---@param total number
+---@return number
+local function startOf(how, edge, total)
+  if how.centred then
+    return edge + ((how.width or Style.INNER) - total) / 2
+  elseif how.fromLeft then
+    return edge
+  end
+  return edge - total
+end
+
 -- Puts buttons side by side in a row that starts `top` below the canvas's top and is `height` high. The last one
--- ends at `edge`; with `centred`, the row of them sits in the middle instead, and with `fromLeft` the first one
--- starts at `edge`. Returns where the first one starts.
+-- ends at `edge`; with `how.centred` the row of them sits in the middle of `how.width` from `edge`, and with
+-- `how.fromLeft` the first one starts at `edge`. `how.small` makes them the buttons of a list's line, and
+-- `how.joined` puts them together without a gap, as the halves of a switch. Returns where the first one starts.
 ---@param specs RaidNightButton[]
 ---@param edge number
 ---@param top number
 ---@param height number
----@param centred boolean?
----@param fromLeft boolean?
+---@param how { centred: boolean?, width: number?, fromLeft: boolean?, small: boolean?, joined: boolean? }?
 ---@return number
-function Canvas.buttons(specs, edge, top, height, centred, fromLeft)
+function Canvas.buttons(specs, edge, top, height, how)
+  how = how or {}
+  local gap = how.joined and -1 or Canvas.GAP
   local taken, total = {}, 0
   for i = 1, #specs do
     taken[i] = buttons.take()
-    total = total + Button.set(taken[i], specs[i]) + (i > 1 and Canvas.GAP or 0)
+    total = total + Button.set(taken[i], specs[i], how.small) + (i > 1 and gap or 0)
   end
-  local left = centred and (Style.INNER - total) / 2 or (fromLeft and edge or (edge - total))
+  local left = startOf(how, edge, total)
   local at = left
   for i = 1, #taken do
     taken[i]:ClearAllPoints()
-    taken[i]:SetPoint("TOPLEFT", content, "TOPLEFT", at, -(top + (height - Style.BUTTON_HEIGHT) / 2))
-    at = at + taken[i]:GetWidth() + Canvas.GAP
+    taken[i]:SetPoint("TOPLEFT", content, "TOPLEFT", at, -(top + (height - taken[i]:GetHeight()) / 2))
+    at = at + taken[i]:GetWidth() + gap
   end
   return left
 end

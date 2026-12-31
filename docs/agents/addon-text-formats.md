@@ -21,3 +21,6 @@ A format change that an older addon or site cannot read needs a new prefix (`RN2
 
 A reserve's `x` (the players with extra reserves on the item, as in `p = { 3, 4 }, x = { 4 }`) is an optional field
 that an older reader ignores, so the prefix stays `RN1`: an older addon gives such a player one roll.
+
+A reserve and a held item may carry `b`, the position (`bosses[].p`) of the boss that drops the item. It is optional
+too, and the prefix stays `RN1`: without it the addon names no boss beside the item.

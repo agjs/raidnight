@@ -6,6 +6,8 @@ local _, ns = ...
 local Widgets = ns.module("UI.Window.Widgets")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
+---@type UIWindowStyle
+local Style = ns.module("UI.Window.Style")
 ---@type CoreText
 local Text = ns.module("Core.Text")
 
@@ -27,20 +29,39 @@ function Widgets.fill(texture, color)
   texture:SetColorTexture(color[1], color[2], color[3], color[4] or 1)
 end
 
--- One line of text that is cut short with an ellipsis when it does not fit, in a colour of the window.
+-- Gives a text one of the window's styles: the weight and the height of its font.
+---@param fontString ForeverFontString
+---@param style RaidNightTextStyle
+function Widgets.setStyle(fontString, style)
+  local look = Style.TEXT[style]
+  Api.setFont(fontString, Style.FONT[look[1]], look[2])
+end
+
+-- One line of text that is cut short with an ellipsis when it does not fit, in a style and a colour of the
+-- window. Every text has a shadow, which is what lets it stand on the dark ground.
 ---@param parent RaidNightRegionParent
----@param font string
+---@param style RaidNightTextStyle
 ---@param color RaidNightRGBA?
 ---@param justify string? LEFT when not given
 ---@return ForeverFontString
-function Widgets.fontString(parent, font, color, justify)
-  local fontString = parent:CreateFontString(nil, "OVERLAY", font)
+function Widgets.fontString(parent, style, color, justify)
+  local fontString = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  Widgets.setStyle(fontString, style)
   fontString:SetJustifyH(justify or "LEFT")
   fontString:SetWordWrap(false)
+  fontString:SetShadowColor(0, 0, 0, 0.85)
+  fontString:SetShadowOffset(1, -1)
   if color then
     fontString:SetTextColor(color[1], color[2], color[3])
   end
   return fontString
+end
+
+-- A heading in capitals: the game has no letter spacing, so the capitals alone make it one.
+---@param text string?
+---@return string
+function Widgets.caps(text)
+  return (text or ""):upper()
 end
 
 ---@param fontString ForeverFontString

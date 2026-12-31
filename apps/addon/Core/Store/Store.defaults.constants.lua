@@ -1,11 +1,13 @@
 local _, ns = ...
----@alias RaidNightSettingKey "announce"|"autoLoot"|"shareWithRaid"|"position"
+---@alias RaidNightSettingKey "announce"|"autoLoot"|"shareWithRaid"|"position"|"rollWarning"|"minimap"
 
 ---@class RaidNightSettings
 ---@field announce boolean
 ---@field autoLoot boolean
 ---@field shareWithRaid boolean
 ---@field position table?
+---@field rollWarning boolean
+---@field minimap number
 
 ---@class RaidNightSavedDrop
 ---@field id integer
@@ -36,6 +38,7 @@ local _, ns = ...
 ---@field settings RaidNightSettings
 ---@field plan RaidNightPlan?
 ---@field planFrom string?
+---@field planAt number? when the plan was taken into use
 ---@field sessions RaidNightSession[]
 ---@field desk RaidNightSavedDesk
 ---@field skips RaidNightSavedSkips
@@ -56,4 +59,6 @@ Store.DEFAULTS = {
   autoLoot = false, -- as master looter: hand out every loot without the click on "Hand out this loot"
   shareWithRaid = true, -- send the plan to the raid's addons, so everyone sees the reserves
   position = nil, -- { point, relativePoint, x, y } of the window
+  rollWarning = true, -- the line that starts a roll goes out as a raid warning, when the player may send one
+  minimap = 215, -- where the button sits on the minimap's rim, in degrees: 0 is to the right, 90 is up
 }

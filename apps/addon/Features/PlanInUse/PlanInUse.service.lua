@@ -15,6 +15,8 @@ local Codec = ns.module("Core.Codec")
 local Store = ns.module("Core.Store")
 ---@type CoreEvents
 local Events = ns.module("Core.Events")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 
 Current.plan = nil
 Current.index = nil
@@ -38,7 +40,7 @@ end
 ---@param plan RaidNightPlan
 ---@param from RaidNightPlanFrom
 function Current.set(plan, from)
-  Store.savePlan(plan, from)
+  Store.savePlan(plan, from, Api.now())
   use(plan, from)
   Events.emit("plan", from)
 end

@@ -11,6 +11,15 @@ describe("Plan items", function()
     })
   end)
 
+  it("keeps the boss that drops an item when the plan says which, and drops one that is no position", function()
+    local items = Items.read({
+      reserves = { { i = 5, p = { 1 }, b = 2 }, { i = 6, p = { 1 }, b = "second" }, { i = 7, p = { 1 }, b = 0 } },
+      holds = { { i = 8, n = "Crown", p = 1, b = 1 } },
+    }, 1)
+    expect({ items.reserves[1].b, items.reserves[2].b, items.reserves[3].b }).toEqual({ 2 })
+    expect(items.holds[1].b).toBe(1)
+  end)
+
   it("says which list cannot be read", function()
     expect(select(2, Items.read({ holds = { {} } }, 1))).toContain("held items")
     expect(select(2, Items.read({ sales = { { i = 1, g = -1 } } }, 1))).toContain("for sale")

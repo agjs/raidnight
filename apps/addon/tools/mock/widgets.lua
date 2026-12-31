@@ -115,6 +115,31 @@ local IMPL = {
   SetFontObject = function(self, font)
     self._font = font
   end,
+  -- a font file the game does not have is not taken: the text keeps the font it had (`state.fonts` lists the
+  -- files of the addon that are there; the game's own are always there)
+  SetFont = function(self, file, size, flags)
+    local name = tostring(file):match("([^\\/]+)$") or ""
+    if tostring(file):find("^Fonts") or context.state.fonts[name] then
+      self._fontFile, self._fontSize = file, size
+      self._set.SetFont = { n = 3, file, size, flags }
+      return true
+    end
+    return false
+  end,
+  GetFont = function(self)
+    local file = rawget(self, "_fontFile")
+    if not file then
+      return nil
+    end
+    return file, rawget(self, "_fontSize"), ""
+  end,
+  GetCenter = function(self)
+    local left, top = self:GetLeft(), self:GetTop()
+    return left + (self._width or 0) / 2, top - (self._height or 0) / 2
+  end,
+  GetEffectiveScale = function()
+    return 1
+  end,
   SetFocus = function(self)
     self._focus = true
     if self._scripts.OnEditFocusGained then
@@ -127,6 +152,15 @@ local IMPL = {
     if had and self._scripts.OnEditFocusLost then
       self._scripts.OnEditFocusLost(self)
     end
+  end,
+  -- a texture shows one thing: a colour, a gradient over white, or a picture
+  SetColorTexture = function(self, ...)
+    self._set.SetGradient, self._set.SetTexture = nil, nil
+    self._set.SetColorTexture = { n = select("#", ...), ... }
+  end,
+  SetTexture = function(self, ...)
+    self._set.SetGradient, self._set.SetColorTexture = nil, nil
+    self._set.SetTexture = { n = select("#", ...), ... }
   end,
   HighlightText = function(self)
     self._set.HighlightText = { n = 0 }
@@ -197,10 +231,22 @@ function widgets.install()
     return frame
   end
   _G.UIParent = object("Frame")
+  _G.Minimap = object("Frame")
+  _G.Minimap._name = "Minimap"
+  _G.Minimap:SetSize(140, 140)
+  _G.Minimap:SetPoint("TOPRIGHT", _G.UIParent, "TOPRIGHT", -20, -20)
+  _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+  _G.CreateColor = function(red, green, blue, alpha)
+    return { r = red, g = green, b = blue, a = alpha or 1 }
+  end
+  _G.GetCursorPosition = function()
+    local cursor = context.state.cursor
+    return cursor[1], cursor[2]
+  end
   _G.GameTooltip = object("GameTooltip")
   _G.GameTooltip_AddNormalLine = function(tooltip, text)
-    tooltip._lines = tooltip._lines or {}
-    table.insert(tooltip._lines, text)
+    rawset(tooltip, "_lines", rawget(tooltip, "_lines") or {})
+    table.insert(rawget(tooltip, "_lines"), text)
   end
   _G.TooltipDataProcessor = nil
   _G.UISpecialFrames = {}
