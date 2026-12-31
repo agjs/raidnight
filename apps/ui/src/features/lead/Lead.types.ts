@@ -190,6 +190,8 @@ export interface ILeaderSettings {
   overflowPercent: number;
   protectedBossesPerPlayer: number;
   softReservesPerPlayer: number;
+  /** How many of those may go on one item: 2 allows a double reserve. */
+  softReservesPerItem: number;
   lateDropHours: number;
   longestWaitSpots: number;
   askAboutChanges: string;

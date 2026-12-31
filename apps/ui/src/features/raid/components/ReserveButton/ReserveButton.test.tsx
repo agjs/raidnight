@@ -17,6 +17,7 @@ function renderToStaticMarkup(node: ReactNode): string {
 const RESERVES: IReserveState = {
   picks: [],
   limit: 2,
+  perItem: 1,
   started: false,
   leaderLock: null,
   locked: false,
@@ -64,6 +65,24 @@ describe("ReserveButton", () => {
     ).toBe(
       '<div><button type="button" disabled="">Reserved · locked</button></div>'
     );
+  });
+
+  test("offers a second reserve on a picked item when the raid allows a double", () => {
+    expect(render({ reserves: { ...RESERVES, picks: [7], perItem: 2 } })).toBe(
+      '<div><button type="button">Reserved · undo</button><button type="button">Reserve twice</button></div>'
+    );
+  });
+
+  test("a double reserve offers to undo one, and no third", () => {
+    expect(
+      render({ reserves: { ...RESERVES, picks: [7, 7], perItem: 2 } })
+    ).toBe('<div><button type="button">Reserved ×2 · undo one</button></div>');
+  });
+
+  test("does not offer a second reserve when the other pick is used", () => {
+    expect(
+      render({ reserves: { ...RESERVES, picks: [7, 3], perItem: 2 } })
+    ).toBe('<div><button type="button">Reserved · undo</button></div>');
   });
 
   test("disables a new pick at the limit", () => {

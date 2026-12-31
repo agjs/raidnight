@@ -140,6 +140,8 @@ export const scheduledRaids = pgTable(
       };
     }>(),
     reserveLimit: integer("reserve_limit").notNull().default(2),
+    // how many of a player's reserves may go on one item: 1 is one each, 2 allows a double reserve
+    reservePerItem: integer("reserve_per_item").notNull().default(1),
     // null: lock when the raid starts; "locked" or "open": leader override
     reservesLock: text("reserves_lock"),
     confirmedAt: timestamp("confirmed_at", {
@@ -262,7 +264,12 @@ export const raidRemovals = pgTable(
     }),
     kept: jsonb("kept")
       .$type<{
-        reserves: { characterId: string; itemId: number; at: string }[];
+        reserves: {
+          characterId: string;
+          itemId: number;
+          at: string;
+          times?: number;
+        }[];
         holds: {
           itemId: number;
           characterId: string;

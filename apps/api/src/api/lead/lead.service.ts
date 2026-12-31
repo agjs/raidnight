@@ -7,7 +7,7 @@ import {
   PLAIN_EVENING_HOUR,
   SETTLE_HOURS,
 } from "./lead.constants";
-import { announceRaid, type RaidRow } from "../raids";
+import { announceRaid, type RaidRow, settingsOf } from "../raids";
 import { type IProposalInput } from "./lead.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
@@ -16,6 +16,7 @@ import { ApiErrors } from "../../lib/errors";
 import { DEFAULT_MINIMUMS } from "../../lib/priorities/priorities.constants";
 import { BUILTIN_PRESETS } from "../../lib/priorities/priorities";
 import { autoEndMs } from "../../lib/raid-span/raid-span";
+import { reserveRules } from "../../lib/reserves/reserves";
 import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 import { enqueue } from "../../queues/runner";
@@ -117,6 +118,8 @@ async function insertProposal(
   startsAt: Date
 ): Promise<RaidRow> {
   const balanced = requireFirst(BUILTIN_PRESETS, "the Balanced preset");
+  // the community's reserve rules as they are now; a later change to them reaches every raid not yet started
+  const rules = reserveRules(await settingsOf(input.communityId));
 
   return requireFirst(
     await db()
@@ -131,6 +134,8 @@ async function insertProposal(
         leaderUserId: input.leaderUserId,
         options: input.options,
         presetSlug: "balanced",
+        reserveLimit: rules.reserveLimit,
+        reservePerItem: rules.reservePerItem,
         priorities: {
           weights: { ...balanced.weights },
           minimums: { ...DEFAULT_MINIMUMS, gearMin: input.gearMin },

@@ -42,8 +42,8 @@ server uses in place:
 
 ## Open second steps
 
-| Added in | Still to remove, in a later release | How |
-| --- | --- | --- |
+| Added in              | Still to remove, in a later release                                                                                                    | How                                                                                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0001_usual_quarters` | The table `usual_slots`, its triggers `usual_slots_mirror_insert` and `usual_slots_mirror_delete`, the function `usual_slots_mirror()` | In `apps/api`: `bunx drizzle-kit generate --custom --name drop_usual_slots`, then `DROP TABLE "usual_slots";` and `DROP FUNCTION "usual_slots_mirror"();` |
 
 `usual_slots` is not in the Drizzle schema any more, so `db:generate` will not drop it on its own.
@@ -166,3 +166,13 @@ One new table and one new column; nothing is changed or copied, and there is no 
 - `character_raid_entry`: how far a character is in a raid's chain, as last read from Battle.net. No row means it was
   never read, not that nothing is done.
 - The old server never reads or writes either, so it keeps working beside the new one.
+
+## 0013: a double reserve
+
+Two new columns, each with a default; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.reserve_per_item`: how many of a player's soft reserves may go on one item. 1 for every existing
+  raid, which is the rule they had.
+- `soft_reserves.times`: how many reserves a player has on the item. 1 for every existing reserve.
+- The old server names neither column, so its inserts take the defaults. While it runs beside the new one it reads a
+  double reserve as a single one; that ends when the old server stops.

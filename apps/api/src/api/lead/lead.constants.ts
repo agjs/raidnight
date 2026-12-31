@@ -27,6 +27,7 @@ export const SETTING_KEYS = [
   "overflowRatio",
   "protectedBossesPerPlayer",
   "softReservesPerPlayer",
+  "softReservesPerItem",
   "lateCancelHours",
   "longestWaitSpotsPerRaid",
   "spotOfferWaitHours",

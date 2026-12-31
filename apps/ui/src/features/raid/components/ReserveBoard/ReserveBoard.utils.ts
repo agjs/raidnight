@@ -1,4 +1,5 @@
 import type { IItem, IRaidLoot } from "@/lib/loot/loot.types";
+import { countedOnce, timesMark } from "@/lib/raid/reserves";
 
 import type {
   IBoardItem,
@@ -105,7 +106,13 @@ export function bossSections(
         : `${String(bossIndex + 1)}${COPY.separator}${name}`,
       rows: items.map((item) => ({
         ...itemView(item, known),
-        reservedBy: item.reservedBy,
+        reservedBy: countedOnce(
+          item.reservedBy,
+          (person) => person.characterId
+        ).map(({ entry, times }) => ({
+          ...entry,
+          timesText: timesMark(times)
+        })),
         heldFor: item.heldFor,
         holdReason: textOrNull(holds[item.id]?.reason),
         saleText: saleTextOf(item.sale)
@@ -124,11 +131,15 @@ function playerRow(
     characterId: player.characterId,
     name: player.name,
     standby: player.standby,
-    items: player.itemIds.flatMap((itemId) => {
-      const item = board.items.find((entry) => entry.id === itemId);
+    items: countedOnce(player.itemIds, (itemId) => itemId).flatMap(
+      ({ entry: itemId, times }) => {
+        const item = board.items.find((entry) => entry.id === itemId);
 
-      return item === undefined ? [] : [itemView(item, known)];
-    })
+        return item === undefined
+          ? []
+          : [{ ...itemView(item, known), timesText: timesMark(times) }];
+      }
+    )
   };
 }
 

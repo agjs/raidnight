@@ -15,6 +15,7 @@ const raid: IRaidDetailBody["raid"] = {
   status: "confirmed",
   leader: "Ada",
   reserveLimit: 2,
+  reservePerItem: 1,
   settledAt: null,
   canReopen: false,
   shortage: null,

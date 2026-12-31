@@ -12,6 +12,7 @@ import { buildPlan } from "../../lib/addon/addon";
 import { type IAddonReport, type IOutcome } from "../../lib/addon/addon.types";
 import { ApiErrors } from "../../lib/errors";
 import { type ISeenDrops } from "../../lib/loot/loot-seen.types";
+import { eachReserve } from "../../lib/reserves/reserves";
 import { nowMs } from "../../lib/time/now";
 
 function isJsonRecord(value: unknown): value is Record<string, unknown> {
@@ -52,16 +53,20 @@ async function communityNameOf(communityId: string): Promise<string> {
   return rows.at(0)?.name ?? "";
 }
 
+// A double reserve is two rows here; the plan lists its player once and marks the second reserve apart.
 async function reservesOf(raidId: string) {
-  return db()
+  const rows = await db()
     .select({
       itemId: schema.softReserves.itemId,
       itemName: schema.items.name,
       characterId: schema.softReserves.characterId,
+      times: schema.softReserves.times,
     })
     .from(schema.softReserves)
     .innerJoin(schema.items, eq(schema.items.id, schema.softReserves.itemId))
     .where(eq(schema.softReserves.raidId, raidId));
+
+  return eachReserve(rows);
 }
 
 async function holdsOf(raidId: string) {

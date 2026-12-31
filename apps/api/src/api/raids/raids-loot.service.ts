@@ -14,6 +14,7 @@ import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { categoryOf, bisSummary, surveyLoot } from "../../lib/loot/loot";
 import { type ILootRow, type IWorn } from "../../lib/loot/loot.types";
+import { withTimes } from "../../lib/reserves/reserves";
 import { type Member } from "../../middleware/viewer.types";
 
 // An item can drop from more than one boss: it is listed once, at its first boss.
@@ -137,7 +138,7 @@ async function reservedByNames(
 
     out.set(pick.itemId, [
       ...(out.get(pick.itemId) ?? []),
-      names.get(pick.characterId) ?? "a player",
+      withTimes(names.get(pick.characterId) ?? "a player", pick.times),
     ]);
   }
 
@@ -239,7 +240,8 @@ export async function raidLootFor(
   const sales = await salesOf(raid, char.userId);
   const holdBy = new Map(holds.map((holdRow) => [holdRow.itemId, holdRow]));
   const saleBy = new Map(sales.map((entry) => [entry.itemId, entry]));
-  const mine = new Set(await picksOf(raid.id, char.id));
+  const picks = await picksOf(raid.id, char.id);
+  const mine = new Set(picks);
   const out = items.flatMap((item) => {
     const row = byId.get(item.id);
 
@@ -302,7 +304,8 @@ export async function raidLootFor(
     },
     wornKnown: worn.some((wornRow) => wornRow.stats !== null),
     reserveLimit: raid.reserveLimit,
-    picks: [...mine],
+    reservePerItem: raid.reservePerItem,
+    picks,
     raidName: def.name,
     items: out,
   };

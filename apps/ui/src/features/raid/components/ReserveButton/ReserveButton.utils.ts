@@ -1,10 +1,18 @@
-import type { ReserveAction } from "@/lib/raid/reserves";
+import { type ReserveAction, timesMark } from "@/lib/raid/reserves";
 
 import { COPY } from "@/features/raid/components/ReserveButton/ReserveButton.constants";
 
-export function reserveLabel(action: ReserveAction, isPicked: boolean): string {
+export function reserveLabel(
+  action: ReserveAction,
+  isPicked: boolean,
+  times = 1
+): string {
   if (action === "locked" && isPicked) {
-    return COPY.reservedLocked;
+    return `${COPY.reservedLocked}${timesMark(times)}`;
+  }
+
+  if (action === "undo" && times > 1) {
+    return COPY.undoOne;
   }
 
   return COPY[action];

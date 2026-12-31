@@ -18,6 +18,7 @@ const loot: IRaidLoot = {
 const reserves: IReserveState = {
   picks: [1, 2],
   limit: 2,
+  perItem: 1,
   started: false,
   leaderLock: null,
   locked: false,
