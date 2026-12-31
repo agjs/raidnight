@@ -35,6 +35,22 @@ local function result(ok, message)
   end
 end
 
+-- Asks the game to invite these players, and says whom it was asked for.
+---@param names string[]
+local function invite(names)
+  local asked = {}
+  for i = 1, #names do
+    if Api.invite(names[i]) then
+      asked[#asked + 1] = names[i]
+    end
+  end
+  if #asked > 0 then
+    Text.say("Asked the game to invite " .. Text.list(asked) .. ". Its own messages say who got one.")
+  else
+    Text.say("The game did not take the invites. Invite the players by hand.")
+  end
+end
+
 -- What the guide of test mode asks for.
 ---@type table<RaidNightTourMove, fun()>
 local TOUR = {
@@ -76,17 +92,11 @@ local HANDLERS = {
   end,
   ---@param action RaidNightInviteAction
   invite = function(action)
-    local asked = {}
-    for i = 1, #action.names do
-      if Api.invite(action.names[i]) then
-        asked[#asked + 1] = action.names[i]
-      end
-    end
-    if #asked > 0 then
-      Text.say("Asked the game to invite " .. Text.list(asked) .. ". Its own messages say who got one.")
-    else
-      Text.say("The game did not take the invites. Invite the players by hand.")
-    end
+    invite(action.names)
+  end,
+  ---@param action RaidNightNameAction
+  inviteOne = function(action)
+    invite({ action.name })
   end,
   ---@param action RaidNightNameAction
   skip = function(action)

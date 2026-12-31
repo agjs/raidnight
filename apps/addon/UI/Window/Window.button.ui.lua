@@ -49,9 +49,10 @@ end
 local function dress(button)
   local look = Style.BUTTON[button.style]
   local filled = look.fill ~= nil
-  for _, texture in ipairs({ button.rim, button.edge, button.halves[1], button.halves[2] }) do
+  for _, texture in ipairs({ button.edge, button.halves[1], button.halves[2] }) do
     texture:SetShown(filled)
   end
+  button.rim:SetShown(filled and not look.rimless)
   if look.fill then
     Paint.fill(button.edge, look.edge or NONE)
     Paint.gloss(button.halves, look.fill)
@@ -82,7 +83,7 @@ local function addLayers(button)
   button.halves = Paint.halves(button, "BACKGROUND", 2, line * 2)
   button.shade = Paint.rect(button, "ARTWORK", 0, NONE, line)
   button.ring = Widgets.outline(button, NONE, "OVERLAY")
-  Widgets.thicken(button.ring, 2)
+  Widgets.thicken(button.ring, Widgets.whole(button, 2))
 end
 
 -- `onClick(button)` is called for a click on a button that is switched on.
@@ -114,7 +115,8 @@ local function size(button, text, small)
   button.label:SetText(text)
   local pad = small and Button.PAD - 3 or Button.PAD
   local width = math.max(Button.MIN_WIDTH, math.ceil(button.label:GetStringWidth() or 0) + pad * 2)
-  button:SetSize(width, small and Style.SMALL_BUTTON or Style.BUTTON_HEIGHT)
+  width = Api.snap(button, width)
+  button:SetSize(width, Api.snap(button, small and Style.SMALL_BUTTON or Style.BUTTON_HEIGHT))
   return width
 end
 

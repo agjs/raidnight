@@ -15,12 +15,12 @@ local function invites(overrides)
   return Views.invites(views.context(ns, ctx))
 end
 
--- A plan whose first boss needs twelve players.
+-- A plan whose first boss needs eighteen players.
 ---@return table ctx
 local function large()
   local raw = fixtures.rawPlan()
   raw.bosses[1]["in"] = {}
-  for number = 1, 12 do
+  for number = 1, 18 do
     raw.players[number] = { id = "c-" .. number, n = "Player" .. number, c = "MAGE", r = "ranged" }
     raw.bosses[1]["in"][number] = number
   end
@@ -41,23 +41,48 @@ describe("Views.invites", function()
     })
   end)
 
-  it("lists who is not here, one line each with Skip, and invites them all with one button", function()
+  it("lists who is not here by role, each with Invite and Skip, and invites them all with one button", function()
     local blocks = invites()
     local panel = blocks[2]
     expect(panel.text).toBe("Not here yet \194\183 4")
     expect(panel.button.text).toBe("Invite all 4")
     expect(panel.button.style).toBe("primary")
     expect(#panel.button.action.names).toBe(4)
-    expect(#panel.rows).toBe(4)
-    expect(panel.rows[2]).toEqual({
+    expect(#panel.rows).toBe(7) -- four players under three headings
+    expect(panel.rows[1]).toEqual({ kind = "tier", text = "Tanks", note = "1" })
+    expect(panel.rows[3]).toEqual({ kind = "tier", text = "Healers", note = "1" })
+    expect(panel.rows[4]).toEqual({
       kind = "line",
       tile = "PRIEST",
       parts = { { text = "Mendra Thornwick", class = "PRIEST" } },
-      role = "healer",
-      buttons = { { text = "Skip", action = { type = "skip", name = "Mendra Thornwick" } } },
+      dense = true,
+      buttons = {
+        { text = "Skip", action = { type = "skip", name = "Mendra Thornwick" }, style = "ghost" },
+        { text = "Invite", action = { type = "inviteOne", name = "Mendra Thornwick" } },
+      },
     })
+    expect(panel.rows[5]).toEqual({ kind = "tier", text = "Damage", note = "2" })
     expect(Views.text(blocks):find("Skipped", 1, true)).toBeNil()
     expect(panel.wheel).toBeNil()
+  end)
+
+  it("does not count or invite the player, who is in no group yet", function()
+    local blocks = invites({ inGroup = false, me = "Brakk Stonehollow" })
+    expect(blocks[2].text).toBe("Not here yet \194\183 3")
+    expect(views.button(blocks, "Invite all 3").action.names).toEqual({
+      "Mendra Thornwick",
+      "Quill Greymantle",
+      "Vexa Nightbloom",
+    })
+  end)
+
+  it("puts the tanks first and the healers next, whatever order the plan has", function()
+    local ctx = large()
+    ctx.plan.players[2].r, ctx.plan.players[18].r = "healer", "tank"
+    local rows = Views.invites(ctx)[2].rows
+    expect(rows[2].parts[1].text).toBe("Player18")
+    expect(rows[4].parts[1].text).toBe("Player2")
+    expect(rows[5].note).toBe("16") -- all of them, not only those shown
   end)
 
   it("leaves a skipped player out of the invite and the count, and offers to invite them again", function()
@@ -88,20 +113,21 @@ describe("Views.invites", function()
     expect(actions(full)).toEqual({})
   end)
 
-  it("shows seven of a long list, pages it with the mouse wheel, and counts the rest", function()
+  it("shows thirteen of a long list, pages it with the mouse wheel, and counts the rest", function()
     local ctx = large()
     local panel = Views.invites(ctx)[2]
-    expect(#panel.rows).toBe(7)
-    expect(panel.more).toBe("5 more below")
+    expect(#panel.rows).toBe(14) -- with the heading of their role
+    expect(panel.more).toBe("5 more below: scroll to see them")
     expect(panel.wheel).toBe("invites")
-    expect(#panel.button.action.names).toBe(12) -- the button invites all of them, shown or not
+    expect(#panel.button.action.names).toBe(18) -- the button invites all of them, shown or not
     ctx.paged = { invites = 2 }
     panel = Views.invites(ctx)[2]
-    expect(panel.rows[1].parts[1].text).toBe("Player3")
-    expect(panel.more).toBe("3 more below")
+    expect(panel.rows[1].text).toBe("Damage") -- the heading stays in sight
+    expect(panel.rows[2].parts[1].text).toBe("Player3")
+    expect(panel.more).toBe("3 more below: scroll to see them")
     ctx.paged = { invites = 99 } -- never past the end
     panel = Views.invites(ctx)[2]
-    expect(panel.rows[7].parts[1].text).toBe("Player12")
+    expect(panel.rows[14].parts[1].text).toBe("Player18")
     expect(panel.more).toBe("5 more above")
   end)
 

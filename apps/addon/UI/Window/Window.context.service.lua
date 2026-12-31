@@ -37,10 +37,16 @@ local picking
 ---@return integer
 local function lastPage(list)
   if list == "invites" and Current.plan then
-    local ctx = { plan = Current.plan, index = Current.index, members = Api.members(), skipped = Current.skipped() }
+    local ctx = {
+      plan = Current.plan,
+      index = Current.index,
+      members = Api.members(),
+      me = Api.playerName(),
+      skipped = Current.skipped(),
+    }
     return math.max(0, #Views.lineup(ctx --[[@as RaidNightViewContext]]).wanted - Views.INVITE_ROWS)
   elseif list == "members" then
-    return math.max(0, #Api.members() - Views.INVITE_ROWS)
+    return math.max(0, #Api.members() - Views.MEMBER_ROWS)
   end
   return 0
 end

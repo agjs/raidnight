@@ -14,6 +14,8 @@ local Paint = ns.module("UI.Window.Paint")
 local Chrome = ns.module("UI.Window.Chrome")
 ---@type UIWindowButton
 local Button = ns.module("UI.Window.Button")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 ---@type CoreStore
 local Store = ns.module("Core.Store")
 
@@ -27,7 +29,8 @@ local window
 ---@type ForeverFontString
 local statusText
 
--- Hangs the window by its top left corner, so that a change of height moves its bottom edge and nothing else.
+-- Hangs the window by its top left corner, so that a change of height moves its bottom edge and nothing else. The
+-- corner is put on a pixel: everything in the window is placed in whole pixels from there.
 ---@param frame ForeverFrame
 ---@return number? left
 ---@return number? top
@@ -36,6 +39,7 @@ local function hangByTopLeft(frame)
   if type(left) ~= "number" or type(top) ~= "number" then
     return nil
   end
+  left, top = Api.snap(frame, left), Api.snap(frame, top)
   frame:ClearAllPoints()
   frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
   return left, top
@@ -55,17 +59,17 @@ local function place(frame)
   local saved = Store.setting("position")
   if type(saved) == "table" and type(saved[1]) == "string" then
     frame:SetPoint(saved[1], UIParent, saved[2] or saved[1], tonumber(saved[3]) or 0, tonumber(saved[4]) or 0)
-    hangByTopLeft(frame) -- a place saved by an older version may hang by its middle
   else
     frame:SetPoint("TOP", UIParent, "TOP", 0, -120)
   end
+  hangByTopLeft(frame) -- it may hang by its middle: a new window does, and a place saved by an older version
 end
 
 ---@return ForeverFrame
 local function shell()
   ---@type ForeverFrame
   local frame = CreateFrame("Frame", NAME, UIParent)
-  frame:SetSize(Style.WIDTH, Style.HEADER + Style.PAD)
+  frame:SetSize(Api.snap(frame, Style.WIDTH), Style.HEADER + Style.PAD)
   frame:SetFrameStrata("HIGH")
   frame:SetClampedToScreen(true)
   frame:EnableMouse(true)
@@ -101,8 +105,8 @@ local function closeButton(frame)
     frame:Hide()
   end)
   Button.set(close, { text = "", style = "close" })
-  close:SetSize(Style.BUTTON_HEIGHT, Style.BUTTON_HEIGHT)
-  close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -16, -17)
+  close:SetSize(close:GetHeight(), close:GetHeight())
+  close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -Api.snap(close, 16), -Api.snap(close, 17))
   local cross = Paint.picture(close, "OVERLAY", "close", 14, Style.BUTTON.close.text)
   cross:SetPoint("CENTER", close, "CENTER", 0, 0)
   return close
@@ -120,7 +124,7 @@ end
 -- fit scrolls.
 ---@param height number
 function Frame.fit(height)
-  window:SetHeight(math.min(Style.MAX_HEIGHT, Style.HEADER + height + Style.PAD))
+  window:SetHeight(Api.snap(window, math.min(Style.MAX_HEIGHT, Style.HEADER + height + Style.PAD)))
 end
 
 -- Called once the contents are in place: the window starts hidden, and Escape closes it like the game's own.

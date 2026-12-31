@@ -94,6 +94,39 @@ function Widgets.after(fontString, other, gap, room, lift)
   fontString:SetWidth(math.max(1, room))
 end
 
+-- The size nearest to `size` that covers whole pixels of the screen, so that things of one size all look the same.
+---@param frame table
+---@param size number
+---@return number
+function Widgets.whole(frame, size)
+  local line = Api.lineWidth(frame)
+  return math.max(1, math.floor(size / line + 0.5)) * line
+end
+
+-- Puts a frame `left` and `top` from the top left corner of `parent`, with all four of its edges on pixels.
+---@param frame RaidNightRegionParent
+---@param parent RaidNightRegionParent
+---@param left number
+---@param top number
+---@param width number
+---@param height number
+function Widgets.place(frame, parent, left, top, width, height)
+  local fromLeft, fromTop = Api.snap(frame, left), Api.snap(frame, top)
+  frame:ClearAllPoints()
+  frame:SetPoint("TOPLEFT", parent, "TOPLEFT", fromLeft, -fromTop)
+  frame:SetSize(Api.snap(frame, left + width) - fromLeft, Api.snap(frame, top + height) - fromTop)
+end
+
+-- Puts a small framed thing `left` from the start of a row, in the middle of its height, on pixels.
+---@param frame RaidNightRegionParent
+---@param row RaidNightRegionParent
+---@param left number
+function Widgets.middle(frame, row, left)
+  local down = Api.snap(frame, (row:GetHeight() - frame:GetHeight()) / 2)
+  frame:ClearAllPoints()
+  frame:SetPoint("TOPLEFT", row, "TOPLEFT", Api.snap(frame, left), -down)
+end
+
 -- Makes hairlines `thick` units thick: the two lying ones higher, the two standing ones wider.
 ---@param lines ForeverTexture[] as Widgets.outline made them
 ---@param thick number
@@ -118,9 +151,9 @@ function Widgets.hairline(parent, side, color, layer)
   line:SetPoint(first, parent, first, 0, 0)
   line:SetPoint(second, parent, second, 0, 0)
   if upright then
-    line:SetWidth(1)
+    line:SetWidth(Api.lineWidth(parent))
   else
-    line:SetHeight(1)
+    line:SetHeight(Api.lineWidth(parent))
   end
   return line
 end
@@ -186,14 +219,16 @@ function Widgets.rich(parts)
   return table.concat(out)
 end
 
--- Lets the mouse wheel move a scroll frame, without going past either end.
+-- Lets the mouse wheel move a scroll frame, without going past either end. `range` says how far it goes, when that is
+-- not all that the game would scroll.
 ---@param scroll ForeverScrollFrame
-function Widgets.wheelScroll(scroll)
+---@param range (fun(): number)?
+function Widgets.wheelScroll(scroll, range)
   scroll:EnableMouseWheel(true)
   scroll:SetScript("OnMouseWheel", function(self, delta)
-    local max = self:GetVerticalScrollRange() or 0
+    local max = range and range() or self:GetVerticalScrollRange() or 0
     local to = (self:GetVerticalScroll() or 0) - delta * 40
-    self:SetVerticalScroll(math.max(0, math.min(max, to)))
+    self:SetVerticalScroll(Api.snap(self, math.max(0, math.min(max, to))))
   end)
 end
 

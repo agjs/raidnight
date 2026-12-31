@@ -1,6 +1,6 @@
--- The Invites tab, for a leader or an assistant: who of the next boss's players is not here yet, one line each
--- with Skip, the button that invites all of them at once, and the players the leader skipped. A skipped player
--- is neither invited nor listed as not here. Only a click invites anyone.
+-- The Invites tab, for a leader or an assistant: who of the next boss's players is not here yet, by role, one line
+-- each with Invite and Skip, the button that invites all of them at once, and the players the leader skipped. A
+-- skipped player is neither invited nor listed as not here. Only a click invites anyone.
 local _, ns = ...
 ---@class UIViews
 local Views = ns.module("UI.Views")
@@ -21,36 +21,86 @@ local function names(players)
   return out
 end
 
--- One player as a line: class tile, name in the class's colour, role, and the one button.
+---@type { icon: RaidNightRoleIcon, text: string }[]
+local ROLES = {
+  { icon = "tank", text = "Tanks" },
+  { icon = "healer", text = "Healers" },
+  { icon = "damage", text = "Damage" },
+}
+
 ---@param player RaidNightPlanPlayer
----@param text string
----@param action "skip"|"unskip"
----@return RaidNightBlock
-local function playerLine(player, text, action)
-  local name = Plan.fullName(player)
-  return {
-    kind = "line",
-    tile = player.c or "",
-    parts = { { text = name, class = player.c } },
-    role = Parts.role(player.r),
-    buttons = { { text = text, action = { type = action, name = name } } },
-  }
+---@return RaidNightRoleIcon
+local function roleOf(player)
+  return Parts.role(player.r) or "damage"
 end
 
--- The lines of a long list that are shown, from where the mouse wheel left it, and what to say about the rest.
+-- The same players with the tanks first, then the healers, then everyone else, and how many there are of each.
 ---@param players RaidNightPlanPlayer[]
+---@return RaidNightPlanPlayer[] sorted
+---@return table<RaidNightRoleIcon, integer> counts
+local function byRole(players)
+  local sorted, counts = {}, {}
+  for _, role in ipairs(ROLES) do
+    local before = #sorted
+    for i = 1, #players do
+      if roleOf(players[i]) == role.icon then
+        sorted[#sorted + 1] = players[i]
+      end
+    end
+    counts[role.icon] = #sorted - before
+  end
+  return sorted, counts
+end
+
+-- One player as a line: class tile, name in the class's colour, and the buttons.
+---@param player RaidNightPlanPlayer
+---@param buttons RaidNightButton[]
+---@return RaidNightBlock
+local function playerLine(player, buttons)
+  local parts = { { text = Plan.fullName(player), class = player.c } }
+  return { kind = "line", tile = player.c or "", parts = parts, buttons = buttons, dense = true }
+end
+
+-- The heading over the players of one role.
+---@param icon RaidNightRoleIcon
+---@param count integer
+---@return RaidNightBlock
+local function roleHead(icon, count)
+  for _, role in ipairs(ROLES) do
+    if role.icon == icon then
+      return { kind = "tier", text = role.text, note = tostring(count) }
+    end
+  end
+  return { kind = "tier", text = "", note = tostring(count) }
+end
+
+-- The players of a long list that are shown, from where the mouse wheel left it, under the heading of their role,
+-- and what to say about the rest.
+---@param players RaidNightPlanPlayer[]
+---@param counts table<RaidNightRoleIcon, integer>
 ---@param from integer how many lines the list is paged down
 ---@return RaidNightBlock[] rows
 ---@return string? more
-local function page(players, from)
+local function page(players, counts, from)
   local first = math.max(0, math.min(from, #players - Views.INVITE_ROWS))
-  local rows = {}
-  for i = first + 1, math.min(#players, first + Views.INVITE_ROWS) do
-    add(rows, playerLine(players[i], "Skip", "skip"))
+  local last = math.min(#players, first + Views.INVITE_ROWS)
+  local rows, role = {}, nil
+  for i = first + 1, last do
+    local name = Plan.fullName(players[i])
+    if roleOf(players[i]) ~= role then
+      role = roleOf(players[i])
+      add(rows, roleHead(role, counts[role]))
+    end
+    add(
+      rows,
+      playerLine(players[i], {
+        { text = "Skip", action = { type = "skip", name = name }, style = "ghost" },
+        { text = "Invite", action = { type = "inviteOne", name = name } },
+      })
+    )
   end
-  local below = #players - first - #rows
-  if below > 0 then
-    return rows, below .. " more below"
+  if last < #players then
+    return rows, (#players - last) .. " more below: scroll to see them"
   end
   return rows, first > 0 and (first .. " more above") or nil
 end
@@ -59,8 +109,8 @@ end
 ---@param lineup RaidNightLineup
 ---@return RaidNightBlock
 local function notHere(ctx, lineup)
-  local wanted = lineup.wanted
-  local rows, more = page(wanted, ctx.paged and ctx.paged.invites or 0)
+  local wanted, counts = byRole(lineup.wanted)
+  local rows, more = page(wanted, counts, ctx.paged and ctx.paged.invites or 0)
   if #wanted == 0 then
     local all = #lineup.skipped > 0 and "Everyone else is here." or "Everyone who plays this boss is here."
     rows = { { kind = "line", parts = { say(all, "muted") } } }
@@ -81,7 +131,8 @@ end
 local function leftOut(skipped)
   local rows = {}
   for i = 1, #skipped do
-    add(rows, playerLine(skipped[i], "Invite again", "unskip"))
+    local action = { type = "unskip", name = Plan.fullName(skipped[i]) }
+    add(rows, playerLine(skipped[i], { { text = "Invite again", action = action } }))
   end
   return {
     kind = "panel",

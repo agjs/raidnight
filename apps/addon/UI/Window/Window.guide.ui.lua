@@ -6,6 +6,8 @@ local _, ns = ...
 local Guide = ns.module("UI.Window.Guide")
 ---@type UIWindowStyle
 local Style = ns.module("UI.Window.Style")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 ---@type UIWindowWidgets
 local Widgets = ns.module("UI.Window.Widgets")
 ---@type UIWindowButton
@@ -32,9 +34,10 @@ local buttons
 ---@param frame ForeverFrame
 function Guide.build(frame)
   strip = CreateFrame("Frame", nil, frame)
-  strip:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(Style.TITLE + Style.TABS))
-  strip:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -(Style.TITLE + Style.TABS))
-  strip:SetHeight(Guide.HEIGHT)
+  local top = Api.snap(strip, Style.TITLE + Style.TABS)
+  strip:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -top)
+  strip:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -top)
+  strip:SetHeight(Api.snap(strip, Guide.HEIGHT))
   Widgets.texture(strip, "BACKGROUND", COLOR.guide):SetAllPoints(strip)
   Widgets.hairline(strip, "BOTTOM", COLOR.line)
   tag = Widgets.fontString(strip, "cap", COLOR.brass)
@@ -57,9 +60,9 @@ local function placeLinks(links)
   for i = #links, 1, -1 do
     local button = buttons.take()
     local width = Button.set(button, links[i], true)
-    button:SetHeight(LINK_HEIGHT)
+    button:SetHeight(Api.snap(button, LINK_HEIGHT))
     button:ClearAllPoints()
-    button:SetPoint("TOPRIGHT", strip, "TOPRIGHT", -right, -4)
+    button:SetPoint("TOPRIGHT", strip, "TOPRIGHT", -Api.snap(button, right), -Api.snap(button, 4))
     right = right + width + 2
   end
   return right
@@ -74,7 +77,7 @@ local function placePrimary(spec)
   local button = buttons.take()
   local width = Button.set(button, spec, true)
   button:ClearAllPoints()
-  button:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", -Style.PAD, 5)
+  button:SetPoint("BOTTOMRIGHT", strip, "BOTTOMRIGHT", -Api.snap(button, Style.PAD), Api.snap(button, 5))
   return width + 12
 end
 

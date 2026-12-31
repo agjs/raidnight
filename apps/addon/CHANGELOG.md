@@ -27,9 +27,9 @@ release notes, so write it for players.
   your client offers. When it offers neither, or hides a death during a fight, the report has no deaths for that
   fight and the site shows none: no number is better than a wrong one.
 - The Report tab shows **Deaths** as a sixth count once a fight has counted them.
-- An **Invites** tab for the leader and the assistants: who of the next boss's players is not here yet, one line
-  each, and **Invite all** for the lot. **Skip** beside a name leaves that player out of **Invite all** and of the
-  count; they are then listed under **Skipped** with **Invite again**. The list is kept through a reload and starts
+- An **Invites** tab for the leader and the assistants: who of the next boss's players is not here yet, the
+  tanks first, then the healers. **Invite** beside a name invites that player, and **Invite all** the lot. **Skip**
+  leaves a player out of **Invite all** and of the count; they are then listed under **Skipped** with **Invite again**. The list is kept through a reload and starts
   empty when you load the plan of another raid. Nothing is skipped by itself. A long list is paged with the mouse
   wheel.
 - A **Leader** tab for the leader and the assistants: the plan in use with **Paste a newer plan** and **Send**, the

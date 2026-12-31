@@ -6,6 +6,7 @@ local _, ns = ...
 ---| "export"
 ---| "share"
 ---| "invite"
+---| "inviteOne"
 ---| "skip"
 ---| "unskip"
 ---| "page"
@@ -32,7 +33,7 @@ local _, ns = ...
 ---@class RaidNightInviteAction: RaidNightAction
 ---@field names string[]
 
--- "skip" stops inviting one player, "unskip" invites them again.
+-- "inviteOne" invites one player now, "skip" leaves one out of Invite all, "unskip" takes them back in.
 ---@class RaidNightNameAction: RaidNightAction
 ---@field name string
 
@@ -135,6 +136,7 @@ local _, ns = ...
 ---@field TABS RaidNightTabSpec[]
 ---@field MAX_NAMES integer
 ---@field INVITE_ROWS integer
+---@field MEMBER_ROWS integer
 local Views = ns.module("UI.Views")
 
 Views.TABS = {
@@ -146,6 +148,8 @@ Views.TABS = {
   { id = "test", label = "Test", testOnly = true },
 }
 -- So many missing players are listed at once on the Invites tab: the mouse wheel pages through the rest.
-Views.INVITE_ROWS = 7
+Views.INVITE_ROWS = 13
+-- The same for the raid members an item can be given to.
+Views.MEMBER_ROWS = 7
 -- Never more names in a row than this: the rest are counted.
 Views.MAX_NAMES = 3

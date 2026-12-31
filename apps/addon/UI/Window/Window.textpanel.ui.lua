@@ -5,6 +5,8 @@ local _, ns = ...
 local TextPanel = ns.module("UI.Window.TextPanel")
 ---@type UIWindowStyle
 local Style = ns.module("UI.Window.Style")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 ---@type UIWindowWidgets
 local Widgets = ns.module("UI.Window.Widgets")
 ---@type UIWindowButton
@@ -91,7 +93,7 @@ end
 -- Where the panel starts below the window's top: lower while the guide of test mode is shown.
 ---@param top number
 function TextPanel.setTop(top)
-  panel:SetPoint("TOPLEFT", panel:GetParent(), "TOPLEFT", Style.PAD, -top)
+  panel:SetPoint("TOPLEFT", panel:GetParent(), "TOPLEFT", Api.snap(panel, Style.PAD), -Api.snap(panel, top))
 end
 
 ---@param box ForeverScrollFrame
@@ -121,8 +123,8 @@ end
 local function buildBox()
   ---@type ForeverScrollFrame
   local box = CreateFrame("ScrollFrame", nil, panel)
-  box:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -HINT_HEIGHT)
-  box:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, BUTTON_ROW)
+  box:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -Api.snap(box, HINT_HEIGHT))
+  box:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, Api.snap(box, BUTTON_ROW))
   Widgets.texture(box, "BACKGROUND", COLOR.well):SetAllPoints(box)
   boxEdges = Widgets.outline(box, COLOR.line)
   placeholder = Widgets.fontString(box, "body", COLOR.dim)
@@ -138,8 +140,7 @@ end
 ---@param frame ForeverFrame
 function TextPanel.build(frame)
   panel = CreateFrame("Frame", nil, frame)
-  panel:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -Style.HEADER)
-  panel:SetSize(Style.INNER, Style.PANEL_HEIGHT)
+  Widgets.place(panel, frame, Style.PAD, Style.HEADER, Style.INNER, Style.PANEL_HEIGHT)
   panel:Hide()
   hintText = Widgets.fontString(panel, "body", COLOR.ivory)
   Widgets.span(hintText, panel, 0, Style.INNER, 2)

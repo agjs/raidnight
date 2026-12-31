@@ -53,11 +53,11 @@ describe("Views.lesser", function()
 
   it("pages a raid that is longer than the list, with the mouse wheel", function()
     local members = {}
-    for number = 1, Views.INVITE_ROWS + 3 do
+    for number = 1, Views.MEMBER_ROWS + 3 do
       members[number] = { name = "Player" .. number, class = "MAGE", online = true }
     end
     local top = lesser({ picking = 18001, members = members })[1]
-    expect(#top.rows).toBe(Views.INVITE_ROWS)
+    expect(#top.rows).toBe(Views.MEMBER_ROWS)
     expect(top.more).toBe("3 more below")
     expect(top.wheel).toBe("members")
     local last = lesser({ picking = 18001, members = members, paged = { members = 99 } })[1]

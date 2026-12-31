@@ -25,7 +25,7 @@ end
 ---@return integer
 local function firstShown(ctx, count)
   local paged = ctx.paged and ctx.paged.members or 0
-  return math.max(0, math.min(paged, count - Views.INVITE_ROWS))
+  return math.max(0, math.min(paged, count - Views.MEMBER_ROWS))
 end
 
 -- What the foot of a paged list says: how many lines are below, or at its end how many are above.
@@ -48,7 +48,7 @@ local function picker(ctx, drop)
   local members = ctx.members or {}
   local first = firstShown(ctx, #members)
   local rows = {}
-  for i = first + 1, math.min(#members, first + Views.INVITE_ROWS) do
+  for i = first + 1, math.min(#members, first + Views.MEMBER_ROWS) do
     local member = members[i]
     local give = { text = "Give", action = { type = "giveTo", item = drop.id, name = member.name } }
     add(rows, {
@@ -65,7 +65,7 @@ local function picker(ctx, drop)
     button = { text = "Cancel", action = { type = "pick" } },
     rows = rows,
     more = moreText(first, #members - first - #rows),
-    wheel = #members > Views.INVITE_ROWS and "members" or nil,
+    wheel = #members > Views.MEMBER_ROWS and "members" or nil,
   }
 end
 

@@ -41,21 +41,38 @@ function Api.gradient(texture, top, bottom)
   return false
 end
 
--- How thick a line has to be to cover whole pixels of the screen, near one unit of the interface. The game rounds
--- every edge to a pixel: lines that are not whole pixels come out one pixel wide here and two there.
+-- How many units of a frame one pixel of the screen is, or nil when the client does not tell.
 ---@param frame table
----@return number
-function Api.lineWidth(frame)
+---@return number?
+local function pixelOf(frame)
   local _, high
   if type(GetPhysicalScreenSize) == "function" then
     _, high = call(GetPhysicalScreenSize)
   end
   local scale = call(frame.GetEffectiveScale, frame) or 1
   if type(high) ~= "number" or high <= 0 or scale <= 0 then
-    return 1
+    return nil
   end
-  local pixel = 768 / high / scale -- the interface is 768 units high at scale 1, whatever the screen
-  return math.max(1, math.floor(1 / pixel + 0.5)) * pixel
+  return 768 / high / scale -- the interface is 768 units high at scale 1, whatever the screen
+end
+
+-- How thick a line has to be to cover whole pixels of the screen, near one unit of the interface. The game rounds
+-- every edge to a pixel: lines that are not whole pixels come out one pixel wide here and two there.
+---@param frame table
+---@return number
+function Api.lineWidth(frame)
+  local pixel = pixelOf(frame)
+  return pixel and math.max(1, math.floor(1 / pixel + 0.5)) * pixel or 1
+end
+
+-- The place or size nearest to `value` that ends on a pixel of the screen. Between two pixels the game may round a
+-- border and what it surrounds to the same one, and that side of the border is gone.
+---@param frame table
+---@param value number
+---@return number
+function Api.snap(frame, value)
+  local pixel = pixelOf(frame)
+  return pixel and math.floor(value / pixel + 0.5) * pixel or value
 end
 
 -- Whether the game took a font file. Where SetFont itself says so, that is believed; an older client says nothing,

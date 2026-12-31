@@ -13,6 +13,8 @@ local Paint = ns.module("UI.Window.Paint")
 local Pieces = ns.module("UI.Window.Pieces")
 ---@type UIWindowCanvas
 local Canvas = ns.module("UI.Window.Canvas")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 
 ---@class RaidNightCaptionFrame: ForeverFrame
 ---@field cap ForeverFontString
@@ -37,7 +39,7 @@ local function createCaption()
   frame.here = Widgets.fontString(frame, "button", COLOR.bright)
   frame.missing = Widgets.fontString(frame, "sub", COLOR.muted, "RIGHT")
   frame.bar = Pieces.bar(frame)
-  frame.bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -19)
+  frame.bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -Api.lineWidth(frame), -Api.snap(frame, 19))
   frame.here:SetPoint("TOPLEFT", frame.bar, "TOPLEFT", 0, 18)
   frame.missing:SetPoint("TOPRIGHT", frame.bar, "TOPRIGHT", 0, 18)
   return frame
@@ -96,9 +98,7 @@ end
 function Caption.draw(block, top, left, width)
   local frame = captions.take()
   local height = block.bar and 30 or 20
-  frame:ClearAllPoints()
-  frame:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
-  frame:SetSize(width, height)
+  Widgets.place(frame, Canvas.content(), left, top, width, height)
   fillCaption(frame, block, width)
   return height + GAP
 end

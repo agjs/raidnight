@@ -99,6 +99,25 @@ state("invites-many", function()
   mock.click("Skip", 4)
 end)
 
+-- a raid of thirty before anyone is invited: the longest the list gets, and the player is not on it
+state("invites-thirty", function()
+  start({ members = {}, name = "Torvald Ironbrook" })
+  local Json, sample = window("Core.Json"), window("Features.TestMode").SAMPLE
+  local raw = Json.decode(Json.encode(sample))
+  local roles = { "tank", "healer", "melee", "ranged" }
+  for number = 1, 30 do
+    if not raw.players[number] then
+      local like = sample.players[number % #sample.players + 1]
+      local role = roles[number % #roles + 1]
+      raw.players[number] = { id = "c-extra-" .. number, n = "Raider" .. number, s = like.s, c = like.c, r = role }
+    end
+    raw.bosses[1]["in"][number] = number
+  end
+  window("Core.Store").savePlan(assert(window("Features.Plan").read(raw)), "site", mock.now())
+  window("Features.PlanInUse").restore()
+  window("UI.Window").show("invites")
+end)
+
 state("leader", function()
   leader()
   window("UI.Window").show("leader")

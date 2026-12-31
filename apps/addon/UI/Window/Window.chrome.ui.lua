@@ -20,7 +20,7 @@ local COLOR = Style.COLOR
 ---@param frame ForeverFrame
 local function rings(frame)
   for index, ring in ipairs(Style.RINGS) do
-    Paint.rect(frame, "BACKGROUND", index - 8, ring[2], -ring[1])
+    Paint.rect(frame, "BACKGROUND", index - 8, ring[2], -Api.snap(frame, ring[1]))
   end
 end
 
@@ -54,7 +54,8 @@ end
 
 ---@param frame ForeverFrame
 local function bands(frame)
-  local title, tabs, line = Style.TITLE, Style.TABS, Api.lineWidth(frame)
+  local title, line = Api.snap(frame, Style.TITLE), Api.lineWidth(frame)
+  local tabs = Api.snap(frame, Style.TITLE + Style.TABS) - title
   band(frame, Style.TITLE_BAND, 0, title)
   rule(frame, { 1, 0.925, 0.706, 0.14 }, 0, line)
   rule(frame, { 0.831, 0.702, 0.42, 0.4 }, title - line * 2, line)
@@ -85,7 +86,7 @@ end
 local function ground(frame)
   local texture = frame:CreateTexture(nil, "BACKGROUND", nil, -2)
   Api.gradient(texture, Style.BODY[1], Style.BODY[2])
-  texture:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(Style.TITLE + Style.TABS))
+  texture:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -Api.snap(frame, Style.TITLE + Style.TABS))
   texture:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
 end
 

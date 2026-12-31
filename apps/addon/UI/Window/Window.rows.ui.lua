@@ -5,6 +5,7 @@
 local _, ns = ...
 ---@class UIWindowRows
 ---@field LINE number the height of a line in a panel
+---@field DENSE number the same in a long list
 ---@field PAD number what a panel keeps free at its sides
 local Rows = ns.module("UI.Window.Rows")
 ---@type UIWindowStyle
@@ -35,7 +36,7 @@ local Api = ns.module("Services.Api")
 ---@field link string the item's link, for the tooltip; "" when the row is not about an item
 ---@field itemName string
 
-Rows.LINE = 32
+Rows.LINE, Rows.DENSE = 32, 28
 Rows.PAD = 12
 
 local COLOR = Style.COLOR
@@ -96,9 +97,7 @@ end
 ---@return RaidNightRow
 function Rows.take(top, left, width, height)
   local row = rows.take()
-  row:ClearAllPoints()
-  row:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
-  row:SetSize(width, height)
+  Widgets.place(row, Canvas.content(), left, top, width, height)
   for _, fontString in ipairs({ row.heading, row.strong, row.text, row.label, row.note, row.value }) do
     fontString:ClearAllPoints()
     fontString:SetWidth(0) -- as wide as its anchors or its text make it
@@ -159,7 +158,7 @@ local function lead(row, block, at, height)
   end
   if block.tile then
     Pieces.setTile(row.tile, block.tile ~= "" and block.tile or nil)
-    row.tile:SetPoint("TOPLEFT", row, "TOPLEFT", at, -(height - TILE) / 2)
+    Widgets.middle(row.tile, row, at)
     row.tile:Show()
     at = at + TILE + 10
   end
@@ -175,7 +174,7 @@ local function trail(row, block, at, pad)
   if block.pill then
     Pieces.setPill(row.pill, block.pill.text, block.pill.look)
     local words = math.ceil(row.text:GetStringWidth() or 0)
-    row.pill:SetPoint("LEFT", row, "LEFT", at + words + (words > 0 and 7 or 0), 0)
+    Widgets.middle(row.pill, row, at + words + (words > 0 and 7 or 0))
     row.pill:Show()
   end
   if block.role then
@@ -191,7 +190,7 @@ end
 ---@return number
 local function lineHeight(block, inPanel)
   if inPanel then
-    return Rows.LINE
+    return block.dense and Rows.DENSE or Rows.LINE
   end
   return (block.button or block.buttons) and Style.BUTTON_HEIGHT + 4 or 24
 end

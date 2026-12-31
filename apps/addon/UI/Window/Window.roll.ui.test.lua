@@ -58,6 +58,23 @@ describe("Window.roll", function()
     scenarios.noErrors()
   end)
 
+  it("draws every bar and tile in whole pixels, so that all of them are equally thick", function()
+    rawset(_G, "GetPhysicalScreenSize", function()
+      return 2560, 1440
+    end)
+    local ns = scenarios.start()
+    SlashCmdList.RAIDNIGHT("")
+    ns.module("UI.Window.Blocks").draw(card({ rank({ share = 0 }) }), 400)
+    local row = rowOf("Vexa")
+    local pixel = 768 / 1440 / row:GetEffectiveScale()
+    rawset(_G, "GetPhysicalScreenSize", nil)
+    for _, size in ipairs({ row.track:GetHeight(), row.tile:GetHeight(), row.pills[1]:GetHeight() }) do
+      local pixels = size / pixel
+      expect(math.abs(pixels - math.floor(pixels + 0.5)) < 0.0001).toBe(true)
+    end
+    scenarios.noErrors()
+  end)
+
   it("heads a tier in capitals, with a quiet note behind it", function()
     local Blocks = open()
     Blocks.draw(card({ { kind = "tier", text = "Off spec", note = "counts only when nobody rolls main spec" } }), 400)

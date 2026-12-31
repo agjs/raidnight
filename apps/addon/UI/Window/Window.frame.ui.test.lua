@@ -65,6 +65,75 @@ describe("Window.frame", function()
     noErrors()
   end)
 
+  -- Whether an object is on screen in the addon's window.
+  ---@param object table|false|nil
+  ---@return boolean
+  local function inWindow(object)
+    while object and object ~= RaidNightWindow do
+      if object._shown == false then
+        return false
+      end
+      object = object._parent
+    end
+    return object == RaidNightWindow
+  end
+
+  -- The places and sizes of an object that have to be whole pixels. The words and the pictures need not be.
+  ---@param object table
+  ---@return table<string, number>
+  local function measures(object)
+    local found = {}
+    local framed = object._kind == "Frame" or object._kind == "Button"
+    if not framed and (object._kind ~= "Texture" or object._set.SetTexture) then
+      return found
+    end
+    for _, point in ipairs(object._points) do
+      found[point.point .. " across"], found[point.point .. " down"] = point.left, point.top
+    end
+    if framed and #object._points == 1 then
+      found.width, found.height = object._width, object._height
+    end
+    return found
+  end
+
+  -- What is not on whole pixels in the window as it is now, and how many measures were looked at.
+  ---@param pixel number
+  ---@param off string[] gets a line for each
+  ---@return integer
+  local function look(pixel, off)
+    local seen = 0
+    for _, object in ipairs(mock.registry.frames) do
+      for what, value in pairs(inWindow(object) and measures(object) or {}) do
+        local pixels = value / pixel
+        seen = seen + 1
+        if math.abs(pixels - math.floor(pixels + 0.5)) > 0.001 then
+          off[#off + 1] = object._kind .. " " .. what .. " " .. pixels
+        end
+      end
+    end
+    return seen
+  end
+
+  -- Between two pixels the game may round a border and what it surrounds to the same one: that side is then gone.
+  it("puts every frame, button and border on whole pixels, whatever the screen", function()
+    local off, seen = {}, 0
+    for _, high in ipairs({ 1080, 1440 }) do
+      rawset(_G, "GetPhysicalScreenSize", function()
+        return high * 16 / 9, high
+      end)
+      local ns = night()
+      mock.state.members = { mock.state.members[1] }
+      for _, tab in ipairs({ "raid", "invites", "loot", "report", "leader" }) do
+        ns.module("UI.Window").show(tab)
+        seen = seen + look(768 / high, off)
+      end
+      rawset(_G, "GetPhysicalScreenSize", nil)
+    end
+    expect(table.concat(off, "\n")).toBe("")
+    expect(seen > 1000).toBe(true)
+    noErrors()
+  end)
+
   it("closes on Escape like the game's own windows", function()
     start()
     SlashCmdList.RAIDNIGHT("")

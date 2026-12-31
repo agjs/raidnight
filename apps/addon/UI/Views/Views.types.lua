@@ -117,6 +117,7 @@
 ---@field items RaidNightStat[]? stats
 ---@field parts RaidNightPart[]? line
 ---@field tile string? line: a class token, for the tile before the text
+---@field dense boolean? line: one of a long list, a little lower than the others
 ---@field role RaidNightRoleIcon? line
 ---@field pill RaidNightPill? line: after the text
 ---@field right RaidNightPart|RaidNightPart[]|nil line: at its right end, one part or several

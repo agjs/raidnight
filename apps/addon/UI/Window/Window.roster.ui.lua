@@ -21,6 +21,7 @@ local Api = ns.module("Services.Api")
 ---@field role ForeverTexture
 ---@field name ForeverFontString
 ---@field pill RaidNightPillFrame
+---@field down number how far the seat is below the box's top
 
 ---@class RaidNightGroupFrame: ForeverFrame
 ---@field title ForeverFontString
@@ -44,7 +45,7 @@ local function seatLine(box, index)
   local name = Widgets.fontString(box, "strong", COLOR.ivory)
   name:SetPoint("TOPLEFT", box, "TOPLEFT", PAD + ROLE + 7, -(down + 4))
   local pill = Pieces.pill(box)
-  return { role = role, name = name, pill = pill }
+  return { role = role, name = name, pill = pill, down = down }
 end
 
 ---@return RaidNightGroupFrame
@@ -53,15 +54,16 @@ local function create()
   local box = CreateFrame("Frame", nil, Canvas.content())
   box:SetFrameLevel(Canvas.content():GetFrameLevel() + 2)
   Pieces.sink(box)
+  local line = Api.lineWidth(box)
   local band = box:CreateTexture(nil, "BORDER")
   Paint.fill(band, COLOR.raised)
-  band:SetPoint("TOPLEFT", box, "TOPLEFT", 1, -1)
-  band:SetPoint("TOPRIGHT", box, "TOPRIGHT", -1, -1)
-  band:SetHeight(TITLE_HEIGHT - 1)
-  local rule = Widgets.texture(box, "ARTWORK", COLOR.rule)
-  rule:SetPoint("TOPLEFT", box, "TOPLEFT", 1, -TITLE_HEIGHT)
-  rule:SetPoint("TOPRIGHT", box, "TOPRIGHT", -1, -TITLE_HEIGHT)
-  rule:SetHeight(1)
+  band:SetPoint("TOPLEFT", box, "TOPLEFT", line, -line)
+  band:SetPoint("TOPRIGHT", box, "TOPRIGHT", -line, -line)
+  band:SetHeight(TITLE_HEIGHT - line)
+  local rule, head = Widgets.texture(box, "ARTWORK", COLOR.rule), Api.snap(box, TITLE_HEIGHT)
+  rule:SetPoint("TOPLEFT", box, "TOPLEFT", line, -head)
+  rule:SetPoint("TOPRIGHT", box, "TOPRIGHT", -line, -head)
+  rule:SetHeight(line)
   box.title = Widgets.fontString(box, "cap", COLOR.muted)
   box.title:SetPoint("TOPLEFT", box, "TOPLEFT", PAD, -8)
   box.count = Widgets.fontString(box, "small", COLOR.dim, "RIGHT")
@@ -82,23 +84,26 @@ function Roster.rest()
 end
 
 -- The plaque of a seat: "You" right behind the name, or where the player sits now at the box's right edge.
+---@param box RaidNightGroupFrame
 ---@param line RaidNightSeatLine
 ---@param seat RaidNightSeat
 ---@param width number
-local function plaque(line, seat, width)
+local function plaque(box, line, seat, width)
   line.pill:SetShown(seat.you == true or seat.from ~= nil)
-  line.pill:ClearAllPoints()
-  local room = width - PAD * 2 - ROLE - 7
+  local start = PAD + ROLE + 7
+  local room, at = width - start - PAD, 0
   if seat.you then
     local taken = Pieces.setPill(line.pill, "You", "gold")
     room = room - taken - 6
     local words = math.min(room, math.ceil(line.name:GetUnboundedStringWidth() or 0))
-    line.pill:SetPoint("LEFT", line.name, "LEFT", words + 6, 0)
+    at = words + 6
   elseif seat.from then
     local taken = Pieces.setPill(line.pill, "from " .. seat.from)
-    line.pill:SetPoint("LEFT", line.name, "LEFT", room - taken, 0)
+    at = room - taken
     room = room - taken - 6
   end
+  line.pill:ClearAllPoints()
+  line.pill:SetPoint("TOPLEFT", box, "TOPLEFT", Api.snap(box, start + at), -Api.snap(box, line.down + 3))
   line.name:SetWidth(math.max(1, room))
 end
 
@@ -116,7 +121,7 @@ local function fill(box, group, width)
       line.role:SetTexture(Api.texturePath("role-" .. seat.role))
     end
     if seat then
-      plaque(line, seat, width)
+      plaque(box, line, seat, width)
     else
       line.pill:Hide()
     end
@@ -149,9 +154,8 @@ function Roster.draw(block, top, left, width)
     local height = rowHeight(groups, first)
     for index = first, math.min(#groups, first + COLUMNS - 1) do
       local box = boxes.take()
-      box:ClearAllPoints()
-      box:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left + (index - first) * (boxWidth + GAP), -(top + down))
-      box:SetSize(boxWidth, height)
+      local across = left + (index - first) * (boxWidth + GAP)
+      Widgets.place(box, Canvas.content(), across, top + down, boxWidth, height)
       fill(box, groups[index], boxWidth)
     end
     down = down + height + GAP

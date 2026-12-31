@@ -145,7 +145,8 @@ end
 ---@field wanted RaidNightPlanPlayer[] missing, and still to invite
 ---@field skipped RaidNightPlanPlayer[] missing, and no longer invited
 
--- The next boss's line-up against the group: who is missing, and which of them the leader skipped.
+-- The next boss's line-up against the group: who is missing, and which of them the leader skipped. Outside a group
+-- the game lists nobody, but the player is there all the same.
 ---@param ctx RaidNightViewContext a context with a plan
 ---@return RaidNightLineup
 function Views.lineup(ctx)
@@ -153,7 +154,11 @@ function Views.lineup(ctx)
   ---@cast plan -?
   ---@cast index -?
   local boss = Views.nextBoss(plan, index, ctx.session)
-  local compare = Plan.compare(plan, index, boss, ctx.members or {})
+  local members = ctx.members or {}
+  if #members == 0 and ctx.me then
+    members = { { name = ctx.me, online = true, dead = false, rank = 0, unit = "player" } }
+  end
+  local compare = Plan.compare(plan, index, boss, members)
   local wanted, skipped = Plan.withoutSkipped(compare.missing, ctx.skipped)
   local playing = boss and #plan.bosses[boss]["in"] or 0
   return { boss = boss, playing = playing, compare = compare, wanted = wanted, skipped = skipped }

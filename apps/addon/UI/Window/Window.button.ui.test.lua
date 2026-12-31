@@ -98,7 +98,7 @@ describe("Window.button", function()
     expect(look("quiet")).toBe(look("danger"))
     expect(look("primary") ~= look("quiet")).toBe(true)
     -- no button is ivory or white: the lightest fill is dark gold
-    for _, style in ipairs({ "primary", "quiet", "on", "off", "close" }) do
+    for _, style in ipairs({ "primary", "quiet", "on", "close" }) do
       for _, shade in ipairs(Style.BUTTON[style].fill) do
         expect(shade[1] < 0.7 and shade[2] < 0.5).toBe(true)
       end

@@ -73,7 +73,8 @@ end
 local function shape(button, width)
   local line = Api.lineWidth(button)
   local over = button.on and line or 0
-  button:SetSize(width, Style.TABS - (TOP - Style.TITLE) - (button.on and 0 or line * 2))
+  local height = Api.snap(button, Style.TITLE + Style.TABS) - Api.snap(button, TOP)
+  button:SetSize(width, height - (button.on and 0 or line * 2))
   place(button, button.rim, 0, over * 2)
   place(button, button.edge, line, over)
   place(button, button.fill, line * 2, 0)
@@ -97,7 +98,7 @@ local function create()
   button.label = Widgets.fontString(button, "tab", COLOR.muted)
   button.pill = Pieces.pill(button)
   button.ring = Widgets.outline(button, NONE, "OVERLAY")
-  Widgets.thicken(button.ring, 2)
+  Widgets.thicken(button.ring, Widgets.whole(button, 2))
   button:SetScript("OnEnter", function(self)
     self.glow:Show()
   end)
@@ -175,7 +176,7 @@ local function arrange(button, tab, width)
   left = left + iconRoom
   button.label:ClearAllPoints()
   button.label:SetPoint("LEFT", button, "LEFT", left, 0)
-  button.pill:SetPoint("LEFT", button, "LEFT", left + words + 5, 0)
+  Widgets.middle(button.pill, button, left + words + 5)
 end
 
 ---@param button RaidNightTabButton
@@ -214,9 +215,10 @@ function Tabs.show(tabs, current, wanted)
   local left = LEFT
   for index, width in ipairs(share(needs, room)) do
     local button = buttons[index]
-    shape(button, width)
+    local from = Api.snap(button, left)
+    shape(button, Api.snap(button, left + width) - from)
     button:ClearAllPoints()
-    button:SetPoint("TOPLEFT", window, "TOPLEFT", left, -TOP)
+    button:SetPoint("TOPLEFT", window, "TOPLEFT", from, -Api.snap(button, TOP))
     arrange(button, tabs[index], width)
     button:Show()
     left = left + width + GAP

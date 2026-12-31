@@ -25,6 +25,8 @@ local Roster = ns.module("UI.Window.Roster")
 local Items = ns.module("UI.Window.Items")
 ---@type UIWindowRoll
 local Roll = ns.module("UI.Window.Roll")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 ---@type UIWindowActions
 local Actions = ns.module("UI.Window.Actions")
 
@@ -61,7 +63,7 @@ local function createPanel()
   frame.note = Widgets.fontString(frame, "small", COLOR.dim, "RIGHT")
   frame.more = Widgets.fontString(frame, "small", COLOR.dim)
   frame.rule = Widgets.texture(frame, "ARTWORK", COLOR.rule)
-  frame.rule:SetHeight(1)
+  frame.rule:SetHeight(Widgets.whole(frame, 1))
   frame:SetScript("OnMouseWheel", function(self, delta)
     if self.list then
       Actions.run({ type = "page", list = self.list, by = -delta })
@@ -105,9 +107,7 @@ function DRAW.stats(block, top, left, width)
   local each = math.floor(width / math.max(5, #block.items))
   for index = 1, #block.items do
     local cell = cells.take()
-    cell:ClearAllPoints()
-    cell:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left + (index - 1) * each, -(top + 4))
-    cell:SetSize(each, STAT_HEIGHT - 8)
+    Widgets.place(cell, Canvas.content(), left + (index - 1) * each, top + 4, each, STAT_HEIGHT - 8)
     cell.value:SetText(block.items[index].value)
     cell.label:SetText(block.items[index].label)
     cell.label:SetWidth(each - 4)
@@ -183,15 +183,14 @@ local function panelHead(frame, block, top, left, width)
   frame.note:ClearAllPoints()
   frame.note:SetPoint("TOPRIGHT", frame, "TOPLEFT", right, -13)
   frame.note:SetText(block.note or "")
-  frame.rule:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -PANEL_HEAD)
-  frame.rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -PANEL_HEAD)
+  local line, down = Api.lineWidth(frame), Api.snap(frame, PANEL_HEAD)
+  frame.rule:SetPoint("TOPLEFT", frame, "TOPLEFT", line, -down)
+  frame.rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -line, -down)
   return PANEL_HEAD
 end
 
 function DRAW.panel(block, top, left, width)
   local frame = panels.take()
-  frame:ClearAllPoints()
-  frame:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
   frame.list = block.wheel or false
   frame:EnableMouseWheel(block.wheel ~= nil)
   Paint.fill(frame.rim, block.lit and COLOR.line or COLOR.black)
@@ -208,7 +207,7 @@ function DRAW.panel(block, top, left, width)
     frame.more:SetPoint("TOPLEFT", frame, "TOPLEFT", Rows.PAD, -(down + 8))
     down = down + PANEL_FOOT
   end
-  frame:SetSize(width, down + 1)
+  Widgets.place(frame, Canvas.content(), left, top, width, down + 1)
   return down + 1 + GAP
 end
 
@@ -221,6 +220,10 @@ function Blocks.build()
   Items.build()
   Roll.build()
 end
+
+-- The blocks that keep a gap free under them, which is empty when they are the last of a view.
+---@type table<RaidNightBlockKind, boolean>
+local GAP_UNDER = { panel = true, groups = true }
 
 -- Draws blocks from the top of the canvas down. `room` is how high a view may be before it scrolls. Returns how
 -- high the blocks are together.
@@ -240,6 +243,7 @@ function Blocks.draw(blocks, room)
   Roster.rest()
   Items.rest()
   Roll.rest()
-  Canvas.finish(top, room)
+  local last = blocks[#blocks]
+  Canvas.finish(top, room, last and GAP_UNDER[last.kind] and GAP or 0)
   return top
 end

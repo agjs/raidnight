@@ -42,11 +42,12 @@ local rows
 local function addIcon(row)
   local rim = row:CreateTexture(nil, "BORDER")
   rim:SetColorTexture(0.639, 0.208, 0.933, 1) -- the purple of an epic item's rim, as the game draws it
-  rim:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -TOP)
-  rim:SetSize(ICON + 2, ICON + 2)
+  local line, size = Api.lineWidth(row), Api.snap(row, ICON + 2)
+  rim:SetPoint("TOPLEFT", row, "TOPLEFT", Api.snap(row, PAD), -Api.snap(row, TOP))
+  rim:SetSize(size, size)
   local back = Widgets.texture(row, "ARTWORK", { 0.05, 0.05, 0.045, 1 })
-  back:SetPoint("TOPLEFT", rim, "TOPLEFT", 1, -1)
-  back:SetSize(ICON, ICON)
+  back:SetPoint("TOPLEFT", rim, "TOPLEFT", line, -line)
+  back:SetSize(size - line * 2, size - line * 2)
   row.icon = row:CreateTexture(nil, "OVERLAY")
   row.icon:SetAllPoints(back)
   row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -122,7 +123,7 @@ local function secondLine(row, block, left, right)
   row.tile:SetShown(won)
   if won then
     Pieces.setTile(row.tile, block.tile ~= "" and block.tile or nil)
-    row.tile:SetPoint("TOPLEFT", row, "TOPLEFT", left, -(TOP + LINE - 1))
+    row.tile:SetPoint("TOPLEFT", row, "TOPLEFT", Api.snap(row, left), -Api.snap(row, TOP + LINE - 1))
     left = left + 25
   end
   Widgets.setStyle(row.claim, won and "big" or "sub")
@@ -188,8 +189,6 @@ function Items.draw(block, top, left, width)
   local down = lastLines(row, block, words, how.stacked and edge or (width - PAD)) -- beside stacked buttons
   local stacked = how.stacked and (TOP + #buttons * (Style.BUTTON_HEIGHT + 6)) or 0
   local height = math.max(down, TOP + ICON + 2, stacked) + TOP - 2
-  row:ClearAllPoints()
-  row:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
-  row:SetSize(width, height)
+  Widgets.place(row, Canvas.content(), left, top, width, height)
   return height
 end

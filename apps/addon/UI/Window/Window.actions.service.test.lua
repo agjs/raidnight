@@ -22,6 +22,13 @@ describe("Window.actions", function()
     noErrors()
   end)
 
+  it("invites one player with the button of their line", function()
+    local ns = night()
+    ns.module("UI.Window.Actions").run({ type = "inviteOne", name = "Vexa Nightbloom" })
+    expect(printed("Asked the game to invite Vexa Nightbloom.")).toBe(true)
+    noErrors()
+  end)
+
   it("pages a long list by the lines asked for, never past either end", function()
     local ns = night()
     mock.state.members = { mock.state.members[1] }

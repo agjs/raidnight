@@ -53,11 +53,12 @@ local PILL = {
 function Pieces.pill(parent)
   ---@type RaidNightPillFrame
   local pill = CreateFrame("Frame", nil, parent)
-  pill:SetHeight(Pieces.PILL_HEIGHT)
+  local line = Api.lineWidth(pill)
+  pill:SetHeight(Widgets.whole(pill, Pieces.PILL_HEIGHT))
   Paint.rect(pill, "BACKGROUND", 0, COLOR.black)
-  pill.edge = Paint.rect(pill, "BACKGROUND", 1, COLOR.line, 1)
+  pill.edge = Paint.rect(pill, "BACKGROUND", 1, COLOR.line, line)
   pill.fill = pill:CreateTexture(nil, "BACKGROUND", nil, 2)
-  Paint.inset(pill.fill, pill, 2)
+  Paint.inset(pill.fill, pill, line * 2)
   pill.label = Widgets.fontString(pill, "pill", COLOR.gold, "CENTER")
   pill.label:SetPoint("CENTER", pill, "CENTER", 0, 0)
   return pill
@@ -75,7 +76,7 @@ function Pieces.setPill(pill, text, look)
   Widgets.textColor(pill.label, colors.text)
   pill.label:SetShadowOffset(colors.shadow, -colors.shadow)
   pill.label:SetText(text)
-  local width = math.ceil(pill.label:GetStringWidth() or 0) + 14
+  local width = Api.snap(pill, math.ceil(pill.label:GetStringWidth() or 0) + 14)
   pill:SetWidth(width)
   return width
 end
@@ -86,14 +87,15 @@ end
 function Pieces.bar(parent)
   ---@type RaidNightBarFrame
   local bar = CreateFrame("Frame", nil, parent)
-  bar:SetSize(Pieces.BAR_WIDTH, 10)
-  Paint.rect(bar, "BACKGROUND", 0, { 0.353, 0.325, 0.275 }, -1)
+  local line = Api.lineWidth(bar)
+  bar:SetSize(Api.snap(bar, Pieces.BAR_WIDTH), Widgets.whole(bar, 10))
+  Paint.rect(bar, "BACKGROUND", 0, { 0.353, 0.325, 0.275 }, -line)
   Paint.rect(bar, "BACKGROUND", 1, COLOR.black)
-  Paint.rect(bar, "BACKGROUND", 2, COLOR.well, 1)
+  Paint.rect(bar, "BACKGROUND", 2, COLOR.well, line)
   bar.fill = bar:CreateTexture(nil, "BORDER")
   Api.gradient(bar.fill, { 0.953, 0.851, 0.541 }, { 0.561, 0.455, 0.212 })
-  bar.fill:SetPoint("TOPLEFT", bar, "TOPLEFT", 1, -1)
-  bar.fill:SetHeight(8)
+  bar.fill:SetPoint("TOPLEFT", bar, "TOPLEFT", line, -line)
+  bar.fill:SetHeight(bar:GetHeight() - line * 2)
   return bar
 end
 
@@ -101,7 +103,7 @@ end
 ---@param bar RaidNightBarFrame
 ---@param share number
 function Pieces.setBar(bar, share)
-  local width = (Pieces.BAR_WIDTH - 2) * math.max(0, math.min(1, share))
+  local width = (Pieces.BAR_WIDTH - Api.lineWidth(bar) * 2) * math.max(0, math.min(1, share))
   bar.fill:SetShown(width >= 1)
   bar.fill:SetWidth(math.max(1, width))
 end
@@ -114,9 +116,10 @@ end
 function Pieces.tile(parent, size)
   ---@type RaidNightTileFrame
   local tile = CreateFrame("Frame", nil, parent)
-  tile:SetSize(size, size)
+  local whole = Widgets.whole(tile, size)
+  tile:SetSize(whole, whole)
   Paint.rect(tile, "BACKGROUND", 0, COLOR.black)
-  tile.fill = Paint.rect(tile, "BACKGROUND", 1, COLOR.dim, 1)
+  tile.fill = Paint.rect(tile, "BACKGROUND", 1, COLOR.dim, Api.lineWidth(tile))
   tile.letter = Widgets.fontString(tile, "pill", COLOR.ink, "CENTER")
   tile.letter:SetShadowOffset(0, 0)
   tile.letter:SetPoint("CENTER", tile, "CENTER", 0, 0)
@@ -136,12 +139,13 @@ end
 ---@param frame ForeverFrame
 ---@return ForeverTexture
 function Pieces.sink(frame)
+  local line = Api.lineWidth(frame)
   local rim = Paint.rect(frame, "BACKGROUND", 0, COLOR.black)
-  Paint.fade(frame, "BACKGROUND", 1, Style.PANEL, 1)
+  Paint.fade(frame, "BACKGROUND", 1, Style.PANEL, line)
   local light = frame:CreateTexture(nil, "BACKGROUND", nil, 0)
   light:SetColorTexture(1, 1, 1, 0.07)
   light:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, 0)
   light:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-  light:SetHeight(1)
+  light:SetHeight(line)
   return rim
 end

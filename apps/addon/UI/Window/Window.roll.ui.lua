@@ -14,6 +14,8 @@ local Paint = ns.module("UI.Window.Paint")
 local Pieces = ns.module("UI.Window.Pieces")
 ---@type UIWindowCanvas
 local Canvas = ns.module("UI.Window.Canvas")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 
 ---@class RaidNightRollRowFrame: ForeverFrame
 ---@field band ForeverTexture behind a row that leads, or that is the player's
@@ -71,9 +73,7 @@ end
 ---@return RaidNightRollRowFrame
 local function take(top, left, width, height)
   local row = rows.take()
-  row:ClearAllPoints()
-  row:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
-  row:SetSize(width, height)
+  Widgets.place(row, Canvas.content(), left, top, width, height)
   for _, fontString in ipairs({ row.cap, row.words, row.place, row.name, row.value }) do
     fontString:ClearAllPoints()
     fontString:SetWidth(0)
@@ -97,6 +97,8 @@ end
 ---@param high number
 ---@param share number
 local function bar(row, left, down, wide, high, share)
+  high = Widgets.whole(row, high)
+  left, down, wide = Api.snap(row, left), Api.snap(row, down), Api.snap(row, wide)
   row.track:ClearAllPoints()
   row.track:SetPoint("TOPLEFT", row, "TOPLEFT", left, -down)
   row.track:SetSize(wide, high)
@@ -147,8 +149,7 @@ local function behindName(row, block)
     local pill = (block.pills or {})[index]
     if pill then
       local wide = Pieces.setPill(row.pills[index], pill.text, pill.look)
-      row.pills[index]:ClearAllPoints()
-      row.pills[index]:SetPoint("LEFT", row, "LEFT", at, 0)
+      Widgets.middle(row.pills[index], row, at)
       row.pills[index]:Show()
       at = at + wide + 5
     end
@@ -175,7 +176,7 @@ local function whoRolled(row, block)
   row.place:SetWidth(18)
   row.place:SetText(block.place or "")
   Pieces.setTile(row.tile, block.tile ~= "" and block.tile or nil)
-  row.tile:SetPoint("LEFT", row, "LEFT", 36, 0)
+  Widgets.middle(row.tile, row, 36)
   row.tile:Show()
   row.name:SetPoint("LEFT", row, "LEFT", 62, 0)
   row.name:SetText(Widgets.rich(block.parts or {}))

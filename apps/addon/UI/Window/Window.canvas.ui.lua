@@ -12,6 +12,10 @@ local Widgets = ns.module("UI.Window.Widgets")
 local Button = ns.module("UI.Window.Button")
 ---@type UIWindowActions
 local Actions = ns.module("UI.Window.Actions")
+---@type UIWindowPaint
+local Paint = ns.module("UI.Window.Paint")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 
 Canvas.GAP = 6
 
@@ -23,14 +27,17 @@ local content
 local thumb
 ---@type number
 local viewHeight, contentHeight = 1, 1
+---@type number how far the view can be scrolled
+local hidden = 0
 ---@type { take: (fun(): RaidNightUiButton), rest: fun() }
 local buttons
+---@type { take: (fun(): ForeverFrame), rest: fun() } what the parts of a switch stand in
+local trays
 
 -- Puts the thumb where the view is scrolled to, or hides it when everything fits.
 local function placeThumb()
-  local hidden = contentHeight - viewHeight
-  thumb:SetShown(hidden > 1)
-  if hidden > 1 then
+  thumb:SetShown(hidden > 0)
+  if hidden > 0 then
     local length = math.max(24, viewHeight * viewHeight / contentHeight)
     local travel = (viewHeight - length) * math.min(1, (scroll:GetVerticalScroll() or 0) / hidden)
     thumb:SetHeight(length)
@@ -41,9 +48,11 @@ end
 ---@param frame ForeverFrame
 function Canvas.build(frame)
   scroll = CreateFrame("ScrollFrame", nil, frame)
-  scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -Style.HEADER)
+  Canvas.setTop(Style.HEADER)
   scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -Style.PAD, Style.PAD)
-  Widgets.wheelScroll(scroll)
+  Widgets.wheelScroll(scroll, function()
+    return hidden
+  end)
   scroll:SetScript("OnVerticalScroll", placeThumb)
   thumb = Widgets.texture(frame, "ARTWORK", Style.COLOR.line)
   thumb:SetWidth(3)
@@ -58,6 +67,13 @@ function Canvas.build(frame)
     button:SetFrameLevel(content:GetFrameLevel() + 4)
     return button
   end)
+  trays = Widgets.pool(function()
+    local tray = CreateFrame("Frame", nil, content)
+    tray:SetFrameLevel(content:GetFrameLevel() + 3)
+    Paint.rect(tray, "BACKGROUND", 0, Style.TRAY.fill)
+    Widgets.outline(tray, Style.TRAY.edge)
+    return tray
+  end)
 end
 
 -- The frame every block of a view is a child of.
@@ -69,7 +85,7 @@ end
 -- Where the canvas starts below the window's top: lower while the guide of test mode is shown.
 ---@param top number
 function Canvas.setTop(top)
-  scroll:SetPoint("TOPLEFT", scroll:GetParent(), "TOPLEFT", Style.PAD, -top)
+  scroll:SetPoint("TOPLEFT", scroll:GetParent(), "TOPLEFT", Api.snap(scroll, Style.PAD), -Api.snap(scroll, top))
 end
 
 ---@param shown boolean
@@ -101,7 +117,8 @@ local function stack(specs, edge, top)
     local button = buttons.take()
     local width = Button.set(button, spec)
     button:ClearAllPoints()
-    button:SetPoint("TOPLEFT", content, "TOPLEFT", edge - width, -(top + (index - 1) * (Style.BUTTON_HEIGHT + 6)))
+    local down = Api.snap(button, top + (index - 1) * (Style.BUTTON_HEIGHT + 6))
+    button:SetPoint("TOPLEFT", content, "TOPLEFT", Api.snap(button, edge - width), -down)
     left = math.min(left, edge - width)
   end
   return left
@@ -124,8 +141,8 @@ end
 -- Puts buttons side by side in a row that starts `top` below the canvas's top and is `height` high. The last one
 -- ends at `edge`; with `how.centred` the row of them sits in the middle of `how.width` from `edge`, and with
 -- `how.fromLeft` the first one starts at `edge`. `how.small` makes them the buttons of a list's line, and
--- `how.joined` puts them together without a gap, as the halves of a switch. With `how.stacked` they stand one over
--- the other. Returns where the first one starts.
+-- `how.joined` puts them together without a gap in one tray, as the parts of a switch. With `how.stacked` they
+-- stand one over the other. Returns where the first one starts.
 ---@param specs RaidNightButton[]
 ---@param edge number
 ---@param top number
@@ -137,32 +154,41 @@ function Canvas.buttons(specs, edge, top, height, how)
   if how.stacked then
     return stack(specs, edge, top)
   end
-  local gap = how.joined and -1 or Canvas.GAP
+  local gap = how.joined and 0 or Api.snap(content, Canvas.GAP)
   local taken, total = {}, 0
   for i = 1, #specs do
     taken[i] = buttons.take()
     total = total + Button.set(taken[i], specs[i], how.small) + (i > 1 and gap or 0)
   end
-  local left = startOf(how, edge, total)
+  local left = Api.snap(content, startOf(how, edge, total))
   local at = left
   for i = 1, #taken do
     taken[i]:ClearAllPoints()
-    taken[i]:SetPoint("TOPLEFT", content, "TOPLEFT", at, -(top + (height - taken[i]:GetHeight()) / 2))
+    taken[i]:SetPoint("TOPLEFT", content, "TOPLEFT", at, -Api.snap(content, top + (height - taken[i]:GetHeight()) / 2))
     at = at + taken[i]:GetWidth() + gap
+  end
+  if how.joined then
+    local tray = trays.take()
+    tray:ClearAllPoints()
+    tray:SetPoint("TOPLEFT", taken[1], "TOPLEFT", 0, 0)
+    tray:SetPoint("BOTTOMRIGHT", taken[#taken], "BOTTOMRIGHT", 0, 0)
   end
   return left
 end
 
 -- A view was drawn: the buttons it did not need are hidden, and the canvas is as high as the view. `visible` is
--- how much of it the window shows at once.
+-- how much of it the window shows at once, and `air` how much of its end is empty: nobody scrolls to see that.
 ---@param height number
 ---@param visible number
-function Canvas.finish(height, visible)
+---@param air number?
+function Canvas.finish(height, visible, air)
   buttons.rest()
+  trays.rest()
   content:SetSize(Style.INNER, math.max(height, 1))
   viewHeight, contentHeight = math.max(visible, 1), math.max(height, 1)
-  if (scroll:GetVerticalScroll() or 0) > math.max(0, contentHeight - viewHeight) then
-    scroll:SetVerticalScroll(math.max(0, contentHeight - viewHeight))
+  hidden = math.max(0, contentHeight - (air or 0) - viewHeight)
+  if (scroll:GetVerticalScroll() or 0) > hidden then
+    scroll:SetVerticalScroll(Api.snap(scroll, hidden))
   end
   placeThumb()
 end

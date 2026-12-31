@@ -45,6 +45,16 @@ describe("drawing through the game", function()
     rawset(_G, "GetPhysicalScreenSize", nil)
   end)
 
+  it("moves a place to the nearest pixel, and leaves it alone when the screen's size is not known", function()
+    local Api = start()
+    expect(Api.snap(UIParent, 12.4)).toBe(12.4)
+    rawset(_G, "GetPhysicalScreenSize", function()
+      return 2560, 1536 -- a pixel is half a unit
+    end)
+    expect({ Api.snap(UIParent, 12.4), Api.snap(UIParent, 12.2), Api.snap(UIParent, -0.6) }).toEqual({ 12.5, 12, -0.5 })
+    rawset(_G, "GetPhysicalScreenSize", nil)
+  end)
+
   it("falls back to the game's font while the addon's font file is not there", function()
     local Api = start()
     local _, text = regions()

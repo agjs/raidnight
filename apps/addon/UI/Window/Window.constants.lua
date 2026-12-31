@@ -42,6 +42,7 @@ local _, ns = ...
 ---@field fill RaidNightRGBA[]?
 ---@field edge RaidNightRGBA?
 ---@field text RaidNightRGBA
+---@field rimless boolean? without the black rim: it stands in the tray of a switch
 
 -- A text style: which of the font's weights, and how high.
 ---@class RaidNightTextLook
@@ -69,6 +70,7 @@ local _, ns = ...
 ---@field FONT table<string, string> the font files, by weight
 ---@field TEXT table<RaidNightTextStyle, RaidNightTextLook>
 ---@field BUTTON table<RaidNightButtonStyle, RaidNightButtonLook>
+---@field TRAY { edge: RaidNightRGBA, fill: RaidNightRGBA }
 ---@field DISABLED_ALPHA number
 local Style = ns.module("UI.Window.Style")
 
@@ -135,6 +137,9 @@ Style.TITLE_BAND = { { 0.2, 0.161, 0.102 }, { 0.114, 0.094, 0.071 } }
 Style.TAB_BAND = { { 0.09, 0.078, 0.067 }, { 0.106, 0.094, 0.078 } }
 Style.PANEL = { { 0.082, 0.075, 0.066 }, { 0.094, 0.086, 0.076 } }
 
+-- What the parts of a switch stand in: one line around all of them, and a dark ground.
+Style.TRAY = { edge = { 0.333, 0.306, 0.259 }, fill = { 0.055, 0.051, 0.047 } }
+
 local COLOR = Style.COLOR
 ---@type RaidNightButtonLook dark gold with a brass line: the one thing to press
 local GOLD = {
@@ -150,7 +155,8 @@ local STEEL = {
 }
 
 -- Two looks only: `primary` and `commit` are gold, `quiet` and `danger` are steel. `ghost` is a link of the guide,
--- `on` and `off` are the two halves of a switch, and `close` is the window's own.
+-- `on` and `off` are the parts of a switch: the one in use is filled, the others are words in the switch's tray.
+-- `close` is the window's own.
 Style.BUTTON = {
   primary = GOLD,
   commit = GOLD,
@@ -158,15 +164,11 @@ Style.BUTTON = {
   danger = STEEL,
   ghost = { text = COLOR.muted },
   on = {
-    fill = { { 0.251, 0.204, 0.122 }, { 0.2, 0.161, 0.098 }, { 0.2, 0.161, 0.098 }, { 0.149, 0.118, 0.071 } },
-    edge = COLOR.brass,
-    text = { 0.953, 0.847, 0.573 },
+    fill = { { 0.42, 0.333, 0.145 }, { 0.349, 0.275, 0.118 }, { 0.349, 0.275, 0.118 }, { 0.278, 0.216, 0.09 } },
+    text = { 1, 0.906, 0.651 },
+    rimless = true,
   },
-  off = {
-    fill = { { 0.082, 0.078, 0.071 }, { 0.082, 0.078, 0.071 }, { 0.082, 0.078, 0.071 }, { 0.082, 0.078, 0.071 } },
-    edge = { 0.082, 0.078, 0.071 },
-    text = COLOR.dim,
-  },
+  off = { text = COLOR.muted },
   close = {
     fill = { { 0.612, 0.196, 0.133 }, { 0.361, 0.094, 0.059 }, { 0.247, 0.059, 0.035 }, { 0.2, 0.047, 0.027 } },
     edge = { 0.851, 0.741, 0.478 },
