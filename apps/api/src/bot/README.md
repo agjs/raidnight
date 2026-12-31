@@ -45,7 +45,9 @@ bun run bot:register
 - **One set of services.** Buttons and commands call the same services as the HTTP routes (`api/standing`,
   `api/loot`, `api/attendance`, `api/availability`).
 - **Quiet hours.** Messages wait between 22:00 and 08:00 in the player's time zone, except a replacement offer for
-  a raid that starts the same local day.
+  a raid that starts the same local day, the reminder an hour before a raid, and the reserves lock at its start.
+- **Nothing stale.** A message that waited is written from the raid as it stands when it goes out: a player who
+  signed up meanwhile gets their signed-up card, and news about a raid that is over is not sent.
 
 ## See also
 

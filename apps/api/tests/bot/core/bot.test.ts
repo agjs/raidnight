@@ -994,7 +994,7 @@ describe("outbox delivery", () => {
         .insert(schema.outbox)
         .values({
           userId: member.id,
-          kind: "reminder-1h",
+          kind: "reminder-24h",
           text: "x",
           raidId: must(raidRow, "raidRow").id,
         })
@@ -1225,9 +1225,10 @@ describe("the bot is wired to the job outbox", () => {
     const { bot, transport } = botAt(now);
 
     await runAt(now, transport, 500);
+    // Quill said yes already, so the announcement is their card for the raid, not an invitation
     const quill = transport
       .messagesFor(member.discordId)
-      .find((m) => m.content.includes("is confirmed"));
+      .find((m) => m.content.includes("The Barrow Deeps"));
 
     expect(quill).toBeDefined();
     expect(ids(must(quill, "quill")).some((i) => i.startsWith("st:"))).toBe(

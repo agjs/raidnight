@@ -11,6 +11,8 @@ export const SKIP_REASON = {
   raidGone: "the raid is gone",
   noCharacter: "no character",
   raidOver: "the raid is over",
+  raidStarted: "the raid has started",
+  attendanceKnown: "attendance is already on record",
   notShort: "the line-up is no longer short",
   notOnRoster: "not on the roster",
   offerGone: "the offer is gone",
