@@ -49,7 +49,7 @@ def on_disk():
         for p in ROOT.rglob("*.lua")
         if p.is_file() and p.relative_to(ROOT).parts[0] not in NON_SOURCE and not p.name.endswith(".test.lua")
     )
-    return {str(p.relative_to(ROOT)) for p in found}
+    return {p.relative_to(ROOT).as_posix() for p in found}
 
 
 def media():
