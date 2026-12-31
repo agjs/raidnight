@@ -12,6 +12,9 @@ local function reservedBy(plan, reserve)
     for i = 1, #reserve.p do
       players[#players + 1] = plan.players[reserve.p[i]]
     end
+    for i = 1, #(reserve.x or {}) do
+      players[#players + 1] = plan.players[reserve.x[i]] -- once more for every extra reserve
+    end
   end
   return players
 end

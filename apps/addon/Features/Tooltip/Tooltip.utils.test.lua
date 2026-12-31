@@ -27,7 +27,7 @@ describe("the lines of an item's tooltip", function()
 
   it("names a player who reserved it twice once, with x2", function()
     local raw = fixtures.rawPlan()
-    raw.reserves[1].p = { 3, 4, 4 }
+    raw.reserves[1].x = { 4 }
     Current.importText(ns.module("Core.Codec").pack(raw))
     expect(Tooltip.lines(Current.plan, Current.index, 17064)).toEqual({
       { "Raid Night: reserved by Quill Greymantle and Vexa Nightbloom x2", "brass" },

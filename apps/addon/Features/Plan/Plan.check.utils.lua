@@ -22,40 +22,49 @@ function Check.text(value, max)
   return value
 end
 
--- A list of player numbers: each must point at a player, and none may be there more than `most` times.
+-- A list of player numbers: each must point at a player, and none may repeat.
 ---@param list any
 ---@param count integer
----@param most integer
 ---@return integer[]?
-local function numbers(list, count, most)
+function Check.playerNumbers(list, count)
   if type(list) ~= "table" then
     return nil
   end
   local out, seen = {}, {}
   for i = 1, #list do
     local number = list[i]
-    if not Check.isInteger(number) or number < 1 or number > count or (seen[number] or 0) >= most then
+    if not Check.isInteger(number) or number < 1 or number > count or seen[number] then
       return nil
     end
-    seen[number] = (seen[number] or 0) + 1
+    seen[number] = true
     out[#out + 1] = number
   end
   return out
 end
 
--- A list of player numbers: each must point at a player, and none may repeat.
+-- The extra reserves on one item: a player's number once for every reserve past their first. Each must be one of
+-- the item's reservers, and nobody may have more than Plan.MAX_RESERVES_EACH reserves on the item in all.
+-- Returns the list (empty when there is none), or nil when it cannot be read.
 ---@param list any
----@param count integer
+---@param reservers integer[]
 ---@return integer[]?
-function Check.playerNumbers(list, count)
-  return numbers(list, count, 1)
-end
-
--- The players who reserved one item. A player with two reserves on the item is in the list twice, and is kept
--- twice: every time a player is named is one roll for the item.
----@param list any
----@param count integer
----@return integer[]?
-function Check.reserverNumbers(list, count)
-  return numbers(list, count, Plan.MAX_RESERVES_EACH)
+function Check.extraReserves(list, reservers)
+  if list == nil then
+    return {}
+  elseif type(list) ~= "table" then
+    return nil
+  end
+  local out, held = {}, {}
+  for i = 1, #reservers do
+    held[reservers[i]] = 1
+  end
+  for i = 1, #list do
+    local number = list[i]
+    if not held[number] or held[number] >= Plan.MAX_RESERVES_EACH then
+      return nil
+    end
+    held[number] = held[number] + 1
+    out[#out + 1] = number
+  end
+  return out
 end

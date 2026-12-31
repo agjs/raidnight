@@ -5,20 +5,6 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
-## [Unreleased]
-
-### Added
-
-- **Skip** on the Raid tab. As leader or assistant you now see every missing player on a line of their own, with
-  **Skip** beside the name. A skipped player is left out of **Invite** and of the count of who is missing, and is
-  listed as **Skipped** with **Invite again** to take that back. The list is kept through a reload and starts empty
-  when you load the plan of another raid. Nothing is skipped by itself: a player who leaves the group stays on the
-  list of the missing until you press **Skip**.
-- Two reserves on one item. A plan from the site can name a player twice for the same item. That player is shown
-  once with **x2** after the name, on the Loot tab, in the item's tooltip and in raid chat, and may roll twice: the
-  better roll counts. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
-  with one roll each. Plans that name every player once work as before.
-
 ## [0.3.0] - 2026-12-28
 
 ### Added
@@ -41,6 +27,15 @@ release notes, so write it for players.
   your client offers. When it offers neither, or hides a death during a fight, the report has no deaths for that
   fight and the site shows none: no number is better than a wrong one.
 - The Report tab shows **Deaths** as a sixth count once a fight has counted them.
+- **Skip** on the Raid tab. As leader or assistant you now see the count of the missing with **Invite**, and every
+  missing player on a line of their own with **Skip** beside the name. A skipped player is left out of **Invite** and of the count of who is missing, and is
+  listed as **Skipped** with **Invite again** to take that back. The list is kept through a reload and starts empty
+  when you load the plan of another raid. Nothing is skipped by itself: a player who leaves the group stays on the
+  list of the missing until you press **Skip**.
+- Two reserves on one item. A plan from the site can name a player twice for the same item. That player is shown
+  once with **x2** after the name, on the Loot tab, in the item's tooltip and in raid chat, and may roll twice: the
+  better roll counts. An older addon reads the same plan and gives that player one roll. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
+  with one roll each. Plans that name every player once work as before.
 
 ### Changed
 

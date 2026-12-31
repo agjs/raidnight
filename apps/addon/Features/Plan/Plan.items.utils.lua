@@ -39,8 +39,7 @@ local function onePlayer(number, count)
   return Check.isInteger(number) and number >= 1 and number <= count and number or nil
 end
 
--- `readWho` checks who the entry names: a list of players for a reserve (a player with two reserves on the item
--- is in it twice), one player for a held item.
+-- `readWho` checks who the entry names: a list of players for a reserve, one player for a held item.
 ---@param raw any
 ---@param what string
 ---@param count integer
@@ -66,6 +65,25 @@ local function readNamed(raw, what, count, readWho)
   return out
 end
 
+-- The reserves, each with its extra reserves (`x`): the players who reserved the item more than once.
+---@param raw any
+---@param count integer
+---@return RaidNightPlanReserve[]?, string?
+local function readReserves(raw, count)
+  local reserves, reservesErr = readNamed(raw, "reserves", count, Check.playerNumbers)
+  if not reserves then
+    return nil, reservesErr
+  end
+  for i = 1, #reserves do
+    local extra = Check.extraReserves(raw[i].x, reserves[i].p) -- `raw[i]` is the entry `reserves[i]` was read from
+    if not extra then
+      return nil, "One of the reserves in the plan has an extra reserve for a player who did not reserve the item."
+    end
+    reserves[i].x = #extra > 0 and extra or nil
+  end
+  return reserves
+end
+
 ---@param raw any
 ---@return RaidNightPlanSale[]?, string?
 local function readSales(raw)
@@ -89,7 +107,7 @@ end
 ---@param playerCount integer
 ---@return {reserves: RaidNightPlanReserve[], holds: RaidNightPlanHold[], sales: RaidNightPlanSale[]}?, string?
 function Items.read(raw, playerCount)
-  local reserves, reservesErr = readNamed(raw.reserves, "reserves", playerCount, Check.reserverNumbers)
+  local reserves, reservesErr = readReserves(raw.reserves, playerCount)
   if not reserves then
     return nil, reservesErr
   end

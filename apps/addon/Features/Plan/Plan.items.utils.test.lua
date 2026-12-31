@@ -22,9 +22,17 @@ describe("Plan items", function()
   end)
 
   it("keeps a player who reserved an item twice as two reserves, and still names one player for a held item", function()
-    local items = Items.read({ reserves = { { i = 5, n = "Shard", p = { 2, 1, 2 } } } }, 2)
-    expect(items.reserves).toEqual({ { i = 5, n = "Shard", p = { 2, 1, 2 } } })
-    expect(select(2, Items.read({ reserves = { { i = 5, p = { 3, 3 } } } }, 2))).toContain("not in it")
+    local items =
+      Items.read({ reserves = { { i = 5, n = "Shard", p = { 2, 1 }, x = { 2 } }, { i = 6, p = { 1 } } } }, 2)
+    expect(items.reserves).toEqual({
+      { i = 5, n = "Shard", p = { 2, 1 }, x = { 2 } },
+      { i = 6, n = "Item 6", p = { 1 } },
+    })
+    expect(Items.read({ reserves = { { i = 5, p = { 1 }, x = {} } } }, 2).reserves[1].x).toBeNil()
+    -- a player twice in `p` is refused as it always was: installed addons read `p` this way
+    expect(select(2, Items.read({ reserves = { { i = 5, p = { 2, 2 } } } }, 2))).toContain("not in it")
+    expect(select(2, Items.read({ reserves = { { i = 5, p = { 1 }, x = { 2 } } } }, 2))).toContain("did not reserve")
+    expect(select(2, Items.read({ reserves = { { i = 5, p = { 1 }, x = "junk" } } }, 2))).toContain("extra reserve")
     expect(select(2, Items.read({ holds = { { i = 6, p = { 1, 1 } } } }, 2))).toContain("not in it")
   end)
 end)

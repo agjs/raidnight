@@ -8,8 +8,9 @@
 --     players = { { id, n = first name, s = surname, c = "WARRIOR", r = "tank", b = true when benched }, ... },
 --     bosses = { { p = position, n = name, a = { other names }, ["in"] = { player numbers },
 --                  g = { { player numbers of group 1 }, { of group 2 }, ... } or nothing }, ... },
---     reserves = { { i = item id, n = item name, p = { player numbers } }, ... },   a player with two reserves
---                                                                                on the item is in `p` twice
+--     reserves = { { i = item id, n = item name, p = { player numbers }, x = { player numbers } or nothing }, ... },
+--       `x` names a player of `p` once for every extra reserve they have on the item: p = { 3, 4 }, x = { 4 }
+--       is two reserves for player 4. A reader that does not know `x` gives every player one.
 --     holds = { { i = item id, n = item name, p = player number }, ... },
 --     sales = { { i = item id, n = item name, g = price in gold }, ... } }   items the raid sells: no roll
 
@@ -29,7 +30,8 @@
 ---@class RaidNightPlanReserve
 ---@field i integer
 ---@field n string
----@field p integer[] a player's number once for each reserve they put on the item
+---@field p integer[] the players who reserved the item, each once
+---@field x integer[]? a player of `p` once for every extra reserve they have on the item
 
 ---@class RaidNightPlanHold
 ---@field i integer

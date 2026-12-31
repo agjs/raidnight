@@ -56,7 +56,7 @@ describe("a roll at the loot desk", function()
 
   it("lets a player with two reserves on the item roll twice, and tells the raid so", function()
     local raw = fixtures.rawPlan()
-    raw.reserves[1].p = { 3, 4, 4 } -- Vexa reserved the shard twice
+    raw.reserves[1].x = { 4 } -- Vexa reserved the shard twice
     local Desk = start(nil, raw)
     expect(Desk.info(17064).reserved).toEqual({ "Quill Greymantle", "Vexa Nightbloom", "Vexa Nightbloom" })
     Desk.start(17064)
