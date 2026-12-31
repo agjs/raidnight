@@ -1,34 +1,29 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
 
 import { useMyCharacters, useSession } from "@/lib/session/Session.queries";
 
 import { useDismissOnOutside } from "@/components/ui/Dialog/Dialog.hooks";
 
+import { useOrderMutations } from "@/features/lead/Lead.orders.mutations";
+import { useCraftOrders } from "@/features/lead/Lead.orders.queries";
 import { linkOf } from "@/features/lead/components/CraftMakers/CraftMakers.utils";
 
 import { COPY, MAX_QUANTITY } from "./CraftCart.constants";
 import { CartContext } from "./CraftCart.context";
-import {
-  readCart,
-  readOrders,
-  writeCart,
-  writeOrders
-} from "./CraftCart.memory";
+import { readCart, writeCart } from "./CraftCart.memory";
 import type {
   ICartEntry,
   ICartItemProps,
   ICartProps,
   ICartScope,
-  ICraftOrder,
   ILineProps,
-  TOrderStatus
+  TDecision
 } from "./CraftCart.types";
 import {
   catalogueOf,
   linesOf,
-  ordersFor,
+  orderCart,
   recipeFor,
-  respondTo,
   totalsOf,
   updateEntries
 } from "./CraftCart.utils";
@@ -45,28 +40,27 @@ export function useCartScope() {
 
   return {
     scope: `raidnight.cart.${community.slug}.${playing.id}`,
-    ordersKey: `raidnight.orders.${community.slug}`,
-    customer: { id: playing.id, firstName: playing.firstName },
     own: characters.map((character) => character.id)
   };
 }
 
-export function useCart({
-  guide,
-  scope,
-  own,
-  ordersKey,
-  customer
-}: ICartProps & ICartScope) {
+export function useCart({ guide, scope, own }: ICartProps & ICartScope) {
   const [entries, setEntries] = useState(() => readCart(scope));
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(true);
   const catalogue = useMemo(() => catalogueOf(guide, own), [guide, own]);
   const lines = linesOf(entries, catalogue);
-  const orders = useOrders({ guide, own, ordersKey, customer });
+  const orders = useOrders(scope);
+  const batch = useRef<string | null>(null);
   const total = lines.reduce((sum, line) => sum + line.quantity, 0);
 
   const change = (entry: ICartEntry) => {
+    if (orders.placing) {
+      return;
+    }
+
+    batch.current = null;
+    orders.reset();
     const next = updateEntries(
       lines.map(({ key, quantity, makerId }) => ({ key, quantity, makerId })),
       entry
@@ -108,17 +102,27 @@ export function useCart({
     lines,
     open,
     orders,
-    missing: lines.some((line) => line.makerId === null),
+    missing: orders.placing || lines.some((line) => line.makerId === null),
+    needsMaker: lines.some((line) => line.makerId === null),
     place: () => {
-      if (!orders.place(lines)) {
+      batch.current ??= crypto.randomUUID();
+      const body = orderCart(lines, batch.current);
+
+      if (!body || orders.placing) {
         return;
       }
 
-      setEntries([]);
-      setSaved(writeCart(scope, []));
-      setOpen(false);
+      orders.place(body, {
+        onSuccess: () => {
+          batch.current = null;
+          setEntries([]);
+          setSaved(writeCart(scope, []));
+          setOpen(false);
+          orders.outgoing();
+        }
+      });
     },
-    note: saved ? COPY.demo : COPY.temporary,
+    note: saved ? COPY.notice : COPY.temporary,
     count: `${String(total)} ${total === 1 ? "item" : "items"}`,
     materials: totalsOf(lines),
     incomplete: lines.some((line) => line.materials.length === 0),
@@ -126,7 +130,9 @@ export function useCart({
       setOpen(true);
     },
     close: () => {
-      setOpen(false);
+      if (!orders.placing) {
+        setOpen(false);
+      }
     }
   };
 }
@@ -201,79 +207,50 @@ export function useCartLine({ line, change }: ILineProps) {
   };
 }
 
-function useOrders({
-  guide,
-  own,
-  ordersKey,
-  customer
-}: Pick<ICartProps, "guide"> & Omit<ICartScope, "scope">) {
-  const [orders, setOrders] = useState(() => readOrders(ordersKey));
+function useOrders(scope: string) {
   const [tab, setTab] = useState<"incoming" | "outgoing" | null>(null);
-  const [failed, setFailed] = useState(false);
-  const catalogue = useMemo(() => catalogueOf(guide, []), [guide]);
+  const query = useCraftOrders(scope);
+  const { place, decide } = useOrderMutations(scope);
 
-  useEffect(() => {
-    const refresh = (event: StorageEvent) => {
-      if (event.key === ordersKey || event.key === null) {
-        setOrders(readOrders(ordersKey));
-      }
-    };
-
-    window.addEventListener("storage", refresh);
-
-    return () => {
-      window.removeEventListener("storage", refresh);
-    };
-  }, [ordersKey]);
-
-  const save = (next: ICraftOrder[]) => {
-    const success = writeOrders(ordersKey, next);
-
-    setFailed(!success);
-
-    if (success) {
-      setOrders(next);
-    }
-
-    return success;
+  const respond = (id: string, status: TDecision) => () => {
+    decide.mutate({ id, status });
   };
 
-  const respond = (id: string, status: TOrderStatus) => () => {
-    save(respondTo(readOrders(ordersKey), own, id, status));
-  };
-
-  const incoming = orders.filter((order) => own.includes(order.makerId));
-  const pending = incoming.filter((order) => order.status === "pending").length;
-  const sent = orders.filter((order) => order.customer.id === customer.id);
-  const rows = (tab === "incoming" ? incoming : sent).map((order) => {
-    const [line] = linesOf([order], catalogue);
-    const maker = line?.item.makers.find(
-      (entry) => entry.characterId === order.makerId
-    );
-    const name = maker ? linkOf(maker).name : null;
-
-    return {
+  const orders = query.data ?? [];
+  const pending = orders.filter(
+    (order) => order.incoming && order.status === "pending"
+  ).length;
+  const rows = orders
+    .filter((order) => order.incoming === (tab === "incoming"))
+    .map((order) => ({
       id: order.id,
-      title: `${String(order.quantity)} × ${line?.item.recipe.name ?? order.key}`,
-      detail:
-        tab === "incoming"
-          ? `For ${order.customer.firstName}${name !== null ? ` · ${name}` : ""}`
-          : (name ?? "Crafter unavailable"),
-      line,
+      title: `${String(order.quantity)} × ${order.recipe}`,
+      detail: order.incoming
+        ? `For ${order.customer} · ${order.crafter}`
+        : order.crafter,
+      icon: order.icon,
+      craft: order.profession,
+      materials: order.materials,
       status: COPY.status[order.status],
-      pending: tab === "incoming" && order.status === "pending",
-      accepted: tab === "incoming" && order.status === "accepted",
-      available: Boolean(maker),
+      pending: order.incoming && order.status === "pending",
+      accepted: order.incoming && order.status === "accepted",
       accept: respond(order.id, "accepted"),
       decline: respond(order.id, "declined"),
       complete: respond(order.id, "completed")
-    };
-  });
+    }));
+  const empty = tab === "incoming" ? COPY.noneIn : COPY.noneOut;
+  const message = query.isError ? COPY.unavailable : empty;
 
   return {
     rows,
     tab,
-    failed,
+    empty: query.isPending ? COPY.loading : message,
+    error: decide.error?.message,
+    busy: decide.isPending,
+    place: place.mutate,
+    reset: place.reset,
+    placing: place.isPending,
+    failure: place.error?.message,
     label: pending > 0 ? `${COPY.orders} (${String(pending)})` : COPY.orders,
     incoming: () => {
       setTab("incoming");
@@ -283,18 +260,7 @@ function useOrders({
     },
     close: () => {
       setTab(null);
-      setFailed(false);
-    },
-    place: (lines: ICartEntry[]) => {
-      const next = ordersFor(lines, customer, crypto.randomUUID());
-
-      if (next.length === 0 || !save([...next, ...readOrders(ordersKey)])) {
-        return false;
-      }
-
-      setTab("outgoing");
-
-      return true;
+      decide.reset();
     }
   };
 }

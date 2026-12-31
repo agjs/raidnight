@@ -43,6 +43,8 @@ import {
  * notice written by a job or a service: its text and a link to the player's page.
  */
 const COMPOSERS = new Map<string, ComposeHandler>([
+  ["craft-request", composeCraftOrder],
+  ["craft-response", composeCraftOrder],
   ["weekly-check", composeWeeklyCheck],
   ["raid-proposed", composeAnnouncement],
   ["raid-confirmed", composeAnnouncement],
@@ -119,4 +121,41 @@ function composePlainNotice({ row, site }: IComposeContext): Composed {
   return {
     message: msg(row.text, [link(siteLinks.yourPage(site), "Open my page")]),
   };
+}
+
+function composeCraftOrder(context: IComposeContext): Composed {
+  const { row, site } = context;
+  const slug = row.payload.slug;
+
+  if (typeof slug !== "string") {
+    return composePlainNotice(context);
+  }
+
+  const message = msg(row.text, [
+    link(siteLinks.crafting(site, slug), "Open Crafting"),
+  ]);
+  const sections: unknown[] = Array.isArray(row.payload.sections)
+    ? row.payload.sections
+    : [];
+  const parts = sections.flatMap((part) => {
+    if (
+      typeof part !== "object" ||
+      part === null ||
+      !("text" in part) ||
+      typeof part.text !== "string"
+    ) {
+      return [];
+    }
+
+    const icon =
+      "icon" in part && typeof part.icon === "string" ? part.icon : null;
+
+    return [{ text: part.text, icon }];
+  });
+
+  if (parts.length > 0 && parts.length === sections.length) {
+    message.sections = parts;
+  }
+
+  return { message };
 }

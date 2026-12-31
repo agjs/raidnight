@@ -16,9 +16,12 @@ export const COPY = {
   outgoing: "Requested",
   noneIn: "No one has requested a craft from you yet.",
   noneOut: "You haven’t requested any crafts yet.",
-  demo: "Test orders stay in this browser. No one is notified.",
-  failure: "Couldn’t save the order. Allow browser storage and try again.",
-  place: "Create test orders",
+  notice:
+    "Each crafter will get a request in Orders and a Discord notification if enabled.",
+  loading: "Loading orders…",
+  unavailable: "Couldn’t load your orders.",
+  place: "Place orders",
+  sending: "Placing orders…",
   missing: "Choose a crafter for each item.",
   accept: "Accept",
   decline: "Decline",
@@ -29,7 +32,7 @@ export const COPY = {
     declined: "Declined",
     completed: "Completed"
   },
-  temporary: "This cart is temporary. No orders have been sent.",
+  temporary: "This draft won’t be saved if you leave.",
   remove: "Remove"
 } as const;
 

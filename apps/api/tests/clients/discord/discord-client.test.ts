@@ -82,6 +82,27 @@ describe("discord-client", () => {
     expect(inside[2]).toEqual({ type: 10, content: "-# WHEN\nsoon" });
     expect(inside[inside.length - 1]).toMatchObject({ type: 1 });
   });
+  test("item pictures go beside their text and missing pictures leave the words alone", () => {
+    const icon =
+      "https://render.worldofwarcraft.com/forever-eu/icons/56/inv_potion_41.jpg";
+    const result = toDiscordMessage({
+      content: "Two crafts",
+      rows: [],
+      sections: [
+        { text: "Flask", icon },
+        { text: "Tonic", icon: null },
+      ],
+    });
+
+    expect(result.components[0]?.components).toEqual([
+      {
+        type: 9,
+        components: [{ type: 10, content: "Flask" }],
+        accessory: { type: 11, media: { url: icon } },
+      },
+      { type: 10, content: "Tonic" },
+    ]);
+  });
   test("registration asks for user-installed commands in the bot DM and private channels", async () => {
     const requests: { url: string; method: string; body: unknown }[] = [];
     const fake = fakeFetch((url, init) => {

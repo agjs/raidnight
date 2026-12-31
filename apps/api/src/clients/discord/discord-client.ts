@@ -86,9 +86,18 @@ function headingText(card: ICard): string {
 
 /** The heading, with the card's picture beside it when it is sent with one. */
 function headingBlock(card: ICard, withThumb: boolean) {
-  const heading = textBlock(headingText(card));
+  const url =
+    withThumb && hasText(card.thumb)
+      ? `attachment://${encodeURIComponent(card.thumb)}`
+      : null;
 
-  if (!withThumb || !hasText(card.thumb)) {
+  return illustratedText(headingText(card), url);
+}
+
+function illustratedText(text: string, url: string | null) {
+  const heading = textBlock(text);
+
+  if (url === null) {
     return heading;
   }
 
@@ -97,7 +106,7 @@ function headingBlock(card: ICard, withThumb: boolean) {
     components: [heading],
     accessory: {
       type: API_THUMBNAIL,
-      media: { url: `attachment://${encodeURIComponent(card.thumb)}` },
+      media: { url },
     },
   };
 }
@@ -131,9 +140,11 @@ function cardBody(card: ICard, withThumb: boolean): unknown[] {
  * lines. withThumb: the card's picture is uploaded with the message and shown beside the heading.
  */
 export function toDiscordMessage(message: IOutMessage, withThumb = false) {
-  const body = message.card
+  const body: unknown[] = message.card
     ? cardBody(message.card, withThumb)
-    : [textBlock(message.content)];
+    : (message.sections?.map((section) =>
+        illustratedText(section.text, section.icon)
+      ) ?? [textBlock(message.content)]);
   const rows = buttonRows(message);
 
   if (rows.length > 0) {

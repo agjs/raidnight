@@ -6,9 +6,7 @@ import type {
   ICartItemProps,
   ICartLine,
   ICartRecipe,
-  ICraftOrder,
-  ICustomer,
-  TOrderStatus
+  IOrderCart
 } from "./CraftCart.types";
 
 /** Use the same recipe for a recommendation, a profession row and a search hit. */
@@ -117,7 +115,7 @@ export function totalsOf(lines: ICartLine[]) {
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-export function validEntry(value: unknown): value is ICartEntry {
+function validEntry(value: unknown): value is ICartEntry {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -157,66 +155,25 @@ export function parseCart(text: string | null): ICartEntry[] {
   }
 }
 
-export function validOrder(value: unknown): value is ICraftOrder {
-  return (
-    validEntry(value) &&
-    value.makerId !== null &&
-    "id" in value &&
-    typeof value.id === "string" &&
-    "customer" in value &&
-    typeof value.customer === "object" &&
-    value.customer !== null &&
-    "id" in value.customer &&
-    typeof value.customer.id === "string" &&
-    "firstName" in value.customer &&
-    typeof value.customer.firstName === "string" &&
-    "status" in value &&
-    (value.status === "pending" ||
-      value.status === "accepted" ||
-      value.status === "declined" ||
-      value.status === "completed")
-  );
-}
+/** Never send a partial cart or use names from a search result instead of the selected recipe. */
+export function orderCart(
+  lines: ICartLine[],
+  batchId: string
+): IOrderCart | null {
+  const items: IOrderCart["items"] = [];
 
-export function ordersFor(
-  lines: ICartEntry[],
-  customer: ICustomer,
-  batch: string
-): ICraftOrder[] {
-  const orders: ICraftOrder[] = [];
-
-  for (const { key, quantity, makerId } of lines) {
-    if (makerId === null || makerId === "" || makerId === customer.id) {
-      return [];
+  for (const { item, quantity, makerId } of lines) {
+    if (makerId === null) {
+      return null;
     }
 
-    orders.push({
-      id: `${batch}:${key}`,
-      key,
-      quantity,
+    items.push({
       makerId,
-      customer,
-      status: "pending"
+      quantity,
+      profession: item.craft,
+      recipe: item.recipe.name
     });
   }
 
-  return orders;
-}
-
-export function respondTo(
-  orders: ICraftOrder[],
-  own: string[],
-  id: string,
-  status: TOrderStatus
-) {
-  return orders.map((order) => {
-    const allowed =
-      order.status === "pending"
-        ? status === "accepted" || status === "declined"
-        : order.status === "accepted" && status === "completed";
-
-    return order.id === id && own.includes(order.makerId) && allowed
-      ? { ...order, status }
-      : order;
-  });
+  return items.length === 0 ? null : { batchId, items };
 }

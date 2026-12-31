@@ -3,13 +3,11 @@ import { describe, expect, test } from "bun:test";
 import {
   catalogueOf,
   linesOf,
-  ordersFor,
+  orderCart,
   parseCart,
   recipeFor,
-  respondTo,
   totalsOf,
-  updateEntries,
-  validOrder
+  updateEntries
 } from "./CraftCart.utils";
 
 const maker = {
@@ -94,39 +92,21 @@ describe("crafting cart", () => {
   });
 });
 
-describe("crafting orders", () => {
-  const customer = { id: "buyer", firstName: "Quill" };
-  const item = { ...entry, makerId: "other" };
-  const orders = ordersFor([item], customer, "first");
-  const id = "first:Alchemy:Tonic";
+test("submits a complete selection with its retry id and no client-supplied customer or status", () => {
+  const catalogue = catalogueOf(guide, []);
+  const selected = { ...entry, makerId: "other" };
 
-  test("requires a crafter for every item and keeps repeat orders separate", () => {
-    expect(ordersFor([item, entry], customer, "first")).toEqual([]);
-    expect(
-      ordersFor([{ ...item, makerId: customer.id }], customer, "first")
-    ).toEqual([]);
-    expect(ordersFor([item], customer, "second")).not.toEqual(orders);
-    expect(orders).toEqual([{ ...item, customer, id, status: "pending" }]);
-  });
-
-  test("only the chosen crafter can accept, then complete", () => {
-    expect(respondTo(orders, ["buyer"], id, "accepted")).toEqual(orders);
-    expect(respondTo(orders, ["other"], id, "completed")).toEqual(orders);
-    const accepted = respondTo(orders, ["other"], id, "accepted");
-
-    expect(accepted[0]?.status).toBe("accepted");
-    expect(respondTo(accepted, ["other"], id, "completed")[0]?.status).toBe(
-      "completed"
-    );
-  });
-
-  test("declined orders stay declined and invalid data is ignored", () => {
-    const declined = respondTo(orders, ["other"], id, "declined");
-
-    expect(declined[0]?.status).toBe("declined");
-    expect(respondTo(declined, ["other"], id, "accepted")).toEqual(declined);
-    expect(validOrder(declined[0])).toBe(true);
-    expect(validOrder({ ...declined[0], status: "bogus" })).toBe(false);
-    expect(validOrder({ ...declined[0], customer: null })).toBe(false);
+  expect(orderCart([], "batch")).toBeNull();
+  expect(
+    orderCart(
+      linesOf([selected, { ...entry, key: "Alchemy:Flask" }], catalogue),
+      "batch"
+    )
+  ).toBeNull();
+  expect(orderCart(linesOf([selected], catalogue), "batch")).toEqual({
+    batchId: "batch",
+    items: [
+      { makerId: "other", quantity: 4, profession: "Alchemy", recipe: "Tonic" }
+    ]
   });
 });

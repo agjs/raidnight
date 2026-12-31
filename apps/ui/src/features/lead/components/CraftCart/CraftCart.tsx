@@ -230,8 +230,10 @@ function ScopedCart(props: ICartProps & ICartScope) {
           </div>
           <DrawerFoot>
             <span className='flex-1 text-[13px] text-muted'>
-              {view.orders.failed ? COPY.failure : view.note}
-              {view.missing && <b className='block text-fg'>{COPY.missing}</b>}
+              {view.orders.failure ?? view.note}
+              {view.needsMaker && (
+                <b className='block text-fg'>{COPY.missing}</b>
+              )}
             </span>
             {view.lines.length === 0 ? (
               <Button size='small' onClick={view.close}>
@@ -239,7 +241,7 @@ function ScopedCart(props: ICartProps & ICartScope) {
               </Button>
             ) : (
               <Button size='small' disabled={view.missing} onClick={view.place}>
-                {COPY.place}
+                {view.orders.placing ? COPY.sending : COPY.place}
               </Button>
             )}
           </DrawerFoot>
@@ -263,13 +265,7 @@ function Orders({ orders }: { orders: ReturnType<typeof useCart>["orders"] }) {
   const rows = orders.rows.map((row) => (
     <section key={row.id} className='grid gap-3 border-t border-hairline py-5'>
       <div className='flex items-center gap-3'>
-        {row.line && (
-          <CraftItemIcon
-            icon={row.line.item.recipe.icon}
-            craft={row.line.item.craft}
-            size={32}
-          />
-        )}
+        <CraftItemIcon icon={row.icon} craft={row.craft} size={32} />
         <div className='min-w-0 flex-1'>
           <h3 className='m-0 text-base font-bold'>{row.title}</h3>
           <span className='text-sm text-muted'>{row.detail}</span>
@@ -278,22 +274,27 @@ function Orders({ orders }: { orders: ReturnType<typeof useCart>["orders"] }) {
       </div>
       <Materials
         title={COPY.materials}
-        materials={row.line?.materials ?? []}
+        materials={row.materials}
         incomplete={false}
       />
       {row.pending && (
         <div className='flex justify-end gap-2'>
-          <Button size='small' variant='quiet' onClick={row.decline}>
+          <Button
+            size='small'
+            variant='quiet'
+            disabled={orders.busy}
+            onClick={row.decline}
+          >
             {COPY.decline}
           </Button>
-          <Button size='small' disabled={!row.available} onClick={row.accept}>
+          <Button size='small' disabled={orders.busy} onClick={row.accept}>
             {COPY.accept}
           </Button>
         </div>
       )}
       {row.accepted && (
         <div className='flex justify-end'>
-          <Button size='small' onClick={row.complete}>
+          <Button size='small' disabled={orders.busy} onClick={row.complete}>
             {COPY.complete}
           </Button>
         </div>
@@ -324,13 +325,11 @@ function Orders({ orders }: { orders: ReturnType<typeof useCart>["orders"] }) {
           {COPY.outgoing}
         </Button>
       </div>
-      {rows.length === 0 && (
-        <p>{orders.tab === "incoming" ? COPY.noneIn : COPY.noneOut}</p>
-      )}
+      {rows.length === 0 && <p>{orders.empty}</p>}
       {rows}
       <DrawerFoot>
         <span className='flex-1 text-[13px] text-muted'>
-          {orders.failed ? COPY.failure : COPY.demo}
+          {orders.error ?? COPY.notice}
         </span>
         <Button size='small' onClick={orders.close}>
           {COPY.back}

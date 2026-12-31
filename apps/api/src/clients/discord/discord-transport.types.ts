@@ -23,6 +23,7 @@ export interface IOutMessage {
   content: string;
   rows: Button[][];
   card?: ICard;
+  sections?: { text: string; icon: string | null }[];
 }
 
 // "new" posts a message; "update" replaces the message the button was on.

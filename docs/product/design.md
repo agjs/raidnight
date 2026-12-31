@@ -87,7 +87,7 @@ adds the recipes of their other characters in the same region to all their commu
 Each recipe lists a player once. When another character makes it, their first name follows the player's name in
 parentheses. The link still opens the player's community profile.
 
-## Planning a crafting order
+## Crafting orders
 
 On Crafting, a player can add an item from a profession, a search result or a recommended list when another
 member knows the recipe. Adding it again increases the quantity. **Review cart** opens the list with a choice
@@ -97,9 +97,15 @@ The materials for each recipe and for the whole cart count full batches. If a re
 asking for four takes two batches. The cart flags missing material lists so players know when the total is partial.
 
 The cart stays visible even when empty. Drafts belong to the character and community in this browser.
-**Create test orders** puts one request per item in **Orders → Requested**. The chosen crafter can open
-**Orders → To craft** in the same browser, check materials, then decline or accept and mark the work complete.
-The customer sees each result under **Requested**. Test orders stay in this browser. No Discord message is sent.
+**Place orders** puts one request per recipe in **Orders → Requested**. Only the two players in that community
+can see each order. The chosen crafter can open **Orders → To craft**, check materials, then decline or accept
+and mark the work complete. The customer sees each result under **Requested**. A customer can have up to 50
+open requests in a community.
+
+The bot queues one Discord message per crafter for the cart and tells the customer when a crafter responds.
+The messages link to Crafting, show item icons when known and respect the player's messaging preferences
+and quiet hours. On acceptance, the customer is asked to mail materials to the character who knows the recipe,
+including a shared alt.
 
 ## Availability and raid times
 

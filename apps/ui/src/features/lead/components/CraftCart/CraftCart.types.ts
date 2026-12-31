@@ -30,25 +30,21 @@ export interface ICartLine extends ICartEntry {
   batches: number;
 }
 
-export interface ICustomer {
-  id: string;
-  firstName: string;
-}
-
 export interface ICartScope {
   scope: string;
-  ordersKey: string;
-  customer: ICustomer;
   own: string[];
 }
 
-export type TOrderStatus = "pending" | "accepted" | "declined" | "completed";
+export type TDecision = "accepted" | "declined" | "completed";
 
-export interface ICraftOrder extends ICartEntry {
-  id: string;
-  makerId: string;
-  customer: ICustomer;
-  status: TOrderStatus;
+export interface IOrderCart {
+  batchId: string;
+  items: {
+    makerId: string;
+    recipe: string;
+    profession: string;
+    quantity: number;
+  }[];
 }
 
 export interface ICartAction {

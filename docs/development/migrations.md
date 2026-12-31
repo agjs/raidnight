@@ -156,3 +156,9 @@ One new column; nothing is changed or copied, and there is no second step.
 
 `users.share_alt_crafts` defaults to false for existing and new accounts. The previous server ignores it and
 continues to show only the character chosen for the community. No second step.
+
+## 0012: crafting orders
+
+The new `craft_orders` table starts empty. A cart can contain one row per recipe and the batch ID lets
+the server recognise a retry. The previous server ignores the table and can deliver queued notifications
+as plain messages. No second step.
