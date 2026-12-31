@@ -559,7 +559,7 @@ describe("a leader lets a player in anyway", () => {
     expect(
       sent.some((text) =>
         text.startsWith(
-          "Vexa let you in to **Onyxia's Lair**. You are signed up."
+          "Vexa Duskmere let you in to **Onyxia's Lair**. You are signed up."
         )
       )
     ).toBe(true);
@@ -578,7 +578,7 @@ describe("a leader lets a player in anyway", () => {
       );
 
     expect(must(decision, "the record").record).toMatchObject({
-      title: "Mirel was let in to Onyxia's Lair by Vexa",
+      title: "Mirel was let in to Onyxia's Lair by Vexa Duskmere",
       rules: [
         "The raid asks for gear score 780 (0.5 set or equal)",
         "Mirel is at 762",
