@@ -45,16 +45,19 @@ describe("Views.raid", function()
     table.remove(members, 4)
     local blocks = Views.raid(views.context(ns, { members = members }))
     expect(Views.text(blocks)).toContain("3 of 4 here")
-    expect(Views.text(blocks)).toContain("1 missing  Vexa Nightbloom")
-    expect(first(blocks, "line").parts).toEqual({ { text = "Vexa Nightbloom", class = "ROGUE" } })
+    expect(Views.text(blocks)).toContain("1 missing  \nInvite\n  Vexa Nightbloom\nSkip")
+    expect(first(blocks, "line").parts).toBeNil() -- the count and the button; the line under it names the player
+    expect(blocks[3].parts).toEqual({ { text = "Vexa Nightbloom", class = "ROGUE" } })
     expect(actions(blocks)).toContain("invite")
     expect(views.button(blocks, "Invite").action.names).toEqual({ "Vexa Nightbloom" })
   end)
 
-  it("counts the names past the third instead of listing them", function()
-    local blocks = Views.raid(views.context(ns, { members = {}, inGroup = true }))
+  it("counts the names past the third instead of listing them, for a member", function()
+    local blocks = Views.raid(views.context(ns, { members = {}, inGroup = true, canLead = false }))
     expect(Views.text(blocks)).toContain("4 missing  Brakk Stonehollow, Mendra Thornwick, Quill Greymantle and 1 more")
-    expect(#views.button(blocks, "Invite").action.names).toBe(4)
+    local leading = Views.raid(views.context(ns, { members = {}, inGroup = true }))
+    expect(Views.text(leading)).toContain("4 missing  \nInvite\n  Brakk Stonehollow\nSkip\n  Mendra Thornwick\nSkip")
+    expect(#views.button(leading, "Invite").action.names).toBe(4)
   end)
 
   it("gives a leader one line per missing player to stop inviting them", function()
@@ -69,7 +72,9 @@ describe("Views.raid", function()
     local skipped = { ["Mendra Thornwick"] = true, ["Hollow Ashfall"] = true } -- Hollow does not play this boss
     local blocks = Views.raid(views.context(ns, { members = {}, inGroup = true, skipped = skipped }))
     local text = Views.text(blocks)
-    expect(text).toContain("3 missing  Brakk Stonehollow, Quill Greymantle and Vexa Nightbloom")
+    expect(text).toContain(
+      "3 missing  \nInvite\n  Brakk Stonehollow\nSkip\n  Quill Greymantle\nSkip\n  Vexa Nightbloom"
+    )
     expect(views.button(blocks, "Invite").action.names).toEqual({
       "Brakk Stonehollow",
       "Quill Greymantle",

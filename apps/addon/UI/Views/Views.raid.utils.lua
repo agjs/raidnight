@@ -118,9 +118,9 @@ local function onePerPlayer(blocks, players, label, text, action)
   end
 end
 
--- Who is missing, and for a leader the button that invites them. Under it a leader gets every missing player on a
--- line of their own with "Skip", and the skipped ones with "Invite again": a skipped player is neither invited nor
--- counted as missing.
+-- Who is missing. A member reads their names in one line. A leader gets the count with the button that invites
+-- them, then every missing player on a line of their own with "Skip", and the skipped ones with "Invite again": a
+-- skipped player is neither invited nor counted as missing.
 ---@param blocks RaidNightBlock[]
 ---@param ctx RaidNightPlanContext
 ---@param missing RaidNightPlanPlayer[]
@@ -131,7 +131,7 @@ local function absent(blocks, ctx, missing)
     add(blocks, {
       kind = "line",
       label = #wanted .. " missing",
-      parts = Parts.people(Parts.players(wanted)),
+      parts = not ctx.canLead and Parts.people(Parts.players(wanted)) or nil, -- a leader's lines below name them
       button = ctx.canLead and invite or nil,
     })
   end
