@@ -16,14 +16,19 @@ export function LootListRow(props: ILootListRowProps) {
 
   return (
     <div className={view.className} data-name={view.searchName}>
-      <GameIcon
-        icon={row.item.icon}
-        size={44}
-        className='size-10 flex-none rounded-[8px] border border-rule-strong bg-card-raised min-[801px]:hidden'
-        kind={itemKindOf(row.item.type, row.item.slot)}
-      />
-      <div className='min-w-0 flex-1'>
-        <ItemName item={row.item} bossName={row.bossName} />
+      <div className='relative min-w-0 flex-1 max-[801px]:has-[.item-picture]:min-h-10 max-[801px]:has-[.item-picture]:pl-13'>
+        <ItemName
+          item={row.item}
+          bossName={row.bossName}
+          picture={
+            <GameIcon
+              icon={row.item.icon}
+              size={44}
+              className='item-picture absolute top-1/2 left-0 size-10 -translate-y-1/2 rounded-[8px] border border-rule-strong bg-card-raised min-[801px]:hidden'
+              kind={itemKindOf(row.item.type, row.item.slot)}
+            />
+          }
+        />
         <small className='mt-px block text-[13px] text-dim'>{view.meta}</small>
         {view.stats !== null && (
           <small className='mt-px block text-[13px] text-fg-soft max-[800px]:hidden'>

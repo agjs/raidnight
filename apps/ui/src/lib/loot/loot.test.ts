@@ -4,6 +4,7 @@ import type { ICharacter } from "@/lib/character/Character.types";
 import {
   type LootRow,
   canEquip,
+  cardLines,
   kindOf,
   rowsFor,
   rowsOf,
@@ -144,6 +145,24 @@ test("tooltip lines follow the game layout", () => {
     text: "Equip: +20 Spell Power"
   });
   expect(lines.at(-1)).toEqual({ kind: "muted", text: "Drops from Chillhowl" });
+});
+
+test("a weapon with a stat penalty and no speed shows only the known values", () => {
+  const blade = item({
+    slot: "one-hand",
+    type: "sword",
+    stats: { stamina: -10, weapon_damage: "90 - 168 Damage" }
+  });
+  const lines = tooltipLines(blade, "Boss");
+
+  expect(lines).toContainEqual({ kind: "plain", text: "-10 Stamina" });
+  expect(lines).toContainEqual({
+    kind: "split",
+    left: "90 - 168 Damage",
+    right: ""
+  });
+  expect(cardLines(blade).weapon).toBe("90 - 168 Damage");
+  expect(cardLines(blade).stats).toEqual(["-10 Stamina"]);
 });
 
 test("a bag's tooltip names its kind and size, and has no stat lines", () => {

@@ -10,8 +10,6 @@ import type {
   TooltipRow
 } from "@/components/core/ItemTooltip/ItemTooltip.types";
 
-export { QUALITY_COLOUR } from "@/components/core/ItemTooltip/ItemTooltip.constants";
-
 function renderTooltipRows(rows: TooltipRow[]) {
   return rows.map((row) =>
     row.kind === "split" ? (
@@ -36,6 +34,7 @@ export function ItemTooltip(props: IItemTooltipProps) {
         {view.name}
       </div>
       {renderTooltipRows(view.rows)}
+      <div className={ITEM_TOOLTIP_CLASS.reference}>{view.reference}</div>
       {view.pinned && <ItemLink item={view.item} look='line' />}
     </div>
   );

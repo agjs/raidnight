@@ -5,6 +5,7 @@ import {
   effectLines,
   hasValue,
   isListed,
+  weaponSpeed,
   whatWords
 } from "@/lib/loot/loot.text";
 import type { IItem, TooltipLine } from "@/lib/loot/loot.types";
@@ -80,7 +81,7 @@ function weaponLines(stats: IItem["stats"]): TooltipLine[] {
     lines.push({
       kind: "split",
       left: String(stats.weapon_damage),
-      right: `Speed ${Number(stats.weapon_speed).toFixed(2)}`
+      right: weaponSpeed(stats)
     });
   }
 

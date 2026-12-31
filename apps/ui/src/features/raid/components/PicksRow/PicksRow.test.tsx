@@ -49,7 +49,9 @@ describe("PicksRow", () => {
       </PicksRow>
     );
 
-    expect(html).toContain("Dragonspine Trophy");
+    expect(html).toMatch(
+      /<button[^>]+aria-expanded="false"[^>]*>Dragonspine Trophy<\/button>/
+    );
     expect(html).toContain("<small>Gruul · Nyx too</small>");
     expect(html).toContain("<i>action</i>");
   });

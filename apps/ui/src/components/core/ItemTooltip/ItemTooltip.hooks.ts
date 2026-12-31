@@ -12,6 +12,7 @@ import {
 export interface IItemTooltipView {
   nameStyle: CSSProperties;
   name: string;
+  reference: string;
   rows: TooltipRow[];
   /** Pinned open, so its link to the item database can be reached; the link shows only then. */
   pinned: boolean;
@@ -27,6 +28,7 @@ export function useItemTooltip({
   return {
     nameStyle: { color: itemColour(item.quality) },
     name: item.name,
+    reference: `WoW: Forever · Item ${String(item.id)}`,
     rows: tooltipRows(item, bossName),
     pinned: pinned === true,
     item
