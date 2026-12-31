@@ -4,6 +4,7 @@
 import { CraftName } from "@/components/core/CraftName/index";
 import { ProfessionIcon } from "@/components/core/ProfessionIcon/index";
 
+import { AddToCart } from "@/features/lead/components/CraftCart/index";
 import {
   COPY,
   GROUP_ICON_SIZE
@@ -28,7 +29,7 @@ const GROUP_COUNT = "ml-auto text-[13px] text-muted";
 const ITEM_ROW =
   "flex gap-3.5 py-[13px] border-b border-hairline last:border-b-0";
 const LINE =
-  "flex items-baseline justify-between gap-3.5 max-[640px]:flex-col max-[640px]:gap-0.5 [&_b]:text-[15.5px] [&_b]:text-fg [&>span:last-child:has(a)]:flex-none [&>span:last-child:has(a)]:max-w-[60%] [&>span:last-child:has(a)]:text-[13.5px] max-[640px]:[&>span:last-child:has(a)]:max-w-none max-[640px]:[&>span:last-child:has(a)]:justify-start";
+  "flex min-w-0 flex-1 items-baseline justify-between gap-3.5 max-[640px]:flex-col max-[640px]:gap-0.5 [&_b]:text-[15.5px] [&_b]:text-fg [&>span:last-child:has(a)]:flex-none [&>span:last-child:has(a)]:max-w-[60%] [&>span:last-child:has(a)]:text-[13.5px] max-[640px]:[&>span:last-child:has(a)]:max-w-none max-[640px]:[&>span:last-child:has(a)]:justify-start";
 const BODY = "flex-1 min-w-0";
 const ALTS =
   "grid gap-1.5 mt-[9px] mb-0 p-0 list-none [&>li]:flex [&>li]:items-center [&>li]:gap-[9px] [&>li]:text-[14px] [&>li]:text-fg-soft [&>li>:first-child]:rounded-[5px] [&>li>:first-child]:opacity-90 [&>li>span:first-of-type]:flex-1 [&>li>span:first-of-type]:min-w-0 [&>li]:before:content-['or'] [&>li]:before:order-[-1] [&>li]:before:w-4 [&>li]:before:text-[12px] [&>li]:before:text-dim max-[640px]:[&>li]:flex-wrap [&>li_.craftname]:text-[14px] [&>li_.craftname]:font-medium [&>li_.craftname]:text-fg-soft [&>li>span:last-child:has(a)]:flex-none [&>li>span:last-child:has(a)]:!max-w-[60%] max-[640px]:[&>li>span:last-child:has(a)]:flex-[0_0_100%] max-[640px]:[&>li>span:last-child:has(a)]:max-w-none max-[640px]:[&>li>span:last-child:has(a)]:pl-[54px] max-[640px]:[&>li>span:last-child:has(a)]:justify-start";
@@ -58,11 +59,14 @@ function CraftRowEnd({ end }: ICraftRowEndProps) {
 
 function CraftAltOption({ alt }: { alt: ICraftOptionView }) {
   return (
-    <li>
+    <li className='group/recipe'>
       <CraftItemIcon icon={alt.icon} craft={alt.craft} size={alt.iconSize} />
       <span>
         <CraftName item={alt.tip} />
       </span>
+      {alt.end.kind === "makers" && (
+        <AddToCart name={alt.tip.name} craft={alt.craft} />
+      )}
       <CraftRowEnd end={alt.end} />
     </li>
   );
@@ -82,9 +86,14 @@ function CraftRowItem({ row }: ICraftRowItemProps) {
         stand={row.main.stand}
       />
       <div className={BODY}>
-        <div className={LINE}>
-          <CraftName item={row.main.tip} />
-          <CraftRowEnd end={row.main.end} />
+        <div className='group/recipe flex items-center gap-2'>
+          <div className={LINE}>
+            <CraftName item={row.main.tip} />
+            <CraftRowEnd end={row.main.end} />
+          </div>
+          {row.main.end.kind === "makers" && (
+            <AddToCart name={row.main.tip.name} craft={row.main.craft} />
+          )}
         </div>
         {row.briefText !== "" && (
           <small className='mt-px block text-[13.5px] text-muted'>

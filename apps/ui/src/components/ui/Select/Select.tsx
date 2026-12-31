@@ -6,6 +6,7 @@ import { Popover } from "@/components/ui/Popover/index";
 
 import {
   SELECT_MENU_WIDTH,
+  WIDE_MENU_WIDTH,
   selectMenuVariants,
   selectOptionVariants,
   selectTriggerVariants
@@ -18,13 +19,14 @@ import type {
 
 export function SelectTrigger({
   open,
+  wide,
   type = "button",
   ...rest
 }: ISelectTriggerProps) {
   return (
     <button
       type={type}
-      className={selectTriggerVariants({ open })}
+      className={selectTriggerVariants({ open, wide })}
       aria-haspopup='listbox'
       aria-expanded={open ?? false}
       {...rest}
@@ -33,11 +35,13 @@ export function SelectTrigger({
 }
 
 /** The list opens under its trigger (from its right edge with `end`), and stays inside the window. */
-export function SelectMenu({ end, ...rest }: ISelectMenuProps) {
+export function SelectMenu({ end, wide, ...rest }: ISelectMenuProps) {
+  const width = wide === true ? WIDE_MENU_WIDTH : SELECT_MENU_WIDTH;
+
   return (
     <Popover
       as='span'
-      width={SELECT_MENU_WIDTH}
+      width={width}
       placement={end === true ? "bottom-end" : "bottom-start"}
     >
       <span className={selectMenuVariants()} role='listbox' {...rest} />

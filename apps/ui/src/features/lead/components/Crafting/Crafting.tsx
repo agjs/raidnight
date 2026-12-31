@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon/index";
 import { Row } from "@/components/ui/Row/index";
 import { Search, SearchInput } from "@/components/ui/Search/index";
 
+import { CraftCart } from "@/features/lead/components/CraftCart/index";
 import { CraftGroup } from "@/features/lead/components/CraftGroup/index";
 import { CraftRecipe } from "@/features/lead/components/CraftRecipe/index";
 import {
@@ -24,7 +25,6 @@ import type {
   ICraftingProfessionsProps,
   ICraftingRecipeListProps,
   ICraftingRecipesProps,
-  ICraftingView,
   ICraftingViewProps
 } from "@/features/lead/components/Crafting/Crafting.types";
 
@@ -109,7 +109,7 @@ const CB =
   "flex items-start gap-14 max-[860px]:flex-col max-[860px]:gap-[22px]";
 const CB_SIDE =
   "flex-none w-60 flex flex-col gap-0.5 max-[860px]:w-full max-[860px]:flex-row max-[860px]:flex-wrap max-[860px]:gap-1.5 max-[860px]:overflow-visible max-[860px]:pb-1.5 max-[640px]:grid max-[640px]:grid-cols-2 max-[640px]:gap-x-3 max-[640px]:gap-y-0";
-const CB_MAIN = "flex-1 min-w-0 max-w-[820px]";
+const CB_MAIN = "flex-1 min-w-0 w-full max-w-[820px]";
 const CB_FIND =
   "w-full m-0 mb-3.5 max-[860px]:flex-[0_0_100%] max-[860px]:mb-1 max-[640px]:col-span-full";
 const CB_CAP = "max-[860px]:hidden";
@@ -156,13 +156,17 @@ export function CraftingView({ view }: ICraftingViewProps) {
 }
 
 export function Crafting() {
-  const view: ICraftingView | undefined = useCraftingView();
+  const view = useCraftingView();
 
   if (view === undefined) {
     return null;
   }
 
-  return <CraftingView view={view} />;
+  return (
+    <CraftCart guide={view.guide}>
+      <CraftingView view={view} />
+    </CraftCart>
+  );
 }
 
 export default Crafting;
