@@ -26,6 +26,7 @@ local function use(plan, from)
   Current.plan = plan
   Current.index = plan and Plan.index(plan) or nil
   Current.from = plan and from or nil
+  Store.skips(plan and plan.raid.id or nil) -- a plan for another raid starts with nobody skipped
 end
 
 -- Called once at start-up, after the saved data was read.
@@ -68,4 +69,20 @@ end
 ---@return boolean
 function Current.isMine()
   return Current.plan ~= nil and Current.from == "site"
+end
+
+-- The players the leader no longer invites for this raid, as a set of full names. Saved with the plan, and
+-- empty again once a plan for another raid is taken into use.
+---@return table<string, true>
+function Current.skipped()
+  return Store.skips(Current.plan and Current.plan.raid.id or nil)
+end
+
+-- Leaves a player out of "Invite" from now on (`skip` true), or takes them back in. Only a click does this.
+---@param name string
+---@param skip boolean
+function Current.setSkipped(name, skip)
+  if Current.plan then
+    Current.skipped()[name] = skip or nil
+  end
 end

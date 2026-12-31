@@ -13,6 +13,7 @@ function Store.fresh()
     planFrom = nil,
     sessions = {},
     desk = { drops = {}, results = {}, byHand = {} },
+    skips = { names = {} },
   }
 end
 
@@ -143,4 +144,22 @@ function Store.repairDesk(desk)
     end
   end
   return desk
+end
+
+-- The players the leader no longer invites: the raid they were skipped in and a set of names. Anything else
+-- saved in its place is dropped, and names without a raid are nobody's.
+---@param skips any
+---@return RaidNightSavedSkips
+function Store.repairSkips(skips)
+  local out = { names = {} }
+  if type(skips) ~= "table" or type(skips.raid) ~= "string" or type(skips.names) ~= "table" then
+    return out
+  end
+  out.raid = skips.raid
+  for name, skipped in pairs(skips.names) do
+    if type(name) == "string" and skipped == true then
+      out.names[name] = true
+    end
+  end
+  return out
 end

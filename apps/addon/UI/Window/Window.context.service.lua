@@ -47,6 +47,7 @@ function Context.read()
     inRaid = Api.inRaid(),
     sorting = Groups.running(),
     canLead = Api.canLead(),
+    skipped = Current.skipped(),
     canGive = Api.canGiveLoot(),
     handOut = Desk.autoState(),
     session = session,

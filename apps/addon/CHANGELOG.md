@@ -5,6 +5,16 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
+## [Unreleased]
+
+### Added
+
+- **Skip** on the Raid tab. As leader or assistant you now see every missing player on a line of their own, with
+  **Skip** beside the name. A skipped player is left out of **Invite** and of the count of who is missing, and is
+  listed as **Skipped** with **Invite again** to take that back. The list is kept through a reload and starts empty
+  when you load the plan of another raid. Nothing is skipped by itself: a player who leaves the group stays on the
+  list of the missing until you press **Skip**.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

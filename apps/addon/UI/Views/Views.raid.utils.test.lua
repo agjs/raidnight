@@ -57,6 +57,40 @@ describe("Views.raid", function()
     expect(#views.button(blocks, "Invite").action.names).toBe(4)
   end)
 
+  it("gives a leader one line per missing player to stop inviting them", function()
+    local blocks = Views.raid(views.context(ns, { members = {}, inGroup = true }))
+    expect(actions(blocks)).toContain("skip")
+    expect(views.button(blocks, "Skip").action).toEqual({ type = "skip", name = "Brakk Stonehollow" })
+    expect(views.button(blocks, "Invite again")).toBeNil()
+    expect(Views.text(blocks):find("Skipped", 1, true)).toBeNil()
+  end)
+
+  it("leaves a skipped player out of the invite and the count, and offers to invite them again", function()
+    local skipped = { ["Mendra Thornwick"] = true, ["Hollow Ashfall"] = true } -- Hollow does not play this boss
+    local blocks = Views.raid(views.context(ns, { members = {}, inGroup = true, skipped = skipped }))
+    local text = Views.text(blocks)
+    expect(text).toContain("3 missing  Brakk Stonehollow, Quill Greymantle and Vexa Nightbloom")
+    expect(views.button(blocks, "Invite").action.names).toEqual({
+      "Brakk Stonehollow",
+      "Quill Greymantle",
+      "Vexa Nightbloom",
+    })
+    expect(text).toContain("Skipped  Mendra Thornwick\nInvite again")
+    expect(views.button(blocks, "Invite again").action).toEqual({ type = "unskip", name = "Mendra Thornwick" })
+    expect(text:find("Hollow", 1, true)).toBeNil()
+  end)
+
+  it("has no invite button once every missing player is skipped", function()
+    local members = fixtures.members()
+    table.remove(members, 4)
+    local skipped = { ["Vexa Nightbloom"] = true }
+    local blocks = Views.raid(views.context(ns, { members = members, skipped = skipped }))
+    expect(views.button(blocks, "Invite")).toBeNil()
+    expect(Views.text(blocks):find("missing", 1, true)).toBeNil()
+    expect(Views.text(blocks)).toContain("3 of 4 here")
+    expect(actions(blocks)).toContain("unskip")
+  end)
+
   it("names a player who is here but sits the boss out, and one the plan does not know", function()
     local members = fixtures.members()
     members[5] = { name = "Hollow Ashfall", class = "MAGE", online = true }
@@ -73,6 +107,11 @@ describe("Views.raid", function()
     expect(actions(blocks)).toEqual({ "import" })
     expect(Views.text(blocks)).toContain("Sent by Brakk.")
     expect(Views.text(blocks)).toContain("1 missing  Vexa Nightbloom")
+    -- a list a member kept from leading an earlier raid hides nobody
+    local skipped = { ["Vexa Nightbloom"] = true }
+    local mine = Views.raid(views.context(ns, { members = members, canLead = false, skipped = skipped }))
+    expect(Views.text(mine)).toContain("1 missing  Vexa Nightbloom")
+    expect(actions(mine)).toEqual({ "import" })
   end)
 
   it("moves to the next boss after a kill, and says who swaps", function()

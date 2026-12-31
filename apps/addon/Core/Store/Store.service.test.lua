@@ -122,6 +122,27 @@ describe("Store plan", function()
   end)
 end)
 
+describe("Store skips", function()
+  it("keeps the skipped names of one raid across a reload, and forgets them for another raid", function()
+    RaidNightDB = nil
+    Store.load(readPlan)
+    Store.skips("raid-1")["Vexa Nightbloom"] = true
+    Store.load(readPlan) -- a reload
+    expect(Store.skips("raid-1")).toEqual({ ["Vexa Nightbloom"] = true })
+    expect(Store.skips("raid-2")).toEqual({})
+    expect(Store.skips("raid-1")).toEqual({})
+  end)
+
+  it("repairs a damaged list when the saved data is read", function()
+    RaidNightDB = { schema = 1, skips = { raid = "raid-1", names = { ["Vexa Nightbloom"] = true, bad = 1 } } }
+    Store.load(readPlan)
+    expect(Store.db.skips).toEqual({ raid = "raid-1", names = { ["Vexa Nightbloom"] = true } })
+    RaidNightDB = { schema = 1, skips = "junk" }
+    Store.load(readPlan)
+    expect(Store.db.skips).toEqual({ names = {} })
+  end)
+end)
+
 describe("Store scratch", function()
   it("works in memory and leaves the saved data exactly as it was", function()
     RaidNightDB = { schema = 1, settings = { announce = false }, plan = { kind = "plan" }, planFrom = "site" }

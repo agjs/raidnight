@@ -84,6 +84,14 @@ local HANDLERS = {
       Text.say("The game did not take the invites. Invite the players by hand.")
     end
   end,
+  ---@param action RaidNightNameAction
+  skip = function(action)
+    Current.setSkipped(action.name, true)
+  end,
+  ---@param action RaidNightNameAction
+  unskip = function(action)
+    Current.setSkipped(action.name, false)
+  end,
   ---@param action RaidNightSayAction
   say = function(action)
     Api.sayToGroup(action.text)

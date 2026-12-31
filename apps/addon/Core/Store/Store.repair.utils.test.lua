@@ -31,6 +31,16 @@ describe("Store repairs", function()
     expect(Store.repairDesk({ drops = {}, results = {}, byHand = "junk" }).byHand).toEqual({})
   end)
 
+  it("keeps the players no longer invited with their raid, and drops anything else saved in its place", function()
+    local skips = { raid = "raid-1", names = { ["Vexa Nightbloom"] = true, ["Quill Greymantle"] = "yes", [4] = true } }
+    expect(Store.repairSkips(skips)).toEqual({ raid = "raid-1", names = { ["Vexa Nightbloom"] = true } })
+    expect(Store.repairSkips(nil)).toEqual({ names = {} }) -- saved by a version that did not know of it
+    expect(Store.repairSkips("junk")).toEqual({ names = {} })
+    expect(Store.repairSkips({ raid = "raid-1", names = "junk" })).toEqual({ names = {} })
+    expect(Store.repairSkips({ raid = 7, names = { ["Vexa Nightbloom"] = true } })).toEqual({ names = {} })
+    expect(Store.fresh().skips).toEqual({ names = {} })
+  end)
+
   it("drops a session of another version, and a pull whose duration is not a number", function()
     local session = { v = 2, start = 1, last = 1, people = {}, order = {}, pulls = {}, checks = {}, loot = {} }
     expect(Store.repairSessions({ session })).toEqual({})

@@ -100,22 +100,55 @@ local function hero(blocks, ctx, bossNumber, missing)
   end
 end
 
+-- One line per player with one button: what a leader presses to stop inviting a player, or to invite them again.
+---@param blocks RaidNightBlock[]
+---@param players RaidNightPlanPlayer[]
+---@param label string
+---@param text string
+---@param action "skip"|"unskip"
+local function onePerPlayer(blocks, players, label, text, action)
+  local people = Parts.players(players)
+  for i = 1, #people do
+    add(blocks, {
+      kind = "line",
+      label = label,
+      parts = Parts.people({ people[i] }),
+      button = { text = text, action = { type = action, name = people[i].name } },
+    })
+  end
+end
+
+-- Who is missing, and for a leader the button that invites them. Under it a leader gets every missing player on a
+-- line of their own with "Skip", and the skipped ones with "Invite again": a skipped player is neither invited nor
+-- counted as missing.
+---@param blocks RaidNightBlock[]
+---@param ctx RaidNightPlanContext
+---@param missing RaidNightPlanPlayer[]
+local function absent(blocks, ctx, missing)
+  local wanted, skipped = Plan.withoutSkipped(missing, ctx.canLead and ctx.skipped or nil)
+  if #wanted > 0 then
+    local invite = { text = "Invite", action = { type = "invite", names = names(wanted) } }
+    add(blocks, {
+      kind = "line",
+      label = #wanted .. " missing",
+      parts = Parts.people(Parts.players(wanted)),
+      button = ctx.canLead and invite or nil,
+    })
+  end
+  if ctx.canLead then
+    onePerPlayer(blocks, wanted, "", "Skip", "skip")
+    onePerPlayer(blocks, skipped, "Skipped", "Invite again", "unskip")
+  end
+end
+
 -- A line of names for each thing that is not as planned, each with its count: who is missing, who is here but sits
 -- this boss out, and who is in the group without a place in the plan. Nothing when all is as planned.
 ---@param blocks RaidNightBlock[]
 ---@param ctx RaidNightPlanContext
 ---@param compare { missing: RaidNightPlanPlayer[], sitting: RaidNightPlanPlayer[], unknown: string[] }
 local function exceptions(blocks, ctx, compare)
-  local missing, sitting, unknown = compare.missing, compare.sitting, compare.unknown
-  if #missing > 0 then
-    local invite = { text = "Invite", action = { type = "invite", names = names(missing) } }
-    add(blocks, {
-      kind = "line",
-      label = #missing .. " missing",
-      parts = Parts.people(Parts.players(missing)),
-      button = ctx.canLead and invite or nil,
-    })
-  end
+  local sitting, unknown = compare.sitting, compare.unknown
+  absent(blocks, ctx, compare.missing)
   if #sitting > 0 then
     local parts = Parts.people(Parts.players(sitting))
     add(blocks, { kind = "line", label = #sitting .. " sitting out", parts = parts })

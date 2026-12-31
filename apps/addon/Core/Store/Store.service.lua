@@ -57,6 +57,7 @@ function Store.load(readPlan)
   repairPlan(db, readPlan)
   db.sessions = Store.repairSessions(db.sessions)
   db.desk = Store.repairDesk(db.desk)
+  db.skips = Store.repairSkips(db.skips)
   RaidNightDB = db
   Store.db = db
   return db
@@ -93,6 +94,19 @@ end
 function Store.clearPlan()
   Store.db.plan = nil
   Store.db.planFrom = nil
+end
+
+-- ---------- the players no longer invited ----------
+
+-- The names skipped in this raid's plan. What was skipped in another raid's plan, or with no plan, is forgotten
+-- here: a different raid starts with nobody skipped.
+---@param raidId string?
+---@return table<string, true>
+function Store.skips(raidId)
+  if Store.db.skips.raid ~= raidId then
+    Store.db.skips = { raid = raidId, names = {} }
+  end
+  return Store.db.skips.names
 end
 
 -- ---------- test mode ----------

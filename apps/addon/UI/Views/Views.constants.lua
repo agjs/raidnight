@@ -6,6 +6,8 @@ local _, ns = ...
 ---| "export"
 ---| "share"
 ---| "invite"
+---| "skip"
+---| "unskip"
 ---| "say"
 ---| "sort"
 ---| "roll"
@@ -22,6 +24,10 @@ local _, ns = ...
 
 ---@class RaidNightInviteAction: RaidNightAction
 ---@field names string[]
+
+-- "skip" stops inviting one player, "unskip" invites them again.
+---@class RaidNightNameAction: RaidNightAction
+---@field name string
 
 ---@class RaidNightSayAction: RaidNightAction
 ---@field text string
@@ -49,6 +55,7 @@ local _, ns = ...
 ---@field inRaid boolean?
 ---@field sorting boolean?
 ---@field canLead boolean
+---@field skipped table<string, true>? the players the leader no longer invites, by full name
 ---@field canGive boolean
 ---@field handOut "offer"|"running"|"always"|nil handing out the open loot as master looter (Desk.autoState)
 ---@field session RaidNightSession? the record of tonight

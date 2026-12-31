@@ -25,6 +25,12 @@ local _, ns = ...
 ---@field source string? the corpse the drops came from, when the game last said
 ---@field byHand table<integer, true> items of that corpse the desk no longer gives or rolls for by itself
 
+-- The players the leader no longer invites tonight. It belongs to one raid's plan: a plan for another raid
+-- starts an empty one.
+---@class RaidNightSavedSkips
+---@field raid string? the raid whose plan the names were skipped in
+---@field names table<string, true> full names
+
 ---@class RaidNightSaved
 ---@field schema integer
 ---@field settings RaidNightSettings
@@ -32,6 +38,7 @@ local _, ns = ...
 ---@field planFrom string?
 ---@field sessions RaidNightSession[]
 ---@field desk RaidNightSavedDesk
+---@field skips RaidNightSavedSkips
 
 ---@class CoreStore
 ---@field SCHEMA integer
