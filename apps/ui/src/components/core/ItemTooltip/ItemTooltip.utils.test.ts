@@ -7,7 +7,6 @@ import {
   isKnownQuality,
   itemColour,
   keyedItems,
-  tipLeft,
   tooltipRows
 } from "@/components/core/ItemTooltip/ItemTooltip.utils";
 
@@ -56,12 +55,4 @@ test("turns tooltip lines into drawable rows", () => {
       text: "Drops from Onyxia"
     }
   ]);
-});
-
-test("keeps the tooltip inside both window edges", () => {
-  expect(tipLeft(100, 1000)).toBe(100);
-  expect(tipLeft(900, 1000)).toBe(692);
-  expect(tipLeft(-5, 1000)).toBe(8);
-  expect(tipLeft(undefined, 1000)).toBe(8);
-  expect(tipLeft(100, 200)).toBe(8);
 });

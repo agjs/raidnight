@@ -5,8 +5,12 @@ import { apiClient } from "@/lib/http/apiClient";
 
 import { RAID_KEYS } from "@/features/raid/Raid.constants";
 import { toRaidLoot } from "@/features/raid/Raid.loot.utils";
-import type { ILineUpOption } from "@/features/raid/Raid.types";
-import { toAwards } from "@/features/raid/Raid.utils";
+import { toRaidRecord } from "@/features/raid/Raid.record.utils";
+import type {
+  IAssignable,
+  ILineUpOption,
+  LineUpGroup
+} from "@/features/raid/Raid.types";
 
 /** Leader: the moves for one player on one boss. Fetched when a menu opens; off until then. */
 export const useLineUpOptions = (
@@ -43,6 +47,25 @@ export const useLineUpOptions = (
     staleTime: 0
   });
 
+/** Leader: the members who can be signed up into an open place. Fetched when the drawer opens. */
+export const useAssignable = (raidId: string, group: LineUpGroup | undefined) =>
+  useQuery({
+    queryKey: RAID_KEYS.assignable(raidId, group ?? null),
+    queryFn: async (): Promise<IAssignable[]> => {
+      const { players } = await unwrap(
+        apiClient.GET("/api/lead/raids/{id}/assignable", {
+          params: {
+            path: { id: raidId },
+            query: group === undefined ? {} : { group }
+          }
+        })
+      );
+
+      return players;
+    },
+    staleTime: 0
+  });
+
 export const useRaidLoot = (raidId: string) =>
   useQuery({
     placeholderData: keepPreviousData,
@@ -58,16 +81,16 @@ export const useRaidLoot = (raidId: string) =>
       )
   });
 
-export const useAwards = (raidId: string, enabled = true) =>
+/** The record of a raid night: the fights, what each player did in them, and who got what. */
+export const useRaidRecord = (raidId: string) =>
   useQuery({
-    queryKey: RAID_KEYS.awards(raidId),
+    queryKey: RAID_KEYS.record(raidId),
     queryFn: async () =>
-      toAwards(
+      toRaidRecord(
         await unwrap(
-          apiClient.GET("/api/raids/{id}/awards", {
+          apiClient.GET("/api/raids/{id}/record", {
             params: { path: { id: raidId } }
           })
         )
-      ),
-    enabled
+      )
   });

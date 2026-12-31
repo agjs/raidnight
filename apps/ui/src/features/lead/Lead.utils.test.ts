@@ -21,6 +21,7 @@ const raid: IRaidDetailBody["raid"] = {
   canReopen: false,
   shortage: null,
   reserveLimit: 2,
+  reservePerItem: 1,
   reservesLocked: false,
   reservesLockOverride: null,
   fill: FILL

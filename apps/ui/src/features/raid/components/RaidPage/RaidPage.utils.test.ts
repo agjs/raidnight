@@ -4,6 +4,7 @@ import type { IRaidRef } from "@/lib/raid/Raid.types";
 
 import {
   editRoleOf,
+  invitesStill,
   isLive,
   neighbourOf,
   pathOf,
@@ -27,11 +28,13 @@ function ref(raidId: string, finished: boolean): IRaidRef {
 describe("tabOf", () => {
   test("reads the tab, defaulting to the line-up", () => {
     expect(tabOf("loot", false)).toBe("loot");
-    expect(tabOf("week", false)).toBe("week");
+    expect(tabOf("week", false)).toBe("lineup");
     expect(tabOf("attendance", true)).toBe("attendance");
     expect(tabOf("attendance", false)).toBe("lineup");
     expect(tabOf(undefined, true)).toBe("lineup");
     expect(tabOf("nope", true)).toBe("lineup");
+    expect(tabOf("record", false, true)).toBe("record");
+    expect(tabOf("record", true, false)).toBe("lineup");
   });
 });
 
@@ -88,5 +91,15 @@ describe("editRoleOf", () => {
     expect(editRoleOf("leader")).toBe("leader");
     expect(editRoleOf("helper")).toBe("helper");
     expect(editRoleOf("member")).toBeNull();
+  });
+});
+
+describe("invitesStill", () => {
+  test("a raid's link invites only while the raid is open", () => {
+    expect(invitesStill("proposed", false)).toBe(true);
+    expect(invitesStill("confirmed", false)).toBe(true);
+    expect(invitesStill("confirmed", true)).toBe(false);
+    expect(invitesStill("done", true)).toBe(false);
+    expect(invitesStill("cancelled", false)).toBe(false);
   });
 });

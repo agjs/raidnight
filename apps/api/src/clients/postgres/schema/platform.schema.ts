@@ -40,6 +40,8 @@ export const outbox = pgTable("outbox", {
     .notNull()
     .defaultNow(),
   lastError: text("last_error"),
+  // Discord's JSON error code for a refused send (50007: cannot message this user), so reasons can be told apart
+  discordErrorCode: integer("discord_error_code"),
   failedAt: timestamp("failed_at", { mode: "date", withTimezone: true }),
   discordChannelId: text("discord_channel_id"),
   discordMessageId: text("discord_message_id"),

@@ -75,7 +75,10 @@ describe("bossSections", () => {
       "1 · First",
       "3 · Third"
     ]);
-    expect(sections[0]?.rows[0]?.reservedBy).toEqual([bo, ada]);
+    expect(sections[0]?.rows[0]?.reservedBy).toEqual([
+      { ...bo, timesText: "" },
+      { ...ada, timesText: "" }
+    ]);
     expect(sections[1]?.rows.map((row) => row.name)).toEqual(["Blade", "Ring"]);
     expect(sections[1]?.rows[1]?.heldFor).toEqual(bo);
     expect(sections[1]?.rows[1]?.saleText).toBe("For sale · 1,500g");

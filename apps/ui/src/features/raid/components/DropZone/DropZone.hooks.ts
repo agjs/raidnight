@@ -21,9 +21,9 @@ export function useDropZone({
   return {
     className: cn(
       className,
-      "rounded-[12px] [transition:background_.12s,box-shadow_.12s]",
-      edit.drag !== null &&
-        "-mx-2 my-0 px-2 pt-0 pb-2 shadow-[inset_0_0_0_1px_var(--color-hairline)]",
+      // the box is always there, so picking a player up moves nothing: only its outline shows
+      "-mx-2 mb-[10px] rounded-[12px] px-2 py-2 [transition:background_.12s,box-shadow_.12s] [&>div:last-child]:mb-0",
+      edit.drag !== null && "shadow-[inset_0_0_0_1px_var(--color-hairline)]",
       edit.drag !== null &&
         edit.over === zoneKey &&
         "bg-[rgba(213,183,119,.07)] shadow-[inset_0_0_0_1px_var(--color-brass)]"

@@ -27,7 +27,6 @@ export const SHELL_COPY = {
 
 export const SHELL_ICONS = {
   communities: "players",
-  organize: "lead",
   settings: "settings",
   tick: "tick"
 } as const;
@@ -37,7 +36,6 @@ export const SHELL_PATHS = {
   calendar: "/calendar",
   communities: "/communities",
   yourPage: "/me",
-  organize: "/organize",
   settings: "/settings"
 } as const;
 
@@ -58,7 +56,12 @@ const LOGO =
   "flex items-center gap-3 text-[17px] font-bold tracking-[-.02em] text-fg no-underline [&>img]:size-10 [&>img]:rounded-full";
 
 export const SHELL_CLASS = {
-  ui: "flex min-h-screen flex-col items-center px-8 pb-16 max-[800px]:px-4 max-[800px]:pb-12",
+  ui: "flex min-h-screen flex-col items-center px-8 pb-16 max-[800px]:px-4 max-[800px]:pb-28",
+  // inside a community a phone has these on its bottom bar, so the top bar leaves them out
+  onBar: "max-[800px]:hidden",
+  // and with only the logo left, the top bar is a short line with no rule under it
+  hudOnPhone:
+    "max-[800px]:mb-2 max-[800px]:min-h-0 max-[800px]:border-b-0 max-[800px]:pt-3 max-[800px]:pb-0 max-[800px]:[&_img]:size-8",
   screen: "w-full max-w-[1280px]",
   hud: "flex w-full max-w-[1280px] min-h-[76px] items-center gap-9 mb-7 border-b border-rule max-[900px]:gap-[18px] max-[800px]:flex-wrap max-[800px]:gap-y-1 max-[800px]:py-3",
   logo: `${LOGO} [&>span]:hidden`,
@@ -75,7 +78,7 @@ export const SHELL_CLASS = {
   tab: TAB,
   tabOn: "border-b-brass text-brass hover:border-b-brass hover:text-brass",
   meTab: "h-full text-right leading-[1.25]",
-  me: "relative flex min-w-0 items-center self-stretch ml-0 pl-1 max-[800px]:pl-3",
+  me: "relative flex min-w-0 items-center self-stretch ml-0 pl-1 max-[800px]:ml-auto max-[800px]:pl-3",
   meName: "block font-bold max-[800px]:max-w-[42vw] max-[800px]:truncate",
   meRole: "text-[12.5px] font-medium text-dim"
 } as const;

@@ -53,7 +53,14 @@ const VIEW: IPriorityFormView = {
     }
   ],
   minimums: {
-    gearMinText: "",
+    gearSteps: [
+      {
+        name: "Dungeon blues",
+        score: 720,
+        about: "All rares, item level 58 and up"
+      }
+    ],
+    gearMin: null,
     noShowsText: "2",
     waitSpots: 1,
     waitMax: 10,
@@ -96,11 +103,11 @@ describe("PriorityFormView", () => {
 });
 
 describe("PriorityForm helpers", () => {
-  test("lists up to four names, then how many more", () => {
+  test("lists up to three names, then how many more", () => {
     expect(namesText([])).toBe("nobody");
     expect(namesText(["Ada", "Bo"])).toBe("Ada, Bo");
     expect(namesText(["A", "B", "C", "D", "E", "F"])).toBe(
-      "A, B, C, D and 2 more"
+      "A, B, C and 3 more"
     );
   });
 

@@ -3,8 +3,12 @@ import { placeLate, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
+  forgetTurnaway,
   getSetting,
   refreshCard,
+  refuseBelowBar,
+  refuseNotAttuned,
+  refuseRemoved,
   type ICharacterRow,
   type RaidRow,
 } from "../raids";
@@ -28,7 +32,8 @@ export async function setStanding(
   character: ICharacterRow,
   raid: RaidRow,
   answer: IStandingAnswer,
-  now: number = nowMs()
+  now: number = nowMs(),
+  tentative = false
 ): Promise<IStandingResult> {
   if (raid.status === "done") {
     throw ApiErrors.conflict("this raid is over");
@@ -36,6 +41,21 @@ export async function setStanding(
 
   if (raid.status === "cancelled") {
     throw ApiErrors.conflict("this raid was cancelled");
+  }
+
+  // a player a leader took out of this raid comes back only when a leader adds them back
+  if (answer === "in") {
+    await refuseRemoved(raid.id, userId);
+  }
+
+  // a raid's gear bar turns a new yes away, and says why; a leader can let the player in
+  if (answer === "in") {
+    await refuseBelowBar(raid, character, tentative);
+  }
+
+  // a raid that asks for a quest chain takes no yes from a character the game says has not finished it
+  if (answer === "in") {
+    await refuseNotAttuned(raid, character);
   }
 
   const cutoff = await getSetting<number>(
@@ -49,8 +69,14 @@ export async function setStanding(
     userId,
     answer,
     now,
-    cutoff
+    cutoff,
+    tentative
   );
+
+  if (answer === "in") {
+    await forgetTurnaway(raid.id, userId);
+  }
+
   const settled = await settledAtOf(raid.id);
   const mine = await rosterEntry(raid.id, character.id);
   const leavesPlace =
@@ -73,6 +99,7 @@ export async function setStanding(
 
   return {
     standing: answer,
+    tentative: answer === "in" && tentative,
     lateCancel: late,
     undoMinutes: leavesPlace ? UNDO_MINUTES : 0,
   };
@@ -174,7 +201,7 @@ async function followRoster(input: {
   }
 
   if (answer === "out") {
-    await removeFromRaid(raid.id, character.id);
+    await clearPlace(raid.id, character.id);
 
     return;
   }
@@ -190,7 +217,8 @@ async function followRoster(input: {
   }
 }
 
-async function removeFromRaid(
+/** Takes a player's rows out of a raid's line-up and roster. Their place is not offered to anyone by this. */
+export async function clearPlace(
   raidId: string,
   characterId: string
 ): Promise<void> {

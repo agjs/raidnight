@@ -17,6 +17,7 @@ export function toRaidPlan(
   info: IRaidInfo
 ): IRaidPlan {
   const players = new Map<string, IRosterPlayer>();
+  const tentative = new Set(detail.tentative);
   const protectedAt = new Map<string, number>();
   const bosses: IBoss[] = detail.bosses.map((b, index) => {
     const lineup = b.lineup;
@@ -30,6 +31,7 @@ export function toRaidPlan(
             cls: classOf(member.cls),
             role: "melee",
             isYou: detail.me?.characterId === member.id,
+            tentative: tentative.has(member.id),
             protectedBoss: null,
             slots: []
           });
@@ -113,6 +115,36 @@ export function toRaidPlan(
     players: all.filter((p) => !p.slots.every((s) => s === "out")),
     bench,
     yourStanding: detail.me?.standing ?? "busy",
+    yourTentative: detail.me?.tentative ?? false,
+    yourRemoval: detail.me?.removed
+      ? { by: detail.me.removed.by, reason: detail.me.removed.reason }
+      : null,
+    removed: detail.removed.map((entry) => ({
+      id: entry.characterId,
+      name: entry.name,
+      cls: classOf(entry.cls),
+      by: entry.by,
+      reason: entry.reason
+    })),
+    gear: {
+      bar: detail.gear.bar,
+      mine: detail.gear.mine,
+      below: detail.gear.below.map((entry) => ({
+        id: entry.characterId,
+        name: entry.name,
+        cls: classOf(entry.cls),
+        score: entry.score,
+        verified: entry.verified,
+        signedUp: entry.signedUp
+      }))
+    },
+    entry: detail.me?.entry ?? null,
+    entryWaiting: detail.entryWaiting.map((entry) => ({
+      id: entry.characterId,
+      name: entry.name,
+      cls: classOf(entry.cls),
+      read: entry.read
+    })),
     record: detail.record,
     holds: detail.holds.map((h) => ({
       itemId: h.itemId,

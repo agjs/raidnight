@@ -18,7 +18,8 @@ const open = { start: 3 * HOUR, free: 4, filled: false };
 const options: IStartOptions = {
   pool: 10,
   size: 20,
-  rows: [taken, empty, open]
+  rows: [taken, empty, open],
+  quarters: [taken, empty, open]
 };
 
 test("writes a day and a time", () => {
@@ -27,10 +28,16 @@ test("writes a day and a time", () => {
   expect(whenText(start)).toMatch(/^Sun,? 27 Dec, 20:05$/);
 });
 
-test("finds the row for the hour a time falls in", () => {
-  expect(findRowAt(options.rows, HOUR)).toBe(taken);
-  expect(findRowAt(options.rows, 2 * HOUR - 1)).toBe(taken);
-  expect(findRowAt(options.rows, 4 * HOUR)).toBeUndefined();
+test("finds the count for the quarter of an hour a time falls in", () => {
+  const QUARTER = HOUR / 4;
+
+  const quarters = [taken, empty, open];
+
+  expect(findRowAt(quarters, HOUR)).toBe(taken);
+  expect(findRowAt(quarters, HOUR + QUARTER - 1)).toBe(taken);
+  // the next quarter is its own start: the hour's count does not stand for it
+  expect(findRowAt(quarters, HOUR + QUARTER)).toBeUndefined();
+  expect(findRowAt(quarters, 4 * HOUR)).toBeUndefined();
 });
 
 test("knows who has the hour and whether a time is picked", () => {
@@ -58,7 +65,7 @@ test("describes the picked time", () => {
     "4 of 1 player is usually free then."
   );
   expect(describePick({ ...options, pool: 0 }, 3 * HOUR, null)).toBe(
-    "Nobody has set their usual hours yet."
+    "Nobody has set their availability yet."
   );
 });
 

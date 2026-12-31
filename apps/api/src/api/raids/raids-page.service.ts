@@ -7,8 +7,12 @@ import {
   planRows,
   raidDetail,
   signupsFor,
+  tentativeIn,
 } from "./raids-detail.service";
+import { notReadyToEnter, raidEntryOf } from "./raids-entry.service";
 import { raidRecordOf } from "./raids-past.service";
+import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
+import { removalOf, removedFrom } from "./raids-removals.service";
 import { picksOf } from "./raids-picks.service";
 import {
   type ICharacterRow,
@@ -19,6 +23,7 @@ import { bossViews } from "./raids-detail.utils";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { reservesLocked } from "../../lib/reserves/reserves";
+import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { standingOf } from "../../lib/standing/standing";
 import { nowMs } from "../../lib/time/now";
 import { type Member } from "../../middleware/viewer.types";
@@ -56,11 +61,17 @@ async function myStandingOf(
   bossPos: Map<number, number>
 ) {
   const [signup] = await signupsFor(raid, [mine]);
+  const removal = await removalOf(raid.id, mine.userId);
 
   return {
     characterId: mine.id,
     standing: standingOf(signup?.answer ?? null, signup?.free ?? false),
+    tentative: signup?.tentative ?? false,
+    removed: removal
+      ? { by: removal.by, reason: removal.reason, at: removal.at }
+      : null,
     picks: await picksOf(raid.id, mine.id),
+    entry: await raidEntryOf(raid.raidKey, mine.id),
     plan: Object.fromEntries(
       plan.flatMap((pick) => {
         const position = bossPos.get(pick.bossId);
@@ -81,6 +92,61 @@ async function myStandingOf(
         ];
       })
     ),
+  };
+}
+
+// The players a leader took out of the raid, with the reasons: for the leaders only.
+async function removedForLeaders(member: Member, raid: RaidRow) {
+  if (member.role !== ROLE.leader && member.role !== ROLE.admin) {
+    return [];
+  }
+
+  const removed = await removedFrom(raid.id);
+
+  return removed.map((entry) => ({
+    characterId: entry.characterId,
+    name: entry.name,
+    cls: entry.cls,
+    by: entry.by,
+    reason: entry.reason,
+    at: entry.at,
+  }));
+}
+
+function isLeader(member: Member): boolean {
+  return member.role === ROLE.leader || member.role === ROLE.admin;
+}
+
+// The raid's gear bar, the viewer's own gear against it, and for the leaders the players under it.
+async function gearViewFor(
+  member: Member,
+  raid: RaidRow,
+  chars: ICharacterRow[],
+  mine: ICharacterRow | undefined
+) {
+  const bar = gearBarOfRaid(raid);
+
+  if (bar === null) {
+    return { bar: null, mine: null, below: [] };
+  }
+
+  const check = mine ? await gearCheckFor(raid, mine) : null;
+
+  return {
+    bar,
+    mine:
+      mine && check && check.verdict !== "none"
+        ? {
+            name: mine.firstName,
+            score: check.gear.verified ? check.gear.score : null,
+            itemLevel: check.gear.verified ? check.gear.itemLevel : null,
+            verified: check.gear.verified,
+            verdict: check.verdict,
+            letIn: check.letIn,
+            asked: check.turnedAway,
+          }
+        : null,
+    below: isLeader(member) ? await belowBarOf(raid, chars) : [],
   };
 }
 
@@ -121,6 +187,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       status: raid.status,
       leader: leaderName,
       reserveLimit: raid.reserveLimit,
+      reservePerItem: raid.reservePerItem,
       // the line-up is provisional until it settles: by itself a day before the start, or earlier by a leader
       settledAt: raid.settledAt ? raid.settledAt.toISOString() : null,
       canReopen: canReopen(raid),
@@ -150,6 +217,11 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       status: request.status,
     })),
     me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
+    removed: await removedForLeaders(member, raid),
+    tentative: await tentativeIn(raid.id),
+    gear: await gearViewFor(member, raid, chars, mine),
+    // the signed-up players who cannot enter yet; empty for everyone who does not lead
+    entryWaiting: isLeader(member) ? await notReadyToEnter(raid, chars) : [],
     // once the raid is over: how many played and what happened to the viewer
     record: await raidRecordOf(raid, member),
   };

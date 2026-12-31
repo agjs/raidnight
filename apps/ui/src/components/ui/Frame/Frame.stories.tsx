@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SAMPLE_PLAYERS } from "@/lib/stories/Sample.constants";
 import { Specimen, Specimens } from "@/lib/stories/Specimen";
 
-import { Frame } from "@/components/ui/Frame/Frame";
+import { Frame, OpenFrame } from "@/components/ui/Frame/Frame";
 
 const [BRAKK, MENDRA, VEXA, LUMEN, THISTLE, KORRIN] = SAMPLE_PLAYERS;
 
@@ -102,3 +102,26 @@ export const AllStates: IStory = {
     </Specimens>
   )
 };
+
+function OpenFrames() {
+  return (
+    <Specimens>
+      <Specimen label='open place'>
+        <OpenFrame role='healer' label='Open' />
+      </Specimen>
+      <Specimen label='open place a leader fills'>
+        <OpenFrame
+          role='healer'
+          label='Open'
+          pickLabel='Sign up a player as healer'
+          onPick={nothing}
+        />
+      </Specimen>
+      <Specimen label='open seat of a group'>
+        <OpenFrame label='Open' onPick={nothing} />
+      </Specimen>
+    </Specimens>
+  );
+}
+
+export const Open: IStory = { render: OpenFrames };

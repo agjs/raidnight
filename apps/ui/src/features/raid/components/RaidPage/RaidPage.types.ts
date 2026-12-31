@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { ICharacter } from "@/lib/character/Character.types";
 import type { Permissions } from "@/lib/community/permissions";
 import type { IRaidLoot } from "@/lib/loot/loot.types";
@@ -7,6 +9,7 @@ import type {
   IRaidRef,
   IReserveState
 } from "@/lib/raid/Raid.types";
+import type { IUnreachable } from "@/lib/reach/Reach.types";
 
 import type { RaidStanding } from "@/features/raid/components/AnswerActions/index";
 import type { RaidTab } from "@/features/raid/components/RaidTabs/index";
@@ -24,6 +27,10 @@ export interface IRaidPageView {
   attendanceRaid: IRaidRef | undefined;
   /** The raid is over: ended by a leader, or by the planner after the grace. Its page is a record. */
   played: boolean;
+  /** The raid is over or has a report from the addon: the Record tab is offered. */
+  hasRecord: boolean;
+  /** For leaders, before the raid starts: the players the bot cannot message. Undefined for everyone else. */
+  reach: IUnreachable | undefined;
   /** The held items are shown above the tab's content. The loot tab places them itself. */
   hasHoldsNotice: boolean;
   /** A leader, on a raid that is not over: boss requests are theirs to answer. */
@@ -32,6 +39,11 @@ export interface IRaidPageView {
   live: boolean;
   /** Opens the drawer that ends the raid. Null unless the raid is live and the viewer leads it. */
   onEnd: (() => void) | null;
+  /** Opens the drawer that sets the gear this raid asks for. Null unless the viewer leads a raid that is not over. */
+  /** Opens the leader's drawer for this raid; null for everyone else and once the raid is over. */
+  onRun: (() => void) | null;
+  isRunOpen: boolean;
+  onCloseRun: () => void;
   isLeader: boolean;
   /** Leader or admin, and the raid has not started: holds can be set and removed. */
   canHold: boolean;
@@ -44,6 +56,8 @@ export interface IRaidPageView {
   onPrevious: () => void;
   onNext: () => void;
   onSelectTab: (tab: RaidTab) => void;
+  /** Opens the Record tab: where a leader lands after saving the addon's report. */
+  onOpenRecord: () => void;
   onPickFromLoot: () => void;
   isAnswerPending: boolean;
   onAnswerIn: () => void;
@@ -56,9 +70,18 @@ export interface IRaidPageView {
   onCloseEnd: () => void;
   /** The loot tab opens on everyone's reserves whatever the lock: the viewer leads or helps. */
   opensOnReserves: boolean;
+  /** How often the reader pressed "Change your reserves": after one, the loot tab opens on the loot to pick from. */
+  pickRequests: number;
   isAddonOpen: boolean;
   onOpenAddon: () => void;
-  /** Copies the invite link that opens this raid. Null for everyone who does not have the community's invite. */
-  onCopyInvite: (() => void) | null;
+  /** Copies the raid's own link, which invites while the raid is open. Null once the raid is over or cancelled. */
+  onCopyLink: (() => void) | null;
+  /** The row of tools beside the tabs has something in it: the leader's tools, or the raid's link for a member. */
+  hasTools: boolean;
   onCloseAddon: () => void;
+}
+
+export interface IRaidPageProps {
+  /** A leader's controls for this raid, as a drawer: called with what closes it. */
+  runDrawer?: (close: () => void) => ReactNode;
 }

@@ -19,7 +19,7 @@ export const COPY = {
   morePrefix: "More: ",
   minusSign: "−",
   plusSign: "+",
-  gearMinLabel: "Gear score at least",
+  gearMinLabel: "Gear needed",
   noShowsLabel: "No-shows allowed in 6 weeks",
   waitLabel: "Spots kept for the longest wait",
   waitHintLead: "The leader keeps at least ",
@@ -31,8 +31,6 @@ export const COPY = {
   bench: "Bench",
   useForRaid: "Use for this raid",
   nobodyWord: "nobody",
-  moreLead: " and ",
-  moreTail: " more",
   comparedNoChange: "the same players come in.",
   comparedChangeMid: " come in instead of ",
   comparedLead: "Compared with ",
@@ -42,7 +40,5 @@ export const COPY = {
 export const INTRO_STYLE = { margin: "0 0 16px" };
 
 export const MINIMUMS_HEADING_STYLE = { marginTop: 18 };
-
-export const SHOWN_NAMES = 4;
 
 export const WAIT_SPOTS_MAX = 10;

@@ -9,7 +9,8 @@ import {
   invitationCap,
   joinLanding,
   memberLine,
-  memberRaidPath
+  memberRaidPath,
+  refusedPath
 } from "@/features/auth/components/Join/Join.utils";
 
 describe("memberLine", () => {
@@ -105,4 +106,11 @@ describe("a raid invite", () => {
     // a working invite for another community than the raid's
     expect(memberRaidPath(RAID, "ravens", invite("owls"))).toBeNull();
   });
+});
+
+test("a raid link that does not invite leaves for the community's own address", () => {
+  expect(refusedPath("the-late-shift")).toBe("/communities/the-late-shift");
+  expect(invitationCap("3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b")).toBe(
+    JOIN_COPY.youAreInvitedToRaid
+  );
 });

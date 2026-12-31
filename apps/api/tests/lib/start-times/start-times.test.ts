@@ -187,4 +187,21 @@ describe("rankStartTimes", () => {
     expect(starts).toHaveLength(4);
     expect(starts.every((s) => s > from)).toBe(true);
   });
+
+  test("candidate starts on each quarter of the hour when asked", () => {
+    const from = Date.parse("2026-12-23T12:00:00Z");
+    const starts = candidateStarts(
+      "Europe/Copenhagen",
+      from,
+      1,
+      [22],
+      [0, 15, 30, 45]
+    );
+
+    expect(starts).toEqual(
+      [0, 15, 30, 45].map((minute) =>
+        zonedToInstant("Europe/Copenhagen", 2026, 12, 23, 22, minute)
+      )
+    );
+  });
 });

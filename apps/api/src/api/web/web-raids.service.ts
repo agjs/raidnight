@@ -7,7 +7,7 @@ import {
 } from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
-import { reservesLocked } from "../../lib/reserves/reserves";
+import { eachReserve, reservesLocked } from "../../lib/reserves/reserves";
 import { nowMs } from "../../lib/time/now";
 import { type Member } from "../../middleware/viewer.types";
 
@@ -92,7 +92,10 @@ async function picksOf(
   }
 
   const rows = await db()
-    .select({ itemId: schema.softReserves.itemId })
+    .select({
+      itemId: schema.softReserves.itemId,
+      times: schema.softReserves.times,
+    })
     .from(schema.softReserves)
     .where(
       and(
@@ -101,7 +104,7 @@ async function picksOf(
       )
     );
 
-  return rows.map((row) => row.itemId);
+  return eachReserve(rows).map((row) => row.itemId);
 }
 
 // How many distinct players have picked anything on a raid.
@@ -126,6 +129,7 @@ export async function raidReservesOf(viewer: Member, raidId: string) {
   return {
     picks: await picksOf(raid.id, mineId),
     limit: raid.reserveLimit,
+    perItem: raid.reservePerItem,
     started: raid.startsAt.getTime() <= now,
     leaderLock: leaderLockOf(raid.reservesLock),
     locked: reservesLocked({

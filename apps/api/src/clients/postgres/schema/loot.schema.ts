@@ -13,7 +13,7 @@ import {
 import { id } from "../columns";
 import { communities } from "./communities.schema";
 import { users, characters } from "./identity.schema";
-import { bosses, scheduledRaids } from "./raids.schema";
+import { bosses, raids, scheduledRaids } from "./raids.schema";
 
 export const items = pgTable("items", {
   id: integer("id").primaryKey(),
@@ -30,6 +30,8 @@ export const items = pgTable("items", {
   uniqueEquipped: text("unique_equipped"),
   link: text("link"),
   icon: text("icon"),
+  // "alliance" or "horde" when only one side can loot the item (each side has its own Head of Onyxia)
+  faction: text("faction"),
   // flat stat map, e.g. { strength: 24, armor: 529, weapon_dps: 51.5 }
   stats: jsonb("stats").$type<Record<string, number | string>>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
@@ -57,6 +59,42 @@ export const bossDrops = pgTable(
       .defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.bossId, table.itemId] })]
+);
+
+/*
+ * What drops in a raid without belonging to one boss's own list. Two kinds of row:
+ *  - from the loot data: a group every boss shares or the trash ("Any boss", "Trash"), named in `section`;
+ *  - seen in a raid: an item a raid's report recorded that the loot data lacks, with the boss it came from.
+ * The game data load rewrites the first kind and leaves the second alone until the loot data has the item.
+ */
+export const raidExtraDrops = pgTable(
+  "raid_extra_drops",
+  {
+    raidKey: text("raid_key")
+      .notNull()
+      .references(() => raids.key, { onDelete: "cascade" }),
+    itemId: integer("item_id")
+      .notNull()
+      .references(() => items.id, { onDelete: "cascade" }),
+    // the heading the item is listed under; empty for an item seen at a boss
+    section: text("section").notNull().default(""),
+    // the order of the sections after the bosses
+    position: integer("position").notNull().default(0),
+    bossId: integer("boss_id").references(() => bosses.id, {
+      onDelete: "set null",
+    }),
+    seen: boolean("seen").notNull().default(false),
+    // how many times raids' reports recorded it, for a seen item
+    timesSeen: integer("times_seen").notNull().default(0),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true, mode: "date" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidKey, table.itemId] })]
 );
 
 export const statWeights = pgTable(
@@ -121,6 +159,8 @@ export const softReserves = pgTable(
     itemId: integer("item_id")
       .notNull()
       .references(() => items.id, { onDelete: "cascade" }),
+    // how many of the player's reserves are on this item: 2 is a double reserve
+    times: integer("times").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),

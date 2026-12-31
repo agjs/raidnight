@@ -23,11 +23,13 @@ import type {
 import { OrganizeReady } from "@/features/lead/components/OrganizeReady/index";
 import { OrganizeWhen } from "@/features/lead/components/OrganizeWhen/index";
 
-function RaidSteps({
+/** The four steps. On the raid page (`inRaid`) the link to the line-up is left out: it is right beside them. */
+export function OrganizeRaidSteps({
   plan,
   startMs,
   started,
-  raidId
+  raidId,
+  inRaid = false
 }: IOrganizeRaidStepsProps) {
   const when: IWhenView = useWhen({ plan, startMs, started });
   const players: IPlayersView = usePlayers({ plan, started });
@@ -35,9 +37,9 @@ function RaidSteps({
   const night: INightView = useNight({ plan, startMs, started });
 
   return (
-    <div>
+    <div className='@container'>
       <OrganizeWhen view={when} />
-      <OrganizePlayers view={players} />
+      <OrganizePlayers view={players} inRaid={inRaid} />
       <OrganizeReady view={ready} />
       <OrganizeNight view={night} />
     </div>
@@ -60,7 +62,7 @@ export function OrganizeRaidOneView({ view }: IOrganizeRaidOneViewProps) {
   }
 
   return (
-    <RaidSteps
+    <OrganizeRaidSteps
       plan={view.plan}
       startMs={view.startMs}
       started={view.started}

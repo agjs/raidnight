@@ -1,5 +1,6 @@
 import { type ChangeEvent, useState } from "react";
 
+import { useGearSteps } from "@/lib/raid/Raid.gear.queries";
 import type {
   FactorKey,
   IMinimums,
@@ -111,6 +112,7 @@ export function usePriorityForm({
   const deletePreset = useDeletePresetMutation();
   const savePreset = useSavePresetMutation();
   const toast = useToast();
+  const { data: gearSteps } = useGearSteps();
   const { presets, factors, defaultPresetId } = priorities;
   const {
     weights,
@@ -179,8 +181,8 @@ export function usePriorityForm({
     });
   };
 
-  const onGearMinChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setMinimums({ ...minimums, gearMin: optionalNumber(event.target.value) });
+  const onGearMinChange = (score: number | null) => {
+    setMinimums({ ...minimums, gearMin: score });
   };
 
   const onNoShowsChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -218,7 +220,8 @@ export function usePriorityForm({
     },
     factors: buildFactorViews(factors, weights, step),
     minimums: {
-      gearMinText: optionalNumberText(minimums.gearMin),
+      gearSteps: gearSteps?.steps ?? [],
+      gearMin: minimums.gearMin,
       noShowsText: optionalNumberText(minimums.noShowsAllowed),
       waitSpots: minimums.longestWaitSpots,
       waitMax: WAIT_SPOTS_MAX,

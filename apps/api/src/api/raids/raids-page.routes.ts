@@ -4,6 +4,7 @@ import {
   BossDecisionResponse,
   BossRequestBodySchema,
   BossRequestResponse,
+  EntryCheckResponse,
   RaidLootResponse,
   RaidPageResponse,
   StandingBodySchema,
@@ -11,6 +12,7 @@ import {
 } from "./raids.schemas";
 import { characterOf } from "./raids-character.service";
 import { raidById } from "./raids-detail.service";
+import { recheckEntry } from "./raids-entry.service";
 import { raidLootFor } from "./raids-loot.service";
 import { raidPageFor } from "./raids-page.service";
 import { decideBossRequest, requestBoss } from "../loot";
@@ -60,13 +62,37 @@ export const raidPageRoutes = new Elysia({ name: "raidPageRoutes" })
       );
       const raid = await raidById(params.id, viewer);
 
-      return setStanding(viewerMember.id, char, raid, body.answer);
+      return setStanding(
+        viewerMember.id,
+        char,
+        raid,
+        body.answer,
+        undefined,
+        body.tentative ?? false
+      );
     },
     {
       params: t.Object({ id: UUID }),
       body: StandingBodySchema,
       response: { 200: StandingResponse },
       detail: { tags: ["Raids"] },
+    }
+  )
+  .post(
+    "/raids/:id/entry/check",
+    async ({ viewer, params }) => {
+      const { char } = await characterOf(requireRole(viewer, ROLE.member));
+      const raid = await raidById(params.id, viewer);
+
+      return recheckEntry(raid.raidKey, char.id);
+    },
+    {
+      params: t.Object({ id: UUID }),
+      response: { 200: EntryCheckResponse },
+      detail: {
+        tags: ["Raids"],
+        summary: "Read the viewer's entry quests from the game again",
+      },
     }
   )
   .post(

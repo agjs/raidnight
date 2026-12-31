@@ -1,11 +1,13 @@
 import { PageHero } from "@/components/core/PageHero/index";
 
 import { AnswerActions } from "@/features/raid/components/AnswerActions/index";
+import { GearNotice } from "@/features/raid/components/GearNotice/index";
 import { COPY } from "@/features/raid/components/RaidHeader/RaidHeader.constants";
 import { useRaidHeader } from "@/features/raid/components/RaidHeader/RaidHeader.hooks";
 import type { IRaidHeaderProps } from "@/features/raid/components/RaidHeader/RaidHeader.types";
 import { RaidSeals } from "@/features/raid/components/RaidSeals/index";
 import { RaidStepper } from "@/features/raid/components/RaidStepper/index";
+import { RemovedNotice } from "@/features/raid/components/RemovedNotice/index";
 
 export function RaidHeader(props: IRaidHeaderProps) {
   const { plan, played, standing } = props;
@@ -35,14 +37,11 @@ export function RaidHeader(props: IRaidHeaderProps) {
                 <b>{view.dateText}</b>
                 {COPY.separator}
                 {view.hoursText}
-                {COPY.yourTime}
+                <span className='text-dim'>{COPY.serverTime}</span>
               </>
             ) : (
               <b>{COPY.noTime}</b>
             )}
-            {COPY.separator}
-            {plan.raid.size}
-            {COPY.players}
           </div>
           <RaidSeals
             plan={plan}
@@ -51,9 +50,20 @@ export function RaidHeader(props: IRaidHeaderProps) {
             live={props.live}
             standing={standing}
           />
+          {view.removal !== null && <RemovedNotice removal={view.removal} />}
+          {view.gear !== null && (
+            <GearNotice
+              raidId={props.raidId}
+              bar={view.gear.bar}
+              mine={view.gear.mine}
+            />
+          )}
           {view.canAnswer && (
             <AnswerActions
+              raidId={props.raidId}
               standing={standing}
+              tentative={plan.yourTentative === true}
+              settled={plan.raid.settled}
               isPending={props.isAnswerPending}
               onCantMakeIt={props.onCantMakeIt}
               onAnswerIn={props.onAnswerIn}

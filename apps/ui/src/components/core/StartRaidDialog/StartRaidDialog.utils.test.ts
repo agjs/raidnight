@@ -19,7 +19,8 @@ const options: IStartOptions = {
     { start: 1, free: 9, filled: true, taken: "Onyxia" },
     { start: 2, free: 0, filled: false, taken: null },
     { start: 3, free: 4, filled: false, taken: "" }
-  ]
+  ],
+  quarters: []
 };
 
 test("picks the first open time with room, else any open time", () => {

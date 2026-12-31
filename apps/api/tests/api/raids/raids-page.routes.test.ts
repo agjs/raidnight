@@ -104,6 +104,32 @@ describe("a raid page", () => {
     expect(r.data?.requests.map((x) => x.from)).toContain("Hollow");
   });
 
+  test("Onyxia's Lair says how far the viewer is in its entry quests; Barrow Deeps asks for none", async () => {
+    const onyxia = await raidIdOf(quill, "onyxias-lair", "confirmed");
+    const page = await api.api.raids({ id: onyxia }).get(signedInAs(quill));
+    const open = await api.api.raids({ id: barrow }).get(signedInAs(quill));
+
+    expect(page.data?.me?.entry).toMatchObject({
+      name: "Drakefire Amulet",
+      progress: { finished: false, questsDone: 11, questsTotal: 14 },
+    });
+    expect(open.data?.me?.entry).toBeNull();
+  });
+
+  test("only a leader is told which signed-up players cannot enter yet, and never for a raid that asks for nothing", async () => {
+    const onyxia = await raidIdOf(quill, "onyxias-lair", "confirmed");
+    const asMember = await api.api.raids({ id: onyxia }).get(signedInAs(quill));
+    const asLeader = await api.api.raids({ id: onyxia }).get(signedInAs(vexa));
+    const open = await api.api.raids({ id: barrow }).get(signedInAs(vexa));
+    const waiting = asLeader.data?.entryWaiting ?? [];
+
+    expect(asMember.data?.entryWaiting).toEqual([]);
+    expect(open.data?.entryWaiting).toEqual([]);
+    expect(waiting.length).toBeGreaterThan(0);
+    // Quill is three quests short in the sample: on the list, as someone whose quests were read
+    expect(waiting.find((player) => player.name === "Quill")?.read).toBe(true);
+  });
+
   test("each boss carries its in-game groups with their buffs, and the raid's side of them", async () => {
     const page = await api.api.raids({ id: hyjal }).get(signedInAs(quill));
     const boss = must(page.data?.bosses[0], "the first boss");

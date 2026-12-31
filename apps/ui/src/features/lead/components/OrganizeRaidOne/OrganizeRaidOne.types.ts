@@ -9,4 +9,5 @@ export interface IOrganizeRaidStepsProps {
   startMs: number;
   started: boolean;
   raidId: string;
+  inRaid?: boolean;
 }

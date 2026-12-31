@@ -16,7 +16,7 @@ export const JOIN_COPY = {
     "No new account and no password. Discord asks for a verified email on your account first.",
   characterKeptTitle: "Your character comes with you",
   characterKeptText:
-    "Nothing to set up again: same character, same raid times.",
+    "Nothing to set up again: same character, same availability.",
   makeCharacterTitle: "Make your character",
   makeCharacterText: "Name, class and spec, as in the game. It takes a minute.",
   sayWhenTitle: "Say when you can raid",

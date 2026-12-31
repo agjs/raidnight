@@ -60,7 +60,8 @@ describe("admission at sign-in", () => {
       .from(schema.users)
       .where(eq(schema.users.discordId, newDiscord(2)));
 
-    expect(must(row, "the invited user").timeZone).toBe("Europe/Copenhagen");
+    // server time: the browser's zone is not kept; the clock is Europe's until a character says otherwise
+    expect(must(row, "the invited user").timeZone).toBe("Europe/Paris");
   });
 
   test("an existing user signs in again and keeps their name up to date", async () => {

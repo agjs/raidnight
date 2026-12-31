@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import type { IAddonReportBody } from "@/features/raid/Raid.types";
 import {
   toAddonReportView,
-  toAwards,
   toPastRaids,
   toReserveBoard
 } from "@/features/raid/Raid.utils";
@@ -89,29 +88,6 @@ describe("toAddonReportView", () => {
   });
 });
 
-describe("toAwards", () => {
-  const row = {
-    itemId: 7,
-    itemName: "Iron Band",
-    characterId: null,
-    playerName: "Quill",
-    how: "roll",
-    rolls: [{ name: "Quill", roll: 88 }],
-    boss: "Gatekeeper",
-    awardedAt: "2026-12-20T19:30:00.000Z"
-  };
-
-  test("keeps every field of a row with a known way of winning", () => {
-    expect(toAwards([row])).toStrictEqual([{ ...row, how: "roll" }]);
-  });
-
-  test("throws on a way of winning the screens do not know", () => {
-    expect(() => toAwards([{ ...row, how: "stolen" }])).toThrow(
-      "unknown award stolen"
-    );
-  });
-});
-
 describe("toReserveBoard", () => {
   test("counts bosses from zero and leaves out a sale the raid voted down", () => {
     const person = { characterId: "c1", name: "Ada", cls: "Mage" };
@@ -156,7 +132,8 @@ describe("toPastRaids", () => {
           startsAt: start.toISOString(),
           lineUp: 10,
           played: null,
-          mine: null
+          mine: null,
+          recorded: false
         }
       ]
     });

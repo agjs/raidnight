@@ -4,6 +4,7 @@ import { Crest } from "@/components/core/Crest/index";
 import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Menu } from "@/components/ui/Menu/index";
+import { Popover } from "@/components/ui/Popover/index";
 import { RowLink, RowName, RowText } from "@/components/ui/Row/index";
 
 import {
@@ -13,8 +14,10 @@ import {
 import { useCommunityMenu } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.hooks";
 import type {
   ICommunityMenuProps,
+  ICommunityRowsProps,
   IMenuEntry
 } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.types";
+import { orderEntries } from "@/features/communities/components/CommunitySwitcher/CommunitySwitcher.utils";
 
 function MenuEntry({ entry }: { entry: IMenuEntry }) {
   return (
@@ -76,6 +79,20 @@ function AllCommunities({
   );
 }
 
+/** The rows alone, for a menu that holds more than communities: the player's communities, then the list of all. */
+export function CommunityRows(props: ICommunityRowsProps) {
+  const entryRows = orderEntries(props.communities, props.current.slug).map(
+    (entry) => <MenuEntry key={entry.slug} entry={entry} />
+  );
+
+  return (
+    <>
+      {entryRows}
+      <AllCommunities inside={props.inside} onClose={props.onClose} />
+    </>
+  );
+}
+
 export function CommunityMenu(props: ICommunityMenuProps) {
   const view = useCommunityMenu(props);
   const entryRows = view.entries.map((entry) => (
@@ -102,14 +119,14 @@ export function CommunityMenu(props: ICommunityMenuProps) {
         </span>
       </Button>
       {view.open && (
-        <div className='absolute top-[calc(100%-10px)] -right-3 z-30 w-[min(270px,92vw)] max-[800px]:top-[calc(100%+4px)] max-[800px]:right-0'>
+        <Popover placement='bottom-end' width={270}>
           <Menu floating role='menu'>
             {entryRows}
             <div className='mt-1 border-t border-hairline pt-1'>
               <AllCommunities inside={props.inside} onClose={view.onClose} />
             </div>
           </Menu>
-        </div>
+        </Popover>
       )}
     </div>
   );

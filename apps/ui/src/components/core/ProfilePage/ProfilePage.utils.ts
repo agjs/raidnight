@@ -41,6 +41,11 @@ export function formatScore(score: number): string {
   return score.toLocaleString("en-GB");
 }
 
+/** An average item level, always with its one decimal: "64.0". */
+export function formatItemLevel(itemLevel: number): string {
+  return itemLevel.toFixed(1);
+}
+
 /** "Warrior 31 · Arms 20": each tree and its points. */
 export function talentTreesText(talent: TalentOf): string {
   return talent.trees

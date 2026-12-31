@@ -1,6 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { leadersOf } from "../communities";
+import { seatBossRequest } from "../lineup";
 import {
+  planRows,
   raidById,
   raidDetail,
   characterRows,
@@ -84,33 +86,21 @@ export async function decideBossRequest(
   const boss = bosses.find((candidate) => candidate.id === request.bossId);
   const status = approve ? "approved" : "declined";
 
-  await db().transaction(async (tx) => {
-    if (approve) {
-      await tx
-        .update(schema.planEntries)
-        .set({ role: who.mainRole })
-        .where(
-          and(
-            eq(schema.planEntries.raidId, request.raidId),
-            eq(schema.planEntries.bossId, request.bossId),
-            eq(schema.planEntries.characterId, request.characterId)
-          )
-        );
-
-      if (request.replacesCharacterId !== null) {
-        await tx
-          .update(schema.planEntries)
-          .set({ role: "out" })
-          .where(
-            and(
-              eq(schema.planEntries.raidId, request.raidId),
-              eq(schema.planEntries.bossId, request.bossId),
-              eq(schema.planEntries.characterId, request.replacesCharacterId)
-            )
-          );
+  // the line-up changes the way a leader's move changes it: as pins over what the raid page shows
+  if (approve) {
+    await seatBossRequest(
+      raid,
+      { id: decider.id, name: decider.displayName },
+      {
+        bossId: request.bossId,
+        characterId: request.characterId,
+        role: who.mainRole,
+        replacesCharacterId: request.replacesCharacterId,
       }
-    }
+    );
+  }
 
+  await db().transaction(async (tx) => {
     await tx
       .update(schema.bossRequests)
       .set({
@@ -152,16 +142,11 @@ async function assertCanAskForBoss(
   bossId: number,
   characterId: string
 ): Promise<void> {
-  const [entry] = await db()
-    .select()
-    .from(schema.planEntries)
-    .where(
-      and(
-        eq(schema.planEntries.raidId, raidId),
-        eq(schema.planEntries.bossId, bossId),
-        eq(schema.planEntries.characterId, characterId)
-      )
-    );
+  // the line-up the raid page shows: a leader's move on the boss counts, not the planner's row under it
+  const rows = await planRows(raidId);
+  const entry = rows.find(
+    (row) => row.bossId === bossId && row.characterId === characterId
+  );
 
   if (entry?.role !== "out") {
     throw ApiErrors.conflict(

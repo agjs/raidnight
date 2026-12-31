@@ -9,6 +9,7 @@ describe("LootNav", () => {
   test("marks the chosen filter and shows each count", () => {
     const html = renderToStaticMarkup(
       <LootNav
+        picked='1 of 2'
         filterItems={[
           {
             key: "bis",

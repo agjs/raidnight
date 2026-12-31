@@ -29,6 +29,7 @@
     "lint-staged": "17.7.1"
   },
   "overrides": {
+    "glob": "15.0.14",
     "openapi-typescript": {
       "typescript": "6.0.3"
     }

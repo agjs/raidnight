@@ -55,4 +55,16 @@ describe("SetupNav", () => {
     expect(html).toContain("Open the raid");
     expect(html).not.toContain("Open my calendar");
   });
+
+  test("the times step with no times set offers to set them later, not Continue", () => {
+    const html = renderToStaticMarkup(
+      <SetupNav
+        view={{ onBack: NOOP, forward: { kind: "later", onClick: NOOP } }}
+      />
+    );
+
+    expect(html).toContain("Set them later");
+    expect(html).not.toContain("Continue");
+    expect(html).not.toContain("Open my calendar");
+  });
 });

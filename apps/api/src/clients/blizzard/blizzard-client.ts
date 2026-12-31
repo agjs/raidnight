@@ -58,10 +58,6 @@ function itemMediaPath(region: Region, itemId: number): string {
   return `/data/wow/media/item/${encodeURIComponent(itemId)}?namespace=static-forever-${encodeURIComponent(region)}&locale=en_US`;
 }
 
-function itemPath(region: Region, itemId: number): string {
-  return `/data/wow/item/${encodeURIComponent(itemId)}?namespace=static-forever-${encodeURIComponent(region)}&locale=en_US`;
-}
-
 /** Blizzard answers an unknown client with 404 on the token endpoint; that is a refused login, not a missing page. */
 function tokenFailure(err: unknown): unknown {
   return hasErrorKind(err, "not_found")
@@ -125,6 +121,12 @@ export function createBlizzardClient(
         characterPath(region, firstName, surname, "/professions"),
         "Blizzard professions"
       ),
+    completedQuests: (region, firstName, surname) =>
+      get(
+        region,
+        characterPath(region, firstName, surname, "/quests/completed"),
+        "Blizzard completed quests"
+      ),
     specializations: (region, firstName, surname) =>
       get(
         region,
@@ -139,7 +141,5 @@ export function createBlizzardClient(
       ),
     itemMedia: (region, itemId) =>
       get(region, itemMediaPath(region, itemId), "Blizzard item media"),
-    item: (region, itemId) =>
-      get(region, itemPath(region, itemId), "Blizzard item"),
   };
 }

@@ -46,7 +46,7 @@ export function useNight({ plan, startMs, started }: INightProps): INightView {
   const onCancelled = (told: number) => {
     setCancelling(false);
     toast(cancelledText(told));
-    void navigate(ORGANIZE_COPY.organizePath);
+    void navigate(ORGANIZE_COPY.raidsPath);
   };
 
   const actions: IOrganizeAction[] = [];

@@ -5,9 +5,9 @@ import {
   matchItems,
   mappingSummary,
   parseEquipment,
+  parseCompletedQuests,
   parseProfessions,
   tooltipOf,
-  parseItemLevel,
 } from "../../../src/lib/blizzard/blizzard-map";
 
 const equipment = {
@@ -98,13 +98,25 @@ describe("equipment mapping", () => {
   });
 });
 
-describe("item level", () => {
-  test("is the level of the item's own answer; anything else is none", () => {
-    expect(parseItemLevel({ id: 1, level: 30 })).toBe(30);
-    expect(parseItemLevel({ id: 1, level: { value: 30 } })).toBeNull();
-    expect(parseItemLevel({ id: 1, level: 0 })).toBeNull();
-    expect(parseItemLevel({ id: 1 })).toBeNull();
-    expect(parseItemLevel(null)).toBeNull();
+describe("how an item is worn", () => {
+  test("Battle.net's own word for it is kept; an item that carries none has null", () => {
+    const parsed = parseEquipment({
+      equipped_items: [
+        {
+          item: { id: 1 },
+          slot: { type: "MAIN_HAND" },
+          name: "Great Axe",
+          quality: { type: "EPIC", name: "Epic" },
+          inventory_type: { type: "TWOHWEAPON", name: "Two-Hand" },
+        },
+        { item: { id: 2 }, slot: { type: "HEAD" }, name: "Helm" },
+      ],
+    });
+
+    expect(parsed.items.map((item) => item.inventoryType)).toEqual([
+      "TWOHWEAPON",
+      null,
+    ]);
   });
 });
 
@@ -173,4 +185,20 @@ test("an item's tooltip lines follow the game's order, in Blizzard's words", () 
     { kind: "dim", text: "(3) Set: B" },
   ]);
   expect(tooltipOf({})).toEqual([]);
+});
+
+describe("finished quests", () => {
+  test("reads the ids and skips what has none", () => {
+    expect(
+      parseCompletedQuests({
+        quests: [{ id: 6502, name: "Drakefire Amulet" }, { name: "no id" }],
+      })
+    ).toEqual(new Set([6502]));
+    expect(parseCompletedQuests({ quests: [] })).toEqual(new Set());
+  });
+
+  test("an answer without a list is unknown, not nothing done", () => {
+    expect(parseCompletedQuests({})).toBeNull();
+    expect(parseCompletedQuests(null)).toBeNull();
+  });
 });

@@ -26,6 +26,8 @@ export interface ICandidateContext {
   facts: ReadonlyMap<string, IFacts>;
   weights: IPriorities["weights"];
   minimums: IPriorities["minimums"];
+  // the players the raid's gear bar keeps from a new place (api/raids gearBlockedIdsOf): the one reading of the bar
+  gearBlockedIds: ReadonlySet<string>;
 }
 
 /*
@@ -101,21 +103,27 @@ function candidateFor(
     ),
     score: scoreFor(facts, false, context.weights, gearRange).score,
     canPlay: canPlayGroup(character, context.openGroup),
-    meetsMinimums: meetsMinimums(facts, context.minimums),
+    meetsMinimums: meetsMinimums(
+      facts,
+      context.minimums,
+      context.gearBlockedIds.has(character.id)
+    ),
     answer,
   };
 }
 
-// Pure: the raid's gear and no-show minimums. A minimum the raid does not set never excludes anyone.
+/*
+ * Pure: the raid's gear and no-show minimums. A minimum the raid does not set never excludes anyone. Whether the
+ * gear bar keeps a player out is decided in one place (api/raids gearBlockedIdsOf) and handed in.
+ */
 export function meetsMinimums(
   facts: IFacts,
-  minimums: IPriorities["minimums"]
+  minimums: IPriorities["minimums"],
+  gearBlocked: boolean
 ): boolean {
-  const gearMinimum = minimums.gearMin;
   const noShowsMaximum = minimums.noShowsAllowed;
-  const meetsGear = gearMinimum === null || (facts.gear ?? 0) >= gearMinimum;
   const meetsNoShows =
     noShowsMaximum === null || facts.noShows <= noShowsMaximum;
 
-  return meetsGear && meetsNoShows;
+  return !gearBlocked && meetsNoShows;
 }

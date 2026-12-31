@@ -1,21 +1,23 @@
 /*
- * The raid screen: header with the raid's status, the Line-up and Loot and reserves tabs.
- * /raid/:raidId (line-up) and /raid/:raidId/loot. The arrows step through every raid, past ones included, in date
+ * The raid screen: header with the raid's status, the Line-up and Loot and reserves tabs, and the Record of a
+ * night that is over. /raid/:raidId (line-up), /raid/:raidId/loot and /raid/:raidId/record. The arrows step through every raid, past ones included, in date
  * order. A raid that has started stays the raid until it is ended; after that its page is the record of the night.
  */
+import { EntryNotice } from "@/features/raid/components/EntryNotice/index";
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
 import { RaidAttendance } from "@/features/raid/components/RaidAttendance/index";
 import { RaidColumns } from "@/features/raid/components/RaidColumns/index";
 import { RaidHeader } from "@/features/raid/components/RaidHeader/index";
 import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import { useRaidPage } from "@/features/raid/components/RaidPage/RaidPage.hooks";
+import type { IRaidPageProps } from "@/features/raid/components/RaidPage/RaidPage.types";
 import { RaidPageDialogs } from "@/features/raid/components/RaidPageDialogs/index";
+import { RaidRecord } from "@/features/raid/components/RaidRecord/index";
 import { RaidTabs } from "@/features/raid/components/RaidTabs/index";
 import { RaidTools } from "@/features/raid/components/RaidTools/index";
-import { RaidWeek } from "@/features/raid/components/RaidWeek/index";
 import { RequestsToAnswer } from "@/features/raid/components/RequestsToAnswer/index";
 
-export function RaidPage() {
+export function RaidPage({ runDrawer }: IRaidPageProps) {
   const view = useRaidPage();
 
   if (view === null) {
@@ -27,6 +29,7 @@ export function RaidPage() {
   return (
     <>
       <RaidHeader
+        raidId={view.raidId}
         plan={plan}
         characterName={view.character.firstName}
         played={view.played}
@@ -42,6 +45,15 @@ export function RaidPage() {
         onAnswerIn={view.onAnswerIn}
         onAnswerOut={view.onAnswerOut}
       />
+      {/* above the tabs, on every tab: a quest chain has to be seen in time to do it */}
+      {!view.played && (
+        <EntryNotice
+          raidId={view.raidId}
+          requires={plan.raid.requires}
+          guideUrl={plan.raid.guideUrl}
+          entry={plan.entry ?? null}
+        />
+      )}
       {view.hasRequestsToAnswer && (
         <RequestsToAnswer requests={view.requests} plan={plan} />
       )}
@@ -51,15 +63,15 @@ export function RaidPage() {
           tab={tab}
           picks={view.reserves.picks.length}
           limit={view.reserves.limit}
+          hasRecord={view.hasRecord}
           hasAttendance={view.can.attendance && view.played}
           onSelect={view.onSelectTab}
         />
-        {view.can.attendance && (
+        {view.hasTools && (
           <RaidTools
-            raidId={view.raidId}
-            canOrganize={view.can.plan}
-            onOpenAddon={view.onOpenAddon}
-            onCopyInvite={view.onCopyInvite}
+            onRun={view.onRun}
+            onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
+            onCopyLink={view.onCopyLink}
             onEnd={view.onEnd}
           />
         )}
@@ -72,14 +84,7 @@ export function RaidPage() {
       {view.attendanceRaid && (
         <RaidAttendance raid={view.attendanceRaid} raidId={view.raidId} />
       )}
-      {tab === "week" && (
-        <RaidWeek
-          inRaid
-          focusDate={
-            plan.raid.status === "confirmed" ? plan.raid.date : undefined
-          }
-        />
-      )}
+      {tab === "record" && <RaidRecord raidId={view.raidId} loot={view.loot} />}
       <RaidColumns
         tab={tab}
         plan={plan}
@@ -89,11 +94,13 @@ export function RaidPage() {
         canHold={view.canHold}
         ended={view.played}
         opensOnReserves={view.opensOnReserves}
+        pickRequests={view.pickRequests}
         editRole={view.editRole}
         requests={view.requests}
         isLeader={view.isLeader}
         onPickFromLoot={view.onPickFromLoot}
       />
+      {view.isRunOpen && runDrawer?.(view.onCloseRun)}
       <RaidPageDialogs
         raid={plan.raid}
         played={view.played}
@@ -103,6 +110,7 @@ export function RaidPage() {
         onCloseEnd={view.onCloseEnd}
         isAddonOpen={view.isAddonOpen}
         onCloseAddon={view.onCloseAddon}
+        onReportSaved={view.onOpenRecord}
       />
     </>
   );

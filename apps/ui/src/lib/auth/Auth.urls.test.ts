@@ -3,6 +3,8 @@ import { describe, expect, test } from "bun:test";
 import {
   discordLoginUrl,
   joinLoginUrl,
+  pageOf,
+  reconnectUrl,
   signInPath
 } from "@/lib/auth/Auth.urls";
 
@@ -33,5 +35,20 @@ describe("login addresses", () => {
     expect(invited.searchParams.get("invite")).toBe("abc");
     expect(signInPath(RAID)).toBe(`/signin?raid=${RAID}`);
     expect(signInPath(null)).toBe("/signin");
+  });
+});
+
+describe("going through Discord again", () => {
+  test("the page to come back to keeps its path and its query string", () => {
+    const page = pageOf({
+      pathname: "/join/Ab_C-9xZq",
+      search: `?raid=${RAID}`
+    });
+    const url = new URL(reconnectUrl(page), "http://x");
+
+    expect(page).toBe(`/join/Ab_C-9xZq?raid=${RAID}`);
+    expect(url.searchParams.get("back")).toBe(page);
+    expect(url.searchParams.has("raid")).toBe(false);
+    expect(pageOf({ pathname: "/c/oak/raid", search: "" })).toBe("/c/oak/raid");
   });
 });

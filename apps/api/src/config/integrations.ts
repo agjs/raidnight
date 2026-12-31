@@ -1,5 +1,9 @@
 import { env } from "./env";
-import { type IBlizzardConfig, type IWclConfig } from "./integrations.types";
+import {
+  type IBlizzardConfig,
+  type IHomeServerConfig,
+  type IWclConfig,
+} from "./integrations.types";
 import { hasText } from "../clients/http/values.utils";
 
 /** Empty means "not set", which the integrations read as off. */
@@ -41,4 +45,14 @@ export function readingModelConfig(): {
   const key = env.OPENROUTER_API_KEY;
 
   return hasText(key) ? { key, model: orNull(env.READING_MODEL) } : null;
+}
+
+/*
+ * The product's own Discord server, which sign-in adds every player to so the bot may message them. Null when
+ * DISCORD_HOME_GUILD_ID is not set: sign-in then asks Discord for the player's name only and adds nobody anywhere.
+ */
+export function homeServerConfig(): IHomeServerConfig | null {
+  const guildId = env.DISCORD_HOME_GUILD_ID;
+
+  return hasText(guildId) ? { guildId, botToken: env.DISCORD_BOT_TOKEN } : null;
 }

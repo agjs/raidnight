@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "share_alt_crafts" boolean DEFAULT false NOT NULL;

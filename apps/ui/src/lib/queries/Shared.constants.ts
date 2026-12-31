@@ -11,6 +11,7 @@ export const SHARED_KEYS = {
   reserves: (raidId: string) => ["reserves", raidId] as const,
   priorities: (raidId: string) => ["priorities", raidId] as const,
   devUsers: () => ["dev-users"] as const,
+  authMethods: () => ["auth-methods"] as const,
   attendance: (raidId: string) => ["attendance", raidId] as const,
   members: () => ["members"] as const,
   startOptions: (
@@ -19,6 +20,7 @@ export const SHARED_KEYS = {
     except: number | null
   ) => ["start-options", raidKey, hours, except] as const,
   catalogRaids: () => ["catalog-raids"] as const,
+  gearSteps: () => ["gear-steps"] as const,
   battlenetCharacters: () => ["battlenet-characters"] as const,
   supplies: () => ["supplies"] as const,
   crafts: (words: string) => ["crafts", words] as const,

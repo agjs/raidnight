@@ -4,6 +4,7 @@ export * from "./battlenet-sync.service";
 export * from "./battlenet-sync.types";
 export * from "./battlenet-professions-sync.service";
 export * from "./battlenet-looks-sync.service";
+export * from "./battlenet-quests-sync.service";
 export * from "./battlenet-gear-score.service";
 export * from "./battlenet.routes";
 export * from "./battlenet.service";

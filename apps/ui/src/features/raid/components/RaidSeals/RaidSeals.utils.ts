@@ -1,5 +1,6 @@
 import { classNames } from "@/lib/classnames/classNames";
 import { ROLE_NAME } from "@/lib/game/specs";
+import { gearInTheWay } from "@/lib/raid/Raid.gear.utils";
 import type { IRaidPlan, IRosterPlayer } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
@@ -59,6 +60,18 @@ export function nightOf({
 
 function signedCountOf(plan: IRaidPlan): number {
   return plan.players.length + plan.bench.length;
+}
+
+/** Full is settled; a critical shortage is red; anything else is still open. */
+function spotsTone(
+  isFull: boolean,
+  shortage: IRaidPlan["raid"]["shortage"]
+): string | undefined {
+  if (isFull) {
+    return "g";
+  }
+
+  return shortage?.level === "critical" ? "r" : undefined;
 }
 
 /** Where the raid is in its life: waiting for a time, confirmed, being played, or over. */
@@ -132,7 +145,7 @@ function timeSeals(
     time,
     {
       key: "spots",
-      className: classNames(signed >= size && "g"),
+      className: spotsTone(signed >= size, plan.raid.shortage),
       text:
         signed <= size
           ? `${String(signed)} of ${String(size)} spots filled`
@@ -151,6 +164,15 @@ function placesText(raid: IRaidPlan["raid"]): string {
     : COPY.placesNotFinal;
 }
 
+/** The shortage the server sends when no role is short: just how many places are open. */
+function isOpenPlacesCount(plan: IRaidPlan, summary: string): boolean {
+  const left = plan.raid.size - signedCountOf(plan);
+
+  return summary.startsWith(
+    `${String(left)} of ${String(plan.raid.size)} place`
+  );
+}
+
 function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
   if (played) {
     return [];
@@ -167,7 +189,8 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
     });
   }
 
-  if (shortage) {
+  // a shortage that only counts the open places repeats the spots line just before it, so it is left out
+  if (shortage && !isOpenPlacesCount(plan, shortage.summary)) {
     seals.push({
       key: "shortage",
       className: classNames(shortage.level === "critical" && "r"),
@@ -176,6 +199,29 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
   }
 
   return seals;
+}
+
+/*
+ * The gear the raid asks for, shown to everyone while the raid is ahead: settled when the viewer's own gear is
+ * enough or a leader let them in, open when it is not or cannot be measured.
+ */
+function gearSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
+  const bar = plan.gear?.bar ?? null;
+
+  if (played || bar === null) {
+    return [];
+  }
+
+  const mine = plan.gear?.mine ?? null;
+  const isEnough = mine !== null && (mine.verdict === "ok" || mine.letIn);
+
+  return [
+    {
+      key: "gear",
+      className: classNames(isEnough && "g"),
+      text: `${COPY.needs}${bar.name}${COPY.gearScore}${String(bar.score)}`
+    }
+  ];
 }
 
 function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
@@ -189,7 +235,8 @@ function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
     seals.push({ key: "signed", className: "g", text: COPY.signedUp });
   }
 
-  if (standing === "ask" && !played && !live) {
+  // a player the gear bar turns away is not asked whether they can come: the header says where they stand instead
+  if (standing === "ask" && !played && !live && gearInTheWay(plan) === null) {
     seals.push({
       key: "ask",
       className: undefined,
@@ -197,7 +244,8 @@ function ownSeals(props: IRaidSealsProps): IRaidSeal[] {
     });
   }
 
-  if (standing === "out") {
+  // out by a leader's decision is not the player's own no: the header says who removed them, under the seals
+  if (standing === "out" && !plan.yourRemoval) {
     seals.push({ key: "out", className: undefined, text: COPY.cantMakeIt });
   }
 
@@ -211,6 +259,7 @@ export function sealsOf(props: IRaidSealsProps): IRaidSeal[] {
   return [
     ...timeSeals(props.plan, props.live, props.played),
     ...lineUpSeals(props.plan, props.played),
+    ...gearSeals(props.plan, props.played),
     ...own
   ];
 }

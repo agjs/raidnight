@@ -1,7 +1,12 @@
 import { eq } from "drizzle-orm";
-import { isPermanent } from "../../clients/discord/discord-transport";
+import {
+  errorCodeOf,
+  isPermanent,
+  TransportError,
+} from "../../clients/discord/discord-transport";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
+import { logger } from "../../config/logger";
 import { compose } from "../compose/compose";
 import { type IOutboxRow } from "../compose/compose.types";
 import { SKIP_REASON } from "../compose/compose.constants";
@@ -10,8 +15,8 @@ import { type IPlayer } from "../data/data.types";
 import { playerById, raidInfo } from "../data/data";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { cardFor, rememberCard, type IRaidCardRow } from "./outbox.cards";
-import { CARD_KINDS, OUTBOX_NOTE } from "./outbox.constants";
-import { isOvertakenByNewerNews } from "./outbox.news";
+import { AT_START_KINDS, CARD_KINDS, OUTBOX_NOTE } from "./outbox.constants";
+import { isOvertakenByNewerNews, isToldByPlaceMessage } from "./outbox.news";
 import { markFailed, markSent, postponeUntil, retryLater } from "./outbox.rows";
 import { type DeliveryOutcome, type IDeliveryDeps } from "./outbox.types";
 import { errorText } from "./outbox.utils";
@@ -43,6 +48,12 @@ export async function deliver(
     return "skipped";
   }
 
+  if (await isToldByPlaceMessage(row, nowMs)) {
+    await markSent(row.id, nowMs, OUTBOX_NOTE.toldAlready);
+
+    return "skipped";
+  }
+
   const untilMs = await quietHoursEnd(row, player, nowMs);
 
   if (untilMs !== null) {
@@ -67,7 +78,8 @@ export async function deliver(
 }
 
 /*
- * Quiet hours: nothing in the night, except a replacement offer for a raid that starts today. Returns when
+ * Quiet hours: nothing in the night, except a replacement offer for a raid that starts today and the messages
+ * that belong to a raid's start (a late raid's players are awake for it). Returns when
  * the row may go out again, or null when it may go now.
  */
 async function quietHoursEnd(
@@ -75,6 +87,10 @@ async function quietHoursEnd(
   player: IPlayer,
   nowMs: number
 ): Promise<number | null> {
+  if (AT_START_KINDS.has(row.kind)) {
+    return null;
+  }
+
   const raid = row.raidId === null ? null : await raidInfo(row.raidId);
   const urgent =
     row.kind === "replacement-offer" &&
@@ -170,21 +186,44 @@ async function linkOffer(
     .where(eq(schema.spotOffers.id, offerId));
 }
 
-// A send that failed: permanent failures end the row, anything else is retried later.
+/*
+ * One line per message that will never arrive, for whoever runs the server: who, what kind, and Discord's reason.
+ * Never the message itself.
+ */
+function logLostDelivery(
+  row: IOutboxRow,
+  error: unknown,
+  code: number | null
+): void {
+  logger.warn("A Discord message could not be delivered", {
+    event: "bot.delivery.failed",
+    userId: row.userId,
+    kind: row.kind,
+    raidId: row.raidId,
+    status: error instanceof TransportError ? error.status : null,
+    discordErrorCode: code,
+  });
+}
+
+// A send that failed: permanent failures end the row, anything else is retried later, until the attempts run out.
 async function failedAttempt(
   row: IOutboxRow,
   nowMs: number,
   error: unknown
 ): Promise<DeliveryOutcome> {
   const text = errorText(error);
+  const code = errorCodeOf(error);
 
   if (isPermanent(error)) {
-    await markFailed(row.id, nowMs, text);
+    await markFailed(row.id, nowMs, text, code);
+    logLostDelivery(row, error, code);
 
     return "failed";
   }
 
-  await retryLater(row, nowMs, text);
+  if (await retryLater(row, nowMs, text, code)) {
+    logLostDelivery(row, error, code);
+  }
 
   return "retry";
 }

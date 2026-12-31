@@ -22,6 +22,8 @@ export interface IJoinInviteView {
   aboutText: string | null;
   signedIn: boolean;
   loginUrl: string;
+  /** Signing in also adds the player to the Raid Night Discord server. */
+  joinsServer: boolean;
   isJoining: boolean;
   onJoin: () => void;
   steps: IJoinStepView[];
@@ -33,4 +35,11 @@ export interface IJoinStepItemProps {
   icon: IconName;
   title: string;
   text: string;
+}
+
+export interface IRaidInvitationProps {
+  /** The raid whose link was opened. */
+  raidId: string;
+  /** The community the link named: /c/<slug>/raid/<id>. */
+  slug: string;
 }

@@ -94,3 +94,23 @@ describe("reserveCount", () => {
     ).toBe(3);
   });
 });
+
+describe("sectionsOf: what no one boss drops", () => {
+  const leaf = { ...row("Old Leaf", "quest", 3, 4), bossName: "Any boss" };
+  const plans = { ...row("Plans", "recipe", 4, 5), bossName: "Trash" };
+
+  test("comes after the last boss, under its own name, trash last", () => {
+    const sections = sectionsOf([plans, helm, leaf], bosses, "all", "all");
+
+    expect(sections.map((section) => section.heading)).toEqual([
+      "1 · Ada",
+      "Any boss",
+      "Trash"
+    ]);
+    expect(sections[2]?.rows).toEqual([plans]);
+  });
+
+  test("is one of the kind 'other' when a kind is picked", () => {
+    expect(shownRows([plans, helm, leaf], "other", "")).toEqual([plans, leaf]);
+  });
+});

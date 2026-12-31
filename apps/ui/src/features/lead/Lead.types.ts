@@ -93,7 +93,13 @@ export interface ICraftOption extends ICraftAbout {
   craft: string | null;
   /** Where it comes from when nobody crafts it. */
   from: string | null;
-  makers: { characterId: string; name: string; surname: string; cls: string }[];
+  makers: {
+    characterId: string;
+    name: string;
+    surname: string;
+    cls: string;
+    altName?: string;
+  }[];
 }
 /** Someone asking to join the community, with the characters they play. */
 export interface IJoinRequest {
@@ -141,7 +147,9 @@ export interface IStartTimes {
     names: string[];
     pool: number;
     /** Those of `count` who can be asked now: nobody is asked twice within a day. */ askable: number;
-    /** Players the bot cannot tell about this raid. */ unreachable: string[];
+    /** The players the bot cannot message, by name, and how many players the community has in all. */
+    unreachable: string[];
+    players: number;
   };
 }
 
@@ -182,6 +190,8 @@ export interface ILeaderSettings {
   overflowPercent: number;
   protectedBossesPerPlayer: number;
   softReservesPerPlayer: number;
+  /** How many of those may go on one item: 2 allows a double reserve. */
+  softReservesPerItem: number;
   lateDropHours: number;
   longestWaitSpots: number;
   askAboutChanges: string;

@@ -3,7 +3,7 @@ export interface IPastRaidRow {
   key: string;
   to: string;
   name: string;
-  /** "Sun 27 Dec · 10 of 10 played". */
+  /** "Sun 27 Dec · 10 of 10 played", and "· Recorded" when the addon's report is in. */
   meta: string;
   /** "You played", or null when the reader was not in it. */
   mine: string | null;

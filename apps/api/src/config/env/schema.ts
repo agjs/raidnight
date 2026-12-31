@@ -12,6 +12,11 @@ export interface IEnv {
   DISCORD_REDIRECT_URI: string;
   /** The Discord bot runs only when this is set; otherwise the server runs without it. */
   DISCORD_BOT_TOKEN: string;
+  /**
+   * The id of the product's own Discord server, which the bot is in. Signing in adds the player to it, so the bot
+   * shares a server with them and may message them. Empty means sign-in adds nobody anywhere.
+   */
+  DISCORD_HOME_GUILD_ID: string;
   /** Address of the website, for the links in Discord messages. */
   PUBLIC_URL: string;
   /** Discord user ids of the platform's owners: they can list and close any community. */

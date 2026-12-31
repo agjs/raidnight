@@ -2,7 +2,10 @@
  * The app's own pick-one-from-a-list (never the browser's `select`): `SelectTrigger` opens a `SelectMenu` of
  * `SelectOption`s. Their looks are closed: no `className`, no `style`.
  */
+import { Popover } from "@/components/ui/Popover/index";
+
 import {
+  SELECT_MENU_WIDTH,
   selectMenuVariants,
   selectOptionVariants,
   selectTriggerVariants
@@ -29,9 +32,16 @@ export function SelectTrigger({
   );
 }
 
+/** The list opens under its trigger (from its right edge with `end`), and stays inside the window. */
 export function SelectMenu({ end, ...rest }: ISelectMenuProps) {
   return (
-    <span className={selectMenuVariants({ end })} role='listbox' {...rest} />
+    <Popover
+      as='span'
+      width={SELECT_MENU_WIDTH}
+      placement={end === true ? "bottom-end" : "bottom-start"}
+    >
+      <span className={selectMenuVariants()} role='listbox' {...rest} />
+    </Popover>
   );
 }
 

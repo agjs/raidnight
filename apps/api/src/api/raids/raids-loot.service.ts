@@ -9,10 +9,12 @@ import {
 import { raidDetail } from "./raids-detail.service";
 import { characterRows } from "./raids-availability.service";
 import { picksOf } from "./raids-picks.service";
+import { SEEN_SECTION } from "./raids-loot.constants";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { categoryOf, bisSummary, surveyLoot } from "../../lib/loot/loot";
 import { type ILootRow, type IWorn } from "../../lib/loot/loot.types";
+import { withTimes } from "../../lib/reserves/reserves";
 import { type Member } from "../../middleware/viewer.types";
 
 // An item can drop from more than one boss: it is listed once, at its first boss.
@@ -22,24 +24,33 @@ function firstOfEachItem<T extends { id: number }>(rows: T[]): T[] {
   );
 }
 
-export async function raidItems(raidKey: string) {
+// What the loot screens read of an item.
+function itemColumns() {
+  return {
+    id: schema.items.id,
+    name: schema.items.name,
+    quality: schema.items.quality,
+    slot: schema.items.slot,
+    type: schema.items.type,
+    ilvl: schema.items.ilvl,
+    classes: schema.items.classes,
+    onlyClasses: schema.items.onlyClasses,
+    bind: schema.items.bind,
+    setName: schema.items.setName,
+    level: schema.items.level,
+    uniqueEquipped: schema.items.uniqueEquipped,
+    link: schema.items.link,
+    icon: schema.items.icon,
+    faction: schema.items.faction,
+    stats: schema.items.stats,
+  };
+}
+
+// What each boss drops, by the loot data.
+async function bossItems(raidKey: string) {
   const rows = await db()
     .select({
-      id: schema.items.id,
-      name: schema.items.name,
-      quality: schema.items.quality,
-      slot: schema.items.slot,
-      type: schema.items.type,
-      ilvl: schema.items.ilvl,
-      classes: schema.items.classes,
-      onlyClasses: schema.items.onlyClasses,
-      bind: schema.items.bind,
-      setName: schema.items.setName,
-      level: schema.items.level,
-      uniqueEquipped: schema.items.uniqueEquipped,
-      link: schema.items.link,
-      icon: schema.items.icon,
-      stats: schema.items.stats,
+      ...itemColumns(),
       bossId: schema.bosses.id,
       bossName: schema.bosses.name,
       bossPosition: schema.bosses.position,
@@ -50,7 +61,62 @@ export async function raidItems(raidKey: string) {
     .where(eq(schema.bosses.raidKey, raidKey))
     .orderBy(schema.bosses.position, schema.items.id);
 
-  return firstOfEachItem(rows);
+  return rows.map((row) => ({ ...row, fromBoss: true, seen: false }));
+}
+
+/*
+ * What drops outside a boss's own list: the groups of the loot data (any boss, the trash) and the items a raid's
+ * report recorded. A seen item stands with the boss it came from; a group is listed after the last boss.
+ */
+async function extraItems(raidKey: string) {
+  const bosses = await db()
+    .select({ id: schema.bosses.id })
+    .from(schema.bosses)
+    .where(eq(schema.bosses.raidKey, raidKey));
+  const rows = await db()
+    .select({
+      ...itemColumns(),
+      section: schema.raidExtraDrops.section,
+      position: schema.raidExtraDrops.position,
+      seen: schema.raidExtraDrops.seen,
+      bossId: schema.bosses.id,
+      bossName: schema.bosses.name,
+      bossPosition: schema.bosses.position,
+    })
+    .from(schema.raidExtraDrops)
+    .innerJoin(schema.items, eq(schema.items.id, schema.raidExtraDrops.itemId))
+    .leftJoin(schema.bosses, eq(schema.bosses.id, schema.raidExtraDrops.bossId))
+    .where(eq(schema.raidExtraDrops.raidKey, raidKey))
+    .orderBy(schema.raidExtraDrops.position, schema.items.id);
+
+  return rows.map(({ section, position, ...row }) => ({
+    ...row,
+    bossName: row.bossName ?? (section === "" ? SEEN_SECTION : section),
+    bossPosition: row.bossPosition ?? bosses.length + 1 + position,
+    fromBoss: row.bossId !== null,
+  }));
+}
+
+/** Every item that drops in the raid: each boss's own, then what any boss or the trash drops, each listed once. */
+export async function raidItems(raidKey: string) {
+  const fromBosses = await bossItems(raidKey);
+  const extras = await extraItems(raidKey);
+
+  return firstOfEachItem(
+    [...fromBosses, ...extras].toSorted(
+      (left, right) => left.bossPosition - right.bossPosition
+    )
+  );
+}
+
+// Each side has its own copy of some items (the Head of Onyxia): a character is shown and may reserve its side's.
+export function forFaction<T extends { faction: string | null }>(
+  items: T[],
+  faction: string
+): T[] {
+  return items.filter(
+    (item) => item.faction === null || item.faction === faction.toLowerCase()
+  );
 }
 
 async function reservedByNames(
@@ -72,7 +138,7 @@ async function reservedByNames(
 
     out.set(pick.itemId, [
       ...(out.get(pick.itemId) ?? []),
-      names.get(pick.characterId) ?? "a player",
+      withTimes(names.get(pick.characterId) ?? "a player", pick.times),
     ]);
   }
 
@@ -164,7 +230,7 @@ export async function raidLootFor(
       )
     );
   const bisList = await bisListOf(char);
-  const items = await raidItems(raid.raidKey);
+  const items = forFaction(await raidItems(raid.raidKey), char.faction);
   const worn = await wornOf(char, bisList);
   const rows = lootRowsOf(items, char, weights?.weights ?? {}, bisList, worn);
   const byId = new Map(rows.map((entryRow) => [entryRow.itemId, entryRow]));
@@ -174,7 +240,8 @@ export async function raidLootFor(
   const sales = await salesOf(raid, char.userId);
   const holdBy = new Map(holds.map((holdRow) => [holdRow.itemId, holdRow]));
   const saleBy = new Map(sales.map((entry) => [entry.itemId, entry]));
-  const mine = new Set(await picksOf(raid.id, char.id));
+  const picks = await picksOf(raid.id, char.id);
+  const mine = new Set(picks);
   const out = items.flatMap((item) => {
     const row = byId.get(item.id);
 
@@ -203,6 +270,8 @@ export async function raidLootFor(
         stats: item.stats,
         bossPosition: item.bossPosition,
         bossName: item.bossName,
+        fromBoss: item.fromBoss,
+        seen: item.seen,
         category: categoryOf(item.slot),
         canUse: row.canUse,
         score: row.score,
@@ -235,7 +304,8 @@ export async function raidLootFor(
     },
     wornKnown: worn.some((wornRow) => wornRow.stats !== null),
     reserveLimit: raid.reserveLimit,
-    picks: [...mine],
+    reservePerItem: raid.reservePerItem,
+    picks,
     raidName: def.name,
     items: out,
   };

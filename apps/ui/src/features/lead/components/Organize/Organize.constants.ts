@@ -1,20 +1,13 @@
-/* Copy and sizes for the Organize page. Literal values only. */
+/* Copy and sizes for the steps of running a raid. Literal values only. */
 
-export const PLAYED_SHOWN = 4;
-export const NAMES_SHOWN = 3;
 export const HOUR_MS = 3_600_000;
+
+export const QUARTER_MS = 900_000;
 export const DAY_MS = 86_400_000;
 export const SPOTS_SHARE_FOR_SHORT = 0.8;
 
 export const ORGANIZE_COPY = {
-  heading: "Organize",
-  intro: "Run your raids from here.",
-  fallbackCommunity: "Your community",
-  calendarPath: "/calendar",
-  organizePath: "/organize",
-  raidsLabel: "Raids",
-  noRaidTitle: "No raid yet",
-  noRaidBody: "Start one: pick the raid and the time."
+  raidsPath: "/raid"
 } as const;
 
 export const SECTION_TITLES = {
@@ -49,11 +42,9 @@ export const WHEN_COPY = {
 export const PLAYERS_COPY = {
   howSettled:
     "Settled: nobody is moved any more. A player who drops is replaced by an offer; a new yes takes an open place for their role or waits on standby.",
-  howNeedsYes: "Only a pressed yes counts: usual hours never sign anyone up.",
+  howNeedsYes: "Only a pressed yes counts: availability never signs anyone up.",
   tooFewRaid: " Too few for a full raid: it stays on unless you cancel it.",
   askedToday: "Asked within the last day.",
-  cannotReach: "The bot cannot reach",
-  onDiscord: "on Discord.",
   nudgeNobody: "They were all asked within the last day.",
   nudgeOne: "Asked again on Discord.",
   reopenDone: "Reopened. The line-up follows the answers again.",
@@ -61,7 +52,8 @@ export const PLAYERS_COPY = {
   reopen: "Reopen the line-up",
   settleNow: "Settle the line-up now",
   arrange: "Arrange the line-up",
-  whoFirst: "Who plays first"
+  whoFirst: "Who plays first",
+  gear: "Gear needed"
 } as const;
 
 export const READY_COPY = {

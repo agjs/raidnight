@@ -4,6 +4,7 @@ import {
   attendanceText,
   communityHeading,
   formatDayMonth,
+  formatItemLevel,
   formatLongDate,
   formatScore,
   gearRowTemplate,
@@ -85,4 +86,9 @@ test("lays out gear and detects filled slots", () => {
 test("heads the community section", () => {
   expect(communityHeading("Oak")).toBe("In Oak");
   expect(communityHeading(null)).toBe("In this community");
+});
+
+test("an average item level always shows its one decimal", () => {
+  expect(formatItemLevel(63.9)).toBe("63.9");
+  expect(formatItemLevel(64)).toBe("64.0");
 });

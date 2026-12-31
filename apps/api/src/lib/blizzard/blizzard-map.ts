@@ -8,7 +8,6 @@
 export {
   slotKey,
   parseEquipment,
-  parseItemLevel,
   statsOf,
   matchItems,
   mappingSummary,
@@ -19,4 +18,5 @@ export {
   parseTalents,
   parseAsset,
   parseProfessions,
+  parseCompletedQuests,
 } from "./blizzard-profile";

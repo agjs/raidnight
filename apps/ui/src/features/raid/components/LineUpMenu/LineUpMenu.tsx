@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Menu } from "@/components/ui/Menu/index";
+import { Popover } from "@/components/ui/Popover/index";
 import { RowLink } from "@/components/ui/Row/index";
 
 import { COPY } from "@/features/raid/components/LineUpMenu/LineUpMenu.constants";
@@ -34,19 +35,24 @@ export function LineUpMenu(props: ILineUpMenuProps) {
           {row.hint}
         </small>
       )}
-      {row.skipped !== null && (
+      {row.note !== null && (
         <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
-          {row.skipped}
+          {row.note}
+        </small>
+      )}
+      {row.skipped !== null && (
+        <small
+          className='mt-px block overflow-hidden text-[12.5px] leading-[1.35] text-ellipsis whitespace-nowrap text-dim'
+          title={row.skipped.title}
+        >
+          {row.skipped.text}
         </small>
       )}
     </LineUpMenuRow>
   ));
 
   return (
-    <div
-      ref={view.boxRef}
-      className='absolute top-[calc(100%+6px)] left-0 z-40 max-h-[min(440px,62vh)] w-[320px] max-w-[92vw] scroll-m-4 overflow-y-auto overscroll-contain max-[700px]:fixed max-[700px]:inset-x-2 max-[700px]:top-auto max-[700px]:bottom-2 max-[700px]:w-auto max-[700px]:max-w-none'
-    >
+    <Popover sheet>
       <Menu floating role='menu' aria-label={view.ariaLabel}>
         <div className='flex items-start gap-2.5 pb-1.5 pl-1'>
           <div className='min-w-0 flex-1'>
@@ -94,8 +100,34 @@ export function LineUpMenu(props: ILineUpMenuProps) {
             </small>
           </LineUpMenuRow>
         )}
+        {view.tentative !== null && (
+          <LineUpMenuRow
+            roleIcon={null}
+            iconName='help'
+            disabled={false}
+            onSelect={view.tentative.onSelect}
+          >
+            <b className='block text-[14.5px]'>{view.tentative.title}</b>
+            <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
+              {view.tentative.hint}
+            </small>
+          </LineUpMenuRow>
+        )}
+        {view.remove !== null && (
+          <LineUpMenuRow
+            roleIcon={null}
+            iconName='out'
+            disabled={false}
+            onSelect={view.remove.onSelect}
+          >
+            <b className='block text-[14.5px]'>{COPY.removeFromRaid}</b>
+            <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
+              {COPY.removeHint}
+            </small>
+          </LineUpMenuRow>
+        )}
         {view.profile !== null && (
-          <div className='mt-1.5 border-t border-hairline'>
+          <div className='mt-1.5 border-t border-hairline pt-1.5'>
             <RowLink
               variant='menu'
               compact
@@ -112,7 +144,7 @@ export function LineUpMenu(props: ILineUpMenuProps) {
           </div>
         )}
       </Menu>
-    </div>
+    </Popover>
   );
 }
 

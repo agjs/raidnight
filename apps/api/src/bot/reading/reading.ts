@@ -71,7 +71,7 @@ function standingReading(raw: IRawAnswer, context: IReadingContext): Reading {
     return NOT_UNDERSTOOD;
   }
 
-  if (raw.answer !== "in" && raw.answer !== "out") {
+  if (raw.answer !== "in" && raw.answer !== "out" && raw.answer !== "maybe") {
     return NOT_UNDERSTOOD;
   }
 

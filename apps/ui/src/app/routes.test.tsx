@@ -19,6 +19,7 @@ test("a community answers exactly its own addresses", () => {
     "/raid",
     "/raid/:raidId",
     "/raid/:raidId/:tab",
+    "/you",
     "/me/:part?",
     "/player/:who",
     "/lead/:section?",

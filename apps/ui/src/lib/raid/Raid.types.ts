@@ -112,6 +112,8 @@ export interface IRosterPlayer {
   slots: BossSlot[];
   /** One flag per boss: a leader pinned this player's place there. Only leaders' screens show the mark. */
   pinned?: boolean[];
+  /** Their yes is not sure yet: the frame is drawn apart. */
+  tentative?: boolean;
 }
 
 export interface IRaidPlan {
@@ -125,8 +127,98 @@ export interface IRaidPlan {
   /** Items held for players in this raid, shown above the tabs. */
   holds: IHold[];
   yourStanding: Standing;
+  /** The viewer's yes is tentative. */
+  yourTentative?: boolean;
+  /** Set when a leader took the viewer out of this raid: they cannot sign up again themself. */
+  yourRemoval?: IRemoval | null;
+  /** The players a leader took out of this raid. Only leaders get the list. */
+  removed?: IRemovedPlayer[];
+  /** The raid's gear bar, the viewer's own gear against it, and for leaders the players under it. */
+  gear?: IRaidGear;
+  /** The quests the raid asks for to get in, for the viewer's faction. Null when it asks for none. */
+  entry?: IRaidEntry | null;
+  /** The signed-up players who cannot enter yet. Empty for everyone who does not lead. */
+  entryWaiting?: IEntryWaiting[];
   /** Only once the raid is over: how many played, and what happened to the viewer there. */
   record?: IRaidRecord | null;
+}
+
+/** One step of the gear bar: its name, the gear score it asks for, and what that means in a line. */
+export interface IGearStep {
+  name: string;
+  score: number;
+  about: string;
+}
+
+/** The viewer's own gear against a raid's bar. */
+export interface IMyGear {
+  /** The character's name. */
+  name: string;
+  score: number | null;
+  itemLevel: number | null;
+  /** Battle.net confirmed the character: only then can its gear be measured. */
+  verified: boolean;
+  verdict: "ok" | "below" | "unmeasured";
+  /** A leader let the viewer in despite the bar. */
+  letIn: boolean;
+  /** The viewer asked to join and the bar turned them away: the leaders see it. */
+  asked: boolean;
+}
+
+/** A player under a raid's gear bar, as its leaders list them. */
+export interface IBelowBarPlayer {
+  id: string;
+  name: string;
+  cls: ClassName;
+  score: number | null;
+  verified: boolean;
+  /** Signed up before the bar stood where it stands; false: the bar turned their sign-up away. */
+  signedUp: boolean;
+}
+
+export interface IRaidGear {
+  /** Null when the raid asks for nothing. */
+  bar: IGearStep | null;
+  /** Null when the raid has no bar or the viewer has no character here. */
+  mine: IMyGear | null;
+  /** Empty for everyone who does not lead. */
+  below: IBelowBarPlayer[];
+}
+
+/** A leader's removal of a player from a raid: who did it, and the reason they gave, if any. */
+export interface IRemoval {
+  by: string;
+  reason: string | null;
+}
+
+export interface IRemovedPlayer extends IRemoval {
+  id: string;
+  name: string;
+  cls: ClassName;
+}
+
+/** The quest chain behind a raid's entry item, and how far the viewer's character is. */
+export interface IRaidEntry {
+  /** What the chain gives: "Drakefire Amulet". */
+  name: string;
+  /** Where the viewer's faction starts it. */
+  start: string;
+  /** Null when the character's quests were never read from the game: unknown, not "nothing done". */
+  progress: {
+    finished: boolean;
+    questsDone: number;
+    questsTotal: number;
+    checkedAt: string;
+  } | null;
+}
+
+/** A signed-up player the game does not list as done with the raid's entry quests, as its leaders list them. */
+export interface IEntryWaiting {
+  id: string;
+  name: string;
+  cls: ClassName;
+  /** False when the character's quests were never read from the game: not known, not "not done". */
+  read: boolean;
 }
 
 /** What is on record for an ended raid, as one member sees it. */
@@ -152,9 +244,11 @@ export interface IBossRequest {
 }
 
 export interface IReserveState {
-  /** Item ids the player has reserved for this raid. */
+  /** Item ids the player has reserved for this raid; a double reserve lists its item twice. */
   picks: number[];
   limit: number;
+  /** How many of the picks may go on one item: 2 when the raid allows a double reserve. */
+  perItem: number;
   started: boolean;
   /** The leader's override; null means follow the raid start. */
   leaderLock: boolean | null;
@@ -170,15 +264,23 @@ export interface IFill {
 }
 
 /** `start` is epoch ms; `free` of `pool` players are free then; `filled` when every role can be filled. */
+/** How many players are usually free for a raid that starts at one quarter of an hour. */
+export interface IStartCount {
+  start: number;
+  free: number;
+  /** The raid already on at that time, if any. */ taken?: string | null;
+}
+
 export interface IStartOptions {
   pool: number;
   size: number;
-  rows: {
-    start: number;
-    free: number;
-    filled: boolean;
-    /** The raid already on at that time, if any. */ taken?: string | null;
-  }[];
+  /** The whole-hour starts, best first: what the picker suggests. */
+  rows: (IStartCount & { filled: boolean })[];
+  /**
+   * Every quarter-hour start in order of time: the count for the exact time a leader picks. Missing from a
+   * server started before the page was built; then no count is said.
+   */
+  quarters?: IStartCount[];
 }
 
 export type FactorKey =

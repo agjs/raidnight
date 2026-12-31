@@ -10,6 +10,7 @@ export interface ISamplePerson {
   characterId: string;
   classKey: string;
   mainRole: Role;
+  spec: string;
 }
 
 /** Everything the later seed steps need from the people step. */

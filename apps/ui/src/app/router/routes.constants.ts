@@ -8,7 +8,3 @@ export const OLD_LINK_PATHS = [
   "/organize",
   "/settings"
 ] as const;
-
-export const ROUTE_COPY = {
-  raidsCap: "Raids"
-} as const;

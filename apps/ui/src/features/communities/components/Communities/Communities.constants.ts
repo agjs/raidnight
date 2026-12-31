@@ -1,7 +1,6 @@
 export const COMMUNITIES_COPY = {
   raidNight: "Raid Night",
   heading: "Communities",
-  intro: "Each is one raiding group. Your character goes with you.",
   allCommunities: "All communities",
   startCommunity: "Start a community",
   searchLabel: "Search communities",

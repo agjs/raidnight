@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { tmpdir } from "node:os";
 import {
   toDiscordMessage,
   toPlainMessage,
@@ -138,5 +139,51 @@ describe("discord-client", () => {
     expect(must(calls[0], "calls[0]").url).toContain(
       "/interactions/I/T/callback"
     );
+  });
+
+  test("a card Discord refuses with its picture is sent again without it, still laid out", async () => {
+    const dir = `${tmpdir()}/rn-art-${String(Date.now())}`;
+
+    await Bun.write(`${dir}/bot-x.jpg`, "picture");
+    const bodies: unknown[] = [];
+    const fake = fakeFetch((_url, init) => {
+      bodies.push(init.body);
+
+      // the request with the picture is the multipart one
+      return Promise.resolve(
+        typeof init.body === "string"
+          ? new Response("", { status: 204 })
+          : new Response(
+              JSON.stringify({ code: 50035, errors: { data: "bad" } }),
+              { status: 400 }
+            )
+      );
+    });
+    const http = new DiscordHttp("tok", "APP", fake, dir);
+
+    await http.respond(
+      {
+        type: "button",
+        interactionId: "I",
+        token: "T",
+        discordUserId: "u",
+        channelId: "c",
+        messageId: "m",
+        customId: "x",
+      },
+      {
+        mode: "update",
+        message: {
+          content: "a",
+          rows: [],
+          card: { title: "Raid", thumb: "bot-x.jpg" },
+        },
+      }
+    );
+
+    expect(bodies.length).toBe(2);
+    expect(typeof bodies[1]).toBe("string");
+    expect(String(bodies[1])).toContain('"flags":32768');
+    expect(String(bodies[1])).not.toContain("attachment://");
   });
 });

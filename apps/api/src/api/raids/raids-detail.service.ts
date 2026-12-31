@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { busyElsewhere, freeFor } from "./raids-availability.service";
 import { pinOf } from "./raids-detail.utils";
 import { slotOf } from "./raids-roles.utils";
@@ -9,6 +9,7 @@ import type {
   PlanRow,
   RaidRow,
 } from "./raids-detail.types";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireFirst } from "../../lib/collections/require";
@@ -63,7 +64,7 @@ export async function raidDetail(raid: RaidRow) {
     .where(eq(schema.bosses.raidKey, raid.raidKey))
     .orderBy(asc(schema.bosses.position));
   const [leader] = await db()
-    .select({ name: schema.users.displayName })
+    .select({ name: actingName })
     .from(schema.users)
     .where(eq(schema.users.id, raid.leaderUserId));
 
@@ -110,11 +111,28 @@ export async function signupsFor(
       character,
       answer,
       answerLate: Boolean(answerRow?.lateCancel),
+      tentative: answer === "in" && Boolean(answerRow?.tentative),
       free: isFree,
       pinned: pin,
       counted,
     };
   });
+}
+
+/** The characters whose yes for a raid is tentative. */
+export async function tentativeIn(raidId: string): Promise<string[]> {
+  const rows = await db()
+    .select({ characterId: schema.raidAnswers.characterId })
+    .from(schema.raidAnswers)
+    .where(
+      and(
+        eq(schema.raidAnswers.raidId, raidId),
+        eq(schema.raidAnswers.answer, "in"),
+        eq(schema.raidAnswers.tentative, true)
+      )
+    );
+
+  return rows.map((row) => row.characterId);
 }
 
 function pinsByBoss(pins: LineupPinRow[]): Map<number, LineupPinRow[]> {

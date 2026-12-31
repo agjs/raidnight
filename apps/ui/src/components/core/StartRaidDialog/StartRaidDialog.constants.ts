@@ -17,6 +17,7 @@ export const COPY = {
   whenSection: "When",
   lengthSection: "How long",
   lengthGroup: "How long the raid runs",
+  gearSection: "Gear needed",
   optional: "optional",
   lengthUnknown: "Players see the start time and keep about 3 hours free.",
   lengthKnown: "Players see the start and the end:",

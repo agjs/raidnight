@@ -1,6 +1,7 @@
 export const COPY = {
   title: "Past raids",
   more: "Show more",
+  recorded: "Recorded",
   separator: " · "
 } as const;
 

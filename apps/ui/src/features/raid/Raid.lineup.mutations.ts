@@ -5,22 +5,22 @@ import { apiClient } from "@/lib/http/apiClient";
 import { forgetShared } from "@/lib/session/Session.record";
 
 import type {
+  ILineUpChangeCall,
   ILineUpResult,
-  ILineUpUndo,
-  LineUpAction
+  ILineUpUndo
 } from "@/features/raid/Raid.types";
 
 export function useLineUpChangeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ([raidId, bossIndex, characterId, action, later]: [
-      raidId: string,
-      bossIndex: number,
-      characterId: string,
-      action: LineUpAction,
-      later: boolean
-    ]) => {
+    mutationFn: async ([
+      raidId,
+      bossIndex,
+      characterId,
+      action,
+      later
+    ]: ILineUpChangeCall) => {
       const result: ILineUpResult = await unwrap(
         apiClient.POST("/api/lead/raids/{id}/lineup/change", {
           params: { path: { id: raidId } },

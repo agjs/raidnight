@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 import type { VariantProps } from "class-variance-authority";
 
 import type {
-  selectMenuVariants,
   selectOptionVariants,
   selectTriggerVariants
 } from "./Select.constants";
@@ -16,8 +15,10 @@ export type ISelectTriggerProps = ButtonAttributes &
 export type ISelectMenuProps = Omit<
   ComponentProps<"span">,
   "className" | "style"
-> &
-  VariantProps<typeof selectMenuVariants>;
+> & {
+  /** Hangs the list from the trigger's right edge. */
+  end?: boolean;
+};
 
 export type ISelectOptionProps = ButtonAttributes &
   VariantProps<typeof selectOptionVariants>;

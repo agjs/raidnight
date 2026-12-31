@@ -4,6 +4,8 @@
  * signed in joins with one click. Under the heading it says what happens next, so nothing after the button is a
  * surprise.
  */
+import { AUTH_COPY } from "@/lib/auth/Auth.constants";
+
 import { Crest } from "@/components/core/Crest/index";
 import { PageHero } from "@/components/core/PageHero/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
@@ -15,11 +17,15 @@ import {
   JOIN_COPY,
   JOIN_ICONS
 } from "@/features/auth/components/Join/Join.constants";
-import { useJoinPage } from "@/features/auth/components/Join/Join.hooks";
+import {
+  useJoinPage,
+  useRaidInvitationPage
+} from "@/features/auth/components/Join/Join.hooks";
 import type {
   IJoinInvalidView,
   IJoinInviteView,
-  IJoinStepItemProps
+  IJoinStepItemProps,
+  IRaidInvitationProps
 } from "@/features/auth/components/Join/Join.types";
 
 function InvalidInvite({ view }: { view: IJoinInvalidView }) {
@@ -64,6 +70,11 @@ function JoinButton({ view }: { view: IJoinInviteView }) {
           <Icon name={JOIN_ICONS.signIn} />
           {JOIN_COPY.signInWithDiscord}
         </LinkButton>
+        {view.joinsServer && (
+          <p className='mt-2.5 mb-0 text-[13.5px] text-dim'>
+            {AUTH_COPY.joinsServer}
+          </p>
+        )}
       </div>
     );
   }
@@ -121,6 +132,17 @@ function Join() {
 
   if (view.kind === "invalid") {
     return <InvalidInvite view={view} />;
+  }
+
+  return <ValidInvite view={view} />;
+}
+
+/** A raid's own link, opened by someone who is not in its community: the invitation, with the raid behind it. */
+export function RaidInvitation(props: IRaidInvitationProps) {
+  const view = useRaidInvitationPage(props);
+
+  if (view === null) {
+    return null;
   }
 
   return <ValidInvite view={view} />;

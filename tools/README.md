@@ -10,10 +10,11 @@ They use the Python standard library only.
 | Tool | Builds | Notes |
 | --- | --- | --- |
 | `weights.py` | `data/seed/stat-weights.json` | The weight of each stat per spec. Run it first. |
-| `loot.py` | `data/seed/loot.json` | Raids, bosses, items and drops, from `data/raids.json`. Run it second. |
+| `loot.py` | `data/seed/loot.json` | Raids, bosses, items and drops, from `data/raids.json` and `data/loot-additions.json`. Run it second. |
 | `bis.py` | `data/seed/bis.json` | Best-in-slot lists per spec. Reads the two files above. |
 | `consumables.py` | `data/seed/consumables.json` | What each spec brings to a raid, and its enchants. |
 | `recipes.py` | `data/seed/recipes.json` | What every crafting recipe makes. |
+| `items.py` | `data/seed/item-levels.json` | The item level, quality and inventory type of gear items, for the gear score. Pinned to one client build; reads what `bis.py` fetched, `loot.json` and the hand-kept `data/item-level-additions.json`. |
 
 ```sh
 python3 tools/loot.py all       # fetch, build, check
@@ -22,7 +23,8 @@ bun run db:seed                 # load the rebuilt files into the local database
 ```
 
 Every tool takes `fetch`, `build` and `all`; all but `weights.py` also take `check`. The header of each file lists
-its commands.
+its commands. `items.py` also takes `latest` (the newest client build there is) and `sample` (the sample characters'
+worn gear for the development seed).
 
 ## Art
 

@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 
-import { useDevUsers } from "@/lib/auth/Auth.queries";
+import { useAuthMethods, useDevUsers } from "@/lib/auth/Auth.queries";
 import { discordLoginUrl, signInPath } from "@/lib/auth/Auth.urls";
 import { raidIdOf } from "@/lib/raid/entry";
 
@@ -13,6 +13,7 @@ import {
 
 export function useLandingPage(): ILandingView {
   const { data: devUsers } = useDevUsers();
+  const { data: methods } = useAuthMethods();
   const [params] = useSearchParams();
   // a raid link that needed a sign-in first: the raid comes along
   const raidId = raidIdOf(params.get("raid"));
@@ -21,6 +22,7 @@ export function useLandingPage(): ILandingView {
     directSignIn: isDirectSignIn(devUsers?.length),
     discordUrl: discordLoginUrl(raidId),
     signInPath: signInPath(raidId),
+    joinsServer: methods?.homeServer === true,
     steps: buildSteps(),
     creed: buildCreed()
   };

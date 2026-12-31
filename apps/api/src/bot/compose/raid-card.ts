@@ -1,11 +1,18 @@
 import { SETTLE_HOURS } from "../../api/lead";
-import { type ICharacterRow } from "../../api/raids";
+import { gearCheckFor, removalOf, type ICharacterRow } from "../../api/raids";
+import {
+  gearNeedLine,
+  gearRefusalText,
+  gearStandingRows,
+} from "../../lib/gear/gear-bar";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { heldLinesFor, planFor, standingFor } from "../data/data";
 import { type IPlayer, type IRaidInfo } from "../data/data.types";
 import {
   raidAnnounced,
   raidDeclined,
+  raidGearNeeded,
+  raidRemoved,
   raidSigned,
   raidStandby,
 } from "../messages/raids";
@@ -18,6 +25,8 @@ const HOUR_MS = 3_600_000;
 interface ICardOptions {
   lateCancel?: boolean;
   undoMinutes?: number;
+  // a removal kept the player's soft reserves or holds: said in the notice that tells them
+  kept?: boolean;
 }
 
 /**
@@ -33,7 +42,8 @@ export async function raidCard(
   options: ICardOptions = {}
 ): Promise<IOutMessage> {
   const { raid } = info;
-  const { standing } = await standingFor(raid, character);
+  const { standing, tentative } = await standingFor(raid, character);
+  const removal = await removalOf(raid.id, character.userId);
   const base = {
     raidId: raid.id,
     name: info.name,
@@ -45,6 +55,16 @@ export async function raidCard(
     now: nowMs,
   };
 
+  // out by a leader's decision: the card says so and offers no answer, whatever the player pressed before
+  if (removal !== null) {
+    return raidRemoved({
+      ...base,
+      by: removal.by,
+      reason: removal.reason,
+      kept: options.kept ?? false,
+    });
+  }
+
   if (standing === "out") {
     return raidDeclined({
       ...base,
@@ -54,8 +74,25 @@ export async function raidCard(
   }
 
   if (standing !== "in") {
+    const gear = await gearCheckFor(raid, character);
+
+    // the raid's gear bar stands in the way: the card says what it asks for instead of asking for an answer
+    if (gear.blocked && gear.bar !== null) {
+      return raidGearNeeded({
+        ...base,
+        needs: gearNeedLine(gear.bar),
+        why: gearRefusalText({
+          name: character.firstName,
+          bar: gear.bar,
+          gear: gear.gear,
+        }),
+        rows: gearStandingRows({ bar: gear.bar, gear: gear.gear }),
+      });
+    }
+
     return raidAnnounced({
       ...base,
+      needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       status: raid.status === "confirmed" ? "confirmed" : "proposed",
       standing,
       held: await heldLinesFor(raid.id),
@@ -65,6 +102,7 @@ export async function raidCard(
   if (!raid.settledAt) {
     return raidSigned({
       ...base,
+      tentative,
       settlesAt: settlesAtOf(info, nowMs),
       reserves: isReservesOpen(info, nowMs) ? raid.reserveLimit : undefined,
     });

@@ -1,13 +1,8 @@
 // Helpers shared by the Organize page and its parts: the clock, raid order, names, and guards for values the views need typed.
 import type { ClassName, RaidRole } from "@/lib/game/Game.types";
 import { CLASSES } from "@/lib/game/classes";
-import type { IRaidRef } from "@/lib/raid/Raid.types";
 import { nowMs } from "@/lib/time/now";
 
-import {
-  NAMES_SHOWN,
-  PLAYED_SHOWN
-} from "@/features/lead/components/Organize/Organize.constants";
 import type {
   IKeyedPart,
   IRichPart
@@ -26,43 +21,11 @@ export function raidStartMs(date: string, start: string): number {
   return new Date(`${date}T${start}`).getTime();
 }
 
-export function dayLabelOf(raid: IRaidRef): string {
-  return new Date(`${raid.date}T${raid.start}`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short"
-  });
-}
-
-/** Upcoming raids first, then the last few played, newest first: the raid a leader works on is nearly always the next. */
-export function orderRaids(raids: IRaidRef[]): IRaidRef[] {
-  const upcoming = raids.filter((raid) => !raid.finished);
-  const played = raids
-    .filter((raid) => raid.finished)
-    .reverse()
-    .slice(0, PLAYED_SHOWN);
-
-  return [...upcoming, ...played];
-}
-
-/** The raid named in the address, or the first one in the list when none is named or it is not listed. */
-export function chooseRaid(
-  list: IRaidRef[],
-  requestedId: string | null
-): IRaidRef | undefined {
-  const requested = list.find((raid) => raid.raidId === requestedId);
-
-  return requested ?? list[0];
-}
-
-/** Names for a sentence: up to three, then how many more. */
-export function joinNames(names: string[]): string {
-  if (names.length <= NAMES_SHOWN) {
-    return names.join(", ");
-  }
-
-  const shown = names.slice(0, NAMES_SHOWN).join(", ");
-
-  return `${shown} and ${String(names.length - NAMES_SHOWN)} more`;
+/** A raid's own page with the leader's drawer open, or the list of raids when no raid is named. */
+export function runRaidPath(raidId: string | null): string {
+  return raidId === null || raidId === ""
+    ? "/raid"
+    : `/raid/${encodeURIComponent(raidId)}?run=1`;
 }
 
 export function isKnownClass(value: string): value is ClassName {

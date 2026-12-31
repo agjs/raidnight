@@ -35,6 +35,12 @@ export const FAIRNESS_RULES = [
     unit: "per player"
   },
   {
+    key: "softReservesPerItem",
+    label: "Reserves on one item",
+    hint: "2 lets a player put both on the same item, for two rolls",
+    unit: "per item"
+  },
+  {
     key: "lateDropHours",
     label: "Late cancellation",
     hint: "Dropping out this close to the start counts against the player",

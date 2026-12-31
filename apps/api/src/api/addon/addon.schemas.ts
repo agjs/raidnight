@@ -72,3 +72,65 @@ export const RaidAwardsResponse = t.Array(
     awardedAt: t.String(),
   })
 );
+
+const RecordNumbers = t.Object({
+  fights: t.Number(),
+  metered: t.Number(),
+  deathFights: t.Number(),
+  rows: t.Array(
+    t.Object({
+      player: t.Number(),
+      damage: t.Number(),
+      dps: t.Number(),
+      healing: t.Number(),
+      hps: t.Number(),
+      taken: t.Number(),
+      deaths: t.Number(),
+    })
+  ),
+});
+
+export const RaidRecordResponse = t.Object({
+  hasReport: t.Boolean(),
+  night: t.Object({
+    killed: t.Number(),
+    bosses: t.Number(),
+    tries: t.Number(),
+    seconds: t.Nullable(t.Number()),
+    items: t.Number(),
+  }),
+  players: t.Array(
+    t.Object({
+      name: t.String(),
+      cls: t.Nullable(t.String()),
+      characterId: t.Nullable(t.String()),
+    })
+  ),
+  whole: RecordNumbers,
+  bosses: t.Array(
+    t.Object({
+      key: t.String(),
+      name: t.String(),
+      killed: t.Boolean(),
+      tries: t.Number(),
+      killSeconds: t.Nullable(t.Number()),
+      deaths: t.Number(),
+      numbers: RecordNumbers,
+    })
+  ),
+  loot: t.Array(
+    t.Object({
+      itemId: t.Number(),
+      itemName: t.String(),
+      playerName: t.String(),
+      characterId: t.Nullable(t.String()),
+      cls: t.Nullable(t.String()),
+      how: t.String(),
+      roll: t.Nullable(t.Number()),
+      rolls: t.Array(t.Object({ name: t.String(), roll: t.Number() })),
+      bossKey: t.Nullable(t.String()),
+      bossName: t.Nullable(t.String()),
+      gear: t.Boolean(),
+    })
+  ),
+});

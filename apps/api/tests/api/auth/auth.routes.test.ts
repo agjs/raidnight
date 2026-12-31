@@ -85,3 +85,61 @@ describe("access by role", () => {
     expect(res.status).toBe(404);
   });
 });
+
+/** Discord's answer arriving at the callback, with the state cookie the sign-in set and, for a member, their session. */
+async function callback(state: string, session: string | null) {
+  const back = encodeURIComponent("/c/the-late-shift/raid");
+  const cookies = [`rp_oauth=s1|UTC|||${back}`];
+
+  if (session !== null) {
+    cookies.push(`rp_session=${session}`);
+  }
+
+  const address = new URL("http://test/api/auth/discord/callback");
+
+  address.searchParams.set("error", "access_denied");
+  address.searchParams.set("state", state);
+
+  return app.handle(
+    new Request(address, { headers: { cookie: cookies.join("; ") } })
+  );
+}
+
+describe("a no on Discord's consent page", () => {
+  test("a member who is signed in stays signed in and goes back to their page", async () => {
+    const res = await callback("s1", quill);
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/c/the-late-shift/raid");
+    // no new session is written, and the one they have still works
+    expect(res.headers.get("set-cookie")).toBeNull();
+    expect(await statusOf(api.api.me.get(signedInAs(quill)))).toBe(200);
+  });
+
+  test("a visitor goes to the start page", async () => {
+    const res = await callback("s1", null);
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/");
+  });
+
+  test("an answer that does not carry the sign-in's state is refused", async () => {
+    const res = await callback("other", quill);
+
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("what the sign-in pages are told", () => {
+  test("no home Discord server on a server without the setting, and a reachable player is left alone", async () => {
+    const methods = await api.api.auth.methods.get();
+    const reach = await api.api.me.reach.get(signedInAs(quill));
+
+    expect(methods.data?.homeServer).toBe(false);
+    expect(reach.data).toEqual({
+      state: "ok",
+      homeServer: false,
+      reconnect: "none",
+    });
+  });
+});

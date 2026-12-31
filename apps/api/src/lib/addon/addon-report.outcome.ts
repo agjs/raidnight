@@ -120,7 +120,8 @@ function recordResult(
 
   row.pulls += 1;
   row.kills += pull.kill ? 1 : 0;
-  row.deaths += pull.dead.includes(personNumber) ? 1 : 0;
+  // only deaths the addon counted: a pull without them adds none, and who was down at the end is not a count
+  row.deaths += amountMap(pull.died).get(personNumber) ?? 0;
   row.damage += amountMap(pull.dmg).get(personNumber) ?? 0;
   row.healing += amountMap(pull.heal).get(personNumber) ?? 0;
   row.damageTaken += amountMap(pull.taken).get(personNumber) ?? 0;

@@ -4,7 +4,7 @@
  * fails validation, is "not understood". Nothing is saved from here; the bot shows the reading as buttons.
  */
 export type Reading =
-  | { kind: "standing"; raidId: string; answer: "in" | "out" }
+  | { kind: "standing"; raidId: string; answer: "in" | "out" | "maybe" }
   | {
       kind: "availability";
       date: string;

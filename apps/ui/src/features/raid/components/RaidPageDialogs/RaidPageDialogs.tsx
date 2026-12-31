@@ -22,6 +22,7 @@ export function RaidPageDialogs(props: IRaidPageDialogsProps) {
           raid={raid}
           started={hasStarted}
           onClose={props.onCloseAddon}
+          onSaved={props.onReportSaved}
         />
       )}
     </>

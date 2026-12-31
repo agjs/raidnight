@@ -12,7 +12,7 @@ import {
 
 type IPersonRef = (value: unknown, what: string) => number;
 
-const isHow = (value: unknown): value is How =>
+export const isHow = (value: unknown): value is How =>
   HOWS.some((known) => known === value);
 
 function readPerson(value: unknown, index: number): IReportPerson {
@@ -83,6 +83,7 @@ function readPull(
     dmg: amountsOf(pull.dmg, what, personRef),
     heal: amountsOf(pull.heal, what, personRef),
     taken: amountsOf(pull.taken, what, personRef),
+    died: amountsOf(pull.died, what, personRef),
   };
 }
 

@@ -85,6 +85,20 @@ function myOutcome(
   return place.benched ? "benched" : "no record";
 }
 
+// Which of these raids have a report from the addon.
+async function raidsWithReport(raidIds: string[]): Promise<Set<string>> {
+  if (raidIds.length === 0) {
+    return new Set();
+  }
+
+  const rows = await db()
+    .selectDistinct({ raidId: schema.addonReports.raidId })
+    .from(schema.addonReports)
+    .where(inArray(schema.addonReports.raidId, raidIds));
+
+  return new Set(rows.map((row) => row.raidId));
+}
+
 /** The record of one ended raid for the raid page. Null while the raid is not over. */
 export async function raidRecordOf(
   raid: RaidRow,
@@ -127,10 +141,9 @@ export async function pastRaidsOf(
     .where(ended)
     .orderBy(desc(schema.scheduledRaids.startsAt))
     .limit(limit);
-  const records = await recordsOf(
-    rows.map((row) => row.raidId),
-    viewer.id
-  );
+  const raidIds = rows.map((row) => row.raidId);
+  const records = await recordsOf(raidIds, viewer.id);
+  const recorded = await raidsWithReport(raidIds);
 
   return {
     total: counted?.total ?? 0,
@@ -140,6 +153,7 @@ export async function pastRaidsOf(
       name: row.name,
       startsAt: row.startsAt.toISOString(),
       ...(records.get(row.raidId) ?? { lineUp: 0, played: null, mine: null }),
+      recorded: recorded.has(row.raidId),
     })),
   };
 }

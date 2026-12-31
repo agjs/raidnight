@@ -24,7 +24,6 @@ export function SettingsPageView({ view }: ISettingsPageViewProps) {
       <PageHero art='hero-settings'>
         <Cap gap='sm'>{view.communityName}</Cap>
         <h1>{COPY.title}</h1>
-        <p>{COPY.intro}</p>
       </PageHero>
       <div className='mb-9'>
         <Settings />

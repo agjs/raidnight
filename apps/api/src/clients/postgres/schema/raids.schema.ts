@@ -21,6 +21,7 @@ import {
 } from "../enums";
 import { users, characters } from "./identity.schema";
 import { priorityPresets } from "./loot.schema";
+import { type IEntryQuests } from "../../../lib/raid-entry/raid-entry.types";
 
 // ---- game data --------------------------------------------------------------------------------
 export const raids = pgTable("raids", {
@@ -32,6 +33,8 @@ export const raids = pgTable("raids", {
   note: text("note"),
   requiresLevel: integer("requires_level"),
   requires: jsonb("requires").$type<string[]>().notNull().default([]),
+  // the quest chain a player must finish to enter; null when the raid has none
+  entryQuests: jsonb("entry_quests").$type<IEntryQuests>(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -39,6 +42,35 @@ export const raids = pgTable("raids", {
     .notNull()
     .defaultNow(),
 });
+
+/*
+ * How far a character is in the quest chain a raid asks for, as last read from the game. No row means it was never
+ * read: that is "unknown", not "nothing done".
+ */
+export const characterRaidEntry = pgTable(
+  "character_raid_entry",
+  {
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    raidKey: text("raid_key")
+      .notNull()
+      .references(() => raids.key, { onDelete: "cascade" }),
+    finished: boolean("finished").notNull(),
+    questsDone: integer("quests_done").notNull(),
+    questsTotal: integer("quests_total").notNull(),
+    syncedAt: timestamp("synced_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.raidKey] })]
+);
 
 export const bosses = pgTable(
   "bosses",
@@ -108,6 +140,8 @@ export const scheduledRaids = pgTable(
       };
     }>(),
     reserveLimit: integer("reserve_limit").notNull().default(2),
+    // how many of a player's reserves may go on one item: 1 is one each, 2 allows a double reserve
+    reservePerItem: integer("reserve_per_item").notNull().default(1),
     // null: lock when the raid starts; "locked" or "open": leader override
     reservesLock: text("reserves_lock"),
     confirmedAt: timestamp("confirmed_at", {
@@ -130,7 +164,14 @@ export const scheduledRaids = pgTable(
       withTimezone: true,
     }),
     shortChoice: text("short_choice"),
-    // Warcraft Logs report for this raid: a code a leader pasted, or one found by time window
+    /*
+     * Warcraft Logs report for this raid: a code a leader pasted, or one found by time window
+     * when the bot posted this raid in its community's Discord channel; null until it has (bot/channels)
+     */
+    channelPostedAt: timestamp("channel_posted_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
     logReportCode: text("log_report_code"),
     logSyncedAt: timestamp("log_synced_at", {
       mode: "date",
@@ -162,6 +203,8 @@ export const raidAnswers = pgTable(
       .references(() => characters.id, { onDelete: "cascade" }),
     answer: answerKind("answer").notNull(),
     lateCancel: boolean("late_cancel").notNull().default(false),
+    // a yes that is not sure yet: counted as a yes everywhere, and shown as tentative
+    tentative: boolean("tentative").notNull().default(false),
     answeredAt: timestamp("answered_at", { mode: "date", withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -195,6 +238,92 @@ export const raidRoster = pgTable(
       .defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.raidId, table.characterId] })]
+);
+
+/*
+ * A player a leader took out of one raid. While the row is there the player is not in the raid and cannot sign
+ * themself back up; a leader adding them back deletes it. `kept` holds the soft reserves and holds they had, in the
+ * shape a cancelled raid keeps them, so that adding them back restores them.
+ */
+export const raidRemovals = pgTable(
+  "raid_removals",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    // the leader's own words to the player; null when none were given
+    reason: text("reason"),
+    removedByUserId: uuid("removed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    kept: jsonb("kept")
+      .$type<{
+        reserves: {
+          characterId: string;
+          itemId: number;
+          at: string;
+          times?: number;
+        }[];
+        holds: {
+          itemId: number;
+          characterId: string;
+          reason: string | null;
+          setByUserId: string;
+          at: string;
+        }[];
+      }>()
+      .notNull()
+      .default({ reserves: [], holds: [] }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.userId] })]
+);
+
+/*
+ * A player whose sign-up a raid's gear bar turned away: who, with which character, and the score and the bar at
+ * that moment. A leader who lets the player in anyway marks the row (let_in_at, let_in_by_user_id); from then on
+ * the bar does not apply to that player in that raid. One row per player per raid; a later try updates it.
+ */
+export const raidGearTurnaways = pgTable(
+  "raid_gear_turnaways",
+  {
+    raidId: uuid("raid_id")
+      .notNull()
+      .references(() => scheduledRaids.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    characterId: uuid("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    // the character's gear score when they tried; null when no gear was on record
+    score: integer("score"),
+    barScore: integer("bar_score").notNull(),
+    // the yes that was turned away was a tentative one: kept, so letting the player in signs them up as tentative
+    tentative: boolean("tentative").notNull().default(false),
+    letInAt: timestamp("let_in_at", { mode: "date", withTimezone: true }),
+    letInByUserId: uuid("let_in_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.raidId, table.userId] })]
 );
 
 // The per-boss plan. role "out" means sitting out that boss.

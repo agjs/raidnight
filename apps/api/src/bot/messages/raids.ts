@@ -1,5 +1,6 @@
 import { plainTime, plainUntil } from "../core/time";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
+import { linesOrCounted } from "../../lib/words/words";
 import { ASK } from "./raids.constants";
 import { type IAnnounce, type ICardBase } from "./raids.types";
 import {
@@ -9,7 +10,9 @@ import {
   loot,
   msg,
   raidUrl,
+  signedButtons,
   standingButton,
+  tentativeButton,
   when,
 } from "./shared";
 
@@ -74,14 +77,27 @@ function reservesCardLines(reserves: number | undefined) {
     : [];
 }
 
-// "Held: <item> for <name>" lines in a message, one per line.
+/*
+ * The raid's held items as lines, "Held: <item> for <name>": up to three by name, more as one line with the
+ * count. The raid page lists every one.
+ */
+export function heldLines(held: string[] | undefined): string[] {
+  return linesOrCounted(
+    held ?? [],
+    (count) => `Held: ${count} items. The raid page lists them.`
+  );
+}
+
+// The held lines in a message, one per line.
 export function heldText(held: string[] | undefined): string {
-  return (held?.length ?? 0) > 0 ? `\n${(held ?? []).join("\n")}` : "";
+  const lines = heldLines(held);
+
+  return lines.length > 0 ? `\n${lines.join("\n")}` : "";
 }
 
 // Held lines on a card: the "Held:" prefix moves into the label.
 export function heldCardLines(held: string[] | undefined) {
-  return (held ?? []).map((line) => ({
+  return heldLines(held).map((line) => ({
     label: "Held",
     value: line.replace(/^Held:\s*/, ""),
   }));
@@ -99,8 +115,10 @@ export function raidAnnounced(announce: IAnnounce): IOutMessage {
       ? [link(loot(announce.site, announce.raidId), LABEL.pickReserves)]
       : [];
 
+  const needs = announce.needs === undefined ? "" : `\n${announce.needs}`;
+
   return {
-    ...msg(`${head}\n${body}${reserves}${heldText(announce.held)}`, [
+    ...msg(`${head}${needs}\n${body}${reserves}${heldText(announce.held)}`, [
       ...answerButtons(announce.raidId, announce.standing),
       ...reservesButtons,
       link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
@@ -110,6 +128,9 @@ export function raidAnnounced(announce: IAnnounce): IOutMessage {
       note: `${announce.status === "confirmed" ? "Raid confirmed" : "Raid proposed, not confirmed yet"}${communityNote(announce.community)}`,
       lines: [
         { label: "When", value: whenPlain(announce) },
+        ...(announce.needs === undefined
+          ? []
+          : [{ label: "Gear", value: announce.needs }]),
         { label: "You", value: ASK[announce.standing].short },
         ...reservesCardLines(announce.reserves),
         ...heldCardLines(announce.held),
@@ -153,8 +174,14 @@ export function standingSaved(input: {
 
 // The player said yes and the line-up has not settled: they are signed up, and told when they hear their place.
 export function raidSigned(
-  view: ICardBase & { settlesAt: number | null; reserves?: number }
+  view: ICardBase & {
+    settlesAt: number | null;
+    reserves?: number;
+    tentative?: boolean;
+  }
 ): IOutMessage {
+  const signed =
+    view.tentative === true ? "signed up as tentative" : "signed up";
   const settles =
     view.settlesAt === null
       ? "Places are told once the line-up settles."
@@ -167,16 +194,16 @@ export function raidSigned(
 
   return {
     ...msg(
-      `You are signed up for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
+      `You are ${signed} for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
       [
-        standingButton(view.raidId, "in"),
+        ...signedButtons(view.raidId, view.tentative === true),
         ...reservesButtons,
         link(raidUrl(view.site, view.raidId), LABEL.openRaid),
       ]
     ),
     card: {
       title: view.name,
-      note: `You are signed up${communityNote(view.community)}`,
+      note: `You are ${signed}${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
         { label: "Your place", value: settles },
@@ -204,7 +231,8 @@ export function raidStandby(view: ICardBase & { role: string }): IOutMessage {
       note: `You are on standby${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
-        { label: "Your place", value: body },
+        { label: "Your place", value: `None open for a ${view.role} yet` },
+        { label: "Next", value: "You are asked at once if one opens" },
       ],
       thumb: thumbOf(view.raidKey),
     },
@@ -230,15 +258,97 @@ export function raidDeclined(
       `You said you can't make **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.${late}`,
       [
         standingButton(view.raidId, "out"),
+        tentativeButton(view.raidId),
         link(raidUrl(view.site, view.raidId), LABEL.openRaid),
       ]
     ),
     card: {
       title: view.name,
       note: `You said you can't make it${communityNote(view.community)}`,
+      // one idea a row: the late cancel, then the time left to take it back
       lines: [
         { label: "When", value: whenPlain(view) },
-        ...(late === "" ? [] : [{ label: "Note", value: late.trim() }]),
+        ...(view.lateCancel === true
+          ? [
+              {
+                label: "Late cancel",
+                value: "It starts soon and you had a place",
+              },
+            ]
+          : []),
+        ...(undoMinutes > 0
+          ? [
+              {
+                label: "A slip?",
+                value: `Your place is kept for ${undoMinutes} minutes`,
+              },
+            ]
+          : []),
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}
+
+/*
+ * The raid's gear bar stands in the way of the player's yes: what it asks for, where the player stands, and that
+ * a leader can let them in. No yes button, since a yes changes nothing; they can still say they can't make it.
+ */
+export function raidGearNeeded(
+  view: ICardBase & {
+    needs: string;
+    why: string;
+    rows: { gear: string; next: string };
+  }
+): IOutMessage {
+  const head = `**${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.`;
+
+  return {
+    ...msg(`${head}\n${view.why}`, [
+      link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+    ]),
+    card: {
+      title: view.name,
+      note: `${view.needs}${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        // the heading says what the raid asks for; the rows say where the player stands and what to do
+        { label: "Your gear", value: view.rows.gear },
+        { label: "Next", value: view.rows.next },
+      ],
+      thumb: thumbOf(view.raidKey),
+    },
+  };
+}
+
+/*
+ * A leader took the player out of the raid: who, the reason if one was given, and that it is no mark against
+ * them. No answer button: only a leader can add them back.
+ */
+export function raidRemoved(
+  view: ICardBase & { by: string; reason: string | null; kept: boolean }
+): IOutMessage {
+  const head = `${view.by} removed you from **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.`;
+  const why = view.reason === null ? "" : `\nReason: "${view.reason}"`;
+  const note = `It does not count against your record. Only a leader can add you back.${view.kept ? " Your soft reserves and holds are kept in case you are." : ""}`;
+
+  return {
+    ...msg(`${head}${why}\n${note}`, [
+      link(raidUrl(view.site, view.raidId), LABEL.openRaid),
+    ]),
+    card: {
+      title: view.name,
+      note: `${view.by} removed you from this raid${communityNote(view.community)}`,
+      lines: [
+        { label: "When", value: whenPlain(view) },
+        ...(view.reason === null
+          ? []
+          : [{ label: "Reason", value: view.reason }]),
+        { label: "Your record", value: "It does not count against you" },
+        { label: "Coming back", value: "Only a leader can add you back" },
+        ...(view.kept
+          ? [{ label: "Reserves", value: "Soft reserves and holds are kept" }]
+          : []),
       ],
       thumb: thumbOf(view.raidKey),
     },

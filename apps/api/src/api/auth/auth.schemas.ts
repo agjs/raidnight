@@ -22,17 +22,25 @@ export const SessionResponse = t.Object({
   ),
 });
 
-export const MethodsResponse = t.Object({ discord: t.Boolean() });
+export const MethodsResponse = t.Object({
+  discord: t.Boolean(),
+  // signing in also adds the player to the product's own Discord server, so the sign-in screens can say so
+  homeServer: t.Boolean(),
+});
 
 export const LoginQuery = t.Object({
   tz: t.Optional(t.String()),
   invite: t.Optional(t.String({ maxLength: 64 })),
   // the raid the person was opening; anything that is not a raid id is dropped, never refused
   raid: t.Optional(t.String({ maxLength: 64 })),
+  // the page to come back to (path and query), for a member sent to Discord again; anything else is dropped
+  back: t.Optional(t.String({ maxLength: 400 })),
 });
 
+// Discord comes back with a code, or with an error and no code when the player said no on its consent page.
 export const CallbackQuery = t.Object({
-  code: t.String(),
+  code: t.Optional(t.String()),
+  error: t.Optional(t.String()),
   state: t.String(),
 });
 

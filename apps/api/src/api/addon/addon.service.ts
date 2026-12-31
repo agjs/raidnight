@@ -1,15 +1,24 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
+import { keepSeenDrops, seenDropsIn } from "./addon-seen.service";
 import { NOT_A_REPORT } from "./addon.constants";
 import { type IReportView } from "./addon.types";
-import { planRows, raidDetail, type PlanRow, type RaidRow } from "../raids";
+import {
+  planRows,
+  raidDetail,
+  raidItems,
+  type PlanRow,
+  type RaidRow,
+} from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { pack, unpack } from "../../lib/addon/addon-format";
-import { outcomeOf, readReport } from "../../lib/addon/addon-report";
+import { isHow, outcomeOf, readReport } from "../../lib/addon/addon-report";
 import { buildPlan } from "../../lib/addon/addon";
 import { type IAddonReport, type IOutcome } from "../../lib/addon/addon.types";
 import { ApiErrors } from "../../lib/errors";
+import { type ISeenDrops } from "../../lib/loot/loot-seen.types";
+import { eachReserve } from "../../lib/reserves/reserves";
 import { nowMs } from "../../lib/time/now";
 
 function isJsonRecord(value: unknown): value is Record<string, unknown> {
@@ -22,7 +31,7 @@ function toDate(seconds: number): Date {
 }
 
 // The raid's line-up as the addon needs it: who is in, what they play, and whether they are benched.
-async function rosterOf(raid: RaidRow) {
+export async function rosterOf(raid: RaidRow) {
   return db()
     .select({
       id: schema.characters.id,
@@ -50,16 +59,20 @@ async function communityNameOf(communityId: string): Promise<string> {
   return rows.at(0)?.name ?? "";
 }
 
+// A double reserve is two rows here; the plan lists its player once and marks the second reserve apart.
 async function reservesOf(raidId: string) {
-  return db()
+  const rows = await db()
     .select({
       itemId: schema.softReserves.itemId,
       itemName: schema.items.name,
       characterId: schema.softReserves.characterId,
+      times: schema.softReserves.times,
     })
     .from(schema.softReserves)
     .innerJoin(schema.items, eq(schema.items.id, schema.softReserves.itemId))
     .where(eq(schema.softReserves.raidId, raidId));
+
+  return eachReserve(rows);
 }
 
 async function holdsOf(raidId: string) {
@@ -115,6 +128,7 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
   const reserves = await reservesOf(raid.id);
   const holds = await holdsOf(raid.id);
   const sales = await salesOf(raid.id);
+  const items = await raidItems(raid.raidKey);
   const built = buildPlan({
     raid: {
       id: raid.id,
@@ -146,6 +160,11 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
     reserves,
     holds,
     sales,
+    bossOf: new Map(
+      items
+        .filter((item) => item.fromBoss)
+        .map((item) => [item.id, item.bossPosition])
+    ),
   });
 
   return {
@@ -258,7 +277,9 @@ export async function addonReport(
   );
 
   if (save) {
-    await saveReport({ raidId: raid.id, byUserId, now, report, raw, outcome });
+    const seen = await seenDropsIn(raid, outcome.loot);
+
+    await saveReport({ raid, byUserId, now, report, raw, outcome, seen });
   }
 
   return reportViewOf(save, outcome);
@@ -266,14 +287,17 @@ export async function addonReport(
 
 // Replaces what an earlier report of this raid wrote, in one transaction.
 async function saveReport(input: {
-  raidId: string;
+  raid: RaidRow;
   byUserId: string;
   now: Date;
   report: IAddonReport;
   raw: Record<string, unknown>;
   outcome: IOutcome;
+  // the looted items the raid's loot table lacks
+  seen: ISeenDrops;
 }): Promise<void> {
-  const { raidId, byUserId, now, report, raw, outcome } = input;
+  const { raid, byUserId, now, report, raw, outcome } = input;
+  const raidId = raid.id;
 
   await db().transaction(async (tx) => {
     await tx.insert(schema.addonReports).values({
@@ -328,6 +352,8 @@ async function saveReport(input: {
       );
     }
 
+    await keepSeenDrops(tx, raid, input.seen, now);
+
     await tx
       .delete(schema.bossResults)
       .where(eq(schema.bossResults.raidId, raidId));
@@ -369,14 +395,15 @@ async function saveReport(input: {
   });
 }
 
-// Who got what in a raid, newest last.
-export async function raidAwards(raid: RaidRow) {
+// A raid's awards as the table keeps them, oldest first.
+export async function raidAwardRows(raidId: string) {
   const rows = await db()
     .select({
       itemId: schema.lootAwards.itemId,
       itemName: schema.lootAwards.itemName,
       characterId: schema.lootAwards.characterId,
       playerName: schema.lootAwards.playerName,
+      bossId: schema.lootAwards.bossId,
       how: schema.lootAwards.how,
       rolls: schema.lootAwards.rolls,
       boss: schema.bosses.name,
@@ -384,11 +411,28 @@ export async function raidAwards(raid: RaidRow) {
     })
     .from(schema.lootAwards)
     .leftJoin(schema.bosses, eq(schema.bosses.id, schema.lootAwards.bossId))
-    .where(and(eq(schema.lootAwards.raidId, raid.id)))
+    .where(eq(schema.lootAwards.raidId, raidId))
     .orderBy(asc(schema.lootAwards.awardedAt));
 
+  // a word this version does not know reads as plain looting, as it does in a pasted report
   return rows.map((row) => ({
     ...row,
+    how: isHow(row.how) ? row.how : ("looted" as const),
+  }));
+}
+
+// Who got what in a raid, newest last.
+export async function raidAwards(raid: RaidRow) {
+  const rows = await raidAwardRows(raid.id);
+
+  return rows.map((row) => ({
+    itemId: row.itemId,
+    itemName: row.itemName,
+    characterId: row.characterId,
+    playerName: row.playerName,
+    how: row.how,
+    rolls: row.rolls,
+    boss: row.boss,
     awardedAt: row.awardedAt.toISOString(),
   }));
 }

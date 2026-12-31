@@ -9,6 +9,8 @@ export interface ISetupFlowProps {
   specs: ISpec[];
   usual: IUsualSlot[];
   adding: boolean;
+  /** The step the flow opens on. */
+  startStep: number;
 }
 
 /** The body of the current step, with the handlers it needs already bound. */

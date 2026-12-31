@@ -37,13 +37,33 @@ export function sectionsOf(
     return [{ key: "sorted", heading: null, rows: sortForKind(rows) }];
   }
 
-  return bosses
-    .map((boss, bossIndex) => ({
+  const byBoss = bosses.map((boss, bossIndex) => ({
+    key: String(bossIndex),
+    heading: `${String(bossIndex + 1)} · ${boss.name}`,
+    rows: rows.filter((row) => row.bossIndex === bossIndex)
+  }));
+
+  return [...byBoss, ...groupSections(rows, bosses.length)].filter(
+    (section) => section.rows.length > 0
+  );
+}
+
+/** What no one boss drops (any boss, then the trash): a section each after the last boss, under its own name. */
+function groupSections(rows: LootRow[], bossCount: number): ILootSection[] {
+  const after = rows.filter((row) => row.bossIndex >= bossCount);
+  const indexes = [...new Set(after.map((row) => row.bossIndex))].sort(
+    (first, second) => first - second
+  );
+
+  return indexes.map((bossIndex) => {
+    const own = after.filter((row) => row.bossIndex === bossIndex);
+
+    return {
       key: String(bossIndex),
-      heading: `${String(bossIndex + 1)} · ${boss.name}`,
-      rows: rows.filter((row) => row.bossIndex === bossIndex)
-    }))
-    .filter((section) => section.rows.length > 0);
+      heading: own[0]?.bossName ?? "",
+      rows: own
+    };
+  });
 }
 
 /** How many reserves the raid has in all: the count beside "Everyone's reserves". Zero until they have arrived. */

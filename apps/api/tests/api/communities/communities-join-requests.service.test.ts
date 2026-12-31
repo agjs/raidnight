@@ -122,7 +122,7 @@ describe("joining a community", () => {
       );
 
     expect(must(asked[0], "asked[0]").text).toContain(
-      "Mendra asks to join Night Owls"
+      "Mendra Thornwick asks to join Night Owls"
     );
     const [req] = await db()
       .select()

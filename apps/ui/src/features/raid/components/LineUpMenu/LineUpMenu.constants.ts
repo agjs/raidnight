@@ -5,16 +5,24 @@ export const COPY = {
   swapWithOther: "Swap with the other player",
   swapWithLabel: "Swap places with…",
   thenPick: "Then pick the other player",
+  markTentative: "Mark as tentative",
+  markTentativeHint: "They might come",
+  markSure: "Mark as sure",
+  markSureHint: "They said they are coming",
+  removeFromRaid: "Remove from raid…",
+  removeHint: "Out of every boss; they are told why",
   sittingOut: "Sitting out ",
   on: " on ",
   checking: "Checking the moves",
   failed: "Could not load the moves.",
   cannotSwap: "These two cannot swap places here.",
   noMoves: "No other moves for this player.",
-  notOn: "Not on ",
   openPrefix: "Open ",
   profileSuffix: "'s profile"
 } as const;
 
-/** The areas a click may land in without closing the menu: the slot it opens from, the bar and the toasts. */
-export const MENU_AREA = ".lu-slot, .lu-bar, .toast";
+/**
+ * The area a click may land in without closing the menu: the slot it opens from. A press on a toast never
+ * reaches the page (Toast), so its Undo needs no entry here.
+ */
+export const MENU_AREA = ".lu-slot";

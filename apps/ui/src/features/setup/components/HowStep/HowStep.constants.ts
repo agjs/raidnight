@@ -28,13 +28,13 @@ export const COPY = {
   note: "Nothing to press here: these are examples of what the bot sends you on Discord.",
   weeklyWhen: "Every Monday",
   weeklyWhat: "It asks only whether this week is different",
-  weeklyIntro: "Weekly check. Your usual times:",
+  weeklyIntro: "Weekly check. Your availability:",
   weeklyQuestion: "Is anything different this week?",
   raidWhen: "When a raid is planned",
   raidWhat:
     "A leader picks the time and you are asked. Only a pressed yes signs you up",
   raidConfirmed: "is confirmed for",
-  raidFitIntro: "Your usual hours fit. Can you come?",
+  raidFitIntro: "It fits your availability. Can you come?",
   signedWhen: "Once you said yes",
   signedWhat:
     "You soft reserve the items you want. They lock when the raid starts",
@@ -89,7 +89,7 @@ export const COMMANDS = [
   { command: "/raids", text: "planned raids and where you stand" },
   { command: "/status", text: "your spot in the next raid" },
   { command: "/reserves", text: "your reserve picks" },
-  { command: "/times", text: "your usual raid times" },
+  { command: "/availability", text: "the days you can usually raid" },
   { command: "/why", text: "why the plan looks the way it does" },
   { command: "/cancel", text: "say you can't make a raid" },
   { command: "/messages", text: "stop or start the bot's messages" }

@@ -143,6 +143,31 @@ export const JoinCodeParams = t.Object({
 
 export const RaidWhere = t.Object({ slug: t.String() });
 
+// The community a raid link names (/c/<slug>/raid/<id>); the bot's links carry none.
+export const RaidLinkSlug = t.Object({
+  slug: t.Optional(t.String({ maxLength: 80 })),
+});
+
+// What an invitation shows of its community. Nothing at all when the link does not invite.
+export const Invitation = t.Union([
+  t.Object({
+    valid: t.Literal(false),
+    reason: t.Literal("invalid"),
+    community: t.Null(),
+  }),
+  t.Object({
+    valid: t.Literal(true),
+    reason: t.Null(),
+    community: t.Object({
+      name: t.String(),
+      slug: t.String(),
+      crest: t.String(),
+      members: t.Number(),
+      about: t.Nullable(t.String()),
+    }),
+  }),
+]);
+
 export const CommunityRules = t.Object({
   rules: t.Nullable(RulesDoc),
   updatedAt: t.Nullable(t.String()),

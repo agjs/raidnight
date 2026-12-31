@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ApiErrors } from "../../../lib/errors";
 import { isObjectRecord } from "../../http/values.utils";
+import {
+  type IEntryChain,
+  type IEntryQuests,
+} from "../../../lib/raid-entry/raid-entry.types";
 
 // The repo's data/ folder: six levels up from this file.
 export const DATA_DIR = resolve(import.meta.dir, "../../../../../../data");
@@ -29,6 +33,8 @@ export interface IRaidEntry {
   guide: string | null;
   note: string | null;
   requiresLevel: number | null;
+  requires: string[];
+  entryQuests: IEntryQuests | null;
   bosses: IBossEntry[];
 }
 
@@ -38,15 +44,23 @@ export interface ILootBoss {
   items: number[];
 }
 
+/** Drops that belong to no one boss: what every boss can drop, or the trash. */
+export interface ILootGroup {
+  name: string;
+  items: number[];
+}
+
 export interface ILootRaid {
   key: string;
-  requires: string[];
   bosses: ILootBoss[];
+  otherDrops: ILootGroup[];
 }
 
 export interface ILootFile {
   raids: ILootRaid[];
   items: Record<string, unknown>;
+  // items a raid's report may name that no boss drops, such as what an enchanter makes of gear
+  notLoot: number[];
 }
 
 export interface IStatWeightsEntry {
@@ -158,6 +172,29 @@ function readBoss(value: unknown): IBossEntry {
   };
 }
 
+function readEntryChain(value: unknown): IEntryChain {
+  const chain = recordOrEmpty(value);
+
+  return {
+    start: textOf(chain.start, "entry quests start"),
+    quests: listOf(chain.quests, "entry quests").map((quest) =>
+      numberOf(quest, "entry quest id")
+    ),
+  };
+}
+
+function readEntryQuests(value: unknown): IEntryQuests | null {
+  if (!isObjectRecord(value)) {
+    return null;
+  }
+
+  return {
+    name: textOf(value.name, "entry quests name"),
+    alliance: readEntryChain(value.alliance),
+    horde: readEntryChain(value.horde),
+  };
+}
+
 function readRaid(value: unknown): IRaidEntry {
   const raid = recordOrEmpty(value);
 
@@ -169,6 +206,8 @@ function readRaid(value: unknown): IRaidEntry {
     guide: textOrNull(raid.guide),
     note: textOrNull(raid.note),
     requiresLevel: numberOrNull(raid.requires_level),
+    requires: textList(raid.requires),
+    entryQuests: readEntryQuests(raid.entry_quests),
     bosses: listOf(raid.bosses, "raid bosses").map(readBoss),
   };
 }
@@ -189,13 +228,24 @@ function readLootBoss(value: unknown): ILootBoss {
   };
 }
 
+function readLootGroup(value: unknown): ILootGroup {
+  const group = recordOrEmpty(value);
+
+  return {
+    name: textOf(group.name, "loot group name"),
+    items: listOf(group.items, "loot group items").filter(isNumber),
+  };
+}
+
 function readLootRaid(value: unknown): ILootRaid {
   const raid = recordOrEmpty(value);
 
   return {
     key: textOf(raid.key, "loot raid key"),
-    requires: textList(raid.requires),
     bosses: listOf(raid.bosses, "loot raid bosses").map(readLootBoss),
+    otherDrops: Array.isArray(raid.other_drops)
+      ? raid.other_drops.map(readLootGroup)
+      : [],
   };
 }
 
@@ -205,6 +255,7 @@ export function readLootFile(): ILootFile {
   return {
     raids: Object.values(recordOrEmpty(file.raids)).map(readLootRaid),
     items: recordOrEmpty(file.items),
+    notLoot: Array.isArray(file.not_loot) ? file.not_loot.filter(isNumber) : [],
   };
 }
 

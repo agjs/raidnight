@@ -14,6 +14,12 @@ export interface IBlizzardApi {
     firstName: string,
     surname: string
   ) => Promise<unknown>;
+  /** Every quest the character has finished. */
+  completedQuests: (
+    region: Region,
+    firstName: string,
+    surname: string
+  ) => Promise<unknown>;
   /** How talent points are spent in each spec. */
   specializations: (
     region: Region,
@@ -28,6 +34,4 @@ export interface IBlizzardApi {
   ) => Promise<unknown>;
   /** Where an item's icon is. */
   itemMedia: (region: Region, itemId: number) => Promise<unknown>;
-  /** An item as the game data describes it; its item level is read from here. */
-  item: (region: Region, itemId: number) => Promise<unknown>;
 }

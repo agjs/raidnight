@@ -5,7 +5,6 @@ import {
   storeGearScore,
 } from "../../../src/api/battlenet";
 import { type IBlizzardApi } from "../../../src/clients/blizzard/blizzard-client.types";
-import { IntegrationError } from "../../../src/clients/http/integration-errors";
 import { requireFirst } from "../../../src/lib/collections/require";
 import { db, eq, like, migrateDatabase, schema } from "../../helpers/db";
 
@@ -18,12 +17,9 @@ afterAll(async () => {
   await db()
     .delete(schema.users)
     .where(like(schema.users.discordId, `gs-${tag}%`));
-  await db().delete(schema.items).where(eq(schema.items.id, OWN_ITEM));
 });
 
 const tag = Math.random().toString(36).slice(2, 8);
-
-const OWN_ITEM = 880_201;
 
 let seeded = 0;
 
@@ -65,7 +61,9 @@ interface IWorn {
   itemLevel: number | null;
   quality: string | null;
   twoHand?: boolean;
-  itemId?: number;
+  // the game's id of the item; one the item table does not know when left out
+  gameId?: number;
+  inventoryType?: string;
 }
 
 async function wear(characterId: string, worn: IWorn[]): Promise<void> {
@@ -75,12 +73,13 @@ async function wear(characterId: string, worn: IWorn[]): Promise<void> {
       worn.map((piece, index) => ({
         characterId,
         slot: piece.slot,
-        blizzardItemId: 990_000 + index,
+        blizzardItemId: piece.gameId ?? 990_000 + index,
         name: `Item ${index}`,
         itemLevel: piece.itemLevel,
-        itemId: piece.itemId ?? null,
-        matched: piece.itemId !== undefined,
+        itemId: null,
+        matched: false,
         quality: piece.quality,
+        inventoryType: piece.inventoryType ?? null,
         tooltip:
           piece.twoHand === true
             ? [{ kind: "split" as const, left: "Two-Hand", right: "Axe" }]
@@ -99,6 +98,20 @@ async function storedScoreOf(characterId: string): Promise<number | null> {
   );
 
   return row.gearScore;
+}
+
+async function storedOf(characterId: string) {
+  return requireFirst(
+    await db()
+      .select({
+        gearScore: schema.characters.gearScore,
+        gearItemLevel: schema.characters.gearItemLevel,
+        gearUnknownItems: schema.characters.gearUnknownItems,
+      })
+      .from(schema.characters)
+      .where(eq(schema.characters.id, characterId)),
+    "the character"
+  );
 }
 
 describe("the stored gear score", () => {
@@ -127,26 +140,79 @@ describe("the stored gear score", () => {
     expect(await storeGearScore(characterId)).toBe(170);
   });
 
-  test("an item level the game did not give is taken from our own item table", async () => {
-    await db()
-      .insert(schema.items)
-      .values({
-        id: OWN_ITEM,
-        name: "Own Helm",
-        quality: "epic",
-        slot: "head",
-        classes: [],
-        stats: {},
-        ilvl: 76,
-      })
-      .onConflictDoNothing();
+  test("an item's level comes from the item table, whatever the game said or did not say", async () => {
+    const characterId = await seedCharacter("Mage");
+
+    // 280986 is an item level 70 epic helm in the table: (70 - 0.25) / 1.6275 x 1.8618 = 79.79
+    await wear(characterId, [
+      { slot: "head", itemLevel: null, quality: "Epic", gameId: 280_986 },
+    ]);
+
+    expect(await storeGearScore(characterId)).toBe(79);
+    expect(await storedOf(characterId)).toEqual({
+      gearScore: 79,
+      gearItemLevel: 70,
+      gearUnknownItems: 0,
+    });
+
+    // a level Battle.net once gave for the item does not replace the table's
+    const other = await seedCharacter("Mage");
+
+    await wear(other, [
+      { slot: "head", itemLevel: 99, quality: "Epic", gameId: 280_986 },
+    ]);
+    expect(await storeGearScore(other)).toBe(79);
+  });
+
+  test("a two-hander is told by Battle.net's word, then by the table, then by the tooltip", async () => {
+    const byWord = await seedCharacter("Warrior");
+    const byTable = await seedCharacter("Warrior");
+    const notTwoHand = await seedCharacter("Warrior");
+
+    // 278991 is an item level 62 epic two-hander in the table: (62 - 0.25) / 1.6275 x 1.8618 = 70.64, x 2 = 141
+    await wear(byWord, [
+      {
+        slot: "main_hand",
+        itemLevel: 62,
+        quality: "Epic",
+        inventoryType: "TWOHWEAPON",
+      },
+    ]);
+    await wear(byTable, [
+      { slot: "main_hand", itemLevel: null, quality: null, gameId: 278_991 },
+    ]);
+    // Battle.net's word wins over a tooltip that says otherwise
+    await wear(notTwoHand, [
+      {
+        slot: "main_hand",
+        itemLevel: 62,
+        quality: "Epic",
+        twoHand: true,
+        inventoryType: "WEAPON",
+      },
+    ]);
+
+    expect(await storeGearScore(byWord)).toBe(141);
+    expect(await storeGearScore(byTable)).toBe(141);
+    expect(await storeGearScore(notTwoHand)).toBe(70);
+  });
+
+  test("an item the table does not know is counted as the average of the others, and counted as unknown", async () => {
     const characterId = await seedCharacter("Mage");
 
     await wear(characterId, [
-      { slot: "head", itemLevel: null, quality: "Epic", itemId: OWN_ITEM },
+      { slot: "head", itemLevel: null, quality: "Epic", gameId: 280_986 },
+      { slot: "legs", itemLevel: null, quality: "Rare" },
+      { slot: "neck", itemLevel: null, quality: "Rare" },
     ]);
 
-    expect(await storeGearScore(characterId)).toBe(86);
+    // head 79 for weight 1; legs (weight 1) and neck (0.5625) are guessed at 79 a weight: 79 + 79 + 44.4
+    expect(await storeGearScore(characterId)).toBe(202);
+    expect(await storedOf(characterId)).toEqual({
+      gearScore: 202,
+      gearItemLevel: 70,
+      gearUnknownItems: 2,
+    });
   });
 
   test("no worn gear read: nothing is stored and the score stands", async () => {
@@ -156,7 +222,7 @@ describe("the stored gear score", () => {
     expect(await storedScoreOf(characterId)).toBe(512);
   });
 
-  test("gear read but no item level known: the old score is cleared", async () => {
+  test("gear read but no item level known at all: there is no score", async () => {
     const characterId = await seedCharacter("Mage", 2040);
 
     await wear(characterId, [
@@ -164,7 +230,11 @@ describe("the stored gear score", () => {
     ]);
 
     expect(await storeGearScore(characterId)).toBeNull();
-    expect(await storedScoreOf(characterId)).toBeNull();
+    expect(await storedOf(characterId)).toEqual({
+      gearScore: null,
+      gearItemLevel: null,
+      gearUnknownItems: 1,
+    });
   });
 
   test("a character that does not exist stores nothing", async () => {
@@ -188,74 +258,41 @@ describe("the stored gear score", () => {
   });
 });
 
-function fakeApi(item: (itemId: number) => unknown): IBlizzardApi {
-  return {
-    equipment: () =>
-      Promise.resolve({
-        equipped_items: [
-          {
-            item: { id: 990_101 },
-            slot: { type: "HEAD" },
-            name: "Level Helm",
-            quality: { name: "Epic" },
-          },
-        ],
-      }),
-    professions: () => Promise.resolve({ primaries: [] }),
-    specializations: () => Promise.resolve({}),
-    media: () => Promise.resolve({}),
-    itemMedia: () => Promise.resolve({}),
-    item: (_region, itemId) => Promise.resolve(item(itemId)),
-  };
-}
-
-async function wornLevelsOf(characterId: string): Promise<(number | null)[]> {
-  const rows = await db()
-    .select({ itemLevel: schema.characterEquipment.itemLevel })
-    .from(schema.characterEquipment)
-    .where(eq(schema.characterEquipment.characterId, characterId));
-
-  return rows.map((row) => row.itemLevel);
-}
-
-describe("item levels at the gear refresh", () => {
-  test("the profile gives none: it is read from the item, then reused without asking again", async () => {
-    const asked: number[] = [];
-    const first = await seedCharacter("Warrior");
-    const second = await seedCharacter("Warrior");
-    const api = fakeApi((itemId) => {
-      asked.push(itemId);
-
-      return { id: itemId, level: 76 };
-    });
-
-    await refreshCharacterGear(api, first);
-    expect(await wornLevelsOf(first)).toEqual([76]);
-    expect(await storeGearScore(first)).toBe(86);
-
-    await refreshCharacterGear(api, second);
-    await refreshCharacterGear(api, first);
-    expect(await wornLevelsOf(second)).toEqual([76]);
-    expect(await wornLevelsOf(first)).toEqual([76]);
-    expect(asked).toEqual([990_101]);
-  });
-
-  test("an item that cannot be read leaves the level empty and the refresh still succeeds", async () => {
+describe("the gear refresh", () => {
+  test("asks Battle.net for the worn gear and its icons only: no item is looked up for its level", async () => {
     const characterId = await seedCharacter("Warrior");
+    const asked: string[] = [];
+    const api: IBlizzardApi = {
+      equipment: () => {
+        asked.push("equipment");
 
-    // every level stored for this item id is removed first, so the read is asked again
-    await db()
-      .delete(schema.characterEquipment)
-      .where(eq(schema.characterEquipment.blizzardItemId, 990_101));
+        return Promise.resolve({
+          equipped_items: [
+            {
+              item: { id: 280_986 },
+              slot: { type: "HEAD" },
+              name: "Table Helm",
+              quality: { type: "EPIC", name: "Epic" },
+              inventory_type: { type: "HEAD" },
+            },
+          ],
+        });
+      },
+      professions: () => Promise.resolve({ primaries: [] }),
+      completedQuests: () => Promise.resolve({}),
+      specializations: () => Promise.resolve({}),
+      media: () => Promise.resolve({}),
+      itemMedia: () => {
+        asked.push("icon");
 
-    const result = await refreshCharacterGear(
-      fakeApi(() => {
-        throw new IntegrationError("not_found", "Blizzard item: not found");
-      }),
-      characterId
-    );
+        return Promise.resolve({});
+      },
+    };
+
+    const result = await refreshCharacterGear(api, characterId);
 
     expect(result.status).toBe("synced");
-    expect(await wornLevelsOf(characterId)).toEqual([null]);
+    expect(asked).toEqual(["equipment", "icon"]);
+    expect(await storeGearScore(characterId)).toBe(79);
   });
 });

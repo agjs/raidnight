@@ -4,6 +4,7 @@
 import { ADDON_URL } from "@/lib/addon/Addon.constants";
 
 import { ClassIcon } from "@/components/core/ClassIcon/index";
+import { RaidTimesDialog } from "@/components/core/RaidTimesDialog/index";
 import { Verified } from "@/components/core/Verified/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
@@ -13,6 +14,7 @@ import { COPY } from "@/features/you/components/Account/Account.constants";
 import { useAccount } from "@/features/you/components/Account/Account.hooks";
 import type {
   IAccountProps,
+  IAccountToggleView,
   IAccountView
 } from "@/features/you/components/Account/Account.types";
 import { BattlenetLink } from "@/features/you/components/BattlenetLink/index";
@@ -24,6 +26,32 @@ const ROW =
 const ROW_GROW = "min-w-0 flex-1 max-[640px]:min-w-[70%]";
 const ROW_B = "block text-[15.5px] font-bold text-fg";
 const ROW_SMALL = "block mt-0.5 text-[13.5px] leading-[1.45] text-muted";
+
+function AccountToggle({
+  row,
+  icon
+}: {
+  row: IAccountToggleView;
+  icon: "star" | "bell";
+}) {
+  return (
+    <div className={ROW}>
+      <span className={ROW_GROW}>
+        <b className={ROW_B}>{row.title}</b>
+        <small className={ROW_SMALL}>{row.text}</small>
+      </span>
+      <Button
+        variant='steel'
+        size='small'
+        disabled={row.disabled}
+        onClick={row.onToggle}
+      >
+        <Icon name={icon} />
+        {row.label}
+      </Button>
+    </div>
+  );
+}
 
 export function AccountView({ view }: { view: IAccountView }) {
   const charactersItems = view.characters.map((ch) => (
@@ -66,6 +94,9 @@ export function AccountView({ view }: { view: IAccountView }) {
             {COPY.addCharacter}
           </LinkButton>
         </div>
+        {view.sharing !== null && (
+          <AccountToggle row={view.sharing} icon='star' />
+        )}
 
         <Cap as='h3' gap='xs' lead='always'>
           {COPY.battlenetHeading}
@@ -89,27 +120,18 @@ export function AccountView({ view }: { view: IAccountView }) {
             <b className={ROW_B}>{COPY.usualTimes}</b>
             <small className={ROW_SMALL}>{view.usualTimesText}</small>
           </span>
-          <LinkButton variant='steel' size='small' to='/raid'>
+          <Button
+            variant='steel'
+            size='small'
+            disabled={view.times === null}
+            onClick={view.times?.onOpen}
+          >
             <Icon name='times' />
-            {COPY.changeOnWeek}
-          </LinkButton>
+            {COPY.changeTimes}
+          </Button>
         </div>
         {view.messages !== null && (
-          <div className={ROW}>
-            <span className={ROW_GROW}>
-              <b className={ROW_B}>{view.messages.title}</b>
-              <small className={ROW_SMALL}>{view.messages.text}</small>
-            </span>
-            <Button
-              variant='steel'
-              size='small'
-              disabled={view.messages.disabled}
-              onClick={view.messages.onToggle}
-            >
-              <Icon name='bell' />
-              {view.messages.label}
-            </Button>
-          </div>
+          <AccountToggle row={view.messages} icon='bell' />
         )}
         <div className={ROW}>
           <span className={ROW_GROW}>
@@ -162,6 +184,12 @@ export function AccountView({ view }: { view: IAccountView }) {
           </Button>
         </div>
       </div>
+      {view.times?.isOpen === true && (
+        <RaidTimesDialog
+          usual={view.times.usual}
+          onClose={view.times.onClose}
+        />
+      )}
       {view.isLeaving && (
         <LeaveCommunity
           community={view.community}

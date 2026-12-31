@@ -1,33 +1,38 @@
-import { COPY_INVITE_DEFAULTS } from "@/components/core/CopyInvite/CopyInvite.constants";
+import {
+  COPY_INVITE_DEFAULTS,
+  COPY_RAID_LINK
+} from "@/components/core/CopyInvite/CopyInvite.constants";
 import { CopyInviteButton } from "@/components/core/CopyInvite/index";
-import { Button, LinkButton } from "@/components/ui/Button/index";
+import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 
 import { COPY } from "@/features/raid/components/RaidTools/RaidTools.constants";
-import { useRaidTools } from "@/features/raid/components/RaidTools/RaidTools.hooks";
+import { useRaidToolsLabel } from "@/features/raid/components/RaidTools/RaidTools.hooks";
 import type { IRaidToolsProps } from "@/features/raid/components/RaidTools/RaidTools.types";
 
 export function RaidTools(props: IRaidToolsProps) {
-  const { organizePath } = useRaidTools(props);
+  const label = useRaidToolsLabel();
 
   return (
-    <div className='flex flex-wrap gap-2 pb-2'>
-      <Button variant='steel' size='small' onClick={props.onOpenAddon}>
-        <Icon name='copy' />
-        {COPY.addon}
-      </Button>
-      {props.onCopyInvite !== null && (
+    <div className='flex flex-wrap gap-2 pb-2' role='group' aria-label={label}>
+      {props.onOpenAddon !== null && (
+        <Button variant='steel' size='small' onClick={props.onOpenAddon}>
+          <Icon name='copy' />
+          {COPY.addon}
+        </Button>
+      )}
+      {props.onCopyLink !== null && (
         <CopyInviteButton
           variant={COPY_INVITE_DEFAULTS.variant}
-          label={COPY_INVITE_DEFAULTS.label}
-          onCopy={props.onCopyInvite}
+          label={COPY_RAID_LINK.label}
+          onCopy={props.onCopyLink}
         />
       )}
-      {props.canOrganize && (
-        <LinkButton variant='steel' size='small' to={organizePath}>
+      {props.onRun !== null && (
+        <Button size='small' onClick={props.onRun}>
           <Icon name='lead' />
-          {COPY.organize}
-        </LinkButton>
+          {COPY.run}
+        </Button>
       )}
       {props.onEnd !== null && (
         <Button variant='steel' size='small' onClick={props.onEnd}>

@@ -8,10 +8,6 @@ import type { AwardHow, BossSlot } from "@/lib/raid/Raid.types";
 export type IAddonReportBody =
   IPaths["/api/lead/raids/{id}/addon-report"]["post"]["responses"][200]["content"]["application/json"];
 
-/** The server's list of a raid's awards. */
-export type IAwardsBody =
-  IPaths["/api/raids/{id}/awards"]["get"]["responses"][200]["content"]["application/json"];
-
 export interface IAddonReportView {
   saved: boolean;
   summary: {
@@ -40,18 +36,6 @@ export interface IAddonReportView {
   strangers: string[];
 }
 
-export interface ILootAward {
-  itemId: number;
-  itemName: string;
-  /** Null when the player is not on the raid's roster. */
-  characterId: string | null;
-  playerName: string;
-  how: AwardHow;
-  rolls: { name: string; roll: number }[];
-  boss: string | null;
-  awardedAt: string;
-}
-
 /** One thing a leader can do to a player's place on one boss. */
 export type LineUpAction =
   | { kind: "move" | "bring"; role: RaidRole }
@@ -60,15 +44,40 @@ export type LineUpAction =
   | { kind: "swap"; with: string }
   | { kind: "clear" };
 
+/** The rows of the line-up a player can be dropped on. */
+export type LineUpGroup = "tank" | "healer" | "damage";
+
+/** A member a leader can sign up into an open place, with the role they would play there. */
+export type IAssignable =
+  GetBody<"/api/lead/raids/{id}/assignable">["players"][number];
+
+/** A change a leader sends: a move the menu offers, or a drop on a row, where the server picks the role. */
+export type LineUpChange = LineUpAction | { kind: "place"; group: LineUpGroup };
+
+/** One change as it is sent: the raid, the boss, the player, the change, and whether later bosses follow. */
+export type ILineUpChangeCall = [
+  raidId: string,
+  bossIndex: number,
+  characterId: string,
+  action: LineUpChange,
+  later: boolean
+];
+
 /** A move offered for one player on one boss, with what it leaves short. */
 export interface ILineUpOption {
   action: LineUpAction;
   title: string;
   hint: string;
+  /** One quiet line the leader should know before choosing: the role is not one the player listed. */
+  note?: string | null;
   /** Plain lines such as "leaves 1 healer of 3 needed". Empty when nothing breaks. */
   breaks: string[];
   /** Later bosses the change cannot be made on, with the reason. */
   skipped: string[];
+  /** What the move leaves short in one line ("Leaves each a tank short"); the breaks are the detail behind it. */
+  breaksLine: string | null;
+  /** Where the move is not made, in one line ("Not on 5 bosses"); the skipped lines are the detail behind it. */
+  skippedLine: string | null;
 }
 
 /** The pins as they were before a change, so the change can be undone. */
@@ -79,6 +88,8 @@ export interface ILineUpUndo {
 }
 
 export interface ILineUpResult {
+  /** The change in one line, as the toast says it: "Oxhide heals on 8 bosses. Each is a tank short." */
+  summary: string;
   changed: { characterId: string; name: string }[];
   breaks: string[];
   skipped: string[];
@@ -138,6 +149,8 @@ export interface IPastRaid {
   played: number | null;
   /** The reader's own outcome there, as the server words it; null when they were not in it. */
   mine: string | null;
+  /** The addon's report was pasted for it. */
+  recorded: boolean;
 }
 
 export interface IPastRaids {

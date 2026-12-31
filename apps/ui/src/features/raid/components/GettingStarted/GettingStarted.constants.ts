@@ -14,6 +14,6 @@ export const COPY = {
   planPrompt: "Pick the raid and the time. Players are asked on Discord.",
   proposedSuffix: "is proposed.",
   confirmTitle: "Confirm its time",
-  confirmText: "A raid is run from Organize.",
-  organize: "Organize it"
+  confirmText: "A raid is run from its own page.",
+  organize: "Run it"
 } as const;

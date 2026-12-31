@@ -3,6 +3,7 @@ export const COMMAND_NAMES = [
   "raids",
   "status",
   "reserves",
+  "availability",
   "times",
   "why",
   "cancel",

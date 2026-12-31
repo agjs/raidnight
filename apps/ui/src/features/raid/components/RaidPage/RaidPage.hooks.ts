@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { permissionsOf } from "@/lib/community/permissions";
 import { useReserves } from "@/lib/raid/Raid.planning.queries";
@@ -9,17 +9,19 @@ import {
   useRaidPlan
 } from "@/lib/raid/Raid.queries";
 import type { IRaidRef } from "@/lib/raid/Raid.types";
+import { useUnreachable } from "@/lib/reach/Reach.queries";
 import { useCharacter, useSession } from "@/lib/session/Session.queries";
 
-import { useCopyInvite } from "@/components/core/CopyInvite/CopyInvite.hooks";
+import { useCopyRaidLink } from "@/components/core/CopyInvite/CopyInvite.hooks";
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
-import { useRaidLoot } from "@/features/raid/Raid.queries";
+import { useRaidLoot, useRaidRecord } from "@/features/raid/Raid.queries";
 import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import type { IRaidPageView } from "@/features/raid/components/RaidPage/RaidPage.types";
 import {
   editRoleOf,
+  invitesStill,
   isLive,
   neighbourOf,
   pathOf,
@@ -36,6 +38,8 @@ export function useRaidNavigation(
   raids: IRaidRef[]
 ) {
   const navigate = useNavigate();
+  // how often the reader asked to pick: each ask opens the loot tab on the loot to pick from, not on the board
+  const [pickRequests, setPickRequests] = useState(0);
   const order = steppableRaids(raids);
   const previous = neighbourOf(order, raidId, -1);
   const following = neighbourOf(order, raidId, 1);
@@ -61,7 +65,12 @@ export function useRaidNavigation(
       step(following);
     },
     onSelectTab,
+    onOpenRecord: () => {
+      onSelectTab("record");
+    },
+    pickRequests,
     onPickFromLoot: () => {
+      setPickRequests((count) => count + 1);
       onSelectTab("loot");
       requestAnimationFrame(() => {
         document.querySelector<HTMLInputElement>(".loot-main input")?.focus();
@@ -101,6 +110,9 @@ export function useRaidDialogs() {
   const [isCantOpen, setCantOpen] = useState(false);
   const [isAddonOpen, setAddonOpen] = useState(false);
   const [isEndOpen, setEndOpen] = useState(false);
+  const [params] = useSearchParams();
+  // a new raid, and an old Organize link, open the raid with the leader's drawer already out
+  const [isRunOpen, setRunOpen] = useState(() => params.get("run") === "1");
 
   return {
     isCantOpen,
@@ -116,6 +128,13 @@ export function useRaidDialogs() {
     },
     onCloseEnd: () => {
       setEndOpen(false);
+    },
+    isRunOpen,
+    onOpenRun: () => {
+      setRunOpen(true);
+    },
+    onCloseRun: () => {
+      setRunOpen(false);
     },
     isAddonOpen,
     onOpenAddon: () => {
@@ -140,11 +159,16 @@ export function useRaidPage(): IRaidPageView | null {
   const can = permissionsOf(session);
   const listed = raids?.find((raid) => raid.raidId === raidId);
   const played = listed?.finished === true;
-  const tab = tabOf(tabParam, can.attendance && played);
+  // a raid that is over has a record to open, and so has one whose report a leader pasted before ending it
+  const { data: record } = useRaidRecord(raidId);
+  const hasRecord = played || record?.hasReport === true;
+  const tab = tabOf(tabParam, can.attendance && played, hasRecord);
   const navigation = useRaidNavigation(raidId, tab, raids ?? []);
   const answer = useRaidAnswer(raidId);
   const dialogs = useRaidDialogs();
-  const invite = useCopyInvite(raidId);
+  const raidLink = useCopyRaidLink(raidId);
+  // a leader sees who the bot cannot tell about the raid, while there is still something to tell
+  const reach = useUnreachable(raidId, session?.isLeader === true && !played);
 
   if (!session || !character || !plan || !reserves || !raids) {
     return null;
@@ -154,12 +178,19 @@ export function useRaidPage(): IRaidPageView | null {
   const editRole = played ? null : editRoleOf(session.role);
   const live = isLive(plan.raid.status, reserves.started, played);
 
+  // the link invites only while the raid is open, so only then is it offered
+  const onCopyLink =
+    raidLink.visible && invitesStill(plan.raid.status, played)
+      ? raidLink.copy
+      : null;
+
   return {
     ...navigation,
     ...answer,
     ...dialogs,
     raidId,
-    onCopyInvite: invite.visible ? invite.copy : null,
+    onCopyLink,
+    hasTools: can.attendance || onCopyLink !== null,
     tab,
     can,
     plan,
@@ -169,10 +200,17 @@ export function useRaidPage(): IRaidPageView | null {
     requests: requests ?? [],
     attendanceRaid: tab === "attendance" ? listed : undefined,
     played,
-    hasHoldsNotice: tab !== "loot",
+    hasRecord,
+    hasHoldsNotice: tab !== "loot" && tab !== "record",
     hasRequestsToAnswer: session.isLeader && !played,
+    reach:
+      session.isLeader && !played && !reserves.started ? reach.data : undefined,
     live,
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,
+    // the gear a raid asks for is a leader's to set, until the raid is over
+    onRun: can.plan && !played ? dialogs.onOpenRun : null,
+    isRunOpen: dialogs.isRunOpen && can.plan && !played,
+    onCloseRun: dialogs.onCloseRun,
     // leaders and helpers come to this tab to see who reserved what; members to pick, until the lock
     opensOnReserves: can.attendance,
     isLeader: session.isLeader,

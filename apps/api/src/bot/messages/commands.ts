@@ -3,18 +3,10 @@ import { cid } from "../core/custom-id";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { STATE } from "./commands.constants";
 import { type IRaidLine } from "./commands.types";
-import { heldText } from "./raids";
+import { heldLines, heldText } from "./raids";
+import { planWords } from "./spots";
 import { type IPlanView } from "./spots.types";
-import {
-  act,
-  answerButtons,
-  chunk,
-  link,
-  listWords,
-  msg,
-  raidUrl,
-  when,
-} from "./shared";
+import { act, answerButtons, chunk, link, msg, raidUrl, when } from "./shared";
 
 // Lines shown per list: the slash commands and the cancel picker show at most five raids.
 const LIST_LIMIT = 5;
@@ -28,7 +20,7 @@ export function raidsList(lines: IRaidLine[], site: string): IOutMessage {
     .map((line) =>
       [
         `**${line.name}**, ${when(line.startsAt)}. ${STATE[line.standing]}`,
-        ...(line.held ?? []),
+        ...heldLines(line.held),
       ].join("\n")
     )
     .join("\n\n");
@@ -45,17 +37,25 @@ export function raidsList(lines: IRaidLine[], site: string): IOutMessage {
   };
 }
 
-// The player's role and bosses in a status line, or nothing when they are not on the roster.
-function planSentence(plan: IPlanView | null): string {
+/*
+ * Where the player stands and what they play, in one sentence: "You are signed up as Ranged, on all 13 bosses."
+ * A player with no place on the roster gets the standing alone.
+ */
+function statusSentence(
+  standing: IRaidLine["standing"],
+  plan: IPlanView | null
+): string {
   if (plan === null) {
-    return "";
+    return STATE[standing];
   }
 
-  const playPart = listWords(plan.play);
-  const sitPart =
-    plan.sit.length > 0 ? ` You sit out ${listWords(plan.sit)}.` : "";
+  const words = planWords(plan);
+  const bosses = words.play === null ? "with no boss yet" : `on ${words.play}`;
+  const sit = words.sit === null ? "" : ` You sit out ${words.sit}.`;
 
-  return `\nRole: **${plan.role}**. You play ${playPart === "" ? "no boss yet" : playPart}.${sitPart}`;
+  return standing === "in"
+    ? `You are signed up as **${plan.role}**, ${bosses}.${sit}`
+    : `${STATE[standing]} Your place: **${plan.role}**, ${bosses}.${sit}`;
 }
 
 export function statusReply(input: {
@@ -67,7 +67,7 @@ export function statusReply(input: {
   plan: IPlanView | null;
 }): IOutMessage {
   return msg(
-    `**${input.name}**, ${when(input.startsAt)}. ${STATE[input.standing]}${planSentence(input.plan)}`,
+    `**${input.name}**, ${when(input.startsAt)}. ${statusSentence(input.standing, input.plan)}`,
     [
       link(raidUrl(input.site, input.raidId), "Open the raid"),
       ...answerButtons(input.raidId, input.standing),
@@ -99,7 +99,7 @@ export function reservesReply(input: {
 }
 
 export function timesReply(ranges: string, site: string): IOutMessage {
-  return msg(`Your usual raid times:\n${ranges}`, [
+  return msg(`Your availability:\n${ranges}`, [
     act(cid("wk", "change"), "Change a day"),
     link(siteLinks.yourPage(site), "Edit on the site"),
   ]);
@@ -127,7 +127,7 @@ export function helpReply(): IOutMessage {
       "/raids planned raids and your status",
       "/status your spot for the next raid",
       "/reserves your reserve picks",
-      "/times your usual raid times",
+      "/availability the days you can usually raid",
       "/why why your plan looks like this",
       "/cancel tell us you can't make a raid",
       "/messages stop or start messages from me",
@@ -136,7 +136,7 @@ export function helpReply(): IOutMessage {
     [
       act(cid("cm", "raids"), "Raids"),
       act(cid("cm", "status"), "Status"),
-      act(cid("cm", "times"), "Times"),
+      act(cid("cm", "times"), "Availability"),
     ]
   );
 }

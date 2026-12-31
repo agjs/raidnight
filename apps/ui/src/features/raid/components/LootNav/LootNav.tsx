@@ -1,3 +1,5 @@
+import { cn } from "@/lib/classnames/cn";
+
 import { Cap } from "@/components/ui/Cap/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Row } from "@/components/ui/Row/index";
@@ -34,17 +36,28 @@ export function LootNav(props: ILootNavProps) {
   const kinds = kindButtons.map(toNavButton);
 
   return (
-    <aside className='mb-0 max-[999px]:mb-4 min-[1000px]:sticky min-[1000px]:top-5'>
+    <aside className='mb-0 max-[999px]:mb-4 max-[800px]:sticky max-[800px]:top-0 max-[800px]:z-10 max-[800px]:-mx-4 max-[800px]:flex max-[800px]:items-center max-[800px]:gap-2 max-[800px]:bg-page max-[800px]:px-4 max-[800px]:py-2 min-[1000px]:sticky min-[1000px]:top-5'>
+      {/* pinned while the loot scrolls on a phone, so the count is always in view */}
+      <span className='flex-none rounded-[99px] bg-card-raised px-[9px] py-[3px] text-[12px] font-bold whitespace-nowrap text-fg min-[801px]:hidden'>
+        {props.picked}
+      </span>
       <div className='ml-2.5 max-[999px]:hidden'>
         <Cap as='h3' gap='sm'>
           {COPY.show}
         </Cap>
       </div>
-      <div className={NAV_LIST} role='group' aria-label={COPY.showLabel}>
+      <div
+        className={cn(
+          NAV_LIST,
+          "max-[800px]:mb-0 max-[800px]:min-w-0 max-[800px]:[&_.ico]:hidden max-[800px]:[&_[aria-pressed=true]]:bg-card-raised max-[800px]:[&_button]:px-2.5"
+        )}
+        role='group'
+        aria-label={COPY.showLabel}
+      >
         {filters}
       </div>
       {kinds.length > 0 && (
-        <>
+        <div className='max-[800px]:hidden'>
           <div className='ml-2.5 max-[999px]:hidden'>
             <Cap as='h3' gap='sm' lead='always'>
               {COPY.kind}
@@ -53,7 +66,7 @@ export function LootNav(props: ILootNavProps) {
           <div className={NAV_LIST} role='group' aria-label={COPY.kindLabel}>
             {kinds}
           </div>
-        </>
+        </div>
       )}
     </aside>
   );

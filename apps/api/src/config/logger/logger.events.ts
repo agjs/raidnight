@@ -12,6 +12,7 @@ export const LOG_EVENTS = [
   "discord.gateway.notice",
   "discord.laid_out_refused",
   "gear_scores.recompute_failed",
+  "gear_scores.unknown_items",
   "integration_sweeps.failed",
   "jobs.disabled",
   "seed.game_data.done",
@@ -19,6 +20,7 @@ export const LOG_EVENTS = [
   "server.started",
   "weekly_checks.failed",
   "lead.roster_refresh_failed",
+  "loot.seen_in_raid",
   "bot.inbound.failed",
   "bot.error_reply.failed",
   "bot.outbox.failed",
@@ -26,6 +28,16 @@ export const LOG_EVENTS = [
   "bot.reader.configured",
   "job_runner.failed",
   "audit_log_write_failed",
+  "auth.home_server.join_failed",
+  "auth.home_server.requeued",
+  "bot.delivery.failed",
+  "channels.create_failed",
+  "channels.failed",
+  "channels.grant_failed",
+  "channels.post_failed",
+  "channels.revoke_failed",
+  "channels.synced",
+  "channels.welcome_failed",
 ] as const;
 
 export type ILogEvent = (typeof LOG_EVENTS)[number];

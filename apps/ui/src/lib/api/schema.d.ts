@@ -217,6 +217,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/reach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the bot can reach the player on Discord */
+        get: operations["getApiMeReach"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/crafting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether other characters share their recipes */
+        get: operations["getApiMeCrafting"];
+        /** Show other characters' recipes in Crafting */
+        put: operations["putApiMeCrafting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/character": {
         parameters: {
             query?: never;
@@ -431,6 +466,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["postApiRaidsByIdStanding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/raids/{id}/entry/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the viewer's entry quests from the game again */
+        post: operations["postApiRaidsByIdEntryCheck"];
         delete?: never;
         options?: never;
         head?: never;
@@ -913,6 +965,38 @@ export interface paths {
         get: operations["getApiRaidsByIdWhere"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/raids/{id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiRaidsByIdInvitation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/raids/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiRaidsByIdJoin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1480,6 +1564,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead/raids/{id}/players/{characterId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdRemove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/players/{characterId}/add-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdAdd-back"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/gear-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiLeadGear-steps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/gear-bar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdGear-bar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/players/{characterId}/let-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdLet-in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/assignable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiLeadRaidsByIdAssignable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/players/{characterId}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdAssign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead/raids/{id}/players/{characterId}/tentative": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdTentative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/raids/{id}/log-report": {
         parameters: {
             query?: never;
@@ -1536,6 +1748,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getApiRaidsByIdAwards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/raids/{id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiRaidsByIdRecord"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1947,12 +2175,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         discord: boolean;
+                        homeServer: boolean;
                     };
                     "multipart/form-data": {
                         discord: boolean;
+                        homeServer: boolean;
                     };
                     "text/plain": {
                         discord: boolean;
+                        homeServer: boolean;
                     };
                 };
             };
@@ -1964,6 +2195,7 @@ export interface operations {
                 tz?: string;
                 invite?: string;
                 raid?: string;
+                back?: string;
             };
             header?: never;
             path?: never;
@@ -1998,7 +2230,8 @@ export interface operations {
     getApiAuthDiscordCallback: {
         parameters: {
             query: {
-                code: string;
+                code?: string;
+                error?: string;
                 state: string;
             };
             header?: never;
@@ -2474,6 +2707,7 @@ export interface operations {
                             role: (("admin" | "leader" | "helper" | "member") | null) | null;
                             defaultPresetSlug: (string | null) | null;
                         };
+                        usualTimesSet: boolean;
                         character: ({
                             id: string;
                             userId: string;
@@ -2524,6 +2758,7 @@ export interface operations {
                             role: (("admin" | "leader" | "helper" | "member") | null) | null;
                             defaultPresetSlug: (string | null) | null;
                         };
+                        usualTimesSet: boolean;
                         character: ({
                             id: string;
                             userId: string;
@@ -2574,6 +2809,7 @@ export interface operations {
                             role: (("admin" | "leader" | "helper" | "member") | null) | null;
                             defaultPresetSlug: (string | null) | null;
                         };
+                        usualTimesSet: boolean;
                         character: ({
                             id: string;
                             userId: string;
@@ -2716,6 +2952,105 @@ export interface operations {
                     };
                     "text/plain": {
                         off: boolean;
+                    };
+                };
+            };
+        };
+    };
+    getApiMeReach: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        state: "ok" | "messages-off" | "not-joined" | "declined" | "server-limit" | "banned" | "join-failed" | "refused";
+                        homeServer: boolean;
+                        reconnect: "auto" | "offer" | "none";
+                    };
+                    "multipart/form-data": {
+                        state: "ok" | "messages-off" | "not-joined" | "declined" | "server-limit" | "banned" | "join-failed" | "refused";
+                        homeServer: boolean;
+                        reconnect: "auto" | "offer" | "none";
+                    };
+                    "text/plain": {
+                        state: "ok" | "messages-off" | "not-joined" | "declined" | "server-limit" | "banned" | "join-failed" | "refused";
+                        homeServer: boolean;
+                        reconnect: "auto" | "offer" | "none";
+                    };
+                };
+            };
+        };
+    };
+    getApiMeCrafting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                    "multipart/form-data": {
+                        enabled: boolean;
+                    };
+                    "text/plain": {
+                        enabled: boolean;
+                    };
+                };
+            };
+        };
+    };
+    putApiMeCrafting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                };
+                "multipart/form-data": {
+                    enabled: boolean;
+                };
+                "text/plain": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                    "multipart/form-data": {
+                        enabled: boolean;
+                    };
+                    "text/plain": {
+                        enabled: boolean;
                     };
                 };
             };
@@ -2907,6 +3242,7 @@ export interface operations {
                                 }[];
                                 recipes: number;
                                 score: (number | null) | null;
+                                itemLevel: (number | null) | null;
                                 readAt: (string | null) | null;
                             } | null) | null;
                             memberSince: (string | null) | null;
@@ -2985,6 +3321,7 @@ export interface operations {
                                 }[];
                                 recipes: number;
                                 score: (number | null) | null;
+                                itemLevel: (number | null) | null;
                                 readAt: (string | null) | null;
                             } | null) | null;
                             memberSince: (string | null) | null;
@@ -3063,6 +3400,7 @@ export interface operations {
                                 }[];
                                 recipes: number;
                                 score: (number | null) | null;
+                                itemLevel: (number | null) | null;
                                 readAt: (string | null) | null;
                             } | null) | null;
                             memberSince: (string | null) | null;
@@ -3829,6 +4167,7 @@ export interface operations {
                             status: string;
                             leader: string;
                             reserveLimit: number;
+                            reservePerItem: number;
                             settledAt: string | null;
                             canReopen: boolean;
                             shortage: {
@@ -3976,7 +4315,18 @@ export interface operations {
                         me: {
                             characterId: string;
                             standing: "in" | "out" | "free" | "busy";
+                            tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -3984,7 +4334,51 @@ export interface operations {
                                     protected: boolean;
                                 };
                             };
+                            removed: ({
+                                by: string;
+                                reason: string | null;
+                                at: string;
+                            } | null) | null;
                         } | null;
+                        removed: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            by: string;
+                            reason: string | null;
+                            at: string;
+                        }[];
+                        tentative: string[];
+                        gear: {
+                            bar: ({
+                                name: string;
+                                score: number;
+                                about: string;
+                            } | null) | null;
+                            mine: ({
+                                name: string;
+                                score: (number | null) | null;
+                                itemLevel: (number | null) | null;
+                                verified: boolean;
+                                verdict: "ok" | "below" | "unmeasured";
+                                letIn: boolean;
+                                asked: boolean;
+                            } | null) | null;
+                            below: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                                score: (number | null) | null;
+                                verified: boolean;
+                                signedUp: boolean;
+                            }[];
+                        };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4003,6 +4397,7 @@ export interface operations {
                             status: string;
                             leader: string;
                             reserveLimit: number;
+                            reservePerItem: number;
                             settledAt: string | null;
                             canReopen: boolean;
                             shortage: {
@@ -4150,7 +4545,18 @@ export interface operations {
                         me: {
                             characterId: string;
                             standing: "in" | "out" | "free" | "busy";
+                            tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4158,7 +4564,51 @@ export interface operations {
                                     protected: boolean;
                                 };
                             };
+                            removed: ({
+                                by: string;
+                                reason: string | null;
+                                at: string;
+                            } | null) | null;
                         } | null;
+                        removed: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            by: string;
+                            reason: string | null;
+                            at: string;
+                        }[];
+                        tentative: string[];
+                        gear: {
+                            bar: ({
+                                name: string;
+                                score: number;
+                                about: string;
+                            } | null) | null;
+                            mine: ({
+                                name: string;
+                                score: (number | null) | null;
+                                itemLevel: (number | null) | null;
+                                verified: boolean;
+                                verdict: "ok" | "below" | "unmeasured";
+                                letIn: boolean;
+                                asked: boolean;
+                            } | null) | null;
+                            below: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                                score: (number | null) | null;
+                                verified: boolean;
+                                signedUp: boolean;
+                            }[];
+                        };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4177,6 +4627,7 @@ export interface operations {
                             status: string;
                             leader: string;
                             reserveLimit: number;
+                            reservePerItem: number;
                             settledAt: string | null;
                             canReopen: boolean;
                             shortage: {
@@ -4324,7 +4775,18 @@ export interface operations {
                         me: {
                             characterId: string;
                             standing: "in" | "out" | "free" | "busy";
+                            tentative: boolean;
                             picks: number[];
+                            entry: {
+                                name: string;
+                                start: string;
+                                progress: {
+                                    finished: boolean;
+                                    questsDone: number;
+                                    questsTotal: number;
+                                    checkedAt: string;
+                                } | null;
+                            } | null;
                             plan: {
                                 [key: string]: {
                                     role: "tank" | "healer" | "melee" | "ranged" | "out";
@@ -4332,7 +4794,51 @@ export interface operations {
                                     protected: boolean;
                                 };
                             };
+                            removed: ({
+                                by: string;
+                                reason: string | null;
+                                at: string;
+                            } | null) | null;
                         } | null;
+                        removed: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            by: string;
+                            reason: string | null;
+                            at: string;
+                        }[];
+                        tentative: string[];
+                        gear: {
+                            bar: ({
+                                name: string;
+                                score: number;
+                                about: string;
+                            } | null) | null;
+                            mine: ({
+                                name: string;
+                                score: (number | null) | null;
+                                itemLevel: (number | null) | null;
+                                verified: boolean;
+                                verdict: "ok" | "below" | "unmeasured";
+                                letIn: boolean;
+                                asked: boolean;
+                            } | null) | null;
+                            below: {
+                                characterId: string;
+                                name: string;
+                                cls: string;
+                                score: (number | null) | null;
+                                verified: boolean;
+                                signedUp: boolean;
+                            }[];
+                        };
+                        entryWaiting: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            read: boolean;
+                        }[];
                         record: ({
                             lineUp: number;
                             played: (number | null) | null;
@@ -4368,6 +4874,7 @@ export interface operations {
                         };
                         wornKnown: boolean;
                         reserveLimit: number;
+                        reservePerItem: number;
                         picks: number[];
                         raidName: string;
                         items: {
@@ -4391,6 +4898,8 @@ export interface operations {
                             };
                             bossPosition: number;
                             bossName: string;
+                            fromBoss: boolean;
+                            seen: boolean;
                             canUse: boolean;
                             score: number;
                             tag: string | null;
@@ -4435,6 +4944,7 @@ export interface operations {
                         };
                         wornKnown: boolean;
                         reserveLimit: number;
+                        reservePerItem: number;
                         picks: number[];
                         raidName: string;
                         items: {
@@ -4458,6 +4968,8 @@ export interface operations {
                             };
                             bossPosition: number;
                             bossName: string;
+                            fromBoss: boolean;
+                            seen: boolean;
                             canUse: boolean;
                             score: number;
                             tag: string | null;
@@ -4502,6 +5014,7 @@ export interface operations {
                         };
                         wornKnown: boolean;
                         reserveLimit: number;
+                        reservePerItem: number;
                         picks: number[];
                         raidName: string;
                         items: {
@@ -4525,6 +5038,8 @@ export interface operations {
                             };
                             bossPosition: number;
                             bossName: string;
+                            fromBoss: boolean;
+                            seen: boolean;
                             canUse: boolean;
                             score: number;
                             tag: string | null;
@@ -4577,12 +5092,15 @@ export interface operations {
             content: {
                 "application/json": {
                     answer: "in" | "out";
+                    tentative?: boolean;
                 };
                 "multipart/form-data": {
                     answer: "in" | "out";
+                    tentative?: boolean;
                 };
                 "text/plain": {
                     answer: "in" | "out";
+                    tentative?: boolean;
                 };
             };
         };
@@ -4594,18 +5112,50 @@ export interface operations {
                 content: {
                     "application/json": {
                         standing: "in" | "out";
+                        tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
                     };
                     "multipart/form-data": {
                         standing: "in" | "out";
+                        tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
                     };
                     "text/plain": {
                         standing: "in" | "out";
+                        tentative: boolean;
                         lateCancel: boolean;
                         undoMinutes: number;
+                    };
+                };
+            };
+        };
+    };
+    postApiRaidsByIdEntryCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: "synced" | "kept" | "unknown" | "off";
+                    };
+                    "multipart/form-data": {
+                        status: "synced" | "kept" | "unknown" | "off";
+                    };
+                    "text/plain": {
+                        status: "synced" | "kept" | "unknown" | "off";
                     };
                 };
             };
@@ -4759,6 +5309,7 @@ export interface operations {
                     "application/json": {
                         picks: number[];
                         limit: number;
+                        perItem: number;
                         started: boolean;
                         leaderLock: (boolean | null) | null;
                         locked: boolean;
@@ -4767,6 +5318,7 @@ export interface operations {
                     "multipart/form-data": {
                         picks: number[];
                         limit: number;
+                        perItem: number;
                         started: boolean;
                         leaderLock: (boolean | null) | null;
                         locked: boolean;
@@ -4775,6 +5327,7 @@ export interface operations {
                     "text/plain": {
                         picks: number[];
                         limit: number;
+                        perItem: number;
                         started: boolean;
                         leaderLock: (boolean | null) | null;
                         locked: boolean;
@@ -8476,6 +9029,174 @@ export interface operations {
             };
         };
     };
+    getApiRaidsByIdInvitation: {
+        parameters: {
+            query?: {
+                slug?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        valid: false;
+                        /** @constant */
+                        reason: "invalid";
+                        community: null;
+                    } | {
+                        /** @constant */
+                        valid: true;
+                        reason: null;
+                        community: {
+                            name: string;
+                            slug: string;
+                            crest: string;
+                            members: number;
+                            about: (string | null) | null;
+                        };
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        valid: false;
+                        /** @constant */
+                        reason: "invalid";
+                        community: null;
+                    } | {
+                        /** @constant */
+                        valid: true;
+                        reason: null;
+                        community: {
+                            name: string;
+                            slug: string;
+                            crest: string;
+                            members: number;
+                            about: (string | null) | null;
+                        };
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        valid: false;
+                        /** @constant */
+                        reason: "invalid";
+                        community: null;
+                    } | {
+                        /** @constant */
+                        valid: true;
+                        reason: null;
+                        community: {
+                            name: string;
+                            slug: string;
+                            crest: string;
+                            members: number;
+                            about: (string | null) | null;
+                        };
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiRaidsByIdJoin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug?: string;
+                };
+                "multipart/form-data": {
+                    slug?: string;
+                };
+                "text/plain": {
+                    slug?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
+                        joined: boolean;
+                    };
+                    "multipart/form-data": {
+                        slug: string;
+                        joined: boolean;
+                    };
+                    "text/plain": {
+                        slug: string;
+                        joined: boolean;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getApiLeadPlayers: {
         parameters: {
             query?: never;
@@ -9635,18 +10356,21 @@ export interface operations {
                     lengthHours?: ((string | number) | null) | null;
                     options?: string | number;
                     startsAt?: (number | null) | null;
+                    gearMin?: (number | null) | null;
                 };
                 "multipart/form-data": {
                     raidKey: string;
                     lengthHours?: ((string | number) | null) | null;
                     options?: string | number;
                     startsAt?: (number | null) | null;
+                    gearMin?: (number | null) | null;
                 };
                 "text/plain": {
                     raidKey: string;
                     lengthHours?: ((string | number) | null) | null;
                     options?: string | number;
                     startsAt?: (number | null) | null;
+                    gearMin?: (number | null) | null;
                 };
             };
         };
@@ -9777,6 +10501,11 @@ export interface operations {
                             filled: boolean;
                             taken: (string | null) | null;
                         }[];
+                        quarters: {
+                            start: number;
+                            free: number;
+                            taken: (string | null) | null;
+                        }[];
                     };
                     "multipart/form-data": {
                         timeZone: string;
@@ -9788,6 +10517,11 @@ export interface operations {
                             filled: boolean;
                             taken: (string | null) | null;
                         }[];
+                        quarters: {
+                            start: number;
+                            free: number;
+                            taken: (string | null) | null;
+                        }[];
                     };
                     "text/plain": {
                         timeZone: string;
@@ -9797,6 +10531,11 @@ export interface operations {
                             start: number;
                             free: number;
                             filled: boolean;
+                            taken: (string | null) | null;
+                        }[];
+                        quarters: {
+                            start: number;
+                            free: number;
                             taken: (string | null) | null;
                         }[];
                     };
@@ -12965,8 +13704,11 @@ export interface operations {
                             };
                             title: string;
                             hint: string;
+                            note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                     "multipart/form-data": {
@@ -12997,8 +13739,11 @@ export interface operations {
                             };
                             title: string;
                             hint: string;
+                            note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                     "text/plain": {
@@ -13029,8 +13774,11 @@ export interface operations {
                             };
                             title: string;
                             hint: string;
+                            note: (string | null) | null;
                             breaks: string[];
                             skipped: string[];
+                            breaksLine: (string | null) | null;
+                            skippedLine: (string | null) | null;
                         }[];
                     };
                 };
@@ -13132,8 +13880,9 @@ export interface operations {
                     bossPosition: number;
                     characterId: string;
                     action: {
-                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear";
+                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear" | "place";
                         role?: "tank" | "healer" | "melee" | "ranged";
+                        group?: "tank" | "healer" | "damage";
                         party?: number;
                         with?: string;
                         swapWith?: string;
@@ -13144,8 +13893,9 @@ export interface operations {
                     bossPosition: number;
                     characterId: string;
                     action: {
-                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear";
+                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear" | "place";
                         role?: "tank" | "healer" | "melee" | "ranged";
+                        group?: "tank" | "healer" | "damage";
                         party?: number;
                         with?: string;
                         swapWith?: string;
@@ -13156,8 +13906,9 @@ export interface operations {
                     bossPosition: number;
                     characterId: string;
                     action: {
-                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear";
+                        kind: "move" | "bring" | "sit" | "group" | "swap" | "clear" | "place";
                         role?: "tank" | "healer" | "melee" | "ranged";
+                        group?: "tank" | "healer" | "damage";
                         party?: number;
                         with?: string;
                         swapWith?: string;
@@ -13173,6 +13924,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13189,6 +13941,7 @@ export interface operations {
                         }[];
                     };
                     "multipart/form-data": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13205,6 +13958,7 @@ export interface operations {
                         }[];
                     };
                     "text/plain": {
+                        summary: string;
                         changed: {
                             characterId: string;
                             name: string;
@@ -13367,6 +14121,1021 @@ export interface operations {
                         /** @constant */
                         ok: true;
                         restored: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdPlayersByCharacterIdRemove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+                "multipart/form-data": {
+                    reason?: string;
+                };
+                "text/plain": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        offered: number;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        offered: number;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        offered: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "postApiLeadRaidsByIdPlayersByCharacterIdAdd-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        restored: number;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        restored: number;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        restored: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "getApiLeadGear-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        steps: {
+                            name: string;
+                            score: number;
+                            about: string;
+                        }[];
+                        defaultScore: (number | null) | null;
+                    };
+                    "multipart/form-data": {
+                        steps: {
+                            name: string;
+                            score: number;
+                            about: string;
+                        }[];
+                        defaultScore: (number | null) | null;
+                    };
+                    "text/plain": {
+                        steps: {
+                            name: string;
+                            score: number;
+                            about: string;
+                        }[];
+                        defaultScore: (number | null) | null;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "postApiLeadRaidsByIdGear-bar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    score: (number | null) | null;
+                };
+                "multipart/form-data": {
+                    score: (number | null) | null;
+                };
+                "text/plain": {
+                    score: (number | null) | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        bar: ({
+                            name: string;
+                            score: number;
+                            about: string;
+                        } | null) | null;
+                        below: number;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        bar: ({
+                            name: string;
+                            score: number;
+                            about: string;
+                        } | null) | null;
+                        below: number;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        bar: ({
+                            name: string;
+                            score: number;
+                            about: string;
+                        } | null) | null;
+                        below: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "postApiLeadRaidsByIdPlayersByCharacterIdLet-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getApiLeadRaidsByIdAssignable: {
+        parameters: {
+            query?: {
+                group?: "tank" | "healer" | "damage";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        players: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            role: "tank" | "healer" | "melee" | "ranged";
+                            listed: boolean;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        players: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            role: "tank" | "healer" | "melee" | "ranged";
+                            listed: boolean;
+                        }[];
+                    };
+                    "text/plain": {
+                        players: {
+                            characterId: string;
+                            name: string;
+                            cls: string;
+                            role: "tank" | "healer" | "melee" | "ranged";
+                            listed: boolean;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdPlayersByCharacterIdAssign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    bossPosition: number;
+                    group?: "tank" | "healer" | "damage";
+                    party?: number;
+                    tentative?: boolean;
+                };
+                "multipart/form-data": {
+                    bossPosition: number;
+                    group?: "tank" | "healer" | "damage";
+                    party?: number;
+                    tentative?: boolean;
+                };
+                "text/plain": {
+                    bossPosition: number;
+                    group?: "tank" | "healer" | "damage";
+                    party?: number;
+                    tentative?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        role: "tank" | "healer" | "melee" | "ranged";
+                        summary: string;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                        role: "tank" | "healer" | "melee" | "ranged";
+                        summary: string;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
+                        role: "tank" | "healer" | "melee" | "ranged";
+                        summary: string;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdPlayersByCharacterIdTentative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tentative: boolean;
+                };
+                "multipart/form-data": {
+                    tentative: boolean;
+                };
+                "text/plain": {
+                    tentative: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
                     };
                 };
             };
@@ -13978,6 +15747,307 @@ export interface operations {
             };
         };
     };
+    getApiRaidsByIdRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        hasReport: boolean;
+                        night: {
+                            killed: number;
+                            bosses: number;
+                            tries: number;
+                            seconds: (number | null) | null;
+                            items: number;
+                        };
+                        players: {
+                            name: string;
+                            cls: (string | null) | null;
+                            characterId: (string | null) | null;
+                        }[];
+                        whole: {
+                            fights: number;
+                            metered: number;
+                            deathFights: number;
+                            rows: {
+                                player: number;
+                                damage: number;
+                                dps: number;
+                                healing: number;
+                                hps: number;
+                                taken: number;
+                                deaths: number;
+                            }[];
+                        };
+                        bosses: {
+                            key: string;
+                            name: string;
+                            killed: boolean;
+                            tries: number;
+                            killSeconds: (number | null) | null;
+                            deaths: number;
+                            numbers: {
+                                fights: number;
+                                metered: number;
+                                deathFights: number;
+                                rows: {
+                                    player: number;
+                                    damage: number;
+                                    dps: number;
+                                    healing: number;
+                                    hps: number;
+                                    taken: number;
+                                    deaths: number;
+                                }[];
+                            };
+                        }[];
+                        loot: {
+                            itemId: number;
+                            itemName: string;
+                            playerName: string;
+                            characterId: (string | null) | null;
+                            cls: (string | null) | null;
+                            how: string;
+                            roll: (number | null) | null;
+                            rolls: {
+                                name: string;
+                                roll: number;
+                            }[];
+                            bossKey: (string | null) | null;
+                            bossName: (string | null) | null;
+                            gear: boolean;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        hasReport: boolean;
+                        night: {
+                            killed: number;
+                            bosses: number;
+                            tries: number;
+                            seconds: (number | null) | null;
+                            items: number;
+                        };
+                        players: {
+                            name: string;
+                            cls: (string | null) | null;
+                            characterId: (string | null) | null;
+                        }[];
+                        whole: {
+                            fights: number;
+                            metered: number;
+                            deathFights: number;
+                            rows: {
+                                player: number;
+                                damage: number;
+                                dps: number;
+                                healing: number;
+                                hps: number;
+                                taken: number;
+                                deaths: number;
+                            }[];
+                        };
+                        bosses: {
+                            key: string;
+                            name: string;
+                            killed: boolean;
+                            tries: number;
+                            killSeconds: (number | null) | null;
+                            deaths: number;
+                            numbers: {
+                                fights: number;
+                                metered: number;
+                                deathFights: number;
+                                rows: {
+                                    player: number;
+                                    damage: number;
+                                    dps: number;
+                                    healing: number;
+                                    hps: number;
+                                    taken: number;
+                                    deaths: number;
+                                }[];
+                            };
+                        }[];
+                        loot: {
+                            itemId: number;
+                            itemName: string;
+                            playerName: string;
+                            characterId: (string | null) | null;
+                            cls: (string | null) | null;
+                            how: string;
+                            roll: (number | null) | null;
+                            rolls: {
+                                name: string;
+                                roll: number;
+                            }[];
+                            bossKey: (string | null) | null;
+                            bossName: (string | null) | null;
+                            gear: boolean;
+                        }[];
+                    };
+                    "text/plain": {
+                        hasReport: boolean;
+                        night: {
+                            killed: number;
+                            bosses: number;
+                            tries: number;
+                            seconds: (number | null) | null;
+                            items: number;
+                        };
+                        players: {
+                            name: string;
+                            cls: (string | null) | null;
+                            characterId: (string | null) | null;
+                        }[];
+                        whole: {
+                            fights: number;
+                            metered: number;
+                            deathFights: number;
+                            rows: {
+                                player: number;
+                                damage: number;
+                                dps: number;
+                                healing: number;
+                                hps: number;
+                                taken: number;
+                                deaths: number;
+                            }[];
+                        };
+                        bosses: {
+                            key: string;
+                            name: string;
+                            killed: boolean;
+                            tries: number;
+                            killSeconds: (number | null) | null;
+                            deaths: number;
+                            numbers: {
+                                fights: number;
+                                metered: number;
+                                deathFights: number;
+                                rows: {
+                                    player: number;
+                                    damage: number;
+                                    dps: number;
+                                    healing: number;
+                                    hps: number;
+                                    taken: number;
+                                    deaths: number;
+                                }[];
+                            };
+                        }[];
+                        loot: {
+                            itemId: number;
+                            itemName: string;
+                            playerName: string;
+                            characterId: (string | null) | null;
+                            cls: (string | null) | null;
+                            how: string;
+                            roll: (number | null) | null;
+                            rolls: {
+                                name: string;
+                                roll: number;
+                            }[];
+                            bossKey: (string | null) | null;
+                            bossName: (string | null) | null;
+                            gear: boolean;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getApiCatalog: {
         parameters: {
             query?: never;
@@ -14112,6 +16182,7 @@ export interface operations {
                             }[];
                             recipes: number;
                             score: (number | null) | null;
+                            itemLevel: (number | null) | null;
                             readAt: (string | null) | null;
                         } | null) | null;
                         memberSince: (string | null) | null;
@@ -14177,6 +16248,7 @@ export interface operations {
                             }[];
                             recipes: number;
                             score: (number | null) | null;
+                            itemLevel: (number | null) | null;
                             readAt: (string | null) | null;
                         } | null) | null;
                         memberSince: (string | null) | null;
@@ -14242,6 +16314,7 @@ export interface operations {
                             }[];
                             recipes: number;
                             score: (number | null) | null;
+                            itemLevel: (number | null) | null;
                             readAt: (string | null) | null;
                         } | null) | null;
                         memberSince: (string | null) | null;
@@ -14465,6 +16538,7 @@ export interface operations {
                             } & {
                                 name: string;
                                 makers: {
+                                    altName?: string;
                                     characterId: string;
                                     name: string;
                                     surname: string;
@@ -14495,6 +16569,7 @@ export interface operations {
                                     craft: (string | null) | null;
                                     from: (string | null) | null;
                                     makers: {
+                                        altName?: string;
                                         characterId: string;
                                         name: string;
                                         surname: string;
@@ -14531,6 +16606,7 @@ export interface operations {
                             } & {
                                 name: string;
                                 makers: {
+                                    altName?: string;
                                     characterId: string;
                                     name: string;
                                     surname: string;
@@ -14561,6 +16637,7 @@ export interface operations {
                                     craft: (string | null) | null;
                                     from: (string | null) | null;
                                     makers: {
+                                        altName?: string;
                                         characterId: string;
                                         name: string;
                                         surname: string;
@@ -14597,6 +16674,7 @@ export interface operations {
                             } & {
                                 name: string;
                                 makers: {
+                                    altName?: string;
                                     characterId: string;
                                     name: string;
                                     surname: string;
@@ -14627,6 +16705,7 @@ export interface operations {
                                     craft: (string | null) | null;
                                     from: (string | null) | null;
                                     makers: {
+                                        altName?: string;
                                         characterId: string;
                                         name: string;
                                         surname: string;
@@ -14832,6 +16911,7 @@ export interface operations {
                             lineUp: number;
                             played: (number | null) | null;
                             mine: (string | null) | null;
+                            recorded: boolean;
                         }[];
                     };
                     "multipart/form-data": {
@@ -14844,6 +16924,7 @@ export interface operations {
                             lineUp: number;
                             played: (number | null) | null;
                             mine: (string | null) | null;
+                            recorded: boolean;
                         }[];
                     };
                     "text/plain": {
@@ -14856,6 +16937,7 @@ export interface operations {
                             lineUp: number;
                             played: (number | null) | null;
                             mine: (string | null) | null;
+                            recorded: boolean;
                         }[];
                     };
                 };
@@ -14885,6 +16967,7 @@ export interface operations {
                         pool: number;
                         askable: number;
                         unreachable: string[];
+                        players: number;
                     };
                     "multipart/form-data": {
                         count: number;
@@ -14893,6 +16976,7 @@ export interface operations {
                         pool: number;
                         askable: number;
                         unreachable: string[];
+                        players: number;
                     };
                     "text/plain": {
                         count: number;
@@ -14901,6 +16985,7 @@ export interface operations {
                         pool: number;
                         askable: number;
                         unreachable: string[];
+                        players: number;
                     };
                 };
             };

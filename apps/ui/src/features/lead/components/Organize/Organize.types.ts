@@ -3,8 +3,9 @@ import type {
   IRaidInfo,
   IRaidPlan,
   IRaidRef,
-  IStartOptions
+  IStartCount
 } from "@/lib/raid/Raid.types";
+import type { IUnreachable } from "@/lib/reach/Reach.types";
 
 import type { ButtonSize, ButtonVariant } from "@/components/ui/Button/index";
 import type { IconName } from "@/components/ui/Icon/index";
@@ -28,25 +29,6 @@ export interface IOrganizeAction {
   onClick: () => void;
 }
 
-export interface IOrganizeTab {
-  raidId: string;
-  name: string;
-  dayLabel: string;
-  isOn: boolean;
-  onSelect: () => void;
-}
-
-export interface IOrganizeView {
-  canPlan: boolean;
-  communityName: string;
-  tabs: IOrganizeTab[];
-  chosen: IRaidRef | null;
-}
-
-export interface IOrganizeViewProps {
-  view: IOrganizeView | null;
-}
-
 /** Same shape as the RaidSwitch provider expects. */
 export interface IOrganizeSwitchPick {
   raids: IRaidRef[];
@@ -68,7 +50,7 @@ export interface IRaidOneView {
 }
 
 /** One usual-hours row of the start options. */
-export type IStartRow = IStartOptions["rows"][number];
+export type IStartRow = IStartCount;
 
 export interface IWhenNoteInput {
   changed: boolean;
@@ -91,7 +73,6 @@ export interface IWaiting {
   names: string[];
   pool: number;
   askable: number;
-  unreachable: string[];
 }
 
 export interface IWhenProps {
@@ -133,6 +114,8 @@ export interface IPlayersProps {
 export interface IPlayersView {
   state: IRichPart[];
   how: string | null;
+  /** The players the bot cannot message; undefined until the server has said. */
+  reach: IUnreachable | undefined;
   actions: IOrganizeAction[];
   raidId: string;
   showInvite: boolean;
@@ -140,6 +123,9 @@ export interface IPlayersView {
   lineUpLabel: string;
   isFirstOpen: boolean;
   onCloseFirst: () => void;
+  /** The raid whose gear drawer is open, with the score its bar stands on; null while it is closed. */
+  gear: { raid: IRaidPlan["raid"]; current: number | null } | null;
+  onCloseGear: () => void;
 }
 
 export type IReadinessPlayer = IReadiness["players"][number];

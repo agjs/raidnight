@@ -1,3 +1,4 @@
+import { namesOrMore } from "@/lib/format/Text.utils";
 import type { IBossRequest, IRaidInfo } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
@@ -12,7 +13,6 @@ import type {
 } from "@/features/lead/components/Organize/Organize.types";
 import {
   boldPart,
-  joinNames,
   plainPart
 } from "@/features/lead/components/Organize/Organize.utils";
 
@@ -36,7 +36,7 @@ export function waitingText(waiting: IWaiting): string {
 
   const askedToday = waiting.askable === 0 ? ` ${PLAYERS_COPY.askedToday}` : "";
 
-  return `. Usually free, no answer yet: ${joinNames(waiting.names)}.${askedToday}`;
+  return `. Usually free, no answer yet: ${namesOrMore(waiting.names)}.${askedToday}`;
 }
 
 export function requestsWaitText(asks: number): string {
@@ -81,14 +81,6 @@ export function criticalText(
   return PLAYERS_COPY.tooFewRaid;
 }
 
-export function unreachableText(unreachable: string[]): string {
-  if (unreachable.length === 0) {
-    return "";
-  }
-
-  return ` ${PLAYERS_COPY.cannotReach} ${joinNames(unreachable)} ${PLAYERS_COPY.onDiscord}`;
-}
-
 export function signupState(
   raid: IRaidInfo,
   signed: number,
@@ -101,8 +93,7 @@ export function signupState(
     plainPart(waitingText(waiting)),
     plainPart(requestsWaitText(asks)),
     plainPart(shortageText(raid.shortage, signed, raid.size, started)),
-    plainPart(criticalText(raid.shortage, started)),
-    plainPart(unreachableText(waiting.unreachable))
+    plainPart(criticalText(raid.shortage, started))
   ];
 }
 

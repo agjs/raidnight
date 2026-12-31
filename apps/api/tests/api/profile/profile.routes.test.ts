@@ -33,10 +33,10 @@ function fakeProfessionsApi(professions: () => Promise<unknown>): IBlizzardApi {
   return {
     equipment: () => Promise.resolve({}),
     professions,
+    completedQuests: () => Promise.resolve({}),
     specializations: () => Promise.resolve({}),
     media: () => Promise.resolve({}),
     itemMedia: () => Promise.resolve({}),
-    item: () => Promise.resolve({}),
   };
 }
 

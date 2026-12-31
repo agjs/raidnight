@@ -1,10 +1,54 @@
-import { COPY } from "@/features/raid/components/AnswerActions/AnswerActions.constants";
-import type { IAnswerActionsProps } from "@/features/raid/components/AnswerActions/AnswerActions.types";
+import { useToast } from "@/components/ui/Toast/index";
 
-export function useAnswerActions({ standing }: IAnswerActionsProps) {
+import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
+import { COPY } from "@/features/raid/components/AnswerActions/AnswerActions.constants";
+import type {
+  IAnswerActionsProps,
+  RaidStanding
+} from "@/features/raid/components/AnswerActions/AnswerActions.types";
+
+function statementOf(standing: RaidStanding, tentative: boolean) {
+  if (standing === "in") {
+    return tentative
+      ? { text: COPY.youAreTentative, tone: "maybe" as const }
+      : { text: COPY.youAreIn, tone: "in" as const };
+  }
+
+  return standing === "out"
+    ? { text: COPY.youAreOut, tone: "out" as const }
+    : null;
+}
+
+export function useAnswerActions({
+  raidId,
+  standing,
+  tentative,
+  settled
+}: IAnswerActionsProps) {
+  const toast = useToast();
+  const setStanding = useSetAttendanceMutation();
+  const isIn = standing === "in";
+
   return {
-    isIn: standing === "in",
+    // the answer on record, said before the buttons that change it; none while still to be asked
+    statement: statementOf(standing, tentative),
+    // a tentative yes still has the sure one to give
+    isSure: isIn && !tentative,
+    // offered to everyone but the tentative, and not to a sure yes once the line-up is settled
+    offersTentative: !(isIn && tentative) && !(isIn && settled),
+    isIn,
     isAsked: standing === "ask",
-    joinLabel: standing === "out" ? COPY.putMeBack : COPY.canMakeIt
+    joinLabel: standing === "out" ? COPY.putMeBack : COPY.canMakeIt,
+    isTentativePending: setStanding.isPending,
+    onTentative: () => {
+      setStanding.mutate([raidId, "in", true], {
+        onSuccess: () => {
+          toast(COPY.tentativeSaved);
+        },
+        onError: (error) => {
+          toast(error.message);
+        }
+      });
+    }
   };
 }

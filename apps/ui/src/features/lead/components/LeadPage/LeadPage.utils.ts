@@ -1,9 +1,6 @@
-import {
-  COPY,
-  MOVED_SECTIONS,
-  SECTION_HEADINGS
-} from "@/features/lead/components/LeadPage/LeadPage.constants";
+import { MOVED_SECTIONS } from "@/features/lead/components/LeadPage/LeadPage.constants";
 import type { LeadSectionId } from "@/features/lead/components/LeadPage/LeadPage.types";
+import { runRaidPath } from "@/features/lead/components/Organize/Organize.utils";
 
 export function resolveSection(section: string | undefined): LeadSectionId {
   if (section === "crafting" || section === "rules") {
@@ -19,9 +16,7 @@ export function redirectTarget(
   raid: string | null
 ): string | null {
   if (section !== undefined && MOVED_SECTIONS.includes(section)) {
-    const hasRaid = raid !== null && raid.length > 0;
-
-    return hasRaid ? `/organize?raid=${encodeURIComponent(raid)}` : "/organize";
+    return runRaidPath(raid);
   }
 
   if (section === "settings") {
@@ -29,23 +24,4 @@ export function redirectTarget(
   }
 
   return null;
-}
-
-export function describeSectionLine(
-  section: LeadSectionId,
-  playerCount: number | undefined
-): string {
-  if (section !== "players") {
-    return SECTION_HEADINGS[section].line;
-  }
-
-  if (playerCount === undefined) {
-    return COPY.playersLoading;
-  }
-
-  if (playerCount === 1) {
-    return COPY.onePlayer;
-  }
-
-  return `${COPY.playersPrefix} ${String(playerCount)} ${COPY.playersSuffix}`;
 }

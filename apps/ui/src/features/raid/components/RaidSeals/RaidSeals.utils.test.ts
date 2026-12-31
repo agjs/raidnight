@@ -149,6 +149,25 @@ describe("sealsOf", () => {
     expect(byKey.get("out")?.text).toBe("You said you can't make it");
   });
 
+  test("open places are said once: the count of a shortage that only counts them is left out", () => {
+    const short = plan([], {
+      raid: {
+        ...raid,
+        size: 40,
+        shortage: { level: "critical", summary: "39 of 40 places still open" }
+      }
+    });
+    const seals = sealsOf(props({ plan: short }));
+
+    expect(seals.find((s) => s.key === "shortage")).toBeUndefined();
+    // the spots line carries the warning the shortage had
+    expect(seals.find((s) => s.key === "spots")).toEqual({
+      key: "spots",
+      className: "r",
+      text: "1 of 40 spots filled"
+    });
+  });
+
   test("says places are final once settled", () => {
     const settled = plan([], { raid: { ...raid, settled: true } });
     const places = sealsOf(props({ plan: settled })).find(
@@ -163,7 +182,7 @@ describe("sealsOf", () => {
     const asked = sealsOf(props({ plan: proposed, standing: "ask" }));
 
     expect(asked.map((s) => s.key)).toEqual(["time", "spots", "ask"]);
-    expect(asked[2]?.text).toBe("Your usual hours fit. Can you come?");
+    expect(asked[2]?.text).toBe("It fits your availability. Can you come?");
     expect(
       sealsOf(props({ standing: "ask", played: true })).map((s) => s.key)
     ).toEqual(["time"]);
@@ -217,5 +236,50 @@ describe("an ended raid", () => {
     expect(
       sealsOf(props({ standing: "ask", live: true })).map((seal) => seal.key)
     ).not.toContain("ask");
+  });
+
+  test("a raid with a gear bar says what it needs to everyone, settled for a viewer whose gear is enough", () => {
+    const bar = {
+      name: "0.5 set or equal",
+      score: 780,
+      about: "Best dungeon gear, with some epics"
+    };
+    const mine = {
+      name: "Me",
+      score: 762,
+      itemLevel: 61.4,
+      verified: true,
+      verdict: "below" as const,
+      letIn: false,
+      asked: false
+    };
+    const gearSeal = (gear: IRaidSealsProps["plan"]["gear"], played = false) =>
+      sealsOf(props({ plan: plan([], { gear }), played })).find(
+        (seal) => seal.key === "gear"
+      );
+
+    expect(gearSeal({ bar, mine, below: [] })).toEqual({
+      key: "gear",
+      className: "",
+      text: "Needs: 0.5 set or equal · gear score 780"
+    });
+    expect(
+      gearSeal({ bar, mine: { ...mine, verdict: "ok" }, below: [] })?.className
+    ).toBe("g");
+    expect(
+      gearSeal({ bar, mine: { ...mine, letIn: true }, below: [] })?.className
+    ).toBe("g");
+    // a player the bar turns away is not asked whether they can come
+    expect(
+      sealsOf(
+        props({
+          plan: plan([], { gear: { bar, mine, below: [] } }),
+          standing: "ask"
+        })
+      ).map((seal) => seal.key)
+    ).not.toContain("ask");
+    // no bar, or a raid that is over: nothing to say
+    expect(gearSeal({ bar: null, mine: null, below: [] })).toBeUndefined();
+    expect(gearSeal({ bar, mine, below: [] }, true)).toBeUndefined();
   });
 });

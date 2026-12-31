@@ -44,13 +44,18 @@ function listOf(value: unknown): Record<string, unknown>[] {
 }
 
 function keptReserveOf(row: Record<string, unknown>): IKeptReserve[] {
-  const { characterId, itemId, at } = row;
+  const { characterId, itemId, at, times } = row;
 
   return typeof characterId === "string" &&
     typeof itemId === "number" &&
     typeof at === "string"
-    ? [{ characterId, itemId, at }]
+    ? [{ characterId, itemId, at, ...moreThanOnce(times) }]
     : [];
+}
+
+// A kept reserve says how many times only when it is a double: a single one is stored as it always was.
+export function moreThanOnce(times: unknown): { times?: number } {
+  return typeof times === "number" && times > 1 ? { times } : {};
 }
 
 function keptHoldOf(row: Record<string, unknown>): IKeptHold[] {
@@ -115,11 +120,14 @@ export function validKept(kept: IKept, facts: IKeptFacts): IKept {
           other.itemId === reserve.itemId
       ) === index
   );
+  // a double reserve counts as two of the player's picks
   const reserves = open.filter(
     (reserve, index) =>
       open
         .slice(0, index)
-        .filter((other) => other.characterId === reserve.characterId).length <
+        .filter((other) => other.characterId === reserve.characterId)
+        .reduce((sum, other) => sum + (other.times ?? 1), 0) +
+        (reserve.times ?? 1) <=
       facts.reserveLimit
   );
 

@@ -15,6 +15,8 @@ const VIEW: IAccountView = {
   battlenetTitle: COPY.notVerified,
   battlenetText: COPY.unverifiedHint,
   usualTimesText: " Raids are planned around them.",
+  times: null,
+  sharing: null,
   messages: null,
   onSignOut: () => undefined,
   onLeave: () => undefined,
@@ -23,6 +25,24 @@ const VIEW: IAccountView = {
 };
 
 describe("AccountView", () => {
+  test("explains who can see recipes before sharing", () => {
+    const sharing = {
+      title: COPY.craftSharing,
+      text: COPY.craftsHidden,
+      label: COPY.shareCrafts,
+      disabled: false,
+      onToggle: () => undefined
+    };
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <AccountView view={{ ...VIEW, sharing }} />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain(COPY.craftsHidden);
+    expect(html).toContain(COPY.shareCrafts);
+  });
+
   test("says the character is not verified yet, and names the community to leave", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>

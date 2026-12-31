@@ -3,8 +3,9 @@
  * always on the page and fills in as players say yes.
  */
 import { Cap } from "@/components/ui/Cap/index";
-import { RoleIcon } from "@/components/ui/Icon/index";
+import { OpenFrame } from "@/components/ui/Frame/index";
 
+import { DropZone } from "@/features/raid/components/DropZone/index";
 import { LineUpSlot } from "@/features/raid/components/LineUpSlot/index";
 import { COPY } from "@/features/raid/components/RoleGroup/RoleGroup.constants";
 import { useRoleGroup } from "@/features/raid/components/RoleGroup/RoleGroup.hooks";
@@ -15,13 +16,14 @@ const COLS =
   "mb-[18px] grid grid-cols-2 gap-x-2 gap-y-1.5 max-[700px]:grid-cols-[1fr_1fr] [.raid-s20_&]:grid-cols-3 max-[1100px]:[.raid-s20_&]:grid-cols-2 max-[700px]:[.raid-s20_&]:grid-cols-[1fr_1fr] [.raid-s40_&]:grid-cols-4 max-[1100px]:[.raid-s40_&]:grid-cols-2 max-[700px]:[.raid-s40_&]:grid-cols-[1fr_1fr]";
 
 export function RoleGroup(props: IRoleGroupProps) {
-  const { label, openRole, members, edit, onProfile } = props;
-  const { size, openKeys } = useRoleGroup(props);
+  const { group, label, openRole, members, edit, onProfile } = props;
+  const { size, openKeys, openPick, zoneEdit, canDrag, tentative, dropping } =
+    useRoleGroup(props);
   const slots = members.map(({ player, role, note }) => (
     <LineUpSlot
       key={player.id}
       onProfile={onProfile}
-      drag={false}
+      drag={canDrag ? "source" : false}
       edit={edit}
       player={player}
       role={role}
@@ -29,29 +31,34 @@ export function RoleGroup(props: IRoleGroupProps) {
     />
   ));
   const openSlots = openKeys.map((key) => (
-    <div
-      className='flex min-h-10 items-center gap-[9px] rounded-[7px] border border-dashed border-rule-strong pr-2.5 pl-1.5 text-[13.5px] font-medium text-dim opacity-75 [.raid-s40_&]:min-h-[34px]'
+    <OpenFrame
       key={key}
-    >
-      <span className='flex size-[26px] flex-none items-center justify-center rounded-full bg-card-raised text-dim [&>svg]:size-[15px]'>
-        <RoleIcon role={openRole} />
-      </span>
-      <span className='min-w-0 truncate'>{COPY.open}</span>
-    </div>
+      role={openRole}
+      label={COPY.open}
+      onPick={openPick?.onPick}
+      pickLabel={openPick?.label}
+    />
   ));
 
   return (
-    <div>
+    <DropZone
+      edit={zoneEdit}
+      target={{ kind: "role", group }}
+      zoneKey={`role-${group}`}
+    >
       <Cap as='h3' gap='md'>
         {label} · {members.length}
-        {COPY.of}
-        {size}
+        {members.length < size && `${COPY.of}${String(size)}`}
+        {tentative > 0 && ` · ${String(tentative)}${COPY.tentative}`}
+        {dropping && (
+          <span className='float-right text-ivory'>{COPY.drop}</span>
+        )}
       </Cap>
       <div className={COLS}>
         {slots}
         {openSlots}
       </div>
-    </div>
+    </DropZone>
   );
 }
 

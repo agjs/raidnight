@@ -81,11 +81,3 @@ export function samplePlayFor(index: number, name: string): ISamplePlay {
 export function surnameFor(index: number): string {
   return requireAt(SURNAMES, index % SURNAMES.length, "a surname");
 }
-
-/*
- * A full set of item level 60 rares scores about 740 with the addons' formula and one of item level 88 epics
- * about 1220: Quill sits in the middle and the others spread over that band.
- */
-export function gearScoreFor(index: number, name: string): number {
-  return name === "Quill" ? 1010 : 760 + ((index * 137) % 460);
-}

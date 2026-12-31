@@ -1,8 +1,3 @@
-/** The sign-in methods the server offers. */
-export interface IAuthMethods {
-  discord: boolean;
-}
-
 /** Whether an invite code still works, and the community it leads to. */
 export interface IInviteCheck {
   valid: boolean;
@@ -15,3 +10,10 @@ export interface IInviteCheck {
     about?: string | null;
   } | null;
 }
+
+/**
+ * What proves an invitation: the community's invite code, or the link of one of its open raids (with the community
+ * the link named, when it named one).
+ */
+export type InvitationProof =
+  { code: string } | { raidId: string; slug: string | null };

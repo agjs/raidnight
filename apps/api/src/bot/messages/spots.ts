@@ -1,67 +1,51 @@
 import { cid } from "../core/custom-id";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { heldCardLines, heldText, thumbOf } from "./raids";
-import {
-  act,
-  cardWhen,
-  LABEL,
-  link,
-  listWords,
-  msg,
-  raidUrl,
-  when,
-} from "./shared";
+import { act, cardWhen, LABEL, link, msg, raidUrl, when } from "./shared";
 import { type IPlanView } from "./spots.types";
+import { namedOrCounted, shareWords } from "../../lib/words/words";
 
 interface IReserveCount {
   picked: number;
   limit: number;
 }
 
-// The player's line for a raid: role, the bosses they play and sit, and the guides, as message lines.
+/*
+ * The bosses a player plays and sits, said the short way: all of them as a count, a few by name, and the
+ * sit-outs by name only when there are three or fewer. The raid page has every boss and its fight guide.
+ */
+export function planWords(plan: IPlanView): {
+  play: string | null;
+  sit: string | null;
+} {
+  const whole = plan.play.length + plan.sit.length;
+
+  return {
+    play: plan.play.length > 0 ? shareWords(plan.play, whole, "bosses") : null,
+    sit:
+      plan.sit.length > 0 ? namedOrCounted(plan.sit, "boss", "bosses") : null,
+  };
+}
+
+// The player's line for a raid: role, the bosses they play and sit, as message lines.
 function planLines(plan: IPlanView): string {
-  const lines = [`Role: **${plan.role}**.`];
+  const words = planWords(plan);
 
-  lines.push(
-    plan.play.length > 0
-      ? `You play: ${listWords(plan.play)}.`
-      : "You play no boss yet."
-  );
-
-  if (plan.sit.length > 0) {
-    lines.push(`You sit out: ${listWords(plan.sit)}.`);
-  }
-
-  if (plan.guides.length > 0) {
-    lines.push(
-      `Read up on the bosses you play:\n${plan.guides.map((guide) => `${guide.boss}: ${guide.url}`).join("\n")}`
-    );
-  }
-
-  return lines.join("\n");
+  return [
+    `Role: **${plan.role}**.`,
+    words.play === null ? "You play no boss yet." : `You play: ${words.play}.`,
+    ...(words.sit === null ? [] : [`You sit out: ${words.sit}.`]),
+  ].join("\n");
 }
 
 // The same line as label lines for a card.
 function planCard(plan: IPlanView): { label: string; value: string }[] {
+  const words = planWords(plan);
+
   return [
     { label: "Role", value: plan.role },
-    {
-      label: "You play",
-      value: plan.play.length > 0 ? listWords(plan.play) : "No boss yet",
-    },
-    ...(plan.sit.length > 0
-      ? [{ label: "You sit out", value: listWords(plan.sit) }]
-      : []),
-    ...(plan.guides.length > 0
-      ? [
-          {
-            label: "Fight guides",
-            value: plan.guides
-              .map((guide) => `[${guide.boss}](${guide.url})`)
-              .join(" · "),
-          },
-        ]
-      : []),
+    { label: "You play", value: words.play ?? "No boss yet" },
+    ...(words.sit === null ? [] : [{ label: "You sit out", value: words.sit }]),
   ];
 }
 
@@ -108,10 +92,13 @@ export function raidReminder(input: {
   plan: IPlanView | null;
   reserves: IReserveCount | null;
   timeZone?: string;
+  /** The raid is on the reader's own day: a reminder held through the night no longer says "tomorrow". */
+  today?: boolean;
 }): IOutMessage {
+  const day = input.today === true ? "today" : "tomorrow";
   const head =
     input.hours === 24
-      ? `**${input.name}** is in 24 hours, ${when(input.startsAt)}.`
+      ? `**${input.name}** is ${day}, ${when(input.startsAt)}.`
       : `**${input.name}** starts ${when(input.startsAt)}, in about one hour.`;
   const open = openReserves(input.reserves);
   const parts = [
@@ -132,7 +119,7 @@ export function raidReminder(input: {
     card: {
       title:
         input.hours === 24
-          ? `${input.name} is tomorrow`
+          ? `${input.name} is ${day}`
           : `${input.name} starts in an hour`,
       note: cardWhen(input.startsAt, input.timeZone),
       thumb: "bot-reminder.jpg",

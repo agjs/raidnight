@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  real,
   text,
   timestamp,
   uniqueIndex,
@@ -30,6 +31,21 @@ export const users = pgTable("users", {
   battlenetId: text("battlenet_id").unique(),
   // the player asked the bot to stop writing to them: nothing is sent, and leaders see that they cannot be reached
   messagesOff: boolean("messages_off").notNull().default(false),
+  shareAltCrafts: boolean("share_alt_crafts").notNull().default(false),
+  /*
+   * the product's own Discord server (DISCORD_HOME_GUILD_ID), which a bot must share with a player to message them:
+   * when Discord last confirmed the player is in it, why the last try to add them failed (lib/reach), and when the
+   * site last sent them to Discord by itself to be added
+   */
+  homeServerJoinedAt: timestamp("home_server_joined_at", {
+    mode: "date",
+    withTimezone: true,
+  }),
+  homeServerError: text("home_server_error"),
+  homeServerTriedAt: timestamp("home_server_tried_at", {
+    mode: "date",
+    withTimezone: true,
+  }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -76,6 +92,9 @@ export const characters = pgTable(
     secondSpec: text("second_spec"),
     // the gear score the game's addons show, worked out from the worn items (lib/gear); null until they are read
     gearScore: integer("gear_score"),
+    // the average item level of the worn items, to one decimal, and how many of them had no known level
+    gearItemLevel: real("gear_item_level"),
+    gearUnknownItems: integer("gear_unknown_items").notNull().default(0),
     // when Blizzard last confirmed this character is on its owner's Battle.net account; null: typed in, not proven
     verifiedAt: timestamp("verified_at", { mode: "date", withTimezone: true }),
     /*

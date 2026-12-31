@@ -40,6 +40,12 @@ export const communities = pgTable("communities", {
   // the emblem beside its name, one of domain/crests; null until an admin chooses
   crest: text("crest"),
   discordUrl: text("discord_url"),
+  /*
+   * the community's own private channel in the product's Discord server, and the Discord role that lets its
+   * members see it; both null until the bot has made them (bot/channels)
+   */
+  discordRoleId: text("discord_role_id"),
+  discordChannelId: text("discord_channel_id"),
   // the invite to the community made inside the game: a link, or the code the game shows. Members only.
   gameInvite: text("game_invite"),
   /*
@@ -89,6 +95,11 @@ export const memberships = pgTable(
     corePin: text("core_pin"),
     // slug of the leader's own default priority preset here; null means Balanced
     defaultPresetSlug: text("default_preset_slug"),
+    // when the bot gave them the community's Discord role, so they see its channel; null while they do not have it
+    channelGrantedAt: timestamp("channel_granted_at", {
+      mode: "date",
+      withTimezone: true,
+    }),
     // set when an admin removes the member or the member leaves; they need the invite link to come back
     removedAt: timestamp("removed_at", { mode: "date", withTimezone: true }),
     joinedAt: timestamp("joined_at", { mode: "date", withTimezone: true })

@@ -26,6 +26,8 @@ export interface ILootTabView {
   isBoard: boolean;
   filterItems: ILootNavItem[];
   kindItems: ILootNavItem[];
+  /** The player's reserves against their limit, as "1 of 2". */
+  pickedText: string;
   query: string;
   onQueryChange: (query: string) => void;
   viewMode: LootViewMode;
@@ -36,6 +38,8 @@ export interface ILootTabView {
   specName: string;
   sections: ILootSection[];
   emptyText: string;
+  /** Under a short list (best in slot, suggested): how many more items the player can reserve, and the way to them. */
+  more: { text: string; onShow: () => void } | null;
   rowContext: ILootRowContext;
   selling: LootRow | null;
   holding: LootRow | null;

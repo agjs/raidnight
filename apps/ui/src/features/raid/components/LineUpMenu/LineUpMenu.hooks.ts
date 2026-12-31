@@ -1,18 +1,15 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { usePlayers } from "@/lib/community/Community.queries";
 import { ROLE_NAME } from "@/lib/game/specs";
 
 import { playerPath } from "@/components/core/ProfilePage/ProfilePage.utils";
 
+import { useSetTentativeMutation } from "@/features/raid/Raid.assign.mutations";
 import { useLineUpOptions } from "@/features/raid/Raid.queries";
 import type { ILineUpOption } from "@/features/raid/Raid.types";
 import { useLineUpChange } from "@/features/raid/components/LineUp/LineUpEdit.hooks";
 import type { ILineUpEdit } from "@/features/raid/components/LineUp/LineUpEdit.types";
-import {
-  moveMessage,
-  shortBreaks
-} from "@/features/raid/components/LineUp/LineUpEdit.utils";
 import { COPY } from "@/features/raid/components/LineUpMenu/LineUpMenu.constants";
 import type {
   ILineUpMenuProps,
@@ -20,6 +17,7 @@ import type {
   ILineUpMenuView
 } from "@/features/raid/components/LineUpMenu/LineUpMenu.types";
 import {
+  detailLine,
   isInsideMenuArea,
   menuIconOf
 } from "@/features/raid/components/LineUpMenu/LineUpMenu.utils";
@@ -30,6 +28,8 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   const isSwap = withId !== undefined;
   const isLeaderMove = edit.role === "leader" && !isSwap;
   const change = useLineUpChange();
+  const setTentative = useSetTentativeMutation();
+  const isMaybe = player.tentative === true;
   const options = useLineUpOptions(
     edit.raidId,
     edit.bossIndex,
@@ -38,7 +38,6 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
     true
   );
   const { data: everyone } = usePlayers();
-  const boxRef = useRef<HTMLDivElement>(null);
 
   // swapping with a chosen player is done by dragging (or by "Swap places with…"), so those rows are left out
   const list = (options.data ?? []).filter(
@@ -47,26 +46,13 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   );
 
   useMenuDismiss(edit.setMenu);
-  useMenuScroll(boxRef, list.length);
 
+  // a refused move says why in a toast (useLineUpChange) and leaves the menu open
   const apply = (option: ILineUpOption) => {
-    change.mutate(
+    change.apply(
       [edit.raidId, edit.bossIndex, id, option.action, edit.later],
-      {
-        onSuccess: (response) => {
-          edit.setMenu(null);
-          change.showUndo(
-            edit.raidId,
-            response,
-            moveMessage(
-              option.title,
-              option.action.kind === "swap",
-              player.name,
-              edit.bossName,
-              response.breaks
-            )
-          );
-        }
+      () => {
+        edit.setMenu(null);
       }
     );
   };
@@ -83,18 +69,11 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
         apply(option);
       },
       title: option.title,
-      warning:
-        option.breaks.length > 0
-          ? {
-              text: shortBreaks(option.breaks),
-              title: option.breaks.join("\n")
-            }
-          : null,
+      // one line each; the boss-by-boss detail is the tooltip
+      warning: detailLine(option.breaksLine, option.breaks),
       hint: option.hint,
-      skipped:
-        option.skipped.length > 0
-          ? `${COPY.notOn}${option.skipped.join("; ")}`
-          : null
+      note: option.note ?? null,
+      skipped: detailLine(option.skippedLine, option.skipped)
     };
   });
 
@@ -104,7 +83,6 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
     : `${ROLE_NAME[role]}${COPY.on}${edit.bossName}`;
 
   return {
-    boxRef,
     ariaLabel: `${COPY.changePrefix}${player.name}`,
     title: isSwap ? COPY.swapPlaces : player.name,
     subtitle: isSwap ? COPY.swapWithOther : place,
@@ -127,6 +105,20 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
           }
         }
       : null,
+    tentative: isLeaderMove
+      ? {
+          title: isMaybe ? COPY.markSure : COPY.markTentative,
+          hint: isMaybe ? COPY.markSureHint : COPY.markTentativeHint,
+          onSelect: () => {
+            setTentative.mutate([edit.raidId, id, !isMaybe], {
+              onSuccess: () => {
+                edit.setMenu(null);
+              }
+            });
+          }
+        }
+      : null,
+    remove: removeOf(edit, player, isLeaderMove),
     profile:
       profile !== undefined && !isSwap
         ? {
@@ -134,6 +126,26 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
             title: `${COPY.openPrefix}${player.name}${COPY.profileSuffix}`
           }
         : null
+  };
+}
+
+// Taking the player out of the raid is offered beside their moves; the drawer it opens asks for the reason.
+function removeOf(
+  edit: ILineUpEdit,
+  player: ILineUpMenuProps["player"],
+  isLeaderMove: boolean
+): ILineUpMenuView["remove"] {
+  const { onRemove } = edit;
+
+  if (!isLeaderMove || onRemove === undefined) {
+    return null;
+  }
+
+  return {
+    onSelect: () => {
+      edit.setMenu(null);
+      onRemove(player);
+    }
   };
 }
 
@@ -180,14 +192,4 @@ function useMenuDismiss(setMenu: ILineUpEdit["setMenu"]) {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [setMenu]);
-}
-
-// A menu that opens, or whose moves change, scrolls into view.
-function useMenuScroll(
-  boxRef: RefObject<HTMLDivElement | null>,
-  rowCount: number
-) {
-  useEffect(() => {
-    boxRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [boxRef, rowCount]);
 }

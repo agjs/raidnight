@@ -6,7 +6,14 @@ import {
   type IHoldView,
   type ISetHoldInput,
 } from "./holds.types";
-import { characterRows, raidDetail, signupsFor, type RaidRow } from "../raids";
+import {
+  characterRows,
+  raidDetail,
+  raidItems,
+  signupsFor,
+  type RaidRow,
+} from "../raids";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { RAID_STARTED_MESSAGE } from "./holds.constants";
@@ -24,7 +31,7 @@ export async function holdsOf(raidId: string): Promise<IHoldView[]> {
       characterId: schema.itemHolds.characterId,
       firstName: schema.characters.firstName,
       reason: schema.itemHolds.reason,
-      setBy: schema.users.displayName,
+      setBy: actingName,
       createdAt: schema.itemHolds.createdAt,
     })
     .from(schema.itemHolds)
@@ -111,24 +118,16 @@ function requireHoldsOpen(raid: RaidRow): void {
   }
 }
 
-// The item has to be one that drops in this raid; returns its id and name.
+// The item has to be one that drops in this raid, from a boss or the trash; returns its id and name.
 async function dropOf(raid: RaidRow, itemId: number) {
-  const rows = await db()
-    .select({ id: schema.items.id, name: schema.items.name })
-    .from(schema.bossDrops)
-    .innerJoin(schema.items, eq(schema.items.id, schema.bossDrops.itemId))
-    .innerJoin(schema.bosses, eq(schema.bosses.id, schema.bossDrops.bossId))
-    .where(
-      and(eq(schema.bosses.raidKey, raid.raidKey), eq(schema.items.id, itemId))
-    )
-    .limit(1);
-  const drop = rows.at(0);
+  const items = await raidItems(raid.raidKey);
+  const drop = items.find((item) => item.id === itemId);
 
   if (drop === undefined) {
     throw ApiErrors.badRequest("that item does not drop in this raid");
   }
 
-  return drop;
+  return { id: drop.id, name: drop.name };
 }
 
 // The hold's decision record and the freed players' records, written inside the hold's transaction.

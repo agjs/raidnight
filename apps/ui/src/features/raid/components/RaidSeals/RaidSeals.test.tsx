@@ -76,9 +76,7 @@ describe("RaidSeals", () => {
 
     expect(html).toContain("<span><i></i>Waiting for a leader");
     expect(html).toContain("<span><i></i>No healer</span>");
-    expect(html).toContain(
-      "<span><i></i>You sit out First, back on Second</span>"
-    );
+    expect(html).toContain("<span>You sit out First, back on Second</span>");
   });
 
   test("puts standby before the line-up", () => {

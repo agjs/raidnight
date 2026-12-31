@@ -9,4 +9,6 @@ export interface IRaidPageDialogsProps {
   onCloseEnd: () => void;
   isAddonOpen: boolean;
   onCloseAddon: () => void;
+  /** The addon's report was saved: the page shows the record it filled in. */
+  onReportSaved: () => void;
 }

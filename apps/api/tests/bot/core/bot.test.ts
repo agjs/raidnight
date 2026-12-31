@@ -222,7 +222,10 @@ describe("standing from the buttons", () => {
     let r = must(transport.lastResponse(), LAST_REPLY);
 
     expect(r.reply.message.content).toContain("You said you can't make");
-    expect(ids(r.reply.message)).toEqual([cid("st", barrow.id, "in")]);
+    expect(ids(r.reply.message)).toEqual([
+      cid("st", barrow.id, "in"),
+      cid("st", barrow.id, "maybe"),
+    ]);
     const [row] = await db()
       .select()
       .from(schema.raidAnswers)
@@ -251,6 +254,49 @@ describe("standing from the buttons", () => {
       );
 
     expect(must(again, "again").answer).toBe("in");
+  });
+
+  test("tentative: saved as a yes that is not sure, and a sure yes after it clears the mark", async () => {
+    const { bot } = botAt(clockBefore(barrow));
+    const mine = () =>
+      db()
+        .select()
+        .from(schema.raidAnswers)
+        .where(
+          and(
+            eq(schema.raidAnswers.raidId, barrow.id),
+            eq(schema.raidAnswers.userId, member.id)
+          )
+        );
+
+    // from a no, a tentative yes is taken as given
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    const [maybe] = await mine();
+
+    expect(must(maybe, "maybe").answer).toBe("in");
+    expect(must(maybe, "maybe").tentative).toBe(true);
+
+    // taking a tentative yes back is never a late cancel
+    await press(bot, member.discordId, cid("st", barrow.id, "out"));
+    const [out] = await mine();
+
+    expect(must(out, "out").answer).toBe("out");
+    expect(must(out, "out").tentative).toBe(false);
+    expect(must(out, "out").lateCancel).toBe(false);
+
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    await press(bot, member.discordId, cid("st", barrow.id, "in"));
+    const [sure] = await mine();
+
+    expect(must(sure, "sure").answer).toBe("in");
+    expect(must(sure, "sure").tentative).toBe(false);
+
+    // Barrow Deeps is settled in the sample: a sure yes there cannot be softened, or it would dodge the late cancel
+    await press(bot, member.discordId, cid("st", barrow.id, "maybe"));
+    const [still] = await mine();
+
+    expect(must(still, "still").tentative).toBe(false);
   });
 
   test("a press on a raid that is gone is refused", async () => {
@@ -595,6 +641,36 @@ describe("weekly check: one week only", () => {
     );
   });
 
+  test("the end picker moves the start or the end times to another quarter, and refuses anything else", async () => {
+    const { bot, transport } = botAt(clockBefore(barrow));
+    const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");
+
+    await press(bot, member.discordId, cid("wf", date, "2000"));
+    const first = must(transport.lastResponse(), LAST_REPLY).reply.message;
+
+    expect(ids(first)).toContain(cid("wf", date, "2030"));
+    expect(ids(first)).toContain(cid("wf", date, "2000", 30));
+
+    // "From 20:30": the end times follow the new start
+    await press(bot, member.discordId, cid("wf", date, "2030"));
+    const fromHalf = must(transport.lastResponse(), LAST_REPLY).reply.message;
+
+    expect(fromHalf.content).toContain("from 20:30");
+    expect(ids(fromHalf)).toContain(cid("wu", date, "2030", "2130"));
+
+    // "Until :00" from 20:30: whole hours, the first at least an hour on
+    await press(bot, member.discordId, cid("wf", date, "2030", 0));
+    const onHour = must(transport.lastResponse(), LAST_REPLY).reply.message;
+
+    expect(ids(onHour)).toContain(cid("wu", date, "2030", "2200"));
+    expect(ids(onHour)).not.toContain(cid("wu", date, "2030", "2100"));
+
+    await press(bot, member.discordId, cid("wf", date, "2030", 20));
+    expect(
+      must(transport.lastResponse(), LAST_REPLY).reply.message.content
+    ).toContain("out of date");
+  });
+
   test("a button sent before quarter hours, with whole hours, still saves", async () => {
     const { bot, transport } = botAt(clockBefore(barrow));
     const date = must(datesLeftThisWeek(CPH, clockBefore(barrow))[0], "date");
@@ -887,6 +963,8 @@ describe("outbox delivery", () => {
 
     expect(failed.length).toBeGreaterThanOrEqual(1);
     expect(must(failed[0], "failed[0]").attempts).toBe(1);
+    // Discord's own code is kept with the failure, so reasons can be told apart
+    expect(must(failed[0], "failed[0]").discordErrorCode).toBe(50007);
   });
 
   test("night: a reminder waits for the morning; a replacement for a raid that starts today is sent", async () => {
@@ -916,7 +994,7 @@ describe("outbox delivery", () => {
         .insert(schema.outbox)
         .values({
           userId: member.id,
-          kind: "reminder-1h",
+          kind: "reminder-24h",
           text: "x",
           raidId: must(raidRow, "raidRow").id,
         })
@@ -961,6 +1039,56 @@ describe("outbox delivery", () => {
         .some((m) => m.content.includes("A spot opened"))
     ).toBe(true);
     expect(offer.id).toBeTruthy();
+  });
+
+  test("a reminder that lands beside the place message is not sent: the two say the same thing", async () => {
+    const { transport, now } = botAt(clockBefore(barrow));
+    const queue = async (kind: string, sentAt: Date | null) =>
+      must(
+        requireFirst(
+          await db()
+            .insert(schema.outbox)
+            .values({
+              userId: member.id,
+              kind,
+              text: "x",
+              raidId: barrow.id,
+              sentAt,
+            })
+            .returning(),
+          kind
+        ),
+        kind
+      );
+    const noteOf = async (id: string) =>
+      must(
+        requireFirst(
+          await db()
+            .select()
+            .from(schema.outbox)
+            .where(eq(schema.outbox.id, id)),
+          "row"
+        ),
+        "row"
+      ).lastError;
+
+    await db().delete(schema.outbox).where(eq(schema.outbox.raidId, barrow.id));
+    // the place went out a minute ago (both were held through the night and let go together)
+    await queue("spot-offer", new Date(now - 60_000));
+    const beside = await queue("reminder-24h", null);
+
+    await runAt(now, transport);
+    expect(await noteOf(beside.id)).toBe("skipped: the place message says it");
+
+    // hours later the reminder is news again
+    await db().delete(schema.outbox).where(eq(schema.outbox.raidId, barrow.id));
+    await queue("spot-offer", new Date(now - 4 * 3_600_000));
+    const later = await queue("reminder-1h", null);
+
+    await runAt(now, transport);
+    expect(await noteOf(later.id)).not.toBe(
+      "skipped: the place message says it"
+    );
   });
 
   test("reserves lock: a locked raid sends each rostered player their final picks", async () => {
@@ -1097,9 +1225,10 @@ describe("the bot is wired to the job outbox", () => {
     const { bot, transport } = botAt(now);
 
     await runAt(now, transport, 500);
+    // Quill said yes already, so the announcement is their card for the raid, not an invitation
     const quill = transport
       .messagesFor(member.discordId)
-      .find((m) => m.content.includes("is confirmed"));
+      .find((m) => m.content.includes("The Barrow Deeps"));
 
     expect(quill).toBeDefined();
     expect(ids(must(quill, "quill")).some((i) => i.startsWith("st:"))).toBe(

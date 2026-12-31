@@ -1,4 +1,4 @@
-import { isText, oneOf } from "@/lib/format/Text.utils";
+import { isText } from "@/lib/format/Text.utils";
 import { classOf } from "@/lib/game/Game.utils";
 import type {
   IBossLoot,
@@ -13,8 +13,9 @@ import type {
 import { QUALITIES } from "@/features/raid/Raid.constants";
 import type { IRaidLootBody } from "@/features/raid/Raid.types";
 
+// An item only seen in a raid can have a quality no table told us: it is shown in the plain colour.
 const qualityOf = (value: string): IItem["quality"] =>
-  oneOf(QUALITIES, value, "quality");
+  QUALITIES.find((quality) => quality === value) ?? "unknown";
 
 /** The lock action the server takes for a reserve lock, from the leader's choice. */
 export function lockActionOf(locked: boolean | null): "auto" | "lock" | "open" {
@@ -76,8 +77,11 @@ export function toRaidLoot(
       stats: i.stats,
       level: i.level,
       icon: i.icon,
+      link: i.link,
       ...(i.onlyClasses ? { only: i.onlyClasses.map((c) => classOf(c)) } : {}),
       ...(isText(i.uniqueEquipped) ? { unique: i.uniqueEquipped } : {}),
+      ...(i.fromBoss ? {} : { fromGroup: true as const }),
+      ...(i.seen ? { seen: true as const } : {}),
       ...survey
     };
 

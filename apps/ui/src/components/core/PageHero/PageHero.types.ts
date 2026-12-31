@@ -11,6 +11,7 @@ export interface IPageHeroView {
   showArt: boolean;
   artSrc: string;
   headerClass: string;
+  artClass: string;
   textClass: string;
   onArtError: () => void;
 }

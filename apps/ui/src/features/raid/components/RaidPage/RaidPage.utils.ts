@@ -4,13 +4,21 @@ import type { ISession } from "@/lib/session/Session.types";
 import type { RaidStanding } from "@/features/raid/components/AnswerActions/index";
 import type { RaidTab } from "@/features/raid/components/RaidTabs/index";
 
-/** The tab named in the address. Attendance only opens for those who may mark it, once the raid is over. */
+/**
+ * The tab named in the address. The record opens once the raid is over or has a report; attendance only for those
+ * who may mark it, once the raid is over.
+ */
 export function tabOf(
   param: string | undefined,
-  hasAttendance: boolean
+  hasAttendance: boolean,
+  hasRecord = false
 ): RaidTab {
-  if (param === "loot" || param === "week") {
+  if (param === "loot") {
     return param;
+  }
+
+  if (param === "record" && hasRecord) {
+    return "record";
   }
 
   if (param === "attendance" && hasAttendance) {
@@ -49,6 +57,14 @@ export function isLive(
   ended: boolean
 ): boolean {
   return status === "confirmed" && started && !ended;
+}
+
+/**
+ * Whether the raid's own link still invites: the raid is open, which is proposed or confirmed and not ended. An
+ * ended or cancelled raid's link invites nobody. The server decides the same way (OPEN_RAID_STATUSES).
+ */
+export function invitesStill(status: string, ended: boolean): boolean {
+  return !ended && (status === "proposed" || status === "confirmed");
 }
 
 /** Only a pressed yes signs a player up; usual hours just shape the question. */

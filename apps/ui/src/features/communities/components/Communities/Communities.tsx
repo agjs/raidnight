@@ -83,7 +83,6 @@ function Communities() {
       <PageHero art='communities-camps'>
         <Cap gap='sm'>{COMMUNITIES_COPY.raidNight}</Cap>
         <h1>{COMMUNITIES_COPY.heading}</h1>
-        <p>{COMMUNITIES_COPY.intro}</p>
       </PageHero>
       {view.isPlatformOwner && <CommunityReview />}
       <CommunitiesToolbar view={view} />

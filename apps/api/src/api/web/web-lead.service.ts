@@ -22,6 +22,7 @@ export async function unansweredOf(viewer: Member, raidId: string) {
   const likely = waiting.filter((player) => player.free);
   const asked = await askedLately(raid.id);
   const answered = await answeredCount(viewer.communityId, raid.id);
+  const reach = await unreachableFor(raid);
 
   return {
     count: likely.length,
@@ -30,7 +31,8 @@ export async function unansweredOf(viewer: Member, raidId: string) {
     pool: waiting.length + answered,
     // those who can be asked now: nobody is asked twice within a day
     askable: likely.filter((player) => !asked.has(player.userId)).length,
-    unreachable: await unreachableFor(raid),
+    unreachable: reach.names,
+    players: reach.players,
   };
 }
 
@@ -60,7 +62,7 @@ export async function nudgeRaid(viewer: Member, raidId: string) {
       userId,
       kind: raid.status === "confirmed" ? "raid-confirmed" : "raid-proposed",
       raidId: raid.id,
-      text: `Your usual hours fit ${def.name}. Can you come?`,
+      text: `${def.name} fits your availability. Can you come?`,
     }))
   );
 

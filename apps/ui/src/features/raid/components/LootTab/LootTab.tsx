@@ -2,11 +2,14 @@
  * Loot and reserves for the whole raid on one page: everyone's reserves, or the loot to pick from with its search,
  * cards or list, the four filters, and kinds of item.
  */
+import { Button } from "@/components/ui/Button/index";
+
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
 import { LootDialogs } from "@/features/raid/components/LootDialogs/index";
 import { LootNav } from "@/features/raid/components/LootNav/index";
 import { LootNote } from "@/features/raid/components/LootNote/index";
 import { LootResults } from "@/features/raid/components/LootResults/index";
+import { COPY } from "@/features/raid/components/LootTab/LootTab.constants";
 import { useLootTab } from "@/features/raid/components/LootTab/LootTab.hooks";
 import type { ILootTabProps } from "@/features/raid/components/LootTab/LootTab.types";
 import { LootToolbar } from "@/features/raid/components/LootToolbar/index";
@@ -22,7 +25,11 @@ export function LootTab(props: ILootTabProps) {
 
   return (
     <div className='mb-[26px] min-[1000px]:grid min-[1000px]:grid-cols-[200px_minmax(0,1fr)] min-[1000px]:items-start min-[1000px]:gap-x-8 min-[1000px]:gap-y-0'>
-      <LootNav filterItems={view.filterItems} kindItems={view.kindItems} />
+      <LootNav
+        filterItems={view.filterItems}
+        kindItems={view.kindItems}
+        picked={view.pickedText}
+      />
       {view.isBoard ? (
         <div className='min-w-0'>
           <ReserveBoard raidId={props.plan.raid.id} loot={view.loot} />
@@ -52,6 +59,14 @@ export function LootTab(props: ILootTabProps) {
               rowContext={view.rowContext}
             />
           </div>
+          {view.more !== null && (
+            <p className='mt-5 text-[14.5px] text-muted'>
+              {view.more.text}{" "}
+              <Button variant='link' onClick={view.more.onShow}>
+                {COPY.showAll}
+              </Button>
+            </p>
+          )}
         </div>
       )}
       <LootDialogs

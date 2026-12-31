@@ -2,7 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import type { IRosterPlayer } from "@/lib/raid/Raid.types";
 
-import { partyViewOf } from "@/features/raid/components/LineUpParties/LineUpParties.utils";
+import {
+  nextGroupNumber,
+  partyViewOf
+} from "@/features/raid/components/LineUpParties/LineUpParties.utils";
 
 function player(id: string, extra: Partial<IRosterPlayer> = {}): IRosterPlayer {
   return {
@@ -59,5 +62,24 @@ describe("partyViewOf", () => {
     expect(view.target.full).toBe(true);
     expect(view.slot.full).toBe(true);
     expect(view.members).toEqual([]);
+  });
+});
+
+describe("nextGroupNumber", () => {
+  const party = (number: number, count: number) => ({
+    number,
+    reason: "",
+    effects: [],
+    members: Array.from({ length: count }, (_, index) => `p${String(index)}`)
+  });
+
+  test("is the group after the last when every group is full and the raid is not", () => {
+    expect(nextGroupNumber([party(1, 5), party(2, 5)], 20)).toBe(3);
+  });
+
+  test("is none while a group has room, when the raid is full, or without a size", () => {
+    expect(nextGroupNumber([party(1, 5), party(2, 4)], 20)).toBeNull();
+    expect(nextGroupNumber([party(1, 5), party(2, 5)], 10)).toBeNull();
+    expect(nextGroupNumber([party(1, 5)], undefined)).toBeNull();
   });
 });

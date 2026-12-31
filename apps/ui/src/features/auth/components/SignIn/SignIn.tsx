@@ -1,4 +1,6 @@
 /* The sign-in step: the development users to pick from when dev sign-in is on, otherwise Discord. */
+import { AUTH_COPY } from "@/lib/auth/Auth.constants";
+
 import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Menu } from "@/components/ui/Menu/index";
@@ -45,6 +47,11 @@ function DevUserSignIn({ view }: { view: IDevUserSignInView }) {
           <p className='mt-3 text-[13.5px] text-dim'>
             {SIGN_IN_COPY.verifyFirst}
           </p>
+          {view.joinsServer && (
+            <p className='mt-1 text-[13.5px] text-dim'>
+              {AUTH_COPY.joinsServer}
+            </p>
+          )}
           <p className='mt-[22px] text-dim'>{SIGN_IN_COPY.orPickUser}</p>
         </>
       )}

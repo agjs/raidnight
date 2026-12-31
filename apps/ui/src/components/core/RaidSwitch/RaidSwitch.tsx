@@ -10,6 +10,7 @@ import type {
 } from "@/components/core/RaidSwitch/RaidSwitch.types";
 import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
+import { Popover } from "@/components/ui/Popover/index";
 import { Row } from "@/components/ui/Row/index";
 
 function RaidSwitchOptionList({ options }: IRaidSwitchOptionListProps) {
@@ -53,12 +54,14 @@ export function RaidSwitchView({ view }: IRaidSwitchViewProps) {
         <Icon name='chevron' turn='down' />
       </Button>
       {view.isOpen && (
-        <span
-          className='absolute top-[calc(100%+10px)] left-0 z-20 block max-h-80 w-[min(360px,92vw)] overflow-y-auto rounded-xl border border-rule bg-panel p-1.5 text-[14px] font-normal tracking-normal shadow-[0_12px_32px_rgba(0,0,0,.45)]'
-          role='listbox'
-        >
-          <RaidSwitchOptionList options={view.options} />
-        </span>
+        <Popover as='span' width={360}>
+          <span
+            className='block min-h-0 overflow-y-auto rounded-xl border border-rule bg-panel p-1.5 text-[14px] font-normal tracking-normal shadow-[0_12px_32px_rgba(0,0,0,.45)]'
+            role='listbox'
+          >
+            <RaidSwitchOptionList options={view.options} />
+          </span>
+        </Popover>
       )}
     </span>
   );

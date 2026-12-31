@@ -1,12 +1,17 @@
 import { Elysia } from "elysia";
 import {
   meAccount,
+  readCraftSharing,
+  setCraftSharing,
   readMessagesOff,
   setMessagesOff,
   setTimeZone,
 } from "./profile-account.service";
+import { myReach } from "../reach";
 import {
+  CraftSharingSchema,
   MeAccountResponseSchema,
+  MyReachResponseSchema,
   MessagesOffResponseSchema,
   SetMessagesOffBodySchema,
   SetTimeZoneBodySchema,
@@ -49,7 +54,37 @@ export const meAccountRoutes = new Elysia({ name: "meAccountRoutes" })
       },
     }
   )
-  .patch("/", ({ signedIn, body }) => setTimeZone(signedIn, body.timeZone), {
+  /*
+   * Whether the bot can message the player, and when it cannot, the one reason and whether going through
+   * Discord's sign-in again would fix it.
+   */
+  .get("/reach", ({ signedIn }) => myReach(signedIn), {
+    response: { 200: MyReachResponseSchema },
+    detail: {
+      tags: ["Profile"],
+      summary: "Whether the bot can reach the player on Discord",
+    },
+  })
+  .get("/crafting", ({ signedIn }) => readCraftSharing(signedIn), {
+    response: { 200: CraftSharingSchema },
+    detail: {
+      tags: ["Profile"],
+      summary: "Whether other characters share their recipes",
+    },
+  })
+  .put(
+    "/crafting",
+    ({ signedIn, body }) => setCraftSharing(signedIn, body.enabled),
+    {
+      body: CraftSharingSchema,
+      response: { 200: CraftSharingSchema },
+      detail: {
+        tags: ["Profile"],
+        summary: "Show other characters' recipes in Crafting",
+      },
+    }
+  )
+  .patch("/", ({ body }) => setTimeZone(body.timeZone), {
     body: SetTimeZoneBodySchema,
     response: { 200: OkSchema },
     detail: { tags: ["Profile"], summary: "Set the player's time zone" },

@@ -1,5 +1,3 @@
-import type { RefObject } from "react";
-
 import type { RaidRole } from "@/lib/game/Game.types";
 import type { IRosterPlayer } from "@/lib/raid/Raid.types";
 
@@ -7,6 +5,12 @@ import type { IconName } from "@/components/ui/Icon/Icon.types";
 
 import type { ILineUpEdit } from "@/features/raid/components/LineUp/LineUpEdit.types";
 import type { ILineUpScopeProps } from "@/features/raid/components/LineUpScope/LineUpScope.types";
+
+/** One short line of a move's row, with the boss-by-boss detail behind it as its tooltip. */
+export interface IDetailLine {
+  text: string;
+  title: string;
+}
 
 export interface ILineUpMenuProps {
   edit: ILineUpEdit;
@@ -25,13 +29,15 @@ export interface ILineUpMenuRowView {
   onSelect: () => void;
   title: string;
   /** Shown instead of the hint when the move breaks something: the short line, and the full list as a tooltip. */
-  warning: { text: string; title: string } | null;
+  warning: IDetailLine | null;
   hint: string;
-  skipped: string | null;
+  /** Shown under the hint or the warning: the role is not one the player listed. */
+  note: string | null;
+  /** The later bosses the move is not made on: the short line, and each boss with its reason as a tooltip. */
+  skipped: IDetailLine | null;
 }
 
 export interface ILineUpMenuView {
-  boxRef: RefObject<HTMLDivElement | null>;
   ariaLabel: string;
   title: string;
   subtitle: string;
@@ -43,5 +49,9 @@ export interface ILineUpMenuView {
   emptyText: string | null;
   rows: ILineUpMenuRowView[];
   swap: { onSelect: () => void } | null;
+  /** A leader marks the player's yes as tentative or as sure. Null unless a leader is choosing a move. */
+  tentative: { title: string; hint: string; onSelect: () => void } | null;
+  /** Opens the drawer that takes the player out of the raid. Null unless a leader is choosing a move. */
+  remove: { onSelect: () => void } | null;
   profile: { to: string; title: string } | null;
 }

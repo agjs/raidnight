@@ -1,5 +1,5 @@
 {
-  "_about": "Curated list of the raids the planner supports. Edit by hand. 'source_slug' is the raid's page slug on the loot source (tools/loot.py); 'bosses' is kill order, with other names sources use for the same boss. 'guide' is a link to a third-party strategy guide for players; we link, we do not copy. 'path' groups bosses that can be killed in any order within the group. 'requires' lists what a player needs to enter or reach a boss.",
+  "_about": "Curated list of the raids the planner supports. Edit by hand. 'source_slug' is the raid's page slug on the loot source (tools/loot.py); 'bosses' is kill order, with other names sources use for the same boss. 'guide' is a link to a third-party strategy guide for players; we link, we do not copy. 'path' groups bosses that can be killed in any order within the group. 'requires' lists what a player needs to enter a raid or reach a boss; a raid's lines are shown to players as written, on the raid's page. 'entry_quests' is the quest chain behind an entry requirement, per faction: where it starts, and the game's quest ids. The last id is the quest that finishes the chain.",
   "game": "WoW: Forever",
   "raids": [
     {
@@ -50,9 +50,9 @@
         {
           "name": "Amethrax",
           "needs": {
-            "tanks": 1,
+            "tanks": 2,
             "healers": 2,
-            "damage": 7
+            "damage": 6
           },
           "guide": "https://talentsforever.com/raids/barrow-deeps/amethrax"
         },
@@ -281,8 +281,19 @@
       ],
       "guide": "https://talentsforever.com/raids/onyxias-lair",
       "requires": [
-        "Drakefire Amulet (carried, every player)"
+        "Every player needs their own Drakefire Amulet in their bags. It comes from a long quest chain through Blackrock's dungeons, so start early."
       ],
+      "entry_quests": {
+        "name": "Drakefire Amulet",
+        "alliance": {
+          "start": "Start with Helendis Riverhorn in the Burning Steppes, from level 48.",
+          "quests": [4182, 4183, 4184, 4185, 4186, 4223, 4224, 4241, 4242, 4264, 4282, 4322, 6402, 6403, 6501, 6502]
+        },
+        "horde": {
+          "start": "Start with Warlord Goretooth in Kargath, from level 55.",
+          "quests": [4903, 4941, 4974, 6566, 6567, 6568, 6569, 6570, 6582, 6583, 6584, 6585, 6601, 6602]
+        }
+      },
       "requires_level": 60
     }
   ],

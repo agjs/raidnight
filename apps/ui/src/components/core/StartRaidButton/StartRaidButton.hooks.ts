@@ -14,7 +14,7 @@ export function useStartRaidButton(): IStartRaidButtonView {
 
   const onStarted = (raidId: string) => {
     setIsStarting(false);
-    void navigate(`/organize?raid=${encodeURIComponent(raidId)}`);
+    void navigate(`/raid/${encodeURIComponent(raidId)}?run=1`);
   };
 
   return {
