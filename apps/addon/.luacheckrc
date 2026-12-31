@@ -29,7 +29,7 @@ local GAME = {
   "SendChatMessage", "TooltipDataProcessor", "UnitClass", "UnitExists", "UnitIsConnected", "UnitIsDeadOrGhost",
   "UnitIsFeignDeath", "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "UnitTokenFromGUID", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT", "RAID_CLASS_COLORS",
   "LOOT_ITEM_MULTIPLE", "LOOT_ITEM", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE",
-  "LOOT_ITEM_PUSHED_SELF", "CreateColor", "GetCursorPosition", "Minimap", "STANDARD_TEXT_FONT", "RandomRoll", "date",
+  "LOOT_ITEM_PUSHED_SELF", "CreateColor", "GetCursorPosition", "GetPhysicalScreenSize", "Minimap", "STANDARD_TEXT_FONT", "RandomRoll", "date",
 }
 
 -- The plumbing files that may touch the game directly, each for its own job.

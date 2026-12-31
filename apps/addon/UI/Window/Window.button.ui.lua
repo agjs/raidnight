@@ -1,6 +1,6 @@
 -- The window's one button: as wide as its label, with a look at rest, under the mouse, pressed and switched off.
 -- Every button in the window is this one, so how a button behaves is decided here and nowhere else.
--- It is drawn as rectangles one inside the other: a black rim, a line of metal, a dark line, then a glossy fill.
+-- It is drawn as rectangles one inside the other: a black rim, one line of metal, then a glossy fill.
 local _, ns = ...
 ---@class UIWindowButton
 ---@field PAD number
@@ -12,13 +12,13 @@ local Style = ns.module("UI.Window.Style")
 local Widgets = ns.module("UI.Window.Widgets")
 ---@type UIWindowPaint
 local Paint = ns.module("UI.Window.Paint")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 
 ---@class RaidNightUiButton: RaidNightLabelButton
 ---@field rim ForeverTexture
 ---@field edge ForeverTexture the line of metal inside the rim
----@field dark ForeverTexture
 ---@field halves ForeverTexture[] the glossy fill
----@field gloss ForeverTexture a line of light under the top edge
 ---@field shade ForeverTexture lighter under the mouse, darker while pressed
 ---@field ring ForeverTexture[] a bright line around the button the tour asks for
 ---@field action RaidNightAction|false never nil, so the strict mock can tell a field from a misspelled method
@@ -49,10 +49,9 @@ end
 local function dress(button)
   local look = Style.BUTTON[button.style]
   local filled = look.fill ~= nil
-  for _, texture in ipairs({ button.rim, button.edge, button.dark, button.halves[1], button.halves[2] }) do
+  for _, texture in ipairs({ button.rim, button.edge, button.halves[1], button.halves[2] }) do
     texture:SetShown(filled)
   end
-  button.gloss:SetShown(filled and button.style ~= "off")
   if look.fill then
     Paint.fill(button.edge, look.edge or NONE)
     Paint.gloss(button.halves, look.fill)
@@ -77,16 +76,11 @@ end
 
 ---@param button RaidNightUiButton
 local function addLayers(button)
+  local line = Api.lineWidth(button)
   button.rim = Paint.rect(button, "BACKGROUND", 0, COLOR.black)
-  button.edge = Paint.rect(button, "BACKGROUND", 1, NONE, 1)
-  button.dark = Paint.rect(button, "BACKGROUND", 2, { 0, 0, 0, 0.55 }, 2)
-  button.halves = Paint.halves(button, "BACKGROUND", 3, 3)
-  button.gloss = button:CreateTexture(nil, "BORDER")
-  button.gloss:SetColorTexture(1, 0.94, 0.77, 0.2)
-  button.gloss:SetPoint("TOPLEFT", button, "TOPLEFT", 3, -3)
-  button.gloss:SetPoint("TOPRIGHT", button, "TOPRIGHT", -3, -3)
-  button.gloss:SetHeight(1)
-  button.shade = Paint.rect(button, "ARTWORK", 0, NONE, 1)
+  button.edge = Paint.rect(button, "BACKGROUND", 1, NONE, line)
+  button.halves = Paint.halves(button, "BACKGROUND", 2, line * 2)
+  button.shade = Paint.rect(button, "ARTWORK", 0, NONE, line)
   button.ring = Widgets.outline(button, NONE, "OVERLAY")
   Widgets.thicken(button.ring, 2)
 end

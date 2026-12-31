@@ -42,6 +42,19 @@ describe("Window.button", function()
     noErrors()
   end)
 
+  it("has one line of metal around its fill, a whole number of pixels thick", function()
+    local ns = scenarios.start()
+    rawset(_G, "GetPhysicalScreenSize", function()
+      return 1920, 1080
+    end)
+    local button = ns.module("UI.Window.Button").create(CreateFrame("Frame", nil, UIParent), function() end)
+    rawset(_G, "GetPhysicalScreenSize", nil)
+    local pixel = 768 / 1080
+    local rim, edge, fill = { button.rim:GetPoint(1) }, { button.edge:GetPoint(1) }, { button.halves[1]:GetPoint(1) }
+    expect({ rim[5] / pixel, edge[5] / pixel, fill[5] / pixel }).toEqual({ 0, -1, -2 })
+    noErrors()
+  end)
+
   it("is smaller at the end of a list's line", function()
     local Button, Style, button = make()
     local wide = Button.set(button, { text = "Skip" })

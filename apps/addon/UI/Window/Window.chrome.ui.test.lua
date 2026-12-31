@@ -48,13 +48,10 @@ describe("Window.chrome", function()
     scenarios.noErrors()
   end)
 
-  it("tiles the ground under the views, and fades the bands behind the title and the tabs", function()
+  it("fades the ground and the bands behind the title and the tabs, with no pattern over them", function()
     scenarios.start()
     SlashCmdList.RAIDNIGHT("")
-    local count, first = pictures()
-    expect(count.ground).toBe(1)
-    expect(first.ground._set.SetHorizTile).toEqual({ n = 1, true })
-    expect(first.ground._set.SetVertTile).toEqual({ n = 1, true })
+    expect(pictures().ground).toBeNil()
     local fades = 0
     for _, object in ipairs(mock.registry.frames) do
       if object._kind == "Texture" and object._parent == RaidNightWindow and object._set.SetGradient then

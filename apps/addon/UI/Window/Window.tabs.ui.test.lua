@@ -79,6 +79,53 @@ describe("Window.tabs", function()
     expect(loot.pill:IsShown()).toBe(false)
     noErrors()
   end)
+
+  it("draws the tab in use with sides of whole pixels that end on the brass line under the tabs", function()
+    scenarios.night().module("UI.Window").show("raid")
+    rawset(_G, "GetPhysicalScreenSize", function()
+      return 1920, 1080
+    end)
+    RaidNightWindow:Hide()
+    SlashCmdList.RAIDNIGHT("")
+    rawset(_G, "GetPhysicalScreenSize", nil)
+    local pixel = 768 / 1080
+    -- how far inside its tab a rectangle is, in pixels: left, right, bottom
+    ---@param texture table
+    ---@return number[]
+    local function insets(texture)
+      local _, _, _, left = texture:GetPoint(1)
+      local _, _, _, right, bottom = texture:GetPoint(2)
+      return { left / pixel, -right / pixel, bottom / pixel }
+    end
+    local raid, loot = mock.button("Raid"), mock.button("Loot")
+    expect(insets(raid.rim)).toEqual({ 0, 0, 2 })
+    expect(insets(raid.edge)).toEqual({ 1, 1, 1 })
+    expect(insets(raid.fill)).toEqual({ 2, 2, 0 })
+    expect(insets(loot.rim)).toEqual({ 0, 0, 0 })
+    expect(insets(loot.edge)).toEqual({ 1, 1, 0 })
+    expect(insets(loot.fill)).toEqual({ 2, 2, 0 })
+    expect(math.abs(raid:GetHeight() - loot:GetHeight() - 2 * pixel) < 0.0001).toBe(true)
+    noErrors()
+  end)
+
+  it("widens a tab whose count needs the room, and keeps the row inside the window", function()
+    local ns = scenarios.night()
+    ns.module("UI.Window").show("raid")
+    local names = { "Raid", "Invites", "Loot", "Report", "Leader" }
+    local tabs = {}
+    for index, name in ipairs(names) do
+      -- far more than a raid can miss: the count has to be wider than an even share of the row
+      tabs[index] = { id = name:lower(), label = name, icon = "tab-" .. name:lower() }
+    end
+    tabs[2].count = 30000000
+    ns.module("UI.Window.Tabs").show(tabs, "raid")
+    local invites, last = mock.button("Invites"), mock.button("Leader")
+    expect(invites:GetWidth() > 102).toBe(true)
+    expect(select(4, invites.pill:GetPoint(1)) + invites.pill:GetWidth() <= invites:GetWidth() - 8).toBe(true)
+    expect(mock.button("Raid"):GetWidth()).toBe(last:GetWidth())
+    expect(select(4, last:GetPoint(1)) + last:GetWidth() <= ns.module("UI.Window.Style").WIDTH - 13).toBe(true)
+    noErrors()
+  end)
 end)
 
 describe("the Test tab", function()

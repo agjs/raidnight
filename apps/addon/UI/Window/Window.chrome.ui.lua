@@ -24,18 +24,6 @@ local function rings(frame)
   end
 end
 
----@param frame ForeverFrame
-local function ground(frame)
-  Paint.fade(frame, "BACKGROUND", -2, Style.BODY)
-  local tile = frame:CreateTexture(nil, "BACKGROUND", nil, -1)
-  tile:SetTexture(Api.texturePath("ground"), "REPEAT", "REPEAT")
-  tile:SetHorizTile(true)
-  tile:SetVertTile(true)
-  tile:SetVertexColor(1, 1, 1, 0.5)
-  tile:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(Style.TITLE + Style.TABS))
-  tile:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-end
-
 -- A band across the window, `top` below its top edge and `height` high.
 ---@param frame ForeverFrame
 ---@param colors RaidNightRGBA[]
@@ -51,28 +39,29 @@ local function band(frame, colors, top, height)
   return texture
 end
 
--- A line across the window, `top` below its top edge.
+-- A line across the window, `top` below its top edge and `line` thick.
 ---@param frame ForeverFrame
 ---@param color RaidNightRGBA
 ---@param top number
-local function rule(frame, color, top)
+---@param line number
+local function rule(frame, color, top, line)
   local texture = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
   texture:SetColorTexture(color[1], color[2], color[3], color[4] or 1)
   texture:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -top)
   texture:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -top)
-  texture:SetHeight(1)
+  texture:SetHeight(line)
 end
 
 ---@param frame ForeverFrame
 local function bands(frame)
-  local title, tabs = Style.TITLE, Style.TABS
-  band(frame, Style.TITLE_BAND, 0, title - 1)
-  rule(frame, { 1, 0.925, 0.706, 0.14 }, 0)
-  rule(frame, { 0.831, 0.702, 0.42, 0.4 }, title - 2)
-  rule(frame, COLOR.black, title - 1)
-  band(frame, Style.TAB_BAND, title, tabs - 2)
-  rule(frame, COLOR.line, title + tabs - 2)
-  rule(frame, COLOR.black, title + tabs - 1)
+  local title, tabs, line = Style.TITLE, Style.TABS, Api.lineWidth(frame)
+  band(frame, Style.TITLE_BAND, 0, title)
+  rule(frame, { 1, 0.925, 0.706, 0.14 }, 0, line)
+  rule(frame, { 0.831, 0.702, 0.42, 0.4 }, title - line * 2, line)
+  rule(frame, COLOR.black, title - line, line)
+  band(frame, Style.TAB_BAND, title, tabs)
+  rule(frame, COLOR.line, title + tabs - line * 2, line)
+  rule(frame, COLOR.black, title + tabs - line, line)
 end
 
 -- The studs sit on the corners of the frame, and the emblem over the top left one. They are drawn on a frame of
@@ -89,6 +78,15 @@ local function ornaments(frame)
   end
   local emblem = Paint.picture(above, "OVERLAY", "emblem", Chrome.EMBLEM)
   emblem:SetPoint("TOPLEFT", frame, "TOPLEFT", -18, 18)
+end
+
+-- The ground of the views. It starts right under the tabs, in the colour the tab in use ends with.
+---@param frame ForeverFrame
+local function ground(frame)
+  local texture = frame:CreateTexture(nil, "BACKGROUND", nil, -2)
+  Api.gradient(texture, Style.BODY[1], Style.BODY[2])
+  texture:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(Style.TITLE + Style.TABS))
+  texture:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
 end
 
 ---@param frame ForeverFrame

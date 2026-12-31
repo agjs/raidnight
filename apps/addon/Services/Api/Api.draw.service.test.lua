@@ -33,6 +33,18 @@ describe("drawing through the game", function()
     expect({ unpack(texture._set.SetColorTexture, 1, 4) }).toEqual({ 0.5, 0.5, 0.5, 0.75 })
   end)
 
+  it("makes a line a whole number of pixels, near one unit", function()
+    local Api = start()
+    expect(Api.lineWidth(UIParent)).toBe(1) -- a client that does not tell the size of the screen
+    for high, pixels in pairs({ [768] = 1, [1080] = 1, [1440] = 2, [2160] = 3 }) do
+      rawset(_G, "GetPhysicalScreenSize", function()
+        return high * 16 / 9, high
+      end)
+      expect(math.abs(Api.lineWidth(UIParent) * high / 768 - pixels) < 0.0001).toBe(true)
+    end
+    rawset(_G, "GetPhysicalScreenSize", nil)
+  end)
+
   it("falls back to the game's font while the addon's font file is not there", function()
     local Api = start()
     local _, text = regions()

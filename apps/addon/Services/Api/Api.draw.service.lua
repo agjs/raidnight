@@ -41,6 +41,23 @@ function Api.gradient(texture, top, bottom)
   return false
 end
 
+-- How thick a line has to be to cover whole pixels of the screen, near one unit of the interface. The game rounds
+-- every edge to a pixel: lines that are not whole pixels come out one pixel wide here and two there.
+---@param frame table
+---@return number
+function Api.lineWidth(frame)
+  local _, high
+  if type(GetPhysicalScreenSize) == "function" then
+    _, high = call(GetPhysicalScreenSize)
+  end
+  local scale = call(frame.GetEffectiveScale, frame) or 1
+  if type(high) ~= "number" or high <= 0 or scale <= 0 then
+    return 1
+  end
+  local pixel = 768 / high / scale -- the interface is 768 units high at scale 1, whatever the screen
+  return math.max(1, math.floor(1 / pixel + 0.5)) * pixel
+end
+
 -- Whether the game took a font file. Where SetFont itself says so, that is believed; an older client says nothing,
 -- and there the text's font is read back: a file that is not there leaves the font the text had.
 ---@param fontString table
