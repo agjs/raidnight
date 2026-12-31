@@ -57,6 +57,14 @@ function Api.now()
   return Api.call(GetServerTime) or time()
 end
 
+-- The time of day of a moment, as the player's clock shows it: "20:41".
+---@param at number
+---@return string
+function Api.clock(at)
+  local text = Api.call(date, "%H:%M", at)
+  return type(text) == "string" and text or ""
+end
+
 ---@return string?
 function Api.playerName()
   return Api.plain(Api.call(UnitName, "player"))

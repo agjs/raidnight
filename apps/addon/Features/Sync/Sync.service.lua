@@ -4,7 +4,7 @@
 -- Rules that keep this safe:
 --   * a plan is accepted only from the group's leader or an assistant;
 --   * what arrives is checked exactly like pasted text (checksum, then every field);
---   * a plan you pasted yourself is replaced only by a newer one;
+--   * a plan you pasted yourself is never replaced by one that was sent: you paste a newer one yourself;
 --   * only a plan that came from the site is sent on, never one that was received.
 --
 -- Rules that keep it working in a full raid:
@@ -26,6 +26,8 @@ local Scheduler = ns.module("Core.Scheduler")
 local Text = ns.module("Core.Text")
 ---@type FeaturesPlanInUse
 local Current = ns.module("Features.PlanInUse")
+---@type FeaturesSyncLoot
+local SyncLoot = ns.module("Features.Sync.Loot")
 
 ---@type boolean
 local wasInGroup = false
@@ -61,7 +63,16 @@ local function onRoster()
   wasInGroup = inGroup
 end
 
+-- Forgets what is under way and which group the player was in: test mode calls this when it swaps the world
+-- under the addon, so that nothing of one world is carried on in the other.
+function Sync.reset()
+  wasInGroup = false
+  Scheduler.cancel("ask")
+  Sync.stopSharing()
+end
+
 function Sync.init()
+  SyncLoot.init()
   Api.registerPrefix(Sync.PREFIX)
   Events.on("CHAT_MSG_ADDON", onAddonMessage)
   Events.on("GROUP_ROSTER_UPDATE", onRoster)

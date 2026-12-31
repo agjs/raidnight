@@ -28,3 +28,70 @@ describe("Api.chatFormats", function()
     end)
   end)
 end)
+
+describe("Api.warnGroup", function()
+  ---@param lead boolean
+  ---@param raid boolean
+  ---@return string? channel the channel the line went out on
+  local function warn(lead, raid)
+    local channel
+    local globals = {
+      IsInGroup = function()
+        return true
+      end,
+      IsInRaid = function()
+        return raid
+      end,
+      UnitIsGroupLeader = function()
+        return lead
+      end,
+      UnitIsGroupAssistant = false,
+      C_ChatInfo = false,
+      SendChatMessage = function(_, to)
+        channel = to
+      end,
+    }
+    ns.withGlobals(globals, function()
+      expect(Api.warnGroup("Roll now.")).toBe(true)
+    end)
+    return channel
+  end
+
+  it("sends a raid warning as the leader of a raid, and a plain line as anyone else or in a party", function()
+    expect(warn(true, true)).toBe("RAID_WARNING")
+    expect(warn(false, true)).toBe("RAID")
+    expect(warn(true, false)).toBe("PARTY")
+  end)
+end)
+
+describe("Api.roll", function()
+  it("rolls from 1 to the number asked for, and says so when the client cannot", function()
+    local rolled
+    ns.withGlobals({
+      RandomRoll = function(low, high)
+        rolled = { low, high }
+      end,
+    }, function()
+      expect(Api.roll(99)).toBe(true)
+    end)
+    expect(rolled).toEqual({ 1, 99 })
+    ns.withGlobals({ RandomRoll = false }, function()
+      expect(Api.roll(100)).toBe(false)
+    end)
+  end)
+end)
+
+describe("Api.clock", function()
+  it("gives the time of day of a moment, and nothing when the client has no clock", function()
+    ns.withGlobals({
+      date = function(format, at)
+        return format .. "@" .. at
+      end,
+    }, function()
+      expect(Api.clock(1700)).toBe("%H:%M@1700")
+    end)
+    ns.withGlobals({ date = false }, function()
+      expect(Api.clock(1700)).toBe("")
+    end)
+  end)
+end)

@@ -4,6 +4,8 @@ local context = require("mock.context")
 local meter = {}
 
 local KINDS = { [0] = "dmg", [2] = "heal", [7] = "taken" }
+-- The number the mock's meter lists deaths under, when a test gives it one: state.deathsType.
+local DEATHS = 9
 
 function meter.install()
   local state = context.state
@@ -20,7 +22,8 @@ function meter.install()
     end,
     GetCombatSessionFromID = function(id, kind)
       local fight = state.meter[id]
-      local rows = fight and fight[KINDS[kind]] or {}
+      local field = (state.meterDeaths and kind == DEATHS) and "died" or KINDS[kind]
+      local rows = fight and fight[field] or {}
       local sources = {}
       for index, row in ipairs(rows) do
         sources[index] = { name = row[1], totalAmount = row[2] }
@@ -28,6 +31,8 @@ function meter.install()
       return { combatSources = sources }
     end,
   }
+  -- a client whose meter counts deaths lists the type; the others do not
+  _G.Enum.DamageMeterType = state.meterDeaths and { Deaths = DEATHS } or nil
 end
 
 return meter

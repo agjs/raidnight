@@ -18,11 +18,91 @@ local Current = ns.module("Features.PlanInUse")
 local Desk = ns.module("Features.LootDesk")
 ---@type FeaturesGroups
 local Groups = ns.module("Features.Groups")
+---@type FeaturesRecorder
+local Recorder = ns.module("Features.Recorder")
+---@type FeaturesTestMode
+local TestMode = ns.module("Features.TestMode")
+---@type UIViews
+local Views = ns.module("UI.Views")
+---@type FeaturesLoot
+local Loot = ns.module("Features.Loot")
+
+---@type table<string, integer> how far each long list is paged, in lines
+local paged = {}
+---@type integer? the lesser item a raid member is being picked for
+local picking
+
+-- How many lines a long list can be paged down at most.
+---@param list string
+---@return integer
+local function lastPage(list)
+  if list == "invites" and Current.plan then
+    local ctx = {
+      plan = Current.plan,
+      index = Current.index,
+      members = Api.members(),
+      me = Api.playerName(),
+      skipped = Current.skipped(),
+    }
+    return math.max(0, #Views.lineup(ctx --[[@as RaidNightViewContext]]).wanted - Views.INVITE_ROWS)
+  elseif list == "members" then
+    return math.max(0, #Api.members() - Views.MEMBER_ROWS)
+  end
+  return 0
+end
+
+-- Opens the list of raid members to give a lesser item to, or with nothing closes it.
+---@param itemId integer?
+function Context.pick(itemId)
+  picking = itemId
+  paged.members = 0
+end
+
+-- Pages a long list by so many lines, never past either end: the mouse wheel over it.
+---@param list string
+---@param by integer
+function Context.page(list, by)
+  paged[list] = math.max(0, math.min(lastPage(list), (paged[list] or 0) + by))
+end
+
+-- The leader's switches, as the Leader tab shows them.
+---@return table<RaidNightSettingKey, boolean>
+local function settings()
+  local out = {}
+  for _, key in ipairs({ "autoLoot", "announce", "rollWarning" }) do
+    out[key] = Store.setting(key) == true
+  end
+  return out
+end
+
+-- The last record, as tonight's or as an earlier night's: one from another raid than the plan's, or one nothing
+-- was added to for hours, is not tonight's. The views show tonight's; an earlier one is only there to copy.
+---@return RaidNightSession? tonight
+---@return RaidNightSession? earlier
+function Context.sessions()
+  local session = Store.lastSession()
+  if session and Recorder.isFromAnotherNight(session, Current.plan, Api.now()) then
+    return nil, session
+  end
+  return session, nil
+end
 
 ---@return RaidNightViewContext
 function Context.read()
-  local session = Store.lastSession()
+  local session, earlier = Context.sessions()
+  local _, _, pastedAt = Store.plan()
   return {
+    me = Api.playerName(),
+    now = Api.now(),
+    rollSeconds = Loot.ROLL_SECONDS,
+    lootOpen = Desk.lootIsOpen(),
+    lesser = Desk.lesser(),
+    lesserMode = Desk.lesserMode(),
+    picking = picking,
+    blocked = Desk.whyNotGive,
+    paged = paged,
+    settings = settings(),
+    pastedAt = pastedAt and Api.clock(pastedAt) or nil,
     plan = Current.plan,
     index = Current.index,
     from = Current.from,
@@ -31,15 +111,21 @@ function Context.read()
     inRaid = Api.inRaid(),
     sorting = Groups.running(),
     canLead = Api.canLead(),
+    skipped = Current.skipped(),
     canGive = Api.canGiveLoot(),
+    handOut = Desk.autoState(),
     session = session,
-    recording = Store.session() ~= nil,
-    drops = Desk.drops,
+    earlier = earlier,
+    recording = session ~= nil and Store.session() == session,
+    drops = Desk.waiting(),
     roll = Desk.roll,
     results = Desk.results,
     info = Desk.info,
     receiver = Desk.receiver,
     version = ns.version,
+    testing = TestMode.on(),
+    test = TestMode.status(),
+    tour = TestMode.tour(),
   }
 end
 

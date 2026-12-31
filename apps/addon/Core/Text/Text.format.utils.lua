@@ -43,3 +43,19 @@ function Text.matchFormat(text, pattern, order)
   end
   return args
 end
+
+-- The other way round: puts values into one of the game's message formats, numbered placeholders included.
+--   Text.fillFormat("%s receives loot: %s.", "Brakk", "a shard") -> "Brakk receives loot: a shard."
+---@param fmt string
+---@param ... any
+---@return string
+function Text.fillFormat(fmt, ...)
+  local args = { ... }
+  local nextArg = 0
+  return (
+    fmt:gsub("%%(%d*)%$?[sd]", function(position)
+      nextArg = nextArg + 1
+      return tostring(args[tonumber(position) or nextArg])
+    end)
+  )
+end

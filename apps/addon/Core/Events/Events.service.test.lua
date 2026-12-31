@@ -47,3 +47,23 @@ describe("Events.subscribe", function()
     expect(got).toEqual({ "plan:new" })
   end)
 end)
+
+describe("Events.divert", function()
+  it("keeps the game from the handlers, which then hear only what is pretended", function()
+    local heard, real = {}, {}
+    Events.on("PLAYER_ALIVE", function(_, value)
+      heard[#heard + 1] = value
+    end)
+    Events.divert(function(event)
+      real[#real + 1] = event
+    end)
+    mock.fire("PLAYER_ALIVE", "from the game")
+    Events.pretend("PLAYER_ALIVE", "pretended")
+    Events.pretend("PLAYER_DEAD", "nobody listens")
+    expect(heard).toEqual({ "pretended" })
+    expect(real).toEqual({ "PLAYER_ALIVE" })
+    Events.divert(nil)
+    mock.fire("PLAYER_ALIVE", "from the game again")
+    expect(heard).toEqual({ "pretended", "from the game again" })
+  end)
+end)

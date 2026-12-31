@@ -1,150 +1,244 @@
--- The scrolling list of rows. Row frames are made once and reused: a redraw changes text and positions.
+-- One row of a view: the frame every line of text is drawn on. It carries the texts a row can have (a label in a
+-- column of its own, the words, a sentence under them, a value at the right) and the small pieces a line of a
+-- list can have (a class tile, a role picture, a plaque). A block places the ones it uses; the others stay empty.
+-- The mouse on a row that is about an item shows the game's tooltip for it.
 local _, ns = ...
 ---@class UIWindowRows
+---@field LINE number the height of a line in a panel
+---@field DENSE number the same in a long list
+---@field PAD number what a panel keeps free at its sides
 local Rows = ns.module("UI.Window.Rows")
 ---@type UIWindowStyle
 local Style = ns.module("UI.Window.Style")
 ---@type UIWindowWidgets
 local Widgets = ns.module("UI.Window.Widgets")
----@type UIWindowActions
-local Actions = ns.module("UI.Window.Actions")
+---@type UIWindowPaint
+local Paint = ns.module("UI.Window.Paint")
+---@type UIWindowPieces
+local Pieces = ns.module("UI.Window.Pieces")
+---@type UIWindowCanvas
+local Canvas = ns.module("UI.Window.Canvas")
+---@type ServicesApi
+local Api = ns.module("Services.Api")
 
----@class RaidNightRowButton: ForeverButton
+---@class RaidNightRow: ForeverFrame
+---@field rule ForeverTexture a quiet line along its top
+---@field glow ForeverTexture under the mouse, on a row about an item
+---@field heading ForeverFontString
+---@field strong ForeverFontString
 ---@field text ForeverFontString
----@field right ForeverFontString
----@field fill ForeverTexture
----@field action RaidNightAction|false never nil, so the strict mock can tell a field from a misspelled method
+---@field label ForeverFontString
+---@field note ForeverFontString
+---@field value ForeverFontString
+---@field tile RaidNightTileFrame
+---@field pill RaidNightPillFrame
+---@field role ForeverTexture
+---@field link string the item's link, for the tooltip; "" when the row is not about an item
+---@field itemName string
+
+Rows.LINE, Rows.DENSE = 32, 28
+Rows.PAD = 12
 
 local COLOR = Style.COLOR
-local WIDTH = Style.WIDTH - Style.PAD * 2
+local LABEL_WIDTH, TILE, ROLE, ROLE_AT = 108, 18, 13, 178
 
----@type ForeverScrollFrame
-local scroll
----@type ForeverFrame
-local content
----@type RaidNightRowButton[]
-local rowFrames = {}
+---@type { take: (fun(): RaidNightRow), rest: fun() }
+local rows
 
----@param frame ForeverFrame
-function Rows.build(frame)
-  scroll = CreateFrame("ScrollFrame", nil, frame)
-  scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", Style.PAD, -76)
-  scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -Style.PAD, Style.PAD)
-  Widgets.wheelScroll(scroll)
-  content = CreateFrame("Frame", nil, scroll)
-  content:SetSize(WIDTH, 1)
-  scroll:SetScrollChild(content)
+---@param row RaidNightRow
+local function addTexts(row)
+  row.heading = Widgets.fontString(row, "heading", COLOR.bright)
+  row.strong = Widgets.fontString(row, "strong", COLOR.bright)
+  row.text = Widgets.fontString(row, "body", COLOR.ivory)
+  row.label = Widgets.fontString(row, "small", COLOR.dim)
+  row.note = Widgets.fontString(row, "small", COLOR.dim)
+  row.value = Widgets.fontString(row, "sub", COLOR.muted, "RIGHT")
 end
 
----@param shown boolean
-function Rows.setShown(shown)
-  if shown then
-    scroll:Show()
-  else
-    scroll:Hide()
-  end
-end
-
-function Rows.scrollToTop()
-  scroll:SetVerticalScroll(0)
-end
-
----@return RaidNightRowButton
+---@return RaidNightRow
 local function create()
-  ---@type RaidNightRowButton
-  local row = CreateFrame("Button", nil, content)
-  row.text = Widgets.fontString(row, "GameFontHighlight")
-  row.text:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
-  row.text:SetJustifyH("LEFT")
-  row.text:SetJustifyV("TOP")
-  row.right = Widgets.fontString(row, "GameFontHighlight")
-  row.right:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -2)
-  row.right:SetJustifyH("RIGHT")
-  row.fill = Widgets.texture(row, "BACKGROUND", COLOR.button)
-  row.fill:SetAllPoints(row)
-  row.action = false
-  row:SetScript("OnClick", function(self)
-    Actions.run(self.action)
+  ---@type RaidNightRow
+  local row = CreateFrame("Frame", nil, Canvas.content())
+  row:SetFrameLevel(Canvas.content():GetFrameLevel() + 2)
+  row.link, row.itemName = "", ""
+  row.rule = Widgets.hairline(row, "TOP", COLOR.rule)
+  row.glow = Paint.rect(row, "BACKGROUND", 0, COLOR.hover)
+  row.glow:Hide()
+  addTexts(row)
+  row.tile = Pieces.tile(row, TILE)
+  row.pill = Pieces.pill(row)
+  row.role = Paint.picture(row, "ARTWORK", "role-damage", ROLE, COLOR.dim)
+  row:SetScript("OnEnter", function(self)
+    if self.link ~= "" then
+      self.glow:Show()
+      Api.showItemTooltip(self, self.link, self.itemName)
+    end
+  end)
+  row:SetScript("OnLeave", function(self)
+    self.glow:Hide()
+    Api.hideTooltip()
   end)
   return row
 end
 
----@param index number
----@return RaidNightRowButton
-local function rowFrame(index)
-  local row = rowFrames[index]
-  if not row then
-    row = create()
-    rowFrames[index] = row
+function Rows.build()
+  rows = Widgets.pool(create)
+end
+
+function Rows.rest()
+  rows.rest()
+end
+
+-- A row at `left` and `top` of the canvas, `width` wide and `height` high, with nothing in it yet.
+---@param top number
+---@param left number
+---@param width number
+---@param height number
+---@return RaidNightRow
+function Rows.take(top, left, width, height)
+  local row = rows.take()
+  Widgets.place(row, Canvas.content(), left, top, width, height)
+  for _, fontString in ipairs({ row.heading, row.strong, row.text, row.label, row.note, row.value }) do
+    fontString:ClearAllPoints()
+    fontString:SetWidth(0) -- as wide as its anchors or its text make it
+    fontString:SetText("")
   end
+  row.text:SetJustifyH("LEFT")
+  Widgets.textColor(row.text, COLOR.ivory)
+  row.rule:Hide()
+  row.glow:Hide()
+  row.tile:Hide()
+  row.pill:Hide()
+  row.role:Hide()
+  row.link, row.itemName = "", ""
+  row:EnableMouse(false) -- only a row about an item takes the mouse: the others let the window be dragged
   return row
 end
 
----@param spec RaidNightRow
----@return number
-local function textWidth(spec)
-  if spec.right then
-    return WIDTH * 0.62
-  end
-  return spec.kind == "action" and (WIDTH - 20) or WIDTH
+-- Puts a text in a row from `left` to `right` (both from the row's left edge), `down` below its top.
+---@param row RaidNightRow
+---@param fontString ForeverFontString
+---@param left number
+---@param right number
+---@param down number
+---@param text string
+function Rows.put(row, fontString, left, right, down, text)
+  Widgets.span(fontString, row, left, math.max(left + 1, right), down)
+  fontString:SetText(text)
 end
 
----@param row RaidNightRowButton
----@param kind RaidNightRowKind
-local function paint(row, kind)
-  if kind == "action" then
-    row.fill:Show()
-    Widgets.textColor(row.text, COLOR.ink)
-    row.text:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -6)
-  else
-    row.fill:Hide()
-    Widgets.textColor(row.text, kind == "heading" and COLOR.brass or (kind == "note" and COLOR.muted or COLOR.ivory))
-    row.text:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
+-- The buttons of a block at the row's right end. Returns where the first one starts, from the row's left edge:
+-- the room that is left for words ends a little before it.
+---@param block RaidNightBlock
+---@param top number
+---@param left number
+---@param edge number the right end, from the row's left edge
+---@param height number
+---@param small boolean
+---@return number
+local function buttonsOf(block, top, left, edge, height, small)
+  local specs = block.buttons or { block.button }
+  if #specs == 0 then
+    return edge
   end
-  Widgets.textColor(row.right, COLOR.ivory)
+  local joined = specs[1].style == "on" or specs[1].style == "off"
+  return Canvas.buttons(specs, left + edge, top, height, { small = small, joined = joined }) - left - 10
 end
 
----@param row RaidNightRowButton
----@param kind RaidNightRowKind
+-- The pieces before the words of a line: the label's column and the class tile. Returns where the words start.
+---@param row RaidNightRow
+---@param block RaidNightBlock
+---@param at number
+---@param height number
 ---@return number
-local function rowHeight(row, kind)
-  local height = Style.ROW[kind] or Style.ROW.line
-  if kind == "note" then
-    -- a note may wrap: give it the height its text needs
-    height = math.max(height, (row.text:GetStringHeight() or 0) + 6)
+local function lead(row, block, at, height)
+  if block.label then
+    Rows.put(row, row.label, at, at + LABEL_WIDTH - 8, (height - 11) / 2, block.label)
+    at = at + LABEL_WIDTH
+  end
+  if block.tile then
+    Pieces.setTile(row.tile, block.tile ~= "" and block.tile or nil)
+    Widgets.middle(row.tile, row, at)
+    row.tile:Show()
+    at = at + TILE + 10
+  end
+  return at
+end
+
+-- The pieces after the words of a line: the plaque right behind them, and the role in a column of its own.
+---@param row RaidNightRow
+---@param block RaidNightBlock
+---@param at number where the words start
+---@param pad number
+local function trail(row, block, at, pad)
+  if block.pill then
+    Pieces.setPill(row.pill, block.pill.text, block.pill.look)
+    local words = math.ceil(row.text:GetStringWidth() or 0)
+    Widgets.middle(row.pill, row, at + words + (words > 0 and 7 or 0))
+    row.pill:Show()
+  end
+  if block.role then
+    row.role:SetTexture(Api.texturePath("role-" .. block.role))
+    row.role:SetPoint("LEFT", row, "LEFT", pad + ROLE_AT, 0)
+    row.role:Show()
+  end
+end
+
+-- A line of a panel is higher than one that stands alone, and one with a button is as high as the button needs.
+---@param block RaidNightBlock
+---@param inPanel boolean
+---@return number
+local function lineHeight(block, inPanel)
+  if inPanel then
+    return block.dense and Rows.DENSE or Rows.LINE
+  end
+  return (block.button or block.buttons) and Style.BUTTON_HEIGHT + 4 or 24
+end
+
+-- One line: a label, a tile, the words, a plaque, a role, a value and buttons, whichever of them it has.
+---@param block RaidNightBlock
+---@param top number
+---@param left number
+---@param width number
+---@param inPanel boolean? a line of a panel is higher, and keeps the panel's sides free
+---@param ruled boolean? with a quiet line above it
+---@return number
+function Rows.line(block, top, left, width, inPanel, ruled)
+  local height = lineHeight(block, inPanel == true)
+  local pad = inPanel and Rows.PAD or 0
+  local row = Rows.take(top, left, width, height)
+  row.rule:SetShown(ruled == true)
+  local right = buttonsOf(block, top, left, width - pad, height, inPanel == true)
+  if block.right then
+    local parts = block.right[1] and block.right or { block.right }
+    Rows.put(row, row.value, pad, right, (height - 12) / 2, Widgets.rich(parts))
+    right = right - math.ceil(row.value:GetStringWidth() or 0) - 12
+  end
+  local at = lead(row, block, pad, height)
+  Rows.put(row, row.text, at, right, (height - 13) / 2, Widgets.rich(block.parts or {}))
+  trail(row, block, at, pad)
+  if block.item then
+    row.link, row.itemName = "item:" .. block.item.id, block.item.name
+    row:EnableMouse(true)
   end
   return height
 end
 
--- Fills one row frame from a row, places it `top` below the start, and returns where the next one goes.
----@param row RaidNightRowButton
----@param spec RaidNightRow
+-- A thing to decide: its name, a sentence under it, and its buttons at the right.
+---@param block RaidNightBlock
 ---@param top number
+---@param left number
+---@param width number
+---@param inPanel boolean?
+---@param ruled boolean?
 ---@return number
-local function fill(row, spec, top)
-  local kind = spec.kind
-  row.action = kind == "action" and spec.action or false
-  row:EnableMouse(kind == "action")
-  row.text:SetWidth(textWidth(spec))
-  row.text:SetText(spec.text or "")
-  row.right:SetText(spec.right or "")
-  paint(row, kind)
-  local height = rowHeight(row, kind)
-  row:SetSize(WIDTH, height)
-  row:ClearAllPoints()
-  row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -top)
-  row:Show()
-  return top + height + (kind == "action" and 4 or 0)
-end
-
----@param rows RaidNightRow[]
-function Rows.draw(rows)
-  local top = 0
-  for i = 1, #rows do
-    top = fill(rowFrame(i), rows[i], top)
-  end
-  for i = #rows + 1, #rowFrames do
-    rowFrames[i]:Hide()
-  end
-  content:SetSize(WIDTH, math.max(top, 1))
+function Rows.setting(block, top, left, width, inPanel, ruled)
+  local height = 52
+  local pad = inPanel and Rows.PAD or 0
+  local row = Rows.take(top, left, width, height)
+  row.rule:SetShown(ruled == true)
+  local right = buttonsOf(block, top, left, width - pad, height, false)
+  Rows.put(row, row.strong, pad, right, 10, block.text or "")
+  Rows.put(row, row.note, pad, right, 30, block.note or "")
+  return height
 end

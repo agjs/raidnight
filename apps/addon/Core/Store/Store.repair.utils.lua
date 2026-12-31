@@ -12,7 +12,8 @@ function Store.fresh()
     plan = nil,
     planFrom = nil,
     sessions = {},
-    desk = { drops = {}, results = {} },
+    desk = { drops = {}, results = {}, byHand = {} },
+    skips = { names = {} },
   }
 end
 
@@ -107,6 +108,21 @@ function Store.repairSessions(saved)
   return sessions
 end
 
+-- The items the desk left to the leader: a set of item ids. Anything else in it is dropped.
+---@param byHand any
+---@return table<integer, true>
+function Store.repairByHand(byHand)
+  local out = {}
+  if type(byHand) == "table" then
+    for itemId, left in pairs(byHand) do
+      if type(itemId) == "number" and left == true then
+        out[itemId] = true
+      end
+    end
+  end
+  return out
+end
+
 -- The loot desk's drops and finished rolls, so a reload in the middle of handing out loot loses nothing.
 ---@param desk any
 ---@return RaidNightSavedDesk
@@ -114,6 +130,13 @@ function Store.repairDesk(desk)
   if not fits(desk, Store.SHAPES.desk) then
     desk = { drops = {}, results = {} }
   end
+  if type(desk.source) ~= "string" then
+    desk.source = nil
+  end
+  if type(desk.at) ~= "number" then
+    desk.at = nil
+  end
+  desk.byHand = Store.repairByHand(desk.byHand)
   desk.drops = keepShaped(desk.drops, Store.SHAPES.drop)
   for itemId, result in pairs(desk.results) do
     if type(itemId) ~= "number" or not fits(result, Store.SHAPES.result) then
@@ -121,4 +144,22 @@ function Store.repairDesk(desk)
     end
   end
   return desk
+end
+
+-- The players the leader no longer invites: the raid they were skipped in and a set of names. Anything else
+-- saved in its place is dropped, and names without a raid are nobody's.
+---@param skips any
+---@return RaidNightSavedSkips
+function Store.repairSkips(skips)
+  local out = { names = {} }
+  if type(skips) ~= "table" or type(skips.raid) ~= "string" or type(skips.names) ~= "table" then
+    return out
+  end
+  out.raid = skips.raid
+  for name, skipped in pairs(skips.names) do
+    if type(name) == "string" and skipped == true then
+      out.names[name] = true
+    end
+  end
+  return out
 end

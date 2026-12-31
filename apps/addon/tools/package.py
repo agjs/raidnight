@@ -8,8 +8,8 @@ Writes three files in dist/:
 - RaidNight.zip: the same bytes under a stable name, so the website can always link to it.
 - RaidNight.json: {"version", "file", "sha256", "bytes"} describing RaidNight.zip. No timestamp, so it is reproducible.
 
-The zip has one top folder, RaidNight/, holding RaidNight.toc and the files the TOC lists. The game needs exactly that
-folder name. Only what the game loads goes in: tests and tools stay out. The build stops when the TOC and the files
+The zip has one top folder, RaidNight/, holding RaidNight.toc, the files the TOC lists and the pictures and fonts in
+Media/. The game needs exactly that folder name. Only what the game loads goes in: tests and tools stay out. The build stops when the TOC and the files
 disagree, so a file cannot be forgotten or shipped by accident. The zip is the same byte for byte whenever it is built
 from the same files, so its checksum identifies a release.
 """
@@ -26,6 +26,9 @@ TOC_NAME = "RaidNight.toc"
 FOLDER = "RaidNight"
 NON_SOURCE = ("tools", "types", "vectors", "docs", "dist")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+MEDIA = "Media"
+# .txt: a font's licence has to travel with the font (Media/Fonts/OFL.txt)
+MEDIA_KINDS = (".tga", ".ttf", ".txt")
 
 
 def toc():
@@ -46,7 +49,13 @@ def on_disk():
         for p in ROOT.rglob("*.lua")
         if p.is_file() and p.relative_to(ROOT).parts[0] not in NON_SOURCE and not p.name.endswith(".test.lua")
     )
-    return {str(p.relative_to(ROOT)) for p in found}
+    return {p.relative_to(ROOT).as_posix() for p in found}
+
+
+def media():
+    """The pictures and fonts the addon draws with: the TOC does not list them, the code names them."""
+    found = (p for p in (ROOT / MEDIA).rglob("*") if p.is_file() and p.suffix.lower() in MEDIA_KINDS)
+    return sorted(p.relative_to(ROOT).as_posix() for p in found)
 
 
 def build(out, files):
@@ -76,6 +85,7 @@ def main():
 
     DIST.mkdir(exist_ok=True)
     versioned = DIST / f"RaidNight-{version}.zip"
+    files = files + media()
     build(versioned, files)
     stable = DIST / "RaidNight.zip"
     stable.write_bytes(versioned.read_bytes())

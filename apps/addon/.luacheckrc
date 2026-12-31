@@ -22,14 +22,14 @@ read_globals = {}
 
 local GAME = {
   -- Services/Api/*: every game function the addon calls
-  "C_ChatInfo", "C_DamageMeter", "C_EncodingUtil", "C_Item", "C_PartyInfo", "C_Secrets", "C_UnitAuras", "Enum", "GameTooltip",
-  "GameTooltip_AddNormalLine", "GetLootSlotInfo", "GetLootSlotLink", "GetMasterLootCandidate", "GetNumGroupMembers", "GetNumLootItems",
+  "C_ChatInfo", "C_ClassColor", "C_DamageMeter", "C_EncodingUtil", "C_Item", "C_PartyInfo", "C_Secrets", "C_UnitAuras", "Enum", "GameTooltip",
+  "GameTooltip_AddNormalLine", "GetLootSlotInfo", "GetLootSlotLink", "GetLootSourceInfo", "GetMasterLootCandidate", "GetNumGroupMembers", "GetNumLootItems",
   "GetRaidRosterInfo", "GetServerTime", "GiveMasterLoot", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid",
   "IsMasterLooter", "SetRaidSubgroup", "SwapRaidSubgroup",
   "SendChatMessage", "TooltipDataProcessor", "UnitClass", "UnitExists", "UnitIsConnected", "UnitIsDeadOrGhost",
-  "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT",
+  "UnitIsFeignDeath", "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitName", "UnitTokenFromGUID", "geterrorhandler", "issecretvalue", "time", "RANDOM_ROLL_RESULT", "RAID_CLASS_COLORS",
   "LOOT_ITEM_MULTIPLE", "LOOT_ITEM", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE",
-  "LOOT_ITEM_PUSHED_SELF",
+  "LOOT_ITEM_PUSHED_SELF", "CreateColor", "GetCursorPosition", "GetPhysicalScreenSize", "Minimap", "STANDARD_TEXT_FONT", "RandomRoll", "date",
 }
 
 -- The plumbing files that may touch the game directly, each for its own job.
@@ -37,11 +37,14 @@ files["Services/Api/*.lua"] ={ read_globals = GAME }
 files["Core/Events/Events.service.lua"] = { read_globals = { "CreateFrame", "geterrorhandler", "issecretvalue" } }
 files["Core/Scheduler/Scheduler.service.lua"] = { read_globals = { "C_Timer" } }
 files["UI/Window/*.ui.lua"] = { read_globals = { "CreateFrame", "UIParent", "UISpecialFrames", "tinsert" } }
+files["UI/Minimap/*.ui.lua"] = { read_globals = { "CreateFrame" } }
 files["Init.lua"] = { read_globals = { "geterrorhandler" } }
 
-local TEST = { "describe", "it", "expect", "loadAddon" }
+local TEST = { "describe", "it", "expect", "loadAddon", "GameTooltip", "UIParent", "CreateFrame" }
 files["**/*.test.lua"] = {
-  globals = { "RaidNightDB", "RaidNightWindow", "SLASH_RAIDNIGHT2", "SlashCmdList" },
+  globals = {
+    "RaidNightDB", "RaidNightWindow", "RaidNightMinimapButton", "SLASH_RAIDNIGHT2", "SlashCmdList", "Minimap", "CreateColor",
+  },
   read_globals = TEST,
 }
 files["tools/*.lua"] = { std = "luajit", globals = { "describe", "it", "expect", "loadAddon", "RaidNightDB" } }

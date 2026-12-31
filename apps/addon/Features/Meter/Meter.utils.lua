@@ -2,7 +2,8 @@
 --
 -- The meter lists its fights oldest first. The newest one is usually the boss, but trash pulled right after a
 -- kill, or a fight restarted by a battle resurrection, can sit on top of it. A fight is taken only when its name
--- is the boss's, or its length is the pull's; when neither fits, no numbers are better than the wrong ones.
+-- is the boss's, or its length is the pull's; when neither fits, no numbers are better than the wrong ones. Of
+-- several fights with the boss's name (a wipe and the kill after it), the one of the pull's length is the pull's.
 local _, ns = ...
 ---@class FeaturesMeter
 local Meter = ns.module("Features.Meter")
@@ -38,11 +39,15 @@ end
 ---@return integer?
 function Meter.pick(sessions, encounterName, pullSeconds)
   local wanted = Text.fold(encounterName or "")
-  local found = newest(sessions, function(fight)
+  local function named(fight)
     return type(fight.name) == "string" and wanted ~= "" and Text.fold(fight.name) == wanted
-  end) or newest(sessions, function(fight)
+  end
+  local function asLong(fight)
     return type(fight.seconds) == "number" and closeEnough(fight.seconds, pullSeconds)
-  end)
+  end
+  local found = newest(sessions, function(fight)
+    return named(fight) and asLong(fight)
+  end) or newest(sessions, named) or newest(sessions, asLong)
   if found then
     return found.id
   end

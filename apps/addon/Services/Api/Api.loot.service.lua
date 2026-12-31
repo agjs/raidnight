@@ -37,26 +37,61 @@ function Api.lootSlots()
   return slots
 end
 
+-- Which corpse or chest the open loot comes from, as the game's own id. Nil when the game does not say.
+---@return string?
+function Api.lootSource()
+  for slot = 1, call(GetNumLootItems) or 0 do
+    local source = plain(call(GetLootSourceInfo, slot))
+    if type(source) == "string" then
+      return source
+    end
+  end
+  return nil
+end
+
 -- True when you are the master looter and may hand out the open loot.
 ---@return boolean
 function Api.canGiveLoot()
   return call(IsMasterLooter) == true and (call(GetNumLootItems) or 0) > 0
 end
 
+-- The one candidate the game offers for a loot slot that `matches` picks out, or nil when it fits none, or two
+-- (the game may show first names only): there is no taking a hand-over back.
+---@param slot integer
+---@param matches fun(candidateName: string): boolean
+---@return integer?
+local function candidateFor(slot, matches)
+  local found
+  for candidate = 1, Api.MAX_RAID do
+    local name = plain(call(GetMasterLootCandidate, slot, candidate))
+    if name and matches(name) then
+      if found then
+        return nil
+      end
+      found = candidate
+    end
+  end
+  return found
+end
+
+-- Whether the game offers the player meant as a receiver of the item in a loot slot: it does not for a player who
+-- is too far away, or who was not there for the kill.
+---@param slot integer
+---@param matches fun(candidateName: string): boolean
+---@return boolean
+function Api.isLootCandidate(slot, matches)
+  return Api.canGiveLoot() and candidateFor(slot, matches) ~= nil
+end
+
 -- Gives the item in a loot slot to a player, as master looter. Returns true when the game was asked to.
 -- `matches(candidateName)` says whether a candidate is the player meant.
 ---@param slot integer
----@param matches fun(candidateName: string): any
+---@param matches fun(candidateName: string): boolean
 ---@return boolean
 function Api.giveLoot(slot, matches)
   if not Api.canGiveLoot() then
     return false
   end
-  for candidate = 1, Api.MAX_RAID do
-    local name = plain(call(GetMasterLootCandidate, slot, candidate))
-    if name and matches(name) then
-      return pcall(GiveMasterLoot, slot, candidate)
-    end
-  end
-  return false
+  local found = candidateFor(slot, matches)
+  return found ~= nil and (pcall(GiveMasterLoot, slot, found))
 end

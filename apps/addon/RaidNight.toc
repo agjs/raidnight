@@ -2,7 +2,7 @@
 ## Title: Raid Night
 ## Notes: The in-game side of raidnight.party. Paste your raid's plan to see the line-up and the reserves in game, run reserve rolls and hand out loot. It records who was there, the boss fights and the loot, and gives you one text to paste back on the site.
 ## Author: Raid Night
-## Version: 0.1.0
+## Version: 0.3.0
 ## X-Website: https://raidnight.party
 ## X-License: MIT
 ## X-Curse-Project-ID: 1906900
@@ -39,9 +39,15 @@ Services\Api\Api.chat.service.lua
 Services\Api\Api.addon.service.lua
 Services\Api\Api.loot.service.lua
 Services\Api\Api.meter.service.lua
+Services\Api\Api.deaths.service.lua
 Services\Api\Api.tooltip.service.lua
+Services\Api\Api.look.service.lua
+Services\Api\Api.draw.service.lua
 Services\Api\Api.compression.service.lua
 Services\Api\Api.diagnose.service.lua
+Services\Api\Api.pretend.service.lua
+Services\Api\Api.pretendGroup.service.lua
+Services\Api\Api.pretendLoot.service.lua
 
 Features\Plan\Plan.types.lua
 Features\Plan\Plan.constants.lua
@@ -62,6 +68,7 @@ Features\Session\Session.types.lua
 Features\Session\Session.constants.lua
 Features\Session\Session.record.utils.lua
 Features\Session\Session.people.utils.lua
+Features\Session\Session.deaths.utils.lua
 Features\Session\Session.pulls.utils.lua
 Features\Session\Session.meter.utils.lua
 Features\Session\Session.checks.utils.lua
@@ -83,9 +90,13 @@ Features\Loot\Loot.announce.utils.lua
 Features\LootDesk\LootDesk.constants.lua
 Features\LootDesk\LootDesk.drops.utils.lua
 Features\LootDesk\LootDesk.rules.utils.lua
+Features\LootDesk\LootDesk.corpse.service.lua
 Features\LootDesk\LootDesk.service.lua
 Features\LootDesk\LootDesk.roll.service.lua
 Features\LootDesk\LootDesk.give.service.lua
+Features\LootDesk\LootDesk.lesser.service.lua
+Features\LootDesk\LootDesk.follow.service.lua
+Features\LootDesk\LootDesk.auto.service.lua
 Features\Prep\Prep.constants.lua
 Features\Prep\Prep.utils.lua
 Features\Meter\Meter.utils.lua
@@ -104,6 +115,8 @@ Features\Sync\Sync.transfer.utils.lua
 Features\Sync\Sync.utils.lua
 Features\Sync\Sync.send.service.lua
 Features\Sync\Sync.receive.service.lua
+Features\Sync\Sync.loot.utils.lua
+Features\Sync\Sync.loot.service.lua
 Features\Sync\Sync.service.lua
 Features\Tooltip\Tooltip.utils.lua
 Features\Tooltip\Tooltip.service.lua
@@ -111,21 +124,52 @@ Features\Groups\Groups.constants.lua
 Features\Groups\Groups.wanted.utils.lua
 Features\Groups\Groups.pass.utils.lua
 Features\Groups\Groups.service.lua
+Features\TestMode\TestMode.constants.lua
+Features\TestMode\TestMode.world.utils.lua
+Features\TestMode\TestMode.tour.utils.lua
+Features\TestMode\TestMode.service.lua
+Features\TestMode\TestMode.night.service.lua
+Features\TestMode\TestMode.tour.service.lua
 
+UI\Views\Views.types.lua
 UI\Views\Views.constants.lua
+UI\Views\Views.parts.utils.lua
 UI\Views\Views.utils.lua
+UI\Views\Views.guide.utils.lua
 UI\Views\Views.raid.utils.lua
+UI\Views\Views.player.utils.lua
+UI\Views\Views.invites.utils.lua
+UI\Views\Views.leader.utils.lua
+UI\Views\Views.roll.utils.lua
+UI\Views\Views.awards.utils.lua
+UI\Views\Views.lesser.utils.lua
+UI\Views\Views.loothead.utils.lua
 UI\Views\Views.loot.utils.lua
 UI\Views\Views.report.utils.lua
+UI\Views\Views.testmode.utils.lua
 UI\Window\Window.constants.lua
 UI\Window\Window.widgets.ui.lua
+UI\Window\Window.paint.ui.lua
+UI\Window\Window.pieces.ui.lua
+UI\Window\Window.button.ui.lua
+UI\Window\Window.canvas.ui.lua
+UI\Window\Window.caption.ui.lua
+UI\Window\Window.rows.ui.lua
+UI\Window\Window.roster.ui.lua
+UI\Window\Window.items.ui.lua
+UI\Window\Window.roll.ui.lua
+UI\Window\Window.blocks.ui.lua
+UI\Window\Window.chrome.ui.lua
 UI\Window\Window.frame.ui.lua
 UI\Window\Window.tabs.ui.lua
-UI\Window\Window.rows.ui.lua
+UI\Window\Window.guide.ui.lua
 UI\Window\Window.textpanel.ui.lua
 UI\Window\Window.context.service.lua
 UI\Window\Window.actions.service.lua
 UI\Window\Window.ui.lua
+UI\Minimap\Minimap.constants.lua
+UI\Minimap\Minimap.utils.lua
+UI\Minimap\Minimap.ui.lua
 
 Commands\Slash\Slash.constants.lua
 Commands\Slash\Slash.service.lua

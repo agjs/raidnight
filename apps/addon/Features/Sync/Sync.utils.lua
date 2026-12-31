@@ -32,7 +32,8 @@ function Sync.rankIn(members, sender)
 end
 
 -- Whether an arriving plan takes the place of the one in use. `mine` is the plan in use, or nil.
--- `pasted` says that this player pasted it.
+-- `pasted` says that this player pasted it. A pasted plan is never replaced by one that was sent: what the sender
+-- calls newer is only a number inside the text they sent, and the loot desk hands items out by the pasted plan.
 ---@param mine RaidNightPlan?
 ---@param plan RaidNightPlan
 ---@param pasted boolean
@@ -41,12 +42,11 @@ function Sync.takes(mine, plan, pasted)
   if not mine then
     return true
   end
-  local sameRaid = mine.raid.id == plan.raid.id
-  if sameRaid and plan.made <= mine.made then
-    return false -- nothing new
+  if pasted then
+    return false
   end
-  -- a plan you pasted yourself is not replaced by another raid's
-  return sameRaid or not pasted
+  -- a received plan gives way to another raid's, and to a newer one for its own raid
+  return mine.raid.id ~= plan.raid.id or plan.made > mine.made
 end
 
 -- Seconds to wait before a share that was asked for: not again right after the last one.

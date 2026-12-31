@@ -25,15 +25,10 @@ function Api.chatFormats()
   }
 end
 
--- Says something to the raid (or the party). A chat line holds 255 characters: a longer text goes out as up to
--- three lines, broken between words and never inside an item link.
 ---@param text string
+---@param channel string
 ---@return boolean
-function Api.sayToGroup(text)
-  if not Api.inGroup() then
-    return false
-  end
-  local channel = Api.groupChannel()
+local function sendLines(text, channel)
   local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
   if type(send) ~= "function" then
     return false
@@ -44,4 +39,36 @@ function Api.sayToGroup(text)
     sent = pcall(send, lines[i], channel) and sent
   end
   return sent
+end
+
+-- Says something in the middle of everyone's screen, as a raid warning. Only the leader and the assistants of a
+-- raid may send one: anyone else, and a party, gets it in the group's chat instead.
+---@param text string
+---@return boolean
+function Api.warnGroup(text)
+  if Api.inRaid() and Api.canLead() then
+    return sendLines(text, "RAID_WARNING")
+  end
+  return Api.sayToGroup(text)
+end
+
+-- Rolls from 1 to `high`, as /roll does. The game says the result in chat for everyone to read.
+---@param high integer
+---@return boolean
+function Api.roll(high)
+  if type(RandomRoll) ~= "function" then
+    return false
+  end
+  return (pcall(RandomRoll, 1, high))
+end
+
+-- Says something to the raid (or the party). A chat line holds 255 characters: a longer text goes out as up to
+-- three lines, broken between words and never inside an item link.
+---@param text string
+---@return boolean
+function Api.sayToGroup(text)
+  if not Api.inGroup() then
+    return false
+  end
+  return sendLines(text, Api.groupChannel())
 end

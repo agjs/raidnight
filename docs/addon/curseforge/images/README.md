@@ -9,16 +9,23 @@ The logo, the gallery header and three design previews for the addon's CurseForg
 | `icon-400.png` | 400 x 400 | The project logo: the raven mark on charcoal. |
 | `header-1280x720.png` | 1280 x 720 | The first image of the gallery, made from `docs/assets/social-preview.png` (scaled to 720 high, sides trimmed). |
 | `preview-1-plan.png` | 1280 x 720 | Design preview: no plan yet, the paste box, the Raid tab. |
-| `preview-2-loot.png` | 1280 x 720 | Design preview: the Loot tab during and after a roll, and the raid chat lines. |
-| `preview-3-report.png` | 1280 x 720 | Design preview: the Report tab, the report to copy, `/rn help`. |
+| `preview-2-loot.png` | 1280 x 720 | Design preview: the Loot tab during and after a roll, while the loot is handed out, and after an item went out. |
+| `preview-3-report.png` | 1280 x 720 | Design preview: the Report tab, the report to copy, and a step of test mode's tour. |
 
 All of it is our own brand art or drawn from the addon's own texts. Nothing comes from the game.
 
 ## The previews are not screenshots
 
-The three `preview-*.png` files are drawn in a browser from the row texts the addon's views produce
-(`apps/addon/UI/Views/`), with sample names and items and a stand-in font. Each carries the strip "Design preview, not an
-in-game screenshot". They show what the windows say, not how the game draws them.
+The three `preview-*.png` files are put together from pictures of the addon's window that
+`apps/addon/tools/preview/` draws from the mock client (see
+[Developing the addon](../../developing.md#looking-at-the-window-without-the-game)): the real addon code laid out with
+a stand-in font, sample names and items, and a coloured square in place of each item's icon. Each carries the strip
+"Design preview, not an in-game screenshot". They show what the window says and how it is laid out, not how the game
+draws it.
+
+To make them again after the window changes: `luajit tools/preview/states.lua <dumps>`, then
+`node tools/preview/shoot.js <dumps> <pictures> --scale 2 --background none`, and place the pictures at half size in
+two columns on `#23231f`, under the title line and over the strip, at 1280 x 720.
 
 **Replace them with real screenshots before the first upload if the addon has run in the game by then, and otherwise
 as soon as it has.** Delete the preview files when the screenshots are in.
@@ -35,7 +42,7 @@ any name you have no permission to show. Save as PNG under the names below.
 | `shot-2-sort-groups.png` | Raid tab with "Groups: n to move" and the Sort the groups button, the game's raid window open beside it | join the raid with players in the wrong groups | One click puts the raid into the planned groups |
 | `shot-3-paste.png` | The paste box with a plan text in it, before Read the plan | `/rn plan`, Ctrl+V | The plan comes from the raid's page as text you paste |
 | `shot-4-loot-rolling.png` | Loot tab while a roll runs, with two rolls in | open a boss's loot, Start the roll, have two players /roll | Only players who reserved the item count |
-| `shot-5-loot-result.png` | Loot tab after the roll, with the winner and the Give it to button (master loot) | wait 20 seconds or End the roll now | The winner, and one click to hand the item over |
+| `shot-5-loot-result.png` | Loot tab after the roll, with the winner and the Give to button (master loot) | wait 20 seconds or End the roll | The winner, and one click to hand the item over |
 | `shot-6-tooltip.png` | An item tooltip with the "Raid Night: reserved by" line | hover a reserved item in the loot window or a chat link | Reserves in every item tooltip |
 | `shot-7-report-tab.png` | Report tab after at least one boss fight and one ready check | open the window, Report | The night is recorded without anyone doing anything |
 | `shot-8-report-copy.png` | The report text, selected, ready to copy | `/rn report` | One text to paste on the raid's page |

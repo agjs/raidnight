@@ -5,17 +5,19 @@ local Loot = ns.module("Features.Loot")
 ---@type CoreText
 local Text = ns.module("Core.Text")
 
+-- `reservedNames` has a name twice when that player reserved the item twice: they are named once, with "x2", and
+-- the raid is told that every reserve is a roll.
 ---@param link string
 ---@param reservedNames string[]?
 ---@return string
 function Loot.announceStart(link, reservedNames)
-  if reservedNames and #reservedNames > Loot.MAX_NAMES_IN_CHAT then
-    return link .. " is reserved by " .. #reservedNames .. " players. Those players: /roll now."
+  local names = Text.counted(reservedNames or {})
+  if #names == 0 then
+    return link .. " has no reserves. Anyone who can use it: /roll for main spec, /roll 99 for off spec."
   end
-  if reservedNames and #reservedNames > 0 then
-    return link .. " is reserved by " .. Text.list(reservedNames) .. ". Those players: /roll now."
-  end
-  return link .. " has no reserves. Anyone who can use it: /roll now."
+  local who = #names > Loot.MAX_NAMES_IN_CHAT and (#names .. " players") or Text.list(names)
+  local how = #names < #reservedNames and "/roll now, once for each reserve." or "/roll now."
+  return link .. " is reserved by " .. who .. ". Those players: " .. how
 end
 
 ---@param link string
@@ -25,8 +27,9 @@ function Loot.announceResult(link, result)
   if #result.winners == 0 then
     return "Nobody rolled for " .. link .. "."
   end
+  local high = result.high .. (result.tier == "off" and " (off spec)" or "")
   if #result.winners > 1 then
-    return Text.list(result.winners) .. " tied on " .. result.high .. " for " .. link .. ". Those players: /roll again."
+    return Text.list(result.winners) .. " tied on " .. high .. " for " .. link .. ". Those players: /roll again."
   end
-  return result.winners[1] .. " wins " .. link .. " with " .. result.high .. "."
+  return result.winners[1] .. " wins " .. link .. " with " .. high .. "."
 end

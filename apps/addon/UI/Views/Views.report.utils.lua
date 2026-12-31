@@ -2,14 +2,12 @@
 local _, ns = ...
 ---@class UIViews
 local Views = ns.module("UI.Views")
----@type UIViewsRows
-local Rows = ns.module("UI.Views.Rows")
----@type CoreText
-local Text = ns.module("Core.Text")
+---@type UIViewsParts
+local Parts = ns.module("UI.Views.Parts")
 ---@type FeaturesSession
 local Session = ns.module("Features.Session")
 
-local add = Rows.add
+local add = Parts.add
 
 ---@class RaidNightNightSummary
 ---@field people number
@@ -17,6 +15,7 @@ local add = Rows.add
 ---@field kills number
 ---@field loot number
 ---@field checks number
+---@field deaths number? nil when no fight counted deaths
 -- The night in numbers, counted straight from the session: cheap enough to redraw on every change.
 ---@param session RaidNightSession
 ---@return RaidNightNightSummary
@@ -31,49 +30,76 @@ function Views.summary(session)
       end
     end
   end
-  return { people = #session.order, pulls = finished, kills = kills, loot = #session.loot, checks = #session.checks }
+  local deaths, counted = Session.deaths(session)
+  return {
+    people = #session.order,
+    pulls = finished,
+    kills = kills,
+    loot = #session.loot,
+    checks = #session.checks,
+    deaths = counted > 0 and deaths or nil,
+  }
 end
 
----@return RaidNightRow[]
-local function nothingYet()
-  local rows = {}
-  add(rows, { kind = "heading", text = "Nothing recorded yet" })
-  add(
-    rows,
-    { kind = "note", text = "Recording starts by itself at the first boss pull or ready check in a raid group." }
-  )
-  return rows
-end
-
----@param rows RaidNightRow[]
 ---@param summary RaidNightNightSummary
-local function numbers(rows, summary)
-  add(rows, { kind = "line", text = "Players seen", right = tostring(summary.people) })
-  add(
-    rows,
-    { kind = "line", text = "Boss fights", right = summary.pulls .. " (" .. Text.plural(summary.kills, "kill") .. ")" }
-  )
-  add(rows, { kind = "line", text = "Items handed out", right = tostring(summary.loot) })
-  add(rows, { kind = "line", text = "Ready checks", right = tostring(summary.checks) })
+---@return RaidNightBlock
+local function numbers(summary)
+  local items = {
+    { label = "Players seen", value = tostring(summary.people) },
+    { label = "Boss fights", value = tostring(summary.pulls) },
+    { label = "Kills", value = tostring(summary.kills) },
+    { label = "Handed out", value = tostring(summary.loot) },
+    { label = "Ready checks", value = tostring(summary.checks) },
+  }
+  -- deaths only when the game let them be counted: no number is better than a wrong one
+  if summary.deaths then
+    table.insert(items, 4, { label = "Deaths", value = tostring(summary.deaths) })
+  end
+  return { kind = "stats", items = items }
+end
+
+-- Nothing of tonight yet. The record of an earlier night can still be copied, in case it never reached the site.
+---@param ctx RaidNightViewContext
+---@return RaidNightBlock[]
+local function nothingYet(ctx)
+  local text = "Nothing recorded yet. It starts by itself at the first boss pull."
+  local blocks = { { kind = "empty", text = text, buttons = {} } }
+  if ctx.earlier and Session.hasContent(ctx.earlier) then
+    add(blocks, {
+      kind = "action",
+      text = "The raid night before this one.",
+      buttons = { { text = "Copy its report", action = { type = "export" } } },
+    })
+  end
+  return blocks
 end
 
 ---@param ctx RaidNightViewContext
----@return RaidNightRow[]
+---@return RaidNightBlock[]
 function Views.report(ctx)
   local session = ctx.session
   if not session or not Session.hasContent(session) then
-    return nothingYet()
+    return nothingYet(ctx)
   end
-  local rows = {}
-  add(rows, { kind = "heading", text = ctx.recording and "Recording this raid night" or "The last raid night" })
-  numbers(rows, Views.summary(session))
-  add(rows, { kind = "gap" })
-  add(rows, { kind = "action", text = "Copy the report for the site", action = { type = "export" } })
-  add(rows, { kind = "note", text = "Paste it on the raid's page. Attendance and loot fill themselves in." })
+  local blocks = {}
+  add(blocks, {
+    kind = "caption",
+    text = ctx.recording and "Recording this raid night" or "The last raid night",
+    status = ctx.recording and { text = "Recording", tone = "green" } or nil,
+  })
+  add(blocks, numbers(Views.summary(session)))
+  add(blocks, { kind = "gap" })
+  add(blocks, {
+    kind = "action",
+    text = ctx.testing and "A test record: do not paste it on the site." or "Paste it on the raid's page.",
+    buttons = { { text = "Copy the report", action = { type = "export" }, style = "primary" } },
+  })
   if ctx.recording then
-    add(rows, { kind = "gap" })
-    add(rows, { kind = "action", text = "Finish this raid night", action = { type = "finish" } })
-    add(rows, { kind = "note", text = "The next boss pull then starts a new record." })
+    add(blocks, {
+      kind = "action",
+      text = "The next boss pull then starts a new record.",
+      buttons = { { text = "Finish this raid night", action = { type = "finish" }, style = "danger" } },
+    })
   end
-  return rows
+  return blocks
 end

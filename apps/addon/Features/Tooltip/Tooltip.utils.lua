@@ -7,6 +7,7 @@ local Text = ns.module("Core.Text")
 ---@type FeaturesPlan
 local Plan = ns.module("Features.Plan")
 
+-- A player who reserved the item twice is named once, with "x2".
 ---@param reserved RaidNightPlanPlayer[]
 ---@return string[]
 local function reservedLine(reserved)
@@ -14,7 +15,7 @@ local function reservedLine(reserved)
   for i = 1, #reserved do
     names[i] = Plan.fullName(reserved[i])
   end
-  return { "Raid Night: reserved by " .. Text.list(names), "brass" }
+  return { "Raid Night: reserved by " .. Text.list(Text.counted(names)), "brass" }
 end
 
 -- The lines to add for an item, as plain rows: { { text, color }, ... }.
