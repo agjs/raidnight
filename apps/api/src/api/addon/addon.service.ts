@@ -3,7 +3,13 @@ import { asc, eq } from "drizzle-orm";
 import { keepSeenDrops, seenDropsIn } from "./addon-seen.service";
 import { NOT_A_REPORT } from "./addon.constants";
 import { type IReportView } from "./addon.types";
-import { planRows, raidDetail, type PlanRow, type RaidRow } from "../raids";
+import {
+  planRows,
+  raidDetail,
+  raidItems,
+  type PlanRow,
+  type RaidRow,
+} from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { pack, unpack } from "../../lib/addon/addon-format";
@@ -122,6 +128,7 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
   const reserves = await reservesOf(raid.id);
   const holds = await holdsOf(raid.id);
   const sales = await salesOf(raid.id);
+  const items = await raidItems(raid.raidKey);
   const built = buildPlan({
     raid: {
       id: raid.id,
@@ -153,6 +160,11 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
     reserves,
     holds,
     sales,
+    bossOf: new Map(
+      items
+        .filter((item) => item.fromBoss)
+        .map((item) => [item.id, item.bossPosition])
+    ),
   });
 
   return {

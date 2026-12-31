@@ -136,6 +136,22 @@ describe("the plan", () => {
     ]);
   });
 
+  test("says which boss drops a reserved or held item, when a boss of the plan does", () => {
+    const withBosses = buildPlan({
+      ...planInput,
+      bossOf: new Map([
+        [17064, 1],
+        [17080, 9],
+      ]),
+    });
+
+    expect(withBosses.reserves).toEqual([
+      { i: 17064, n: SHARD, p: [4, 5], b: 1 },
+    ]);
+    // boss 9 is not in this plan: the hold says nothing about a boss
+    expect(withBosses.holds).toEqual([{ i: 17080, n: "Crown of Frost", p: 3 }]);
+  });
+
   test("writes a class the way the game does", () => {
     expect(classToken("Warrior")).toBe("WARRIOR");
     expect(classToken("Death Knight")).toBe("DEATHKNIGHT");

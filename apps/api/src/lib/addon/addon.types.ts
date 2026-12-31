@@ -28,9 +28,12 @@ export interface IAddonPlan {
   players: IPlanPlayer[];
   // g: the in-game groups for this boss, group 1 first, each a list of player numbers. Left out when the site has none.
   bosses: { p: number; n: string; a: string[]; in: number[]; g?: number[][] }[];
-  // x: players of p with a further reserve on the item, once for each (a double reserve is one entry)
-  reserves: { i: number; n: string; p: number[]; x?: number[] }[];
-  holds: { i: number; n: string; p: number }[];
+  /*
+   * x: players of p with a further reserve on the item, once for each (a double reserve is one entry)
+   * b: the position of the boss that drops the item, when one boss of this raid does
+   */
+  reserves: { i: number; n: string; p: number[]; x?: number[]; b?: number }[];
+  holds: { i: number; n: string; p: number; b?: number }[];
   // Items the raid sells instead of rolling for, with the price in gold.
   sales: { i: number; n: string; g: number }[];
 }
@@ -66,6 +69,8 @@ export interface IPlanInput {
   }[];
   reserves: { itemId: number; itemName: string; characterId: string }[];
   holds: { itemId: number; itemName: string; characterId: string }[];
+  // which boss drops an item, by item id: only items a boss of the raid drops
+  bossOf?: ReadonlyMap<number, number>;
   sales: { itemId: number; itemName: string; priceGold: number }[];
 }
 
