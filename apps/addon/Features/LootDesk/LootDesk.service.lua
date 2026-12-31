@@ -4,7 +4,7 @@
 -- LootDesk.give.service.lua hands items out, LootDesk.corpse.service.lua knows which loot is open,
 -- and LootDesk.auto.service.lua rolls and hands out by itself for the master looter.
 ---@class RaidNightDeskInfo
----@field reserved string[] full names
+---@field reserved string[] full names; a player who reserved the item twice is in it twice
 ---@field heldFor string?
 ---@field price number?
 

@@ -5,8 +5,9 @@ local shard = fixtures.link(17064, "Shard of the Scale")
 
 -- The whole addon with the sample plan, as the raid leader, with the shard in the loot window.
 ---@param initial table?
+---@param raw table? another plan than the sample
 ---@return FeaturesLootDesk
-local function start(initial)
+local function start(initial, raw)
   local members = fixtures.members()
   members[1].rank = 2
   local setup = { members = members, loot = { shard } }
@@ -15,7 +16,7 @@ local function start(initial)
   end
   mock.install(setup)
   local ns = mock.loadToc("", "RaidNight")
-  ns.module("Features.PlanInUse").importText(ns.module("Core.Codec").pack(fixtures.rawPlan()))
+  ns.module("Features.PlanInUse").importText(ns.module("Core.Codec").pack(raw or fixtures.rawPlan()))
   mock.fire("LOOT_OPENED", false, false)
   return ns.module("Features.LootDesk")
 end
@@ -50,6 +51,27 @@ describe("a roll at the loot desk", function()
     local said = #mock.registry.said
     mock.advance(30) -- the timers of the ended rolls do nothing
     expect(#mock.registry.said).toBe(said)
+    expect(mock.registry.errors).toEqual({})
+  end)
+
+  it("lets a player with two reserves on the item roll twice, and tells the raid so", function()
+    local raw = fixtures.rawPlan()
+    raw.reserves[1].p = { 3, 4, 4 } -- Vexa reserved the shard twice
+    local Desk = start(nil, raw)
+    expect(Desk.info(17064).reserved).toEqual({ "Quill Greymantle", "Vexa Nightbloom", "Vexa Nightbloom" })
+    Desk.start(17064)
+    expect(mock.registry.said[#mock.registry.said].text).toContain(
+      "is reserved by Quill Greymantle and Vexa Nightbloom x2. Those players: /roll now, once for each reserve."
+    )
+    mock.fire("CHAT_MSG_SYSTEM", "Quill Greymantle rolls 60 (1-100)")
+    mock.fire("CHAT_MSG_SYSTEM", "Quill Greymantle rolls 100 (1-100)") -- one reserve: the second does not count
+    mock.fire("CHAT_MSG_SYSTEM", "Vexa Nightbloom rolls 12 (1-100)")
+    expect(Desk.roll.open).toBe(true) -- Vexa has a roll left
+    mock.fire("CHAT_MSG_SYSTEM", "Vexa Nightbloom rolls 71 (1-100)")
+    expect(Desk.roll).toBeNil()
+    expect(Desk.resultFor(17064).winners).toEqual({ "Vexa Nightbloom" })
+    expect(Desk.resultFor(17064).high).toBe(71)
+    expect(#Desk.resultFor(17064).rolls).toBe(2)
     expect(mock.registry.errors).toEqual({})
   end)
 

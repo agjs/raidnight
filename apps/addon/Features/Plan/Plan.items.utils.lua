@@ -39,7 +39,8 @@ local function onePlayer(number, count)
   return Check.isInteger(number) and number >= 1 and number <= count and number or nil
 end
 
--- `readWho` checks who the entry names: a list of players for a reserve, one player for a held item.
+-- `readWho` checks who the entry names: a list of players for a reserve (a player with two reserves on the item
+-- is in it twice), one player for a held item.
 ---@param raw any
 ---@param what string
 ---@param count integer
@@ -88,7 +89,7 @@ end
 ---@param playerCount integer
 ---@return {reserves: RaidNightPlanReserve[], holds: RaidNightPlanHold[], sales: RaidNightPlanSale[]}?, string?
 function Items.read(raw, playerCount)
-  local reserves, reservesErr = readNamed(raw.reserves, "reserves", playerCount, Check.playerNumbers)
+  local reserves, reservesErr = readNamed(raw.reserves, "reserves", playerCount, Check.reserverNumbers)
   if not reserves then
     return nil, reservesErr
   end

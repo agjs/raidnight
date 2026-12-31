@@ -21,6 +21,20 @@ local function firstNames(ctx, names)
   return Parts.people(Parts.short(Parts.allNamed(ctx, names)))
 end
 
+-- The players who reserved an item, each once: one who reserved it twice has "x2" after the name.
+---@param ctx RaidNightViewContext
+---@param names string[]
+---@return RaidNightPart[]
+local function reservers(ctx, names)
+  local different, times = Text.tally(names)
+  local people = Parts.short(Parts.allNamed(ctx, different))
+  for i = 1, #people do
+    local count = times[different[i]]
+    people[i].name = people[i].name .. (count > 1 and (" x" .. count) or "")
+  end
+  return Parts.people(people)
+end
+
 -- Who the item is for, as the plan says.
 ---@param ctx RaidNightViewContext
 ---@param info RaidNightDeskInfo
@@ -31,7 +45,7 @@ local function claim(ctx, info)
   elseif info.price then
     return { say("For sale at " .. info.price .. " gold", "muted") }
   elseif #info.reserved > 0 then
-    return Parts.join({ say("Reserved by ", "muted") }, firstNames(ctx, info.reserved))
+    return Parts.join({ say("Reserved by ", "muted") }, reservers(ctx, info.reserved))
   end
   return { say("Anyone may roll", "muted") }
 end

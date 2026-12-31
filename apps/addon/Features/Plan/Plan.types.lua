@@ -8,7 +8,8 @@
 --     players = { { id, n = first name, s = surname, c = "WARRIOR", r = "tank", b = true when benched }, ... },
 --     bosses = { { p = position, n = name, a = { other names }, ["in"] = { player numbers },
 --                  g = { { player numbers of group 1 }, { of group 2 }, ... } or nothing }, ... },
---     reserves = { { i = item id, n = item name, p = { player numbers } }, ... },
+--     reserves = { { i = item id, n = item name, p = { player numbers } }, ... },   a player with two reserves
+--                                                                                on the item is in `p` twice
 --     holds = { { i = item id, n = item name, p = player number }, ... },
 --     sales = { { i = item id, n = item name, g = price in gold }, ... } }   items the raid sells: no roll
 
@@ -28,7 +29,7 @@
 ---@class RaidNightPlanReserve
 ---@field i integer
 ---@field n string
----@field p integer[]
+---@field p integer[] a player's number once for each reserve they put on the item
 
 ---@class RaidNightPlanHold
 ---@field i integer
@@ -51,7 +52,7 @@
 
 -- what the plan says about one item (Plan.item)
 ---@class RaidNightPlanItem
----@field reserved RaidNightPlanPlayer[]
+---@field reserved RaidNightPlanPlayer[] a player with two reserves on the item is in it twice
 ---@field heldFor RaidNightPlanPlayer?
 ---@field price integer?
 

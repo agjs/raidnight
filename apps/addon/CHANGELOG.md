@@ -14,6 +14,10 @@ release notes, so write it for players.
   listed as **Skipped** with **Invite again** to take that back. The list is kept through a reload and starts empty
   when you load the plan of another raid. Nothing is skipped by itself: a player who leaves the group stays on the
   list of the missing until you press **Skip**.
+- Two reserves on one item. A plan from the site can name a player twice for the same item. That player is shown
+  once with **x2** after the name, on the Loot tab, in the item's tooltip and in raid chat, and may roll twice: the
+  better roll counts. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
+  with one roll each. Plans that name every player once work as before.
 
 ## [0.3.0] - 2026-12-28
 

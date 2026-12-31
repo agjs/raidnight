@@ -17,6 +17,7 @@ local function reservedBy(plan, reserve)
 end
 
 -- Plan.item(plan, index, itemId) -> { reserved = players, heldFor = player or nil, price = gold or nil }.
+-- A player who reserved the item twice is in `reserved` twice.
 -- An item with a price is sold by the raid: it is not rolled for.
 ---@param plan RaidNightPlan
 ---@param index RaidNightPlanIndex

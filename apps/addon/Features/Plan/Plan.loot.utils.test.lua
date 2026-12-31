@@ -26,4 +26,19 @@ describe("Plan.item", function()
       end)())
     )).toContain("for sale")
   end)
+
+  it("lists a player who reserved an item twice twice, through reading, sharing and the lookups", function()
+    local raw = fixtures.rawPlan()
+    raw.reserves[1].p = { 4, 3, 4 }
+    local double = assert(Plan.read(raw))
+    local reserved = Plan.item(double, Plan.index(double), 17064).reserved
+    expect(#reserved).toBe(3)
+    expect(reserved[1].n).toBe("Vexa")
+    expect(reserved[2].n).toBe("Quill")
+    expect(reserved[3]).toBe(reserved[1])
+    local shared = assert(Plan.read(Plan.forSharing(double)))
+    expect(shared.reserves[1].p).toEqual({ 4, 3, 4 })
+    -- a plan that names each reserver once reads as it always did
+    expect(plan.reserves[1].p).toEqual({ 3, 4 })
+  end)
 end)

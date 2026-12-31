@@ -43,6 +43,17 @@ describe("Views.loot", function()
     expect(actions(blocks)).toEqual({ "roll" })
   end)
 
+  it("shows a player who reserved a drop twice once, with x2", function()
+    local blocks = loot({
+      info = function()
+        return { reserved = { "Vexa Nightbloom", "Quill Greymantle", "Vexa Nightbloom" } }
+      end,
+    })
+    expect(Views.text(blocks)).toContain("Reserved by Vexa x2 and Quill")
+    expect(blocks[2].claim[2]).toEqual({ text = "Vexa x2", class = "ROGUE" })
+    expect(#blocks[2].claim).toBe(4)
+  end)
+
   it("counts the players who reserved a drop past the third", function()
     local blocks = loot({
       info = function()

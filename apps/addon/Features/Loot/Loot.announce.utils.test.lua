@@ -28,6 +28,21 @@ describe("Loot announcements", function()
     expect(Loot.announceStart("[Shard]", many)).toBe("[Shard] is reserved by 30 players. Those players: /roll now.")
   end)
 
+  it("names a player with two reserves once, with x2, and says that every reserve is a roll", function()
+    expect(Loot.announceStart("[Shard]", { "Vexa", "Quill", "Vexa" })).toBe(
+      "[Shard] is reserved by Vexa x2 and Quill. Those players: /roll now, once for each reserve."
+    )
+    local many = {}
+    for i = 1, 7 do
+      many[i] = "Player" .. i
+    end
+    many[8] = "Player1"
+    expect(Loot.announceStart("[Shard]", many)).toBe(
+      "[Shard] is reserved by 7 players. Those players: /roll now, once for each reserve."
+    )
+    expect(Loot.announceStart("[Shard]", nil)).toContain("no reserves")
+  end)
+
   it("says who won, who tied, or that nobody rolled", function()
     expect(Loot.announceResult("[Shard]", { winners = { "Vexa" }, high = 71 })).toBe("Vexa wins [Shard] with 71.")
     expect(Loot.announceResult("[Shard]", { winners = { "Quill", "Vexa" }, high = 90 })).toContain("tied on 90")

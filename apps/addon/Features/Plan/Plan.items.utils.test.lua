@@ -20,4 +20,11 @@ describe("Plan items", function()
     end
     expect(select(2, Items.read({ reserves = many }, 1))).toContain("too many reserves")
   end)
+
+  it("keeps a player who reserved an item twice as two reserves, and still names one player for a held item", function()
+    local items = Items.read({ reserves = { { i = 5, n = "Shard", p = { 2, 1, 2 } } } }, 2)
+    expect(items.reserves).toEqual({ { i = 5, n = "Shard", p = { 2, 1, 2 } } })
+    expect(select(2, Items.read({ reserves = { { i = 5, p = { 3, 3 } } } }, 2))).toContain("not in it")
+    expect(select(2, Items.read({ holds = { { i = 6, p = { 1, 1 } } } }, 2))).toContain("not in it")
+  end)
 end)
