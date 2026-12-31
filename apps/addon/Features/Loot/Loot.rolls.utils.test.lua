@@ -171,10 +171,11 @@ describe("Loot rolls", function()
     Loot.addRoll(roll, "Quill", 500, 1, 1000)
     Loot.addRoll(roll, "Brakk", 99, 1, 100)
     Loot.addRoll(roll, "Quill", 50, 1, 100)
-    Loot.addRoll(roll, "Quill", 60, 1, 100) -- "again" is not kept
+    Loot.addRoll(roll, "Quill", 60, 1, 100) -- a second roll, when they have one
     expect(roll.refused).toEqual({
       { name = "Quill", value = 500, low = 1, high = 1000, why = "range" },
       { name = "Brakk", value = 99, low = 1, high = 100, why = "not-allowed" },
+      { name = "Quill", value = 60, low = 1, high = 100, why = "again" },
     })
     for i = 1, 20 do
       Loot.addRoll(roll, "Stranger" .. i, 5, 1, 100)
@@ -190,5 +191,18 @@ describe("Loot rolls", function()
     local roll = Loot.newRoll(1, "Thing", nil, 100)
     roll.rolls = { { "Quill", 40 }, { "Odo", 90, "off" } }
     expect(Loot.finishRoll(roll)).toEqual({ winners = { "Quill" }, high = 40, tier = "main" })
+  end)
+
+  it("says how many rolls a name has and how many of them are in, and nothing for a name that may not roll", function()
+    local open = Loot.newRoll(1, "Thing", nil, 100)
+    expect({ Loot.turns(open, "Quill") }).toEqual({ 1, 0 })
+    Loot.addRoll(open, "Quill", 40, 1, 100)
+    expect({ Loot.turns(open, "Quill") }).toEqual({ 1, 1 })
+    local reserve = Loot.newRoll(1, "Thing", { "Vexa Nightbloom", "Vexa Nightbloom", "Quill" }, 100)
+    expect({ Loot.turns(reserve, "Vexa") }).toEqual({ 2, 0 })
+    Loot.addRoll(reserve, "Vexa Nightbloom", 40, 1, 100)
+    expect({ Loot.turns(reserve, "Vexa Nightbloom") }).toEqual({ 2, 1 })
+    expect({ Loot.turns(reserve, "Quill") }).toEqual({ 1, 0 })
+    expect(Loot.turns(reserve, "Brakk")).toBeNil()
   end)
 end)

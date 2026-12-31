@@ -1,8 +1,9 @@
--- Events: one frame for game events, plus internal topics ("plan", "session", "loot", "roster", "tour") for state
+-- Events: one frame for game events, plus internal topics ("plan", "session", "loot", "roster", "tour", and for
+-- the leader's desk telling the raid "drops" and "roll") for state
 -- changes.
 -- A handler that fails is reported to the game's error handler and the others still run.
 local _, ns = ...
----@alias RaidNightTopic "plan"|"session"|"loot"|"roster"|"tour"
+---@alias RaidNightTopic "plan"|"session"|"loot"|"roster"|"tour"|"drops"|"roll"
 ---@alias RaidNightHandler fun(name: string, ...: any)
 
 ---@class CoreEvents

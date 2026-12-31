@@ -75,6 +75,10 @@ function Window.refresh()
     local room = Style.MAX_HEIGHT - top - Style.PAD
     Frame.fit(top - Style.HEADER + Blocks.draw(Views.build(currentTab, ctx), room))
   end
+  if ctx.roll then
+    -- a roll counts its seconds down: while one is going and the window is open, it is drawn once a second
+    Scheduler.debounce("window-roll", 1, Window.refresh)
+  end
 end
 
 local function refreshSoon()

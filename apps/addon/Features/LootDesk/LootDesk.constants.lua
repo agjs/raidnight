@@ -11,6 +11,13 @@ local Desk = ns.module("Features.LootDesk")
 
 Desk.MAX_REROLLS = 2
 Desk.MIN_QUALITY = 4
+-- Uncommon and rare items nobody reserved are listed apart: the leader gives them away with a click.
+Desk.LESSER_QUALITY = 2
+
+-- A player who watches the leader's roll forgets it this long after it should have ended, when no end was heard.
+Desk.FOLLOW_GRACE_SECONDS = 15
+-- An item given by a click on a name is recorded as given when its loot message comes within this time.
+Desk.GIVEN_SECONDS = 30
 
 -- The pause before each automatic step.
 Desk.STEP_SECONDS = 2

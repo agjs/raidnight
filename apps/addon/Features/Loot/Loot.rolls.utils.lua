@@ -16,7 +16,7 @@
 ---@field value number
 ---@field low number
 ---@field high number
----@field why "range"|"not-allowed"
+---@field why "range"|"not-allowed"|"again"
 
 ---@class RaidNightRoll
 ---@field i integer
@@ -37,6 +37,8 @@
 ---@field winners string[]?
 ---@field high number?
 ---@field link string? set by the loot desk
+---@field ends number? when the roll ends by itself; set by the loot desk
+---@field following string? the leader whose roll this is, on the addon of a player who only watches it
 ---@field rerolls integer? set by the loot desk
 
 local _, ns = ...
@@ -135,7 +137,7 @@ end
 ---@param value number
 ---@param low number
 ---@param high number
----@param why "range"|"not-allowed"
+---@param why "range"|"not-allowed"|"again"
 function Loot.noteRefused(roll, name, value, low, high, why)
   if roll.open and #roll.refused < Loot.MAX_REFUSED then
     roll.refused[#roll.refused + 1] = { name = name, value = value, low = low, high = high, why = why }
@@ -163,7 +165,7 @@ end
 --   "closed", "range" (neither 1-100 nor 1-99), "not-allowed" (did not reserve the item), "again" (already rolled
 --   as often as they may: once, or once for each of their reserves on the item).
 -- A player's best roll is the one that stands: `roll.rolls` has one row for each player, { name, value, tier }.
--- A roll refused for its range or its roller is remembered in `roll.refused`.
+-- A roll that does not count while the roll is open is remembered in `roll.refused`, with why.
 ---@param roll RaidNightRoll
 ---@param name string
 ---@param value number
@@ -186,6 +188,7 @@ function Loot.addRoll(roll, name, value, low, high)
     return false, "not-allowed"
   end
   if not takeTurn(roll, key) then
+    Loot.noteRefused(roll, name, value, low, high, "again")
     return false, "again"
   end
   stand(roll, key, name, value, tier)
@@ -252,6 +255,20 @@ function Loot.rerollTie(roll, now)
   again.reserved = roll.reserved
   again.fixed = roll.tier or "main"
   return again
+end
+
+-- How many rolls a name has in this roll and how many of them were counted: one, or one for each reserve. Nil
+-- when the name may not roll.
+---@param roll RaidNightRoll
+---@param name string
+---@return integer? has
+---@return integer? took
+function Loot.turns(roll, name)
+  local key = allowedKey(roll, name)
+  if not key then
+    return nil
+  end
+  return roll.times and roll.times[key] or 1, roll.taken[key] or 0
 end
 
 -- How the item was won, for the record: "reserve" when only the players who reserved it rolled, else "roll".

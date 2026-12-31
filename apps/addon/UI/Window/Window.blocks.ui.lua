@@ -1,6 +1,7 @@
 -- Draws the blocks of a view, one under the other. Every frame is made once and used again: a redraw changes
--- texts and places. The simple blocks are drawn here; lines and settings (Window.rows), the groups
--- (Window.roster) and the items (Window.items) have their own files. A panel draws its rows inside itself.
+-- texts and places. The simple blocks are drawn here; a tab's first line (Window.caption), lines and settings
+-- (Window.rows), the groups (Window.roster), the items (Window.items) and a roll (Window.roll) have their own
+-- files. A panel draws its rows inside itself.
 local _, ns = ...
 ---@class UIWindowBlocks
 local Blocks = ns.module("UI.Window.Blocks")
@@ -14,29 +15,25 @@ local Paint = ns.module("UI.Window.Paint")
 local Pieces = ns.module("UI.Window.Pieces")
 ---@type UIWindowCanvas
 local Canvas = ns.module("UI.Window.Canvas")
+---@type UIWindowCaption
+local Caption = ns.module("UI.Window.Caption")
 ---@type UIWindowRows
 local Rows = ns.module("UI.Window.Rows")
 ---@type UIWindowRoster
 local Roster = ns.module("UI.Window.Roster")
 ---@type UIWindowItems
 local Items = ns.module("UI.Window.Items")
+---@type UIWindowRoll
+local Roll = ns.module("UI.Window.Roll")
 ---@type UIWindowActions
 local Actions = ns.module("UI.Window.Actions")
-
--- The first line of a tab: a small heading, and how many are here or a status.
----@class RaidNightCaptionFrame: ForeverFrame
----@field cap ForeverFontString
----@field status ForeverFontString
----@field light ForeverTexture
----@field here ForeverFontString
----@field missing ForeverFontString
----@field bar RaidNightBarFrame
 
 ---@class RaidNightPanelFrame: ForeverFrame
 ---@field title ForeverFontString
 ---@field note ForeverFontString
 ---@field more ForeverFontString
 ---@field rule ForeverTexture under the heading
+---@field rim ForeverTexture black, or brass around the card of the item being dealt with
 ---@field list string|false the list the mouse wheel pages through
 
 ---@class RaidNightStatCell: ForeverFrame
@@ -47,28 +44,10 @@ local COLOR = Style.COLOR
 local GAP = Style.GAP
 local PANEL_HEAD, PANEL_FOOT, STAT_HEIGHT = 38, 28, 46
 
----@type { take: (fun(): RaidNightCaptionFrame), rest: fun() }
-local captions
 ---@type { take: (fun(): RaidNightPanelFrame), rest: fun() }
 local panels
 ---@type { take: (fun(): RaidNightStatCell), rest: fun() }
 local cells
-
----@return RaidNightCaptionFrame
-local function createCaption()
-  ---@type RaidNightCaptionFrame
-  local frame = CreateFrame("Frame", nil, Canvas.content())
-  frame.cap = Widgets.fontString(frame, "cap", COLOR.brass)
-  frame.status = Widgets.fontString(frame, "sub", COLOR.muted, "RIGHT")
-  frame.light = Paint.picture(frame, "ARTWORK", "gem", 11, COLOR.green)
-  frame.here = Widgets.fontString(frame, "button", COLOR.bright)
-  frame.missing = Widgets.fontString(frame, "sub", COLOR.muted, "RIGHT")
-  frame.bar = Pieces.bar(frame)
-  frame.bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -19)
-  frame.here:SetPoint("TOPLEFT", frame.bar, "TOPLEFT", 0, 18)
-  frame.missing:SetPoint("TOPRIGHT", frame.bar, "TOPRIGHT", 0, 18)
-  return frame
-end
 
 ---@return RaidNightPanelFrame
 local function createPanel()
@@ -76,7 +55,7 @@ local function createPanel()
   local frame = CreateFrame("Frame", nil, Canvas.content())
   frame:SetFrameLevel(Canvas.content():GetFrameLevel() + 1)
   frame.list = false
-  Pieces.sink(frame)
+  frame.rim = Pieces.sink(frame)
   frame.title = Widgets.fontString(frame, "cap", COLOR.brass)
   frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", Rows.PAD, -14)
   frame.note = Widgets.fontString(frame, "small", COLOR.dim, "RIGHT")
@@ -109,51 +88,7 @@ function DRAW.gap()
   return 10
 end
 
--- How many are here: the two counts over the bar.
----@param frame RaidNightCaptionFrame
----@param bar RaidNightAttendance?
-local function fillBar(frame, bar)
-  frame.bar:SetShown(bar ~= nil)
-  frame.here:SetText(bar and (bar.here .. " of " .. bar.of .. " here") or "")
-  frame.missing:SetText(bar and ((bar.of - bar.here) .. " missing") or "")
-  if bar then
-    Pieces.setBar(frame.bar, bar.of > 0 and bar.here / bar.of or 0)
-  end
-end
-
--- A few words at the right, after a small light when they have a tone.
----@param frame RaidNightCaptionFrame
----@param status RaidNightPart?
-local function fillStatus(frame, status)
-  local lit = status ~= nil and status.tone ~= nil
-  frame.light:SetShown(lit)
-  frame.status:SetText(status and status.text or "")
-  frame.status:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -2)
-  if lit then
-    frame.light:SetPoint("RIGHT", frame.status, "RIGHT", -(math.ceil(frame.status:GetStringWidth() or 0) + 6), 0)
-  end
-end
-
----@param frame RaidNightCaptionFrame
----@param block RaidNightBlock
----@param width number
-local function fillCaption(frame, block, width)
-  fillBar(frame, block.bar)
-  fillStatus(frame, block.status)
-  local room = width - (block.bar and Pieces.BAR_WIDTH + 16 or 0)
-  Widgets.span(frame.cap, frame, 0, room, block.bar and 12 or 4)
-  frame.cap:SetText(Widgets.caps(block.text))
-end
-
-function DRAW.caption(block, top, left, width)
-  local frame = captions.take()
-  local height = block.bar and 30 or 20
-  frame:ClearAllPoints()
-  frame:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
-  frame:SetSize(width, height)
-  fillCaption(frame, block, width)
-  return height + GAP
-end
+DRAW.caption = Caption.draw
 
 -- A heading stands a little apart from what is above it.
 function DRAW.section(block, top, left, width)
@@ -215,7 +150,19 @@ end
 DRAW.line = Rows.line
 DRAW.setting = Rows.setting
 DRAW.groups = Roster.draw
-DRAW.item = Items.draw
+
+-- What a panel can hold, and who draws it.
+-- after the place come two flags: that the row is in a panel, and that a rule goes above it
+---@alias RaidNightRowDraw fun(block: RaidNightBlock, top: number, left: number, width: number, ...: boolean): number
+---@type table<RaidNightBlockKind, RaidNightRowDraw>
+local IN_PANEL = {
+  line = Rows.line,
+  setting = Rows.setting,
+  item = Items.draw,
+  timer = Roll.timer,
+  tier = Roll.tier,
+  rank = Roll.rank,
+}
 
 -- The heading of a panel: its name in capitals, a note, and one button at the right.
 ---@param frame RaidNightPanelFrame
@@ -247,10 +194,14 @@ function DRAW.panel(block, top, left, width)
   frame:SetPoint("TOPLEFT", Canvas.content(), "TOPLEFT", left, -top)
   frame.list = block.wheel or false
   frame:EnableMouseWheel(block.wheel ~= nil)
+  Paint.fill(frame.rim, block.lit and COLOR.line or COLOR.black)
   local down = panelHead(frame, block, top, left, width)
   for index, row in ipairs(block.rows or {}) do
-    local draw = row.kind == "setting" and Rows.setting or Rows.line
+    local draw = IN_PANEL[row.kind] or Rows.line
     down = down + draw(row, top + down, left + 1, width - 2, true, index > 1)
+  end
+  if block.lit then
+    down = down + 6 -- a card ends a little below its last row
   end
   frame.more:SetText(block.more or "")
   if block.more then
@@ -262,12 +213,13 @@ function DRAW.panel(block, top, left, width)
 end
 
 function Blocks.build()
-  captions = Widgets.pool(createCaption)
+  Caption.build()
   panels = Widgets.pool(createPanel)
   cells = Widgets.pool(createCell)
   Rows.build()
   Roster.build()
   Items.build()
+  Roll.build()
 end
 
 -- Draws blocks from the top of the canvas down. `room` is how high a view may be before it scrolls. Returns how
@@ -281,12 +233,13 @@ function Blocks.draw(blocks, room)
     local draw = DRAW[blocks[i].kind]
     top = top + (draw and draw(blocks[i], top, 0, Style.INNER) or 0)
   end
-  captions.rest()
+  Caption.rest()
   panels.rest()
   cells.rest()
   Rows.rest()
   Roster.rest()
   Items.rest()
+  Roll.rest()
   Canvas.finish(top, room)
   return top
 end

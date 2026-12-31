@@ -10,6 +10,11 @@ local _, ns = ...
 ---| "unskip"
 ---| "page"
 ---| "setting"
+---| "cancelRoll"
+---| "rollMine"
+---| "pick"
+---| "giveTo"
+---| "giveAllToMe"
 ---| "say"
 ---| "sort"
 ---| "roll"
@@ -39,7 +44,20 @@ local _, ns = ...
 -- Turns one of the leader's settings on or off.
 ---@class RaidNightSettingAction: RaidNightAction
 ---@field key RaidNightSettingKey
----@field value boolean
+---@field value boolean|string
+
+-- The player's own /roll: 100 for main spec, 99 for off spec.
+---@class RaidNightRollMineAction: RaidNightAction
+---@field high integer
+
+-- Opens the list of raid members to give a lesser item to (`item`), or closes it (no item).
+---@class RaidNightPickAction: RaidNightAction
+---@field item integer?
+
+-- Gives an item of the open loot to a raid member, or with no name to the player.
+---@class RaidNightGiveToAction: RaidNightAction
+---@field item integer
+---@field name string?
 
 ---@class RaidNightSayAction: RaidNightAction
 ---@field text string
@@ -73,6 +91,13 @@ local _, ns = ...
 ---@field settings table<RaidNightSettingKey, boolean>? the leader's switches
 ---@field pastedAt string? the time of day the plan was taken into use
 ---@field canGive boolean
+---@field now number? the time, for how long a roll still runs
+---@field rollSeconds number? how long a roll runs
+---@field lootOpen boolean? a loot window is open
+---@field lesser RaidNightLesserDrop[]? uncommon and rare items of the open loot that nobody reserved
+---@field lesserMode "ask"|"me"|"roll"|nil what to do with those
+---@field picking integer? the lesser item a raid member is being picked for
+---@field blocked (fun(itemId: number): string?)? why an item cannot be handed to its receiver right now
 ---@field handOut "offer"|"running"|"always"|nil handing out the open loot as master looter (Desk.autoState)
 ---@field session RaidNightSession? the record of tonight
 ---@field earlier RaidNightSession? the last record, when it is from another night

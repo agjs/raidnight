@@ -8,6 +8,10 @@
 ---@field heldFor string?
 ---@field price number?
 
+-- An uncommon or rare item nobody reserved.
+---@class RaidNightLesserDrop: RaidNightDrop
+---@field quality integer
+
 ---@class RaidNightDeskResult: RaidNightRollResult
 ---@field rolls RaidNightRollRow[]
 ---@field how RaidNightHow
@@ -25,6 +29,8 @@ local Drops = ns.module("Features.LootDesk.drops")
 local Rolls = ns.module("Features.LootDesk.roll")
 ---@type FeaturesLootDeskAuto
 local Auto = ns.module("Features.LootDesk.auto")
+---@type FeaturesLootDeskLesser
+local Lesser = ns.module("Features.LootDesk.lesser")
 ---@type FeaturesLootDeskCorpse
 local Corpse = ns.module("Features.LootDesk.corpse")
 ---@type ServicesApi
@@ -126,7 +132,32 @@ end
 ---@return RaidNightDrop[] drops
 ---@return table<integer, true> dropped
 function Desk.inWindow()
-  return Drops.pick(Api.lootSlots(), planInfo, qualityOf, Desk.MIN_QUALITY)
+  local least = Desk.lesserMode() == "roll" and Desk.LESSER_QUALITY or Desk.MIN_QUALITY
+  return Drops.pick(Api.lootSlots(), planInfo, qualityOf, least)
+end
+
+-- What to do with uncommon and rare items nobody reserved: "ask" lists them for the leader, "me" gives them to the
+-- master looter, "roll" rolls for them like for anything else.
+---@return "ask"|"me"|"roll"
+function Desk.lesserMode()
+  local mode = Store.setting("lesser")
+  return (mode == "me" or mode == "roll") and mode or "ask"
+end
+
+-- The uncommon and rare items in the open loot that nobody reserved, for the master looter to give away by hand.
+-- None while the loot is closed, and none when they are rolled for like the rest.
+---@return RaidNightLesserDrop[]
+function Desk.lesser()
+  if not Api.canGiveLoot() or Desk.lesserMode() == "roll" then
+    return {}
+  end
+  return Drops.lesser(Api.lootSlots(), planInfo, qualityOf, Desk.LESSER_QUALITY, Desk.MIN_QUALITY)
+end
+
+-- Whether a loot window is open right now.
+---@return boolean
+function Desk.lootIsOpen()
+  return Corpse.isOpen
 end
 
 -- Leaves an item to the leader: the desk neither gives it nor rolls for it by itself again on this corpse. It is
@@ -163,19 +194,29 @@ local function forgetOtherCorpse(source)
   saved.source = source or saved.source
 end
 
-local function onLootOpened()
-  local drops, dropped = Desk.inWindow()
-  -- an empty or uninteresting loot window (a trash mob) does not replace the boss's drops
-  if #drops == 0 then
-    return
-  end
-  forgetOtherCorpse(Api.lootSource())
+-- Takes new drops as what there is to hand out: the ones of the loot window, or the ones the leader's addon told
+-- of. Finished rolls of items that are not among them belong to an earlier boss and go.
+---@param drops RaidNightDrop[]
+---@param dropped table<integer, true>
+function Desk.setDrops(drops, dropped)
   Desk.drops = drops
   Store.db.desk.drops = drops
   droppedAt = Api.now()
   Store.db.desk.at = droppedAt
   Drops.forgetEarlier(Desk.results, dropped, Desk.roll and Desk.roll.i)
   Events.emit("loot")
+end
+
+local function onLootOpened()
+  local drops, dropped = Desk.inWindow()
+  -- an empty or uninteresting loot window (a trash mob) does not replace the boss's drops
+  if #drops == 0 then
+    Events.emit("loot") -- the window may still hold lesser items for the leader
+    return
+  end
+  forgetOtherCorpse(Api.lootSource())
+  Desk.setDrops(drops, dropped)
+  Events.emit("drops", drops)
 end
 
 -- Saved drops and rolls from another raid night are not tonight's loot: without a time, or older than the desk
@@ -208,4 +249,5 @@ function Desk.init()
   Events.on("LOOT_OPENED", onLootOpened)
   Rolls.init()
   Auto.init()
+  Lesser.init()
 end

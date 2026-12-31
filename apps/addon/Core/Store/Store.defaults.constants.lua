@@ -1,5 +1,5 @@
 local _, ns = ...
----@alias RaidNightSettingKey "announce"|"autoLoot"|"shareWithRaid"|"position"|"rollWarning"|"minimap"
+---@alias RaidNightSettingKey "announce"|"autoLoot"|"shareWithRaid"|"position"|"rollWarning"|"minimap"|"lesser"
 
 ---@class RaidNightSettings
 ---@field announce boolean
@@ -8,6 +8,7 @@ local _, ns = ...
 ---@field position table?
 ---@field rollWarning boolean
 ---@field minimap number
+---@field lesser string
 
 ---@class RaidNightSavedDrop
 ---@field id integer
@@ -60,5 +61,6 @@ Store.DEFAULTS = {
   shareWithRaid = true, -- send the plan to the raid's addons, so everyone sees the reserves
   position = nil, -- { point, relativePoint, x, y } of the window
   rollWarning = true, -- the line that starts a roll goes out as a raid warning, when the player may send one
+  lesser = "ask", -- uncommon and rare items nobody reserved: "ask" lists them, "me" gives them to you, "roll" rolls
   minimap = 215, -- where the button sits on the minimap's rim, in degrees: 0 is to the right, 90 is up
 }

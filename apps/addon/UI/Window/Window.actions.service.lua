@@ -104,9 +104,39 @@ local HANDLERS = {
   ---@param action RaidNightSettingAction
   setting = function(action)
     if action.key == "autoLoot" then
-      Desk.setAuto(action.value)
+      Desk.setAuto(action.value == true)
     else
       Store.set(action.key, action.value)
+    end
+  end,
+  cancelRoll = function()
+    result(Desk.cancelRoll())
+  end,
+  -- the player's own /roll, by a button: the game says the result in chat like any other roll
+  ---@param action RaidNightRollMineAction
+  rollMine = function(action)
+    if not Api.roll(action.high) then
+      Text.say("The game did not take the roll. Type /roll " .. (action.high < 100 and action.high or "") .. ".")
+    end
+  end,
+  ---@param action RaidNightPickAction
+  pick = function(action)
+    Context.pick(action.item)
+  end,
+  -- to the raid member the leader picked, or without a name to the leader
+  ---@param action RaidNightGiveToAction
+  giveTo = function(action)
+    if action.name then
+      result(Desk.giveTo(action.item, action.name))
+    else
+      result(Desk.giveToMe(action.item))
+    end
+    Context.pick(nil)
+  end,
+  giveAllToMe = function()
+    local _, problem = Desk.giveLesserToMe()
+    if problem then
+      Text.say(problem)
     end
   end,
   ---@param action RaidNightSayAction

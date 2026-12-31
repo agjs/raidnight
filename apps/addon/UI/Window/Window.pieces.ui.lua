@@ -131,14 +131,17 @@ function Pieces.setTile(tile, class)
   tile.letter:SetText(class and class:sub(1, 1) or "?")
 end
 
--- The look of a panel: sunken, with a black rim and a line of light under it.
+-- The look of a panel: sunken, with a black rim and a line of light under it. Returns the rim, which the card of
+-- the item being dealt with paints in brass.
 ---@param frame ForeverFrame
+---@return ForeverTexture
 function Pieces.sink(frame)
-  Paint.rect(frame, "BACKGROUND", 0, COLOR.black)
+  local rim = Paint.rect(frame, "BACKGROUND", 0, COLOR.black)
   Paint.fade(frame, "BACKGROUND", 1, Style.PANEL, 1)
   local light = frame:CreateTexture(nil, "BACKGROUND", nil, 0)
   light:SetColorTexture(1, 1, 1, 0.07)
   light:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, 0)
   light:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, 0)
   light:SetHeight(1)
+  return rim
 end

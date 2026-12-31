@@ -211,7 +211,8 @@ function Rows.line(block, top, left, width, inPanel, ruled)
   row.rule:SetShown(ruled == true)
   local right = buttonsOf(block, top, left, width - pad, height, inPanel == true)
   if block.right then
-    Rows.put(row, row.value, pad, right, (height - 12) / 2, Widgets.rich({ block.right }))
+    local parts = block.right[1] and block.right or { block.right }
+    Rows.put(row, row.value, pad, right, (height - 12) / 2, Widgets.rich(parts))
     right = right - math.ceil(row.value:GetStringWidth() or 0) - 12
   end
   local at = lead(row, block, pad, height)

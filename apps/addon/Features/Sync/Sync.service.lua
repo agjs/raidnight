@@ -26,6 +26,8 @@ local Scheduler = ns.module("Core.Scheduler")
 local Text = ns.module("Core.Text")
 ---@type FeaturesPlanInUse
 local Current = ns.module("Features.PlanInUse")
+---@type FeaturesSyncLoot
+local SyncLoot = ns.module("Features.Sync.Loot")
 
 ---@type boolean
 local wasInGroup = false
@@ -70,6 +72,7 @@ function Sync.reset()
 end
 
 function Sync.init()
+  SyncLoot.init()
   Api.registerPrefix(Sync.PREFIX)
   Events.on("CHAT_MSG_ADDON", onAddonMessage)
   Events.on("GROUP_ROSTER_UPDATE", onRoster)

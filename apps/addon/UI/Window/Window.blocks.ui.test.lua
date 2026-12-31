@@ -53,21 +53,6 @@ describe("Window.blocks", function()
     noErrors()
   end)
 
-  it("fills the bar of a tab's first line by how many are here, and lights a status", function()
-    local Blocks = open()
-    Blocks.draw({ { kind = "caption", text = "Groups", bar = { here = 1, of = 4 } } }, 400)
-    local fill
-    for _, object in ipairs(mock.registry.frames) do
-      local bar = object._kind == "Frame" and object._shown and rawget(object, "fill")
-      fill = fill or (bar and object._width == 168 and bar)
-    end
-    expect(fill._width).toBe((168 - 2) / 4)
-    Blocks.draw({ { kind = "caption", text = "Tonight", status = { text = "Recording", tone = "green" } } }, 400)
-    expect(mock.shows("Recording")).toBe(true)
-    expect(mock.shows("of 4 here")).toBe(false)
-    noErrors()
-  end)
-
   it("draws a panel around its rows: a heading with a note and a button, lines, settings and a last line", function()
     local Blocks = open()
     local skip = { text = "Skip", action = { type = "skip", name = "Vexa Nightbloom" } }

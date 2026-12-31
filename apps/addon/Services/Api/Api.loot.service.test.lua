@@ -73,3 +73,32 @@ describe("Api.giveLoot", function()
     end)
   end)
 end)
+
+describe("Api.isLootCandidate", function()
+  it("says whether the game offers exactly one candidate who fits, to a master looter with the loot open", function()
+    local candidates = { "Brakk Stonehollow", "Brakk Ashfall", "Vexa Nightbloom" }
+    local master = true
+    ns.withGlobals({
+      IsMasterLooter = function()
+        return master
+      end,
+      GetNumLootItems = function()
+        return 1
+      end,
+      GetMasterLootCandidate = function(_, candidate)
+        return candidates[candidate]
+      end,
+    }, function()
+      local function named(first)
+        return function(name)
+          return name:find(first, 1, true) == 1
+        end
+      end
+      expect(Api.isLootCandidate(1, named("Vexa"))).toBe(true)
+      expect(Api.isLootCandidate(1, named("Brakk"))).toBe(false) -- two fit
+      expect(Api.isLootCandidate(1, named("Quill"))).toBe(false)
+      master = false
+      expect(Api.isLootCandidate(1, named("Vexa"))).toBe(false)
+    end)
+  end)
+end)

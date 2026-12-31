@@ -6,8 +6,6 @@ local _, ns = ...
 local Views = ns.module("UI.Views")
 ---@type UIViewsParts
 local Parts = ns.module("UI.Views.Parts")
----@type CoreText
-local Text = ns.module("Core.Text")
 
 -- Whether the Test tab is there: only while a player explores test mode freely.
 ---@param ctx RaidNightViewContext
@@ -138,7 +136,7 @@ local TEXT = {
   end,
   line = function(lines, block)
     local words = Parts.text(block.parts) .. (block.pill and ((block.parts and " " or "") .. block.pill.text) or "")
-    local right = block.right and block.right.text
+    local right = block.right and (block.right[1] and Parts.text(block.right) or block.right.text)
     addLine(lines, block.label, words .. (right and ("  " .. right) or ""))
   end,
   groups = function(lines, block)
@@ -151,9 +149,18 @@ local TEXT = {
     end
   end,
   item = function(lines, block)
-    addLine(lines, Text.plain(block.link))
-    addLine(lines, Parts.text(block.claim))
-    addLine(lines, block.state and Parts.text(block.state))
+    addLine(lines, block.name)
+    addLine(lines, Parts.text(block.win or block.claim))
+    addLine(lines, block.extra)
+    addLine(lines, block.warn)
+  end,
+  rank = function(lines, block)
+    local words = { block.place, Parts.text(block.parts) }
+    for _, pill in ipairs(block.pills or {}) do
+      words[#words + 1] = pill.text
+    end
+    words[#words + 1] = block.note
+    addLine(lines, table.concat(words, " "), block.value)
   end,
 }
 

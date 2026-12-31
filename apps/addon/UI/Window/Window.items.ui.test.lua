@@ -31,6 +31,13 @@ local function open(setup)
   return ns.module("UI.Window.Blocks")
 end
 
+-- An item's head is drawn inside the card of its item.
+---@param overrides table?
+---@return table[] blocks
+local function card(overrides)
+  return { { kind = "panel", lit = true, rows = { item(overrides) } } }
+end
+
 ---@return table row the one item row on screen
 local function row()
   local found
@@ -43,34 +50,63 @@ local function row()
 end
 
 describe("Window.items", function()
-  it("draws an item with its name as the game colours it, who it is for, and its button", function()
-    open().draw({ item() }, 400)
-    expect(rawget(row().name, "_text")).toBe(shard)
+  it("draws an item with its name in the colour of its quality, who it is for, and its button", function()
+    open().draw(card(), 400)
+    expect(rawget(row().name, "_text")).toBe("|cffa335eeShard of the Scale|r")
     expect(mock.texts("Reserved by")).toEqual({ "Reserved by Vexa" })
     expect(mock.hasButton("Start the roll")).toBe(true)
+    expect(row().tile:IsShown()).toBe(false)
     noErrors()
   end)
 
-  it("shows the game's icon of the item, and a plain square for an item the game does not know", function()
-    open().draw({ item() }, 400)
+  it("shows the game's icon of the item in a square, and neither for an item the game has no icon for", function()
+    open().draw(card(), 400)
     expect(row().icon:IsShown()).toBe(true)
+    expect(row().square[1]:IsShown()).toBe(true)
     expect(row().icon._set.SetTexture).toEqual({ n = 1, 134400 })
-    open({ noSuchItem = { [17064] = true } }).draw({ item() }, 400)
+    local withIcon = select(4, row().name:GetPoint(1))
+    open({ noSuchItem = { [17064] = true } }).draw(card(), 400)
     expect(row().icon:IsShown()).toBe(false)
+    expect(row().square[1]:IsShown()).toBe(false)
+    expect(row().square[2]:IsShown()).toBe(false)
+    expect(select(4, row().name:GetPoint(1)) < withIcon).toBe(true) -- the words start where the square would be
     noErrors()
   end)
 
-  it("puts how the roll stands before who the item is for", function()
+  it("says who won in the size of a name, behind the tile of their class, and who came after", function()
     local Blocks = open()
-    Blocks.draw({ item({ state = { { text = "Rolling: Vexa 71", tone = "brass" } } }) }, 400)
-    expect(mock.texts("Rolling")).toEqual({ "Rolling: Vexa 71  \194\183  Reserved by Vexa" })
-    Blocks.draw({ item({ state = { { text = "Vexa won with 71" } }, claim = {} }) }, 400)
-    expect(mock.texts("won with")).toEqual({ "Vexa won with 71" })
+    Blocks.draw(
+      card({
+        win = { { text = "Vexa wins", class = "ROGUE" }, { text = "  71 \194\183 main spec", tone = "muted" } },
+        tile = "ROGUE",
+        extra = "Then Quill 40",
+      }),
+      400
+    )
+    expect(#mock.texts("Vexa wins")).toBe(1)
+    expect(#mock.texts("Reserved by")).toBe(0)
+    expect(row().tile:IsShown()).toBe(true)
+    expect(rawget(row().extra, "_text")).toBe("Then Quill 40")
+    local _, size = row().claim:GetFont()
+    local _, nameSize = row().name:GetFont()
+    expect(size).toBe(nameSize) -- as large as the item's name and no larger
+    Blocks.draw(card(), 400)
+    expect(select(2, row().claim:GetFont()) < nameSize).toBe(true)
+    expect(rawget(row().extra, "_text")).toBe("")
+    noErrors()
+  end)
+
+  it("says in red under the item why it cannot be handed over, and grows for it", function()
+    local Blocks = open()
+    local plain = Blocks.draw(card(), 400)
+    local warned = Blocks.draw(card({ extra = "Then Quill 40", warn = "Vexa is not in the raid." }), 400)
+    expect(rawget(row().warn, "_text")).toBe("Vexa is not in the raid.")
+    expect(warned > plain).toBe(true)
     noErrors()
   end)
 
   it("shows the game's tooltip for the item under the mouse, and takes it away again", function()
-    open().draw({ item() }, 400)
+    open().draw(card(), 400)
     local tooltip = rawget(_G, "GameTooltip")
     local line = row()
     line:GetScript("OnEnter")(line)
@@ -84,7 +120,7 @@ describe("Window.items", function()
   end)
 
   it("names a pretend item in the tooltip, which the game has nothing to say about", function()
-    open({ noSuchItem = { [17064] = true } }).draw({ item() }, 400)
+    open({ noSuchItem = { [17064] = true } }).draw(card(), 400)
     local tooltip = rawget(_G, "GameTooltip")
     local line = row()
     line:GetScript("OnEnter")(line)
@@ -93,13 +129,26 @@ describe("Window.items", function()
     noErrors()
   end)
 
-  it("keeps the texts clear of the buttons, and hides the row a shorter view does not need", function()
+  it("keeps the texts clear of the buttons, side by side or one under the other", function()
     local Blocks = open()
-    Blocks.draw({ item({ buttons = { { text = "Roll again" }, { text = "Give to Vexa", style = "commit" } } }) }, 400)
+    local buttons = { { text = "Roll again" }, { text = "Give to Vexa", style = "commit" } }
+    Blocks.draw(card({ buttons = buttons }), 400)
     local first = mock.button("Roll again")
     local _, _, _, right = row().name:GetPoint(2)
-    expect(right).toBe(select(4, first:GetPoint()) - 12)
+    expect(right).toBe(select(4, first:GetPoint()) - 1 - 12)
     expect(select(4, row().claim:GetPoint(2))).toBe(right)
+    local sideBySide = select(5, mock.button("Give to Vexa"):GetPoint())
+    expect(select(5, first:GetPoint())).toBe(sideBySide)
+    Blocks.draw(card({ buttons = buttons, stack = true }), 400)
+    expect(select(5, mock.button("Roll again"):GetPoint()) ~= select(5, mock.button("Give to Vexa"):GetPoint())).toBe(
+      true
+    )
+    noErrors()
+  end)
+
+  it("hides the head a shorter view does not need", function()
+    local Blocks = open()
+    Blocks.draw(card(), 400)
     Blocks.draw({}, 400)
     expect(#mock.texts("Shard of the Scale")).toBe(0)
     noErrors()

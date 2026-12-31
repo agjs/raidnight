@@ -8,6 +8,7 @@ Helpers.FILES = require("toc-files")({
   "Core/Text/",
   "Features/Plan/",
   "Features/Session/",
+  "Features/Loot/",
   "Features/Groups/Groups.constants",
   "Features/Groups/Groups.wanted",
   "UI/Views/",

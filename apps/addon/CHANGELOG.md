@@ -50,6 +50,25 @@ release notes, so write it for players.
   tab and the winner's line in raid chat add **(off spec)** to such a roll. A tie is rolled off by the number alone.
   For a reserved item both ways of rolling count the same.
 
+- The roll on the Loot tab. The item's card shows how many seconds are left over a thin bar, and every roller in a
+  row: position, class, name, a bar and the number, with **Leading** on the one in front. Rolls anyone may join are
+  in two lists, **Main spec** and **Off spec**; a roll for a reserved item lists who rolled and who is **Still to
+  roll**, and a player with two reserves has **x2** and "1 of 2 rolls". A red line says which rolls were **Not
+  counted** and why: a second roll, a roll by someone who did not reserve the item, a roll with other numbers.
+  **Cancel** calls a roll off. After the roll the card says who won, with what, and who came after; a tie offers
+  **Roll off**. When the item cannot be handed over, the reason stands under it and **Give to** is switched off.
+- Everyone sees the roll. The leader's addon tells the raid's addons what dropped, which item is rolled for and how
+  the roll ended, so a player without lead has the same Loot tab, live, without the leader's buttons. Their card has
+  **Roll** and **Roll off spec**, which do the same as typing `/roll` and `/roll 99`, and **Roll** with how many
+  rolls are left on an item they reserved. Their own row is marked **You**. A leader with an older version of the
+  addon sends none of this, and an older addon is not sent it.
+- **Blue and green** on the Loot tab, for the master looter: the uncommon and rare items of the open loot that
+  nobody reserved. **Give to...** opens the list of raid members, **Give to me** keeps one, **Give all to me** keeps
+  them all. Items given this way are in the night's record as given.
+- **Blue and green items** on the Leader tab says what happens to them: **Ask me** lists them (this is how it
+  starts), **To me** gives them to you as soon as you open the loot as master looter, **Roll** has them rolled for
+  like any other item, from the next loot you open.
+
 ### Changed
 
 - The window is new: dark metal with brass lines, the emblem on its corner, and boxed tabs with pictures. It is
@@ -60,8 +79,10 @@ release notes, so write it for players.
   - The leader's Raid tab shows the planned groups and nothing else, two side by side, with each player's role and
     class colour. A player in the wrong group has "from" and that group's number on a plaque.
   - Buttons have two looks: gold for the one thing to press, steel for the rest.
-  - The Loot tab shows each item as one row: icon, name with the game's tooltip, who reserved it, how the roll
-    stands, and its buttons. An item that was handed out leaves the list.
+  - The Loot tab shows one item as a card: the one being rolled for, or else the first that needs your click.
+    Everything else is a plain line, under **Up next** while it is undecided and under **Waiting** once it has a
+    winner, each with its one button. An item that was handed out moves to **Handed out tonight**, with who got it
+    and how. An item's icon is shown only when the game has one.
   - The Report tab shows the night as five counts above **Copy the report**.
   - The box you paste a plan into shows when it has the keyboard, and says in one line what to do.
   - The window is drawn with the game's font until the addon's own font files are added to it.

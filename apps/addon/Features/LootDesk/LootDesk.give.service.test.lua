@@ -74,4 +74,18 @@ describe("handing out loot", function()
     )
     expect(mock.registry.given).toEqual({})
   end)
+
+  it("says beforehand why the winner cannot be given the item, and nothing when they can or nobody won", function()
+    expect(start().whyNotGive(17064)).toBeNil()
+    expect(won({ masterLooter = true }).whyNotGive(17064)).toBeNil()
+    expect(won().whyNotGive(17064)).toBe(
+      "Open the loot as master looter to hand it out, or trade it to Vexa Nightbloom."
+    )
+    local Desk = won({ masterLooter = true })
+    mock.state.candidates = { "Brakk Stonehollow" } -- the game does not offer Vexa: too far away
+    expect(Desk.whyNotGive(17064)).toBe(
+      "Vexa Nightbloom cannot be given that item right now. They may be too far away."
+    )
+    expect(mock.registry.given).toEqual({})
+  end)
 end)

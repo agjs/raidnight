@@ -24,9 +24,13 @@ local Recorder = ns.module("Features.Recorder")
 local TestMode = ns.module("Features.TestMode")
 ---@type UIViews
 local Views = ns.module("UI.Views")
+---@type FeaturesLoot
+local Loot = ns.module("Features.Loot")
 
 ---@type table<string, integer> how far each long list is paged, in lines
 local paged = {}
+---@type integer? the lesser item a raid member is being picked for
+local picking
 
 -- How many lines a long list can be paged down at most.
 ---@param list string
@@ -35,8 +39,17 @@ local function lastPage(list)
   if list == "invites" and Current.plan then
     local ctx = { plan = Current.plan, index = Current.index, members = Api.members(), skipped = Current.skipped() }
     return math.max(0, #Views.lineup(ctx --[[@as RaidNightViewContext]]).wanted - Views.INVITE_ROWS)
+  elseif list == "members" then
+    return math.max(0, #Api.members() - Views.INVITE_ROWS)
   end
   return 0
+end
+
+-- Opens the list of raid members to give a lesser item to, or with nothing closes it.
+---@param itemId integer?
+function Context.pick(itemId)
+  picking = itemId
+  paged.members = 0
 end
 
 -- Pages a long list by so many lines, never past either end: the mouse wheel over it.
@@ -74,6 +87,13 @@ function Context.read()
   local _, _, pastedAt = Store.plan()
   return {
     me = Api.playerName(),
+    now = Api.now(),
+    rollSeconds = Loot.ROLL_SECONDS,
+    lootOpen = Desk.lootIsOpen(),
+    lesser = Desk.lesser(),
+    lesserMode = Desk.lesserMode(),
+    picking = picking,
+    blocked = Desk.whyNotGive,
     paged = paged,
     settings = settings(),
     pastedAt = pastedAt and Api.clock(pastedAt) or nil,

@@ -95,6 +95,31 @@ local function thePlan(ctx)
   return { kind = "panel", text = "The plan", note = "In use", rows = rows }
 end
 
+-- What to do with uncommon and rare items nobody reserved: three ways, the one in use lit.
+---@param ctx RaidNightViewContext
+---@return RaidNightBlock
+local function lesser(ctx)
+  local mode = ctx.lesserMode or "ask"
+  ---@param value string
+  ---@param text string
+  ---@return RaidNightButton
+  local function way(value, text)
+    local action = { type = "setting", key = "lesser", value = value }
+    return { text = text, style = (mode == value) and "on" or "off", action = action }
+  end
+  local notes = {
+    ask = "You give each away on the Loot tab",
+    me = "Yours as soon as you open the loot",
+    roll = "Rolled for like any other item",
+  }
+  return {
+    kind = "setting",
+    text = "Blue and green items",
+    note = notes[mode],
+    buttons = { way("ask", "Ask me"), way("me", "To me"), way("roll", "Roll") },
+  }
+end
+
 ---@param ctx RaidNightViewContext
 ---@return RaidNightBlock
 local function loot(ctx)
@@ -123,6 +148,7 @@ local function loot(ctx)
         "Who may roll, and who won",
         "Off: the addon says nothing to the raid"
       ),
+      lesser(ctx),
     },
   }
 end

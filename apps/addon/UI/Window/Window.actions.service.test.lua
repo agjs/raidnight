@@ -115,6 +115,77 @@ describe("Window.actions and the tour", function()
   end)
 end)
 
+describe("Window.actions on the Loot tab", function()
+  local ring = require("fixtures").link(18001, "Band of the Deep")
+  local cloak = require("fixtures").link(18002, "Mossy Cloak")
+
+  ---@return table Actions
+  ---@return table ns
+  ---@return table Desk
+  local function lootOpen()
+    local Desk, ns = require("handout").start(
+      { scenarios.shard, ring, cloak },
+      { setup = { quality = { [18001] = 3, [18002] = 2 } } }
+    )
+    return ns.module("UI.Window.Actions"), ns, Desk
+  end
+
+  it("rolls for the player with the game's own roll, for main and for off spec", function()
+    local ns = night()
+    local Actions = ns.module("UI.Window.Actions")
+    Actions.run({ type = "rollMine", high = 100 })
+    Actions.run({ type = "rollMine", high = 99 })
+    expect(mock.registry.rolled).toEqual({ { 1, 100 }, { 1, 99 } })
+    noErrors()
+  end)
+
+  it("calls a roll off, and says so when none is going", function()
+    local Actions, _, Desk = lootOpen()
+    Actions.run({ type = "cancelRoll" })
+    expect(printed("No roll of yours is going.")).toBe(true)
+    Desk.start(17064)
+    Actions.run({ type = "cancelRoll" })
+    expect(Desk.roll).toBeNil()
+    noErrors()
+  end)
+
+  it("opens the list of raid members for an item, gives it to the one picked, and closes the list", function()
+    local Actions, ns = lootOpen()
+    local Context = ns.module("UI.Window.Context")
+    Actions.run({ type = "pick", item = 18001 })
+    expect(Context.read().picking).toBe(18001)
+    Actions.run({ type = "pick" })
+    expect(Context.read().picking).toBeNil()
+    Actions.run({ type = "pick", item = 18001 })
+    Actions.run({ type = "giveTo", item = 18001, name = "Vexa Nightbloom" })
+    expect(mock.registry.given).toEqual({ { link = ring, to = "Vexa Nightbloom" } })
+    expect(Context.read().picking).toBeNil()
+    noErrors()
+  end)
+
+  it("gives an item to the leader, or all of them, and says what did not go", function()
+    local Actions = lootOpen()
+    Actions.run({ type = "giveTo", item = 18002 })
+    expect(mock.registry.given).toEqual({ { link = cloak, to = "Brakk Stonehollow" } })
+    Actions.run({ type = "giveAllToMe" })
+    expect(#mock.registry.given).toBe(3)
+    Actions.run({ type = "giveTo", item = 555, name = "Vexa Nightbloom" })
+    expect(printed("That item is no longer in the loot window.")).toBe(true)
+    mock.state.candidates = {}
+    Actions.run({ type = "giveAllToMe" })
+    expect(printed("cannot be given that item right now")).toBe(true)
+    noErrors()
+  end)
+
+  it("remembers what to do with blue and green items", function()
+    local Actions, ns = lootOpen()
+    Actions.run({ type = "setting", key = "lesser", value = "me" })
+    expect(ns.module("Core.Store").setting("lesser")).toBe("me")
+    expect(ns.module("UI.Window.Context").read().lesserMode).toBe("me")
+    noErrors()
+  end)
+end)
+
 describe("Window.actions in test mode", function()
   it("carries out a step of the Test tab, and warns about the report of a test", function()
     local ns = start({ members = {} })

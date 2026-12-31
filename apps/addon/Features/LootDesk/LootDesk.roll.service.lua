@@ -60,6 +60,7 @@ local function begin(roll, link, rerolls)
   Desk.roll = roll
   roll.link = link
   roll.rerolls = rerolls
+  roll.ends = Api.now() + Loot.ROLL_SECONDS
   rollToken = rollToken + 1
   local token = rollToken
   Scheduler.after(Loot.ROLL_SECONDS, function()
@@ -67,13 +68,14 @@ local function begin(roll, link, rerolls)
       finish()
     end
   end)
+  Events.emit("roll", "start", roll) -- the raid's addons are told, so every player sees the roll
   Events.emit("loot")
 end
 
 function finish()
   local roll = Desk.roll
-  if not roll then
-    return
+  if not roll or roll.following then
+    return -- a roll this player only watches ends when its leader says so
   end
   local result = Loot.finishRoll(roll)
   announce(Loot.announceResult(roll.link, result))
@@ -86,6 +88,7 @@ function finish()
   Desk.results[roll.i] = kept
   rolledOn[kept] = startedOn[roll.i]
   Desk.roll = nil
+  Events.emit("roll", "end", roll, kept)
   Events.emit("loot")
 end
 
@@ -123,7 +126,7 @@ end
 
 -- Ends the roll now instead of waiting for the timer: the leader clicked, or everyone who may roll has rolled.
 function Desk.finishNow()
-  if Desk.roll then
+  if Desk.roll and not Desk.roll.following then
     rollToken = rollToken + 1
     finish()
   end
@@ -147,6 +150,21 @@ function Rolls.cancel()
   Desk.roll = nil
 end
 
+-- The leader calls the roll off: nobody wins, and the item can be rolled for again. Returns true, or false and a
+-- sentence to show.
+---@return boolean, string?
+function Desk.cancelRoll()
+  local roll = Desk.roll
+  if not roll or roll.following then
+    return false, "No roll of yours is going."
+  end
+  announce("The roll for " .. tostring(roll.link) .. " is cancelled.")
+  Rolls.cancel()
+  Events.emit("roll", "cancel", roll)
+  Events.emit("loot")
+  return true
+end
+
 ---@param _ string
 ---@param text string?
 local function onSystemMessage(_, text)
@@ -163,12 +181,11 @@ local function onSystemMessage(_, text)
     Loot.noteRefused(roll, parsed.name, parsed.roll, parsed.low, parsed.high, "not-allowed") -- not one of the group
     return
   end
-  if Loot.addRoll(roll, name, parsed.roll, parsed.low, parsed.high) then
-    if Loot.isComplete(roll) then
-      Desk.finishNow()
-    else
-      Events.emit("loot")
-    end
+  local counted = Loot.addRoll(roll, name, parsed.roll, parsed.low, parsed.high)
+  if counted and Loot.isComplete(roll) and not roll.following then
+    Desk.finishNow()
+  else
+    Events.emit("loot") -- a roll that does not count is shown too, as not counted
   end
 end
 

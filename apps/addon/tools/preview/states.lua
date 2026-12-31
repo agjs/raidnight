@@ -13,8 +13,7 @@ stage.SCREEN = { tonumber(arg[2]) or 1365, tonumber(arg[3]) or 768 }
 metrics.scale = tonumber(arg[4]) or 1
 
 local start, window, leader, pasteSample = stage.start, stage.module, stage.leader, stage.pasteSample
-local killFirstBoss, openLoot, roll, tourAt = stage.killFirstBoss, stage.openLoot, stage.roll, stage.tourAt
-local link, raidMembers = stage.link, stage.raidMembers
+local killFirstBoss, tourAt, raidMembers, member = stage.killFirstBoss, stage.tourAt, stage.raidMembers, stage.member
 
 ---@type { [1]: string, [2]: fun() }[]
 local STATES = {}
@@ -69,12 +68,7 @@ state("raid-sorted-second-boss", function()
 end)
 
 state("raid-member", function()
-  start({ name = "Corvin Ashgrove", leader = false })
-  mock.state.members = raidMembers(false)
-  local Current = window("Features.PlanInUse")
-  local plan = window("Features.Plan").read(window("Features.TestMode").SAMPLE)
-  window("Core.Store").savePlan(plan, "Sella Brightwater")
-  Current.restore()
+  member()
   window("UI.Window").show("raid")
 end)
 
@@ -115,79 +109,7 @@ state("leader-no-plan", function()
   window("UI.Window").show("leader")
 end)
 
-state("loot-empty", function()
-  leader()
-  window("UI.Window").show("loot")
-end)
-
-state("loot-dropped", function()
-  leader()
-  killFirstBoss()
-  openLoot()
-  window("UI.Window").show("loot")
-end)
-
-state("loot-rolling", function()
-  leader()
-  killFirstBoss()
-  openLoot()
-  window("UI.Window").show("loot")
-  mock.click("Start the roll", 1)
-  roll("Corvin Ashgrove", 71)
-  roll("Odo Fennick", 40)
-  window("UI.Window").refresh()
-end)
-
-state("loot-won", function()
-  leader()
-  killFirstBoss()
-  openLoot()
-  window("UI.Window").show("loot")
-  mock.click("Start the roll", 1)
-  roll("Corvin Ashgrove", 71)
-  roll("Odo Fennick", 40)
-  roll("Hilde Stormrest", 12)
-  window("UI.Window").refresh()
-end)
-
-state("loot-handing-out", function()
-  leader()
-  killFirstBoss()
-  openLoot()
-  window("UI.Window").show("loot")
-  mock.click("Hand out this loot")
-  mock.advance(3)
-  roll("Corvin Ashgrove", 71)
-  window("UI.Window").refresh()
-end)
-
-state("loot-handed-out", function()
-  leader()
-  killFirstBoss()
-  openLoot()
-  window("UI.Window").show("loot")
-  mock.click("Start the roll", 1)
-  roll("Corvin Ashgrove", 71)
-  roll("Odo Fennick", 40)
-  roll("Hilde Stormrest", 12)
-  window("UI.Window").refresh()
-  mock.click("Give to Corvin")
-  mock.state.loot[1] = false
-  mock.fire("LOOT_SLOT_CLEARED", 1)
-  mock.fire("CHAT_MSG_LOOT", "Corvin Ashgrove receives loot: " .. link(990101, "Warden's Keyring") .. ".")
-  mock.advance(1)
-  window("UI.Window").refresh()
-end)
-
-state("loot-member", function()
-  start({ name = "Corvin Ashgrove", leader = false })
-  mock.state.members = raidMembers(false)
-  local plan = window("Features.Plan").read(window("Features.TestMode").SAMPLE)
-  window("Core.Store").savePlan(plan, "Sella Brightwater")
-  window("Features.PlanInUse").restore()
-  openLoot()
-  window("UI.Window").show("loot")
-end)
+require("loot-states")(state)
 
 state("report-empty", function()
   start({ members = {} })

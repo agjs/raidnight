@@ -38,7 +38,9 @@ local function readLoot(text)
   end
   -- the item's own data may not be loaded yet; the link's color says the quality too
   local quality = Api.itemQuality(loot.link) or Loot.linkQuality(loot.link) or 0
-  if not Recorder.isWorthRecording(Current.index, itemId, quality) then
+  -- an item the leader gave away by a click on a name is written down whatever it is
+  local byClick = ns.module("Features.LootDesk").givenByClick(itemId, name)
+  if not byClick and not Recorder.isWorthRecording(Current.index, itemId, quality) then
     return nil
   end
   return name, itemId, loot.link
@@ -56,6 +58,8 @@ local function record(name, itemId, link)
   local won = Recorder.wonRoll(result, name)
   if won then
     how, rolls = result.how, result.rolls
+  elseif Desk.givenByClick(itemId, name) then
+    how = "given"
   else
     how = Recorder.howLooted(Current.plan, Current.index, itemId, name)
   end

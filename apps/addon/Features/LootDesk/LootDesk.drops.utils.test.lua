@@ -70,3 +70,16 @@ describe("Drops.waiting", function()
     expect(Drops.waiting(drops, { { i = 1, t = 120 } }, nil)).toBe(drops)
   end)
 end)
+
+describe("Drops.lesser", function()
+  it("keeps the uncommon and rare items the plan says nothing about", function()
+    local planned = { [2] = { reserved = { "Quill" } }, [6] = { reserved = {}, price = 5 } }
+    local slots = { slot(1, 4), slot(2, 3), slot(3, 3), slot(4, 2), slot(5, 1), slot(6, 2), { link = "money" } }
+    local lesser = Drops.lesser(slots, plan(planned), quality, 2, 4)
+    expect(#lesser).toBe(2)
+    expect(lesser[1]).toEqual({ id = 3, link = slots[3].link, name = "Thing 3", quality = 3 })
+    expect(lesser[2].id).toBe(4)
+    expect(lesser[2].quality).toBe(2)
+    expect(Drops.lesser({}, plan({}), quality, 2, 4)).toEqual({})
+  end)
+end)

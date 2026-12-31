@@ -14,8 +14,11 @@
 --   stats    a few counts side by side: a number over its label
 --   groups   the raid's groups as boxes of up to five names, two side by side; a seat says where its player
 --            sits now when that is another group, and which one is the player
---   item     a dropped item: icon and name (the game's tooltip on hover), who it is for, how its roll stands, and
---            its buttons
+--   item     the head of the card of the item that is being dealt with: icon and name (the game's tooltip on
+--            hover), a line about it or who won it, who came after, why it cannot be handed over, and its buttons
+--   timer    how long a roll still runs: a line of words over a thin bar
+--   tier     a small heading inside a roll: "Main spec", with a quiet note behind it
+--   rank     one roller: position, class tile, name, plaques, a thin bar and the number
 --   action   a sentence at the left and its buttons at the right
 --   option   one of a list of things to try: its button at the left, then what it does
 --   empty    a tab with nothing to show yet: one sentence and at most two buttons, centred
@@ -30,11 +33,26 @@
 ---| "stats"
 ---| "groups"
 ---| "item"
+---| "timer"
+---| "tier"
+---| "rank"
 ---| "action"
 ---| "option"
 ---| "empty"
 ---| "gap"
----@alias RaidNightTone "ivory"|"muted"|"dim"|"brass"|"red"|"gold"|"bright"|"epic"|"green"
+---@alias RaidNightTone
+---| "ivory"
+---| "muted"
+---| "dim"
+---| "brass"
+---| "red"
+---| "gold"
+---| "bright"
+---| "green"
+---| "epic"
+---| "rare"
+---| "uncommon"
+---| "legendary"
 ---@alias RaidNightButtonStyle "primary"|"quiet"|"commit"|"danger"|"ghost"|"on"|"off"|"close"
 ---@alias RaidNightPillLook "dark"|"gold"
 ---@alias RaidNightRoleIcon "tank"|"healer"|"damage"
@@ -87,8 +105,8 @@
 ---@class RaidNightBlock
 ---@field kind RaidNightBlockKind
 ---@field label string? line: the words in the column before the text
----@field text string? caption, panel, setting, section, action, option, empty
----@field note string? panel, setting, section
+---@field text string? caption, panel, setting, section, action, option, empty, timer, tier
+---@field note string? panel, setting, section, tier, rank
 ---@field bar RaidNightAttendance? caption
 ---@field status RaidNightPart? caption: a few words at the right, after a small light when it has a tone
 ---@field button RaidNightButton? panel, section, line, option
@@ -101,14 +119,25 @@
 ---@field tile string? line: a class token, for the tile before the text
 ---@field role RaidNightRoleIcon? line
 ---@field pill RaidNightPill? line: after the text
----@field right RaidNightPart? line
+---@field right RaidNightPart|RaidNightPart[]|nil line: at its right end, one part or several
 ---@field item RaidNightLineItem? line
 ---@field groups RaidNightGroupBox[]? groups
 ---@field id integer? item
 ---@field link string? item
 ---@field name string? item
----@field claim RaidNightPart[]? item: who it is for
----@field state RaidNightPart[]? item: how its roll stands
+---@field claim RaidNightPart[]? item: the line under its name
+---@field win RaidNightPart[]? item: who won it, in place of that line, after the winner's class tile
+---@field extra string? item: who came after the winner
+---@field warn string? item: why it cannot be handed over right now
+---@field stack boolean? item: its buttons stand one over the other
+---@field lit boolean? panel: with a rim of brass, as the card of the item being dealt with
+---@field share number? timer, rank: how full its bar is, from 0 to 1
+---@field place string? rank
+---@field pills RaidNightPill[]? rank
+---@field value string? rank
+---@field lead boolean? rank: this roll leads
+---@field mine boolean? rank: this roll is the player's own
+---@field dim boolean? rank: a roll that does not decide right now
 
 -- The strip that guides a player through test mode.
 ---@class RaidNightGuide

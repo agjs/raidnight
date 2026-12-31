@@ -54,7 +54,7 @@ describe("Views.leader", function()
 
   it("shows every switch with the half in use lit, and what its state means", function()
     local rows = leader()[3].rows
-    expect(#rows).toBe(3)
+    expect(#rows).toBe(4)
     expect(rows[1].text).toBe("Hand out by itself")
     expect(rows[1].note).toBe("Off: you start each roll and give each item with a click")
     expect(rows[1].buttons).toEqual({
@@ -69,6 +69,25 @@ describe("Views.leader", function()
     local quiet = leader({ settings = { autoLoot = true, announce = false, rollWarning = false } })[3].rows
     expect(quiet[1].note).toContain("On: every loot")
     expect(quiet[3].note).toBe("Off: the addon says nothing to the raid")
+  end)
+
+  it("asks what to do with blue and green items in three ways, the one in use lit", function()
+    local function row(mode)
+      return leader({ lesserMode = mode })[3].rows[4]
+    end
+    local ask = row(nil)
+    expect(ask.kind).toBe("setting")
+    expect(ask.text).toBe("Blue and green items")
+    expect(ask.note).toBe("You give each away on the Loot tab")
+    expect(ask.buttons).toEqual({
+      { text = "Ask me", style = "on", action = { type = "setting", key = "lesser", value = "ask" } },
+      { text = "To me", style = "off", action = { type = "setting", key = "lesser", value = "me" } },
+      { text = "Roll", style = "off", action = { type = "setting", key = "lesser", value = "roll" } },
+    })
+    expect(row("me").buttons[2].style).toBe("on")
+    expect(row("me").note).toBe("Yours as soon as you open the loot")
+    expect(row("roll").buttons[3].style).toBe("on")
+    expect(row("roll").note).toBe("Rolled for like any other item")
   end)
 
   it("tells the raid who swaps before the next boss, once a boss is down", function()

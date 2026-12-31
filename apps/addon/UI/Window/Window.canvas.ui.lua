@@ -81,6 +81,32 @@ function Canvas.scrollToTop()
   scroll:SetVerticalScroll(0)
 end
 
+---@class RaidNightButtonRow
+---@field centred boolean?
+---@field width number?
+---@field fromLeft boolean?
+---@field small boolean?
+---@field joined boolean?
+---@field stacked boolean? one over the other, each ending at the edge
+
+-- Puts buttons one over the other, each ending at `edge`, the first one `top` below the canvas's top. Returns where
+-- the widest one starts.
+---@param specs RaidNightButton[]
+---@param edge number
+---@param top number
+---@return number
+local function stack(specs, edge, top)
+  local left = edge
+  for index, spec in ipairs(specs) do
+    local button = buttons.take()
+    local width = Button.set(button, spec)
+    button:ClearAllPoints()
+    button:SetPoint("TOPLEFT", content, "TOPLEFT", edge - width, -(top + (index - 1) * (Style.BUTTON_HEIGHT + 6)))
+    left = math.min(left, edge - width)
+  end
+  return left
+end
+
 -- Where a row of buttons `total` wide starts: ending at `edge`, in the middle, or starting at `edge`.
 ---@param how { centred: boolean?, width: number?, fromLeft: boolean? }
 ---@param edge number
@@ -98,15 +124,19 @@ end
 -- Puts buttons side by side in a row that starts `top` below the canvas's top and is `height` high. The last one
 -- ends at `edge`; with `how.centred` the row of them sits in the middle of `how.width` from `edge`, and with
 -- `how.fromLeft` the first one starts at `edge`. `how.small` makes them the buttons of a list's line, and
--- `how.joined` puts them together without a gap, as the halves of a switch. Returns where the first one starts.
+-- `how.joined` puts them together without a gap, as the halves of a switch. With `how.stacked` they stand one over
+-- the other. Returns where the first one starts.
 ---@param specs RaidNightButton[]
 ---@param edge number
 ---@param top number
 ---@param height number
----@param how { centred: boolean?, width: number?, fromLeft: boolean?, small: boolean?, joined: boolean? }?
+---@param how RaidNightButtonRow?
 ---@return number
 function Canvas.buttons(specs, edge, top, height, how)
   how = how or {}
+  if how.stacked then
+    return stack(specs, edge, top)
+  end
   local gap = how.joined and -1 or Canvas.GAP
   local taken, total = {}, 0
   for i = 1, #specs do

@@ -80,6 +80,14 @@ local function handOver(place, slot, name)
   end
 end
 
+-- Every member of the pretend raid stands near enough to be given loot.
+---@param slot integer
+---@param matches fun(candidateName: string): boolean
+---@return boolean
+function answers.isLootCandidate(slot, matches)
+  return placeOf(slot) ~= nil and candidate(matches) ~= nil
+end
+
 -- As the game: true once it was asked to hand the item over. With `refuse` set, the game takes the request and the
 -- item stays where it is, as when the player's bags are full.
 ---@param slot integer

@@ -75,20 +75,56 @@ function stage.killFirstBoss()
   mock.advance(5)
 end
 
-function stage.openLoot()
+-- The loot of the first boss in the open loot window. `withLesser` adds a rare and two uncommon items that the
+-- plan says nothing about.
+---@param withLesser boolean?
+function stage.openLoot(withLesser)
   mock.state.loot = {
     stage.link(990101, "Warden's Keyring"),
     stage.link(990201, "Ulmoth's Lantern"),
     stage.link(990301, "Vault Pearl"),
     stage.link(990999, "Stairwarden's Greathelm"),
   }
+  if withLesser then
+    mock.state.quality = { [880001] = 3, [880002] = 2, [880003] = 2 }
+    mock.state.loot[5] = "|cff0070dd|Hitem:880001:0:0:0:0:0:0:0|h[Band of the Lower Stair]|h|r"
+    mock.state.loot[6] = "|cff1eff00|Hitem:880002:0:0:0:0:0:0:0|h[Mossgrown Cloak]|h|r"
+    mock.state.loot[7] = "|cff1eff00|Hitem:880003:0:0:0:0:0:0:0|h[Stairkeeper's Gloves]|h|r"
+  end
   mock.state.lootSource = "corpse-1"
   mock.fire("LOOT_OPENED", false, false)
   mock.advance(1)
 end
 
-function stage.roll(name, value)
-  mock.fire("CHAT_MSG_SYSTEM", name .. " rolls " .. value .. " (1-100)")
+-- A player rolls: /roll, or with `high` 99 the roll for off spec.
+---@param name string
+---@param value integer
+---@param high integer?
+function stage.roll(name, value, high)
+  mock.fire("CHAT_MSG_SYSTEM", name .. " rolls " .. value .. " (1-" .. (high or 100) .. ")")
+end
+
+-- A raid member without lead whose leader's addon sent the sample plan. `change` changes the plan first.
+---@param change fun(raw: table)?
+---@return string leader the name of the one who leads
+function stage.member(change)
+  start({ name = "Corvin Ashgrove", leader = false })
+  mock.state.members = stage.raidMembers(false)
+  local raw = window("Core.Json").decode(window("Core.Json").encode(window("Features.TestMode").SAMPLE))
+  if change then
+    change(raw)
+  end
+  local leads = mock.state.members[2].name
+  window("Core.Store").savePlan(assert(window("Features.Plan").read(raw)), leads, mock.now())
+  window("Features.PlanInUse").restore()
+  return leads
+end
+
+-- The leader's addon tells this player's addon something about the loot.
+---@param leads string
+---@param line string
+function stage.hear(leads, line)
+  mock.fire("CHAT_MSG_ADDON", "RaidNightLoot", line, "RAID", leads)
 end
 
 -- Follows the tour until it stands at `step`.

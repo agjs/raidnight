@@ -12,6 +12,8 @@
 local _, ns = ...
 ---@class FeaturesLootDesk
 local Desk = ns.module("Features.LootDesk")
+---@class FeaturesLootDeskGive
+local Give = ns.module("Features.LootDesk.give")
 ---@type FeaturesLootDeskRules
 local Rules = ns.module("Features.LootDesk.rules")
 ---@type FeaturesLootDeskCorpse
@@ -136,28 +138,44 @@ function Desk.forgetGiven()
   given = nil
 end
 
--- Gives the item to its receiver, as master looter. Returns true, or false and a sentence to show.
+-- Why an item cannot be handed to `receiver` right now, as a sentence. When it can: nil, then the slot it is in,
+-- how many copies of it the window holds, and the test that picks the receiver among the game's candidates.
 ---@param itemId integer
----@return boolean, string?
-function Desk.give(itemId)
-  local receiver = Desk.receiver(itemId)
-  if not receiver then
-    return false, "Nobody has won that item yet."
-  end
+---@param receiver string
+---@return string? why
+---@return integer? slot
+---@return integer? copies
+---@return (fun(candidateName: string): boolean)? isReceiver
+local function blocked(itemId, receiver)
   if not Api.canGiveLoot() then
-    return false, "Open the loot as master looter to hand it out, or trade it to " .. receiver .. "."
+    return "Open the loot as master looter to hand it out, or trade it to " .. receiver .. "."
   end
   local slot, copies = slotOf(itemId)
   if not slot then
-    return false, "That item is no longer in the loot window."
+    return "That item is no longer in the loot window."
   end
   if isOnItsWay(itemId) then
-    return false, "That item was just handed out. Wait a moment before giving another one."
+    return "That item was just handed out. Wait a moment before giving another one."
   end
   -- the receiver must be one member of the raid, and the candidate the game offers must be that same member
   local isReceiver = Rules.candidateTest(Api.members(), receiver)
   if not isReceiver then
-    return false, receiver .. " is not one player of this raid. Hand the item out in the game's own loot window."
+    return receiver .. " is not one player of this raid. Hand the item out in the game's own loot window."
+  end
+  if not Api.isLootCandidate(slot, isReceiver) then
+    return receiver .. " cannot be given that item right now. They may be too far away."
+  end
+  return nil, slot, copies, isReceiver
+end
+
+-- Hands an item to a player, as master looter. Returns true, or false and a sentence to show.
+---@param itemId integer
+---@param receiver string
+---@return boolean, string?
+function Give.hand(itemId, receiver)
+  local why, slot, copies, isReceiver = blocked(itemId, receiver)
+  if why or not (slot and copies and isReceiver) then
+    return false, why
   end
   -- written down before the game is asked: its answer may come at once
   local asked =
@@ -170,4 +188,24 @@ function Desk.give(itemId)
   end
   given = before
   return false, receiver .. " cannot be given that item right now. They may be too far away."
+end
+
+-- Gives the item to its receiver, as master looter. Returns true, or false and a sentence to show.
+---@param itemId integer
+---@return boolean, string?
+function Desk.give(itemId)
+  local receiver = Desk.receiver(itemId)
+  if not receiver then
+    return false, "Nobody has won that item yet."
+  end
+  return Give.hand(itemId, receiver)
+end
+
+-- Why the item cannot be handed to its receiver right now, as a sentence for the window, or nil when it can, or
+-- when it has no receiver yet.
+---@param itemId integer
+---@return string?
+function Desk.whyNotGive(itemId)
+  local receiver = Desk.receiver(itemId)
+  return receiver and (blocked(itemId, receiver)) or nil
 end

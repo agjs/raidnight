@@ -24,3 +24,20 @@ that an older reader ignores, so the prefix stays `RN1`: an older addon gives su
 
 A reserve and a held item may carry `b`, the position (`bosses[].p`) of the boss that drops the item. It is optional
 too, and the prefix stays `RN1`: without it the addon names no boss beside the item.
+
+## Loot news between addons
+
+The leader's addon tells the raid's addons about the loot in short lines of text, as addon messages under the prefix
+`RaidNightLoot` (the plan travels under `RaidNight`). An addon from before this never registered that prefix, so the
+game does not deliver these lines to it. They are written and read in `Features/Sync/Sync.loot.utils.lua`:
+
+- `D~<part>~<parts>~<id>=<name>;<id>=<name>...` what dropped, in as many lines as it takes
+- `S~<id>~<seconds>~<r or o>~<name>~<who>` a roll started: for the reservers (`r`) or open (`o`); `<who>` names who
+  may roll only in the roll-off of a tie, otherwise each addon takes the reservers from its own plan
+- `E~<id>~<main or off>~<high>~<winners>` a roll ended
+- `X~<id>` a roll was called off
+
+Names are joined with `;`. Only the group's leader and assistants are listened to, a line that does not fit is
+dropped, and what is heard only changes what a player sees. A new kind of line needs a new first letter, which older
+readers drop.
+

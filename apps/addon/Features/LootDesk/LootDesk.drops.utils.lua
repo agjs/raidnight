@@ -94,3 +94,24 @@ function Drops.forgetEarlier(results, dropped, rollingId)
     end
   end
 end
+
+-- The items below `minQuality` and at least `lesserQuality` that the plan says nothing about: uncommon and rare
+-- things the leader gives away by hand. Returns { { id, link, name, quality }, ... }.
+---@param slots RaidNightLootSlot[]
+---@param infoFor fun(itemId: integer): RaidNightPlanItem
+---@param qualityOf fun(slot: RaidNightLootSlot): integer
+---@param lesserQuality integer
+---@param minQuality integer
+---@return RaidNightLesserDrop[]
+function Drops.lesser(slots, infoFor, qualityOf, lesserQuality, minQuality)
+  local out = {}
+  for i = 1, #slots do
+    local link = slots[i].link
+    local id = Loot.itemId(link)
+    local quality = qualityOf(slots[i])
+    if id and quality >= lesserQuality and quality < minQuality and not isPlanned(infoFor(id)) then
+      out[#out + 1] = { id = id, link = link, name = Loot.itemName(link) or ("Item " .. id), quality = quality }
+    end
+  end
+  return out
+end

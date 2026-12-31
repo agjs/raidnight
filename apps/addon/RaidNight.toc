@@ -94,6 +94,8 @@ Features\LootDesk\LootDesk.corpse.service.lua
 Features\LootDesk\LootDesk.service.lua
 Features\LootDesk\LootDesk.roll.service.lua
 Features\LootDesk\LootDesk.give.service.lua
+Features\LootDesk\LootDesk.lesser.service.lua
+Features\LootDesk\LootDesk.follow.service.lua
 Features\LootDesk\LootDesk.auto.service.lua
 Features\Prep\Prep.constants.lua
 Features\Prep\Prep.utils.lua
@@ -113,6 +115,8 @@ Features\Sync\Sync.transfer.utils.lua
 Features\Sync\Sync.utils.lua
 Features\Sync\Sync.send.service.lua
 Features\Sync\Sync.receive.service.lua
+Features\Sync\Sync.loot.utils.lua
+Features\Sync\Sync.loot.service.lua
 Features\Sync\Sync.service.lua
 Features\Tooltip\Tooltip.utils.lua
 Features\Tooltip\Tooltip.service.lua
@@ -136,6 +140,10 @@ UI\Views\Views.raid.utils.lua
 UI\Views\Views.player.utils.lua
 UI\Views\Views.invites.utils.lua
 UI\Views\Views.leader.utils.lua
+UI\Views\Views.roll.utils.lua
+UI\Views\Views.awards.utils.lua
+UI\Views\Views.lesser.utils.lua
+UI\Views\Views.loothead.utils.lua
 UI\Views\Views.loot.utils.lua
 UI\Views\Views.report.utils.lua
 UI\Views\Views.testmode.utils.lua
@@ -145,9 +153,11 @@ UI\Window\Window.paint.ui.lua
 UI\Window\Window.pieces.ui.lua
 UI\Window\Window.button.ui.lua
 UI\Window\Window.canvas.ui.lua
+UI\Window\Window.caption.ui.lua
 UI\Window\Window.rows.ui.lua
 UI\Window\Window.roster.ui.lua
 UI\Window\Window.items.ui.lua
+UI\Window\Window.roll.ui.lua
 UI\Window\Window.blocks.ui.lua
 UI\Window\Window.chrome.ui.lua
 UI\Window\Window.frame.ui.lua
