@@ -13,6 +13,8 @@ export function useItemActions({
   loot,
   you,
   holdable,
+  reserves,
+  onToggleOwned,
   onHold,
   onSell
 }: IItemActionsProps): IItemActionsView {
@@ -23,7 +25,28 @@ export function useItemActions({
   /* A vote is still open for reserving; once the sale is decided it is not. */
   const selling = sale !== undefined && sale.status !== "voting";
 
+  const { item } = row;
+  const marked = loot.markedOwned?.has(item.id) === true;
+  const canMark =
+    row.canEquip &&
+    !item.wearing &&
+    !reserves.picks.includes(item.id) &&
+    !hold &&
+    !sale;
+
   return {
+    ownedAction:
+      canMark && onToggleOwned
+        ? {
+            label: marked ? COPY.restore : COPY.hide,
+            description: marked
+              ? COPY.restoreLabel(item.name)
+              : COPY.hideLabel(item.name),
+            onClick: () => {
+              onToggleOwned(item.id);
+            }
+          }
+        : null,
     hold,
     heldForYou: hold?.playerId === you,
     showReserve: hold === undefined && !selling,

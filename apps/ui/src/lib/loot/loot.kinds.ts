@@ -49,9 +49,10 @@ export function kindOf(item: IItem): KindId {
   return kind ?? "other";
 }
 
-/** Counts per kind of item within the rows, leaving out kinds with none. */
+/** Keep the active kind visible even when the last item in it is hidden. */
 export function kindCounts(
-  rows: ILootRow[]
+  rows: ILootRow[],
+  active: KindId = "all"
 ): { kind: KindId; count: number }[] {
   const counts = new Map<KindId, number>();
 
@@ -61,8 +62,10 @@ export function kindCounts(
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
   }
 
-  return KIND_ORDER.filter((kind) => counts.has(kind)).map((kind) => ({
-    kind,
-    count: counts.get(kind) ?? 0
-  }));
+  return KIND_ORDER.filter((kind) => kind === active || counts.has(kind)).map(
+    (kind) => ({
+      kind,
+      count: counts.get(kind) ?? 0
+    })
+  );
 }

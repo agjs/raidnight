@@ -63,6 +63,36 @@ const PROPS: IItemActionsProps = {
 };
 
 describe("ItemActions", () => {
+  it("offers a reversible personal mark only for a free item", () => {
+    const loot = { ...PROPS.loot, holds: {} };
+    const onToggleOwned = () => undefined;
+    const render = (overrides: Partial<IItemActionsProps>) =>
+      renderToStaticMarkup(
+        <QueryClientProvider client={new QueryClient()}>
+          <ItemActions
+            {...PROPS}
+            loot={loot}
+            onToggleOwned={onToggleOwned}
+            {...overrides}
+          />
+        </QueryClientProvider>
+      );
+
+    expect(render({})).toContain("Hide Band as owned");
+    expect(render({ loot: { ...loot, markedOwned: new Set([7]) } })).toContain(
+      "Unmark Band as owned"
+    );
+    expect(render({ loot: PROPS.loot })).not.toContain("Hide as owned");
+    expect(
+      render({ reserves: { ...PROPS.reserves, picks: [7] } })
+    ).not.toContain("Hide as owned");
+    expect(
+      render({
+        row: { ...PROPS.row, item: { ...PROPS.row.item, wearing: true } }
+      })
+    ).not.toContain("Hide as owned");
+  });
+
   it("shows the reader's hold and lets a leader remove it", () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>

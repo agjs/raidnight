@@ -1,3 +1,4 @@
+import { isOwned } from "@/lib/loot/loot.owned";
 import type { IRaidLoot, LootEntry } from "@/lib/loot/loot.types";
 import type {
   IRaidInfo,
@@ -59,7 +60,7 @@ function isWorthSuggesting(
     return false;
   }
 
-  return loot.holds[entry.id] === undefined;
+  return loot.holds[entry.id] === undefined && !isOwned(entry, loot);
 }
 
 function byStrength(

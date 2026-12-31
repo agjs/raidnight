@@ -86,6 +86,7 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
       )}
       {tab === "record" && <RaidRecord raidId={view.raidId} loot={view.loot} />}
       <RaidColumns
+        key={view.character.id}
         tab={tab}
         plan={plan}
         loot={view.loot}

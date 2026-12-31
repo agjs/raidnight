@@ -22,6 +22,7 @@ export function PicksCard(props: IPicksCardProps) {
     onPickFromLoot
   } = usePicksCard(props);
 
+  const canUndo = foot.kind !== "none" && !reserves.locked;
   const isBare = picked.length === 0 && suggested.length === 0;
   const pickedList = picked.map((row) => (
     <PicksRow
@@ -29,7 +30,19 @@ export function PicksCard(props: IPicksCardProps) {
       item={row.item}
       bossName={row.bossName}
       wantedBy={row.wantedBy}
-    />
+    >
+      {canUndo && (
+        <ReserveButton
+          raidId={raidId}
+          itemId={row.item.id}
+          itemName={row.item.name}
+          reserves={reserves}
+          canEquip
+          cls=''
+          compact
+        />
+      )}
+    </PicksRow>
   ));
 
   const suggestedList = suggested.map((row) => (

@@ -22,6 +22,7 @@ export const COPY = {
   board: "Reserves",
   allKinds: "All",
   noMatch: "No item with that name.",
+  onlyOwned: "You already own the matching loot.",
   nothing: "Nothing to show here.",
   moreToReserve: " more you can reserve.",
   showAll: "Show all I can use"

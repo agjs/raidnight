@@ -16,6 +16,7 @@ export interface ILootRowContext {
   raidId: string;
   cls: string;
   reserves: IReserveState;
+  onToggleOwned?: (id: number) => void;
   loot: IRaidLoot;
   /** The signed-in player's id, as the server names players, or null. */
   you: string | null;

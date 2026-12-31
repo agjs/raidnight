@@ -136,6 +136,17 @@ describe("pickedRows", () => {
 });
 
 describe("suggestedRows", () => {
+  test("leaves owned items out of the shortlist without changing actual picks", () => {
+    const marked = { ...loot, markedOwned: new Set([1, 5, 7]) };
+
+    expect(
+      suggestedRows(plan, marked, reserves).map((row) => row.item.id)
+    ).toEqual([6, 2]);
+    expect(
+      pickedRows(marked, reserves.picks).map((row) => row.item.id)
+    ).toEqual([7]);
+  });
+
   test("lists the three strongest, best in slot first", () => {
     const rows = suggestedRows(plan, loot, reserves);
 

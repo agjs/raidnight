@@ -8,13 +8,17 @@ import type {
   ILootRowContext,
   ILootSection
 } from "@/features/raid/components/LootResults/index";
-import type { LootViewMode } from "@/features/raid/components/LootToolbar/index";
+import type {
+  IOwnedFilter,
+  LootViewMode
+} from "@/features/raid/components/LootToolbar/index";
 
 export interface ILootTabProps {
   plan: IRaidPlan;
   loot: IRaidLoot | undefined;
   character: ICharacter;
   reserves: IReserveState;
+  onToggleOwned?: (id: number) => void;
   /** Leader or admin, and the raid has not started: holds can be set and removed. */
   canHold: boolean;
   /** Open on everyone's reserves whatever the lock: for those who lead or help. Members get it once locked. */
@@ -28,6 +32,7 @@ export interface ILootTabView {
   kindItems: ILootNavItem[];
   /** The player's reserves against their limit, as "1 of 2". */
   pickedText: string;
+  owned: IOwnedFilter;
   query: string;
   onQueryChange: (query: string) => void;
   viewMode: LootViewMode;

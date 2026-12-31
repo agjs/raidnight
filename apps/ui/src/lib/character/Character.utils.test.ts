@@ -62,6 +62,7 @@ describe("toCharacter", () => {
 
   test("maps the server's character", () => {
     expect(toCharacter(SERVER_CHARACTER)).toEqual({
+      id: "c1",
       firstName: "Aria",
       surname: "Stoneward",
       region: "US",

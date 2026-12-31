@@ -7,6 +7,8 @@ export interface IReserveButtonProps {
   reserves: IReserveState;
   canEquip: boolean;
   cls: string;
+  /** In Your reserves, a picked item only needs a short Undo. */
+  compact?: boolean;
 }
 
 export interface IReserveButtonView {

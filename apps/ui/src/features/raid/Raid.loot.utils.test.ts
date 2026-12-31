@@ -93,6 +93,7 @@ describe("toRaidLoot", () => {
       "r1",
       loot([
         item({
+          wearing: true,
           setName: "Azzinoth",
           onlyClasses: ["warrior"],
           uniqueEquipped: "Unique-Equipped",
@@ -104,6 +105,7 @@ describe("toRaidLoot", () => {
     ).bosses[0]?.items[0];
 
     expect(entry).toMatchObject({
+      wearing: true,
       set: "Azzinoth",
       only: ["Warrior"],
       unique: "Unique-Equipped",

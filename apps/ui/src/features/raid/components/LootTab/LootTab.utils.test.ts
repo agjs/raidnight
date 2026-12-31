@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import type { LootRow } from "@/lib/loot/loot";
+import { type LootRow, kindCounts } from "@/lib/loot/loot";
 
 import {
   reserveCount,
   sectionsOf,
-  shownRows
+  shownRows,
+  withoutOwned
 } from "@/features/raid/components/LootTab/LootTab.utils";
 
 function row(
@@ -43,6 +44,41 @@ const ring = row("Gold Ring", "finger", 2, 2);
 const hood = row("Silk Hood", "head", 2, 3);
 const rows = [helm, ring, hood];
 const bosses = [{ name: "Ada" }, { name: "Bru" }, { name: "Cid" }];
+
+describe("withoutOwned", () => {
+  test("hides worn and marked items but leaves reserves and holds accessible", () => {
+    const worn = { ...helm, item: { ...helm.item, wearing: true } };
+    const drops = [worn, ring, hood];
+    const loot = {
+      raidId: "raid",
+      bosses: [],
+      reservedBy: {},
+      holds: {},
+      sales: {},
+      wornKnown: true,
+      bestInSlot: { total: 0, inRaid: 0 },
+      markedOwned: new Set([ring.item.id])
+    };
+    const hold = {
+      itemId: ring.item.id,
+      itemName: ring.item.name,
+      playerId: "p",
+      heldFor: "Ada",
+      reason: null,
+      setBy: "Bru"
+    };
+
+    expect(withoutOwned(drops, loot, [])).toEqual([hood]);
+    expect(withoutOwned(drops, loot, [helm.item.id])).toEqual([worn, hood]);
+    expect(
+      withoutOwned(drops, { ...loot, holds: { [ring.item.id]: hold } }, [])
+    ).toEqual([ring, hood]);
+    expect(kindCounts(withoutOwned(drops, loot, []), "jewel")).toEqual([
+      { kind: "armor", count: 1 },
+      { kind: "jewel", count: 0 }
+    ]);
+  });
+});
 
 describe("shownRows", () => {
   test("filters by kind and search text", () => {
