@@ -5,13 +5,17 @@ import {
   type IEditor,
   type IPlannedBoss,
 } from "./lineup.types";
-import { PINNED_BY_LEADER, TITLE } from "./lineup.constants";
+import {
+  LINEUP_NOTICE_WAIT_MS,
+  PINNED_BY_LEADER,
+  TITLE,
+} from "./lineup.constants";
 import { changeMovesByCharacter, moveWords } from "./lineup-describe.utils";
 import { raidDetail, type RaidRow } from "../raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireFirst, requireValue } from "../../lib/collections/require";
-import { queueMessages } from "../../queues/notify";
+import { queueLatest, queueMessages } from "../../queues/notify";
 import { recordVersion, settledAtOf } from "../lead";
 
 // Records a change a leader or helper made, and tells each affected player.
@@ -60,17 +64,14 @@ export async function notifyAll(
         record: { title: item.title, rules: [...item.rules, PINNED_BY_LEADER] },
       }))
     );
-  await queueMessages(
-    items.map((item) => ({
-      userId: requireValue(
-        ed.userOf.get(item.characterId),
-        "the user of a character"
-      ),
-      kind: "lineup-change",
-      raidId: raid.id,
-      text: `${actor.name} changed your place in ${def.name}: ${item.notice}. Your page has the reason.`,
-      payload: { characterId: item.characterId },
-    }))
+  // one notice per player, sent once the leader has stopped moving them: see queueLatest
+  await queueLatest(
+    { kind: "lineup-change", raidId: raid.id },
+    cardUserIds(items, ed).map((userId) => ({
+      userId,
+      text: `${actor.name} changed your place in ${def.name}. Your page has the new line-up.`,
+    })),
+    LINEUP_NOTICE_WAIT_MS
   );
   // each player's card follows the change, and a settled line-up keeps the edit as a version with its reason
   await queueMessages(

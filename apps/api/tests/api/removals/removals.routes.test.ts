@@ -341,7 +341,7 @@ describe("removing a player from a settled line-up", () => {
     const dropRecord = must(drop, "the record of the open place").record;
 
     expect(dropRecord.title).toBe(
-      "Quill was removed from The Barrow Deeps by Vexa"
+      "Quill was removed from The Barrow Deeps by Vexa Duskmere"
     );
     expect(dropRecord.late).toBe(false);
     expect(rulesOf(dropRecord)[0]).toBe(
@@ -356,7 +356,7 @@ describe("removing a player from a settled line-up", () => {
       expect.objectContaining({
         characterId: idOf("Quill"),
         name: "Quill",
-        by: "Vexa",
+        by: "Vexa Duskmere",
         reason: QUILL_REASON,
       }),
     ]);
@@ -391,7 +391,7 @@ describe("removing a player from a settled line-up", () => {
     const record = must(decision, "the removal's decision").record;
 
     expect(record.title).toBe(
-      "Quill was removed from The Barrow Deeps by Vexa"
+      "Quill was removed from The Barrow Deeps by Vexa Duskmere"
     );
     expect(rulesOf(record)).toEqual([
       `Reason: "${QUILL_REASON}"`,
@@ -402,7 +402,9 @@ describe("removing a player from a settled line-up", () => {
     const [notice] = await outboxFor("Quill", RAID_REMOVED);
     const text = must(notice, "the notice to Quill").text;
 
-    expect(text).toStartWith("Vexa removed you from The Barrow Deeps on ");
+    expect(text).toStartWith(
+      "Vexa Duskmere removed you from The Barrow Deeps on "
+    );
     expect(text).toContain(`Reason: "${QUILL_REASON}".`);
     expect(text).toContain("It does not count against your record.");
     expect(text).toEndWith(
@@ -413,7 +415,7 @@ describe("removing a player from a settled line-up", () => {
   test("the removed player sees why, and cannot sign up, reserve or be removed twice", async () => {
     const mine = await page(quill);
 
-    expect(mine.me.removed?.by).toBe("Vexa");
+    expect(mine.me.removed?.by).toBe("Vexa Duskmere");
     expect(mine.me.removed?.reason).toBe(QUILL_REASON);
     expect(mine.me.picks).toEqual([]);
 
@@ -468,7 +470,7 @@ describe("removing a player from a settled line-up", () => {
     const [notice] = await outboxFor("Quill", "raid-added-back");
 
     expect(must(notice, "the notice to Quill").text).toMatch(
-      /^Vexa added you back to The Barrow Deeps on .+\. You are signed up again\. Your soft reserves and holds are back\.$/
+      /^Vexa Duskmere added you back to The Barrow Deeps on .+\. You are signed up again\. Your soft reserves and holds are back\.$/
     );
     expect(await decisionsOf("Quill", "raid-added-back")).toHaveLength(1);
 
@@ -496,7 +498,7 @@ describe("removing a player from a settled line-up", () => {
     expect(rules[0]).toBe("No reason was given");
     expect(latest).not.toContain("Reason:");
     expect(latest).toMatch(
-      /^Vexa removed you from The Barrow Deeps on [^.]+\. It does not count against your record\.$/
+      /^Vexa Duskmere removed you from The Barrow Deeps on [^.]+\. It does not count against your record\.$/
     );
     expect(await statusOf(addBack("Thistle", vexa))).toBe(200);
   });

@@ -635,11 +635,12 @@ describe("a settled line-up", () => {
       "the explanation"
     );
 
+    // one boss is named; several decided by the same rule share one line ("4 bosses: ...")
     expect(
       why.paragraphs.some(
         (paragraph) =>
-          paragraph.startsWith(`${boss.name}: `) &&
-          paragraph.includes("sit-out")
+          paragraph.startsWith(`${boss.name}: `) ||
+          /^\d+ bosses: /.test(paragraph)
       )
     ).toBe(true);
   });

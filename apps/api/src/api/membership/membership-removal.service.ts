@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { membershipOf } from "../communities";
 import { depart } from "./membership-departure.service";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
@@ -19,7 +20,7 @@ export async function removeMember(
   }
 
   const [actor] = await db()
-    .select({ displayName: schema.users.displayName })
+    .select({ displayName: actingName })
     .from(schema.users)
     .where(eq(schema.users.id, actorId));
 

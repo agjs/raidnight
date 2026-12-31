@@ -52,6 +52,22 @@ describe("RoleGroup", () => {
     expect(html.match(/<span>Open<\/span>/g)).toHaveLength(2);
   });
 
+  test("a role with nothing open says only how many play it: the need is a suggestion, not a limit", () => {
+    const html = renderToStaticMarkup(
+      <RoleGroup
+        group='tank'
+        label='Tanks'
+        openRole='tank'
+        need={0}
+        members={[]}
+        edit={null}
+        onProfile={noop}
+      />
+    ).replaceAll("<!-- -->", "");
+
+    expect(html).toContain("<h3>Tanks · 0</h3>");
+  });
+
   test("a leader's open places are buttons that sign a player up; a helper's are not", () => {
     const group = (edit: ILineUpEdit) =>
       renderToStaticMarkup(

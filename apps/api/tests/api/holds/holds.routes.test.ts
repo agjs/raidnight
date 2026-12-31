@@ -437,7 +437,7 @@ describe("a held item cannot be soft-reserved, and the picks on it are freed", (
     expect(note.payload).toMatchObject({
       itemName: reserved.itemName,
       heldFor: "Quill",
-      setBy: "Vexa",
+      setBy: "Vexa Duskmere",
       reason: "tier piece",
       freed: true,
     });
@@ -473,7 +473,7 @@ describe("a held item cannot be soft-reserved, and the picks on it are freed", (
     ]);
     expect(holds.at(0)).toMatchObject({
       heldFor: "Quill",
-      setBy: "Vexa",
+      setBy: "Vexa Duskmere",
       reason: "tier piece",
     });
     const loot = await call(
@@ -648,7 +648,7 @@ describe("what the bot says about holds", () => {
   const facts = {
     itemName: "Sunfury Girdle",
     heldFor: "Nyx",
-    setBy: "Vexa",
+    setBy: "Vexa Duskmere",
     reason: "tier",
     raidName: RAID_NAME,
     raidId: barrow,

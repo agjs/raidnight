@@ -178,7 +178,7 @@ describe("cancelling a raid", () => {
       );
 
     expect(must(decision, "the cancel decision").record).toMatchObject({
-      cancelledBy: "Vexa",
+      cancelledBy: "Vexa Duskmere",
     });
   });
 

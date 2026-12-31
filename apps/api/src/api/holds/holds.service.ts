@@ -13,6 +13,7 @@ import {
   signupsFor,
   type RaidRow,
 } from "../raids";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { RAID_STARTED_MESSAGE } from "./holds.constants";
@@ -30,7 +31,7 @@ export async function holdsOf(raidId: string): Promise<IHoldView[]> {
       characterId: schema.itemHolds.characterId,
       firstName: schema.characters.firstName,
       reason: schema.itemHolds.reason,
-      setBy: schema.users.displayName,
+      setBy: actingName,
       createdAt: schema.itemHolds.createdAt,
     })
     .from(schema.itemHolds)
