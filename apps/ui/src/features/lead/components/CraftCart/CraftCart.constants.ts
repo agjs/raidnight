@@ -14,8 +14,13 @@ export const COPY = {
   heading: "Crafting orders",
   incoming: "To craft",
   outgoing: "Requested",
-  noneIn: "No one has requested a craft from you yet.",
-  noneOut: "You haven’t requested any crafts yet.",
+  archived: "Archived",
+  emptyOrders: {
+    incoming: "You have no active orders to craft.",
+    outgoing: "You have no active requests.",
+    archived: "Completed and declined orders will appear here."
+  },
+  history: "Completed and declined orders you requested or received.",
   notice:
     "Each crafter will get a request in Orders and a Discord notification if enabled.",
   loading: "Loading orders…",

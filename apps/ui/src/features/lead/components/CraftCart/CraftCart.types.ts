@@ -35,6 +35,8 @@ export interface ICartScope {
   own: string[];
 }
 
+export type TOrderTab = "incoming" | "outgoing" | "archived";
+
 export type TDecision = "accepted" | "declined" | "completed";
 
 export interface IOrderCart {

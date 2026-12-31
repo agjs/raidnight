@@ -1,5 +1,3 @@
-import { cn } from "@/lib/classnames/cn";
-
 import { Button } from "@/components/ui/Button/index";
 import { Dialog, DrawerFoot, DrawerHead } from "@/components/ui/Dialog/index";
 import { Icon } from "@/components/ui/Icon/index";
@@ -30,8 +28,6 @@ import type {
 
 const BAR =
   "fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-page/95 px-8 py-3 backdrop-blur-md max-[800px]:bottom-[calc(55px+max(10px,env(safe-area-inset-bottom)))] max-[800px]:px-4";
-const HOVER =
-  "min-[801px]:[@media(hover:hover)]:opacity-0 group-hover/recipe:opacity-100 group-focus-within/recipe:opacity-100";
 
 export function AddToCart(props: ICartItemProps) {
   const view = useAddToCart(props);
@@ -41,7 +37,7 @@ export function AddToCart(props: ICartItemProps) {
   }
 
   return (
-    <span className={cn("relative flex-none", view.count === 0 && HOVER)}>
+    <span className='relative flex-none'>
       <Button
         variant='ghost'
         size='icon'
@@ -307,7 +303,7 @@ function Orders({ orders }: { orders: ReturnType<typeof useCart>["orders"] }) {
       <DrawerHead>
         <h2 id='orders-title'>{COPY.heading}</h2>
       </DrawerHead>
-      <div className='mb-4 flex gap-2'>
+      <div className='mb-4 flex flex-wrap gap-2'>
         <Button
           size='small'
           variant='quiet'
@@ -324,12 +320,20 @@ function Orders({ orders }: { orders: ReturnType<typeof useCart>["orders"] }) {
         >
           {COPY.outgoing}
         </Button>
+        <Button
+          size='small'
+          variant='quiet'
+          on={orders.tab === "archived"}
+          onClick={orders.archived}
+        >
+          {COPY.archived}
+        </Button>
       </div>
       {rows.length === 0 && <p>{orders.empty}</p>}
       {rows}
       <DrawerFoot>
         <span className='flex-1 text-[13px] text-muted'>
-          {orders.error ?? COPY.notice}
+          {orders.error ?? orders.note}
         </span>
         <Button size='small' onClick={orders.close}>
           {COPY.back}

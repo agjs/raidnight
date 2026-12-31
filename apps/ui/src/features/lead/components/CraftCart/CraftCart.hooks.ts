@@ -17,12 +17,14 @@ import type {
   ICartProps,
   ICartScope,
   ILineProps,
-  TDecision
+  TDecision,
+  TOrderTab
 } from "./CraftCart.types";
 import {
   catalogueOf,
   linesOf,
   orderCart,
+  orderTab,
   recipeFor,
   totalsOf,
   updateEntries
@@ -208,7 +210,7 @@ export function useCartLine({ line, change }: ILineProps) {
 }
 
 function useOrders(scope: string) {
-  const [tab, setTab] = useState<"incoming" | "outgoing" | null>(null);
+  const [tab, setTab] = useState<TOrderTab | null>(null);
   const query = useCraftOrders(scope);
   const { place, decide } = useOrderMutations(scope);
 
@@ -221,13 +223,13 @@ function useOrders(scope: string) {
     (order) => order.incoming && order.status === "pending"
   ).length;
   const rows = orders
-    .filter((order) => order.incoming === (tab === "incoming"))
+    .filter((order) => orderTab(order.status, order.incoming) === tab)
     .map((order) => ({
       id: order.id,
       title: `${String(order.quantity)} × ${order.recipe}`,
       detail: order.incoming
         ? `For ${order.customer} · ${order.crafter}`
-        : order.crafter,
+        : `Requested from ${order.crafter}`,
       icon: order.icon,
       craft: order.profession,
       materials: order.materials,
@@ -238,13 +240,14 @@ function useOrders(scope: string) {
       decline: respond(order.id, "declined"),
       complete: respond(order.id, "completed")
     }));
-  const empty = tab === "incoming" ? COPY.noneIn : COPY.noneOut;
+  const empty = COPY.emptyOrders[tab ?? "incoming"];
   const message = query.isError ? COPY.unavailable : empty;
 
   return {
     rows,
     tab,
     empty: query.isPending ? COPY.loading : message,
+    note: tab === "archived" ? COPY.history : COPY.notice,
     error: decide.error?.message,
     busy: decide.isPending,
     place: place.mutate,
@@ -257,6 +260,9 @@ function useOrders(scope: string) {
     },
     outgoing: () => {
       setTab("outgoing");
+    },
+    archived: () => {
+      setTab("archived");
     },
     close: () => {
       setTab(null);

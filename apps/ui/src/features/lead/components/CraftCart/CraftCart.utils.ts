@@ -6,7 +6,9 @@ import type {
   ICartItemProps,
   ICartLine,
   ICartRecipe,
-  IOrderCart
+  IOrderCart,
+  TDecision,
+  TOrderTab
 } from "./CraftCart.types";
 
 /** Use the same recipe for a recommendation, a profession row and a search hit. */
@@ -176,4 +178,15 @@ export function orderCart(
   }
 
   return items.length === 0 ? null : { batchId, items };
+}
+
+export function orderTab(
+  status: TDecision | "pending",
+  incoming: boolean
+): TOrderTab {
+  if (status === "pending" || status === "accepted") {
+    return incoming ? "incoming" : "outgoing";
+  }
+
+  return "archived";
 }

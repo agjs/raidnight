@@ -1,4 +1,6 @@
 import { beforeAll, describe, test, expect } from "bun:test";
+import { playerById } from "../../../src/bot/data/data";
+import { handleButton } from "../../../src/bot/handlers/buttons";
 import { compose } from "../../../src/bot/compose/compose";
 import { db, eq, schema } from "../../helpers/db";
 import { must } from "../../helpers/must";
@@ -80,7 +82,10 @@ describe("craft orders", () => {
 
     expect(results.map((result) => result.status)).toEqual([200, 200]);
     expect(await list(people.mendra)).toEqual([]);
-    const rows = await db().select().from(schema.craftOrders);
+    const rows = await db()
+      .select()
+      .from(schema.craftOrders)
+      .orderBy(schema.craftOrders.id);
 
     expect(rows).toHaveLength(2);
     const order = must(rows[0], "order");
@@ -96,27 +101,28 @@ describe("craft orders", () => {
     const notice = must(messages[0], "the crafter's notification");
     const result = await compose(notice, "https://planner.example", Date.now());
 
+    const deps = { site: "https://planner.example", now: Date.now };
+    const maker = must(await playerById(order.crafterId), "the assigned maker");
+    const buyer = must(await playerById(order.customerId), "the customer");
+    const accept = `co:${order.id}:y`;
+
     expect(result).toMatchObject({
       message: {
-        content: notice.text,
-        sections: [
-          { text: "Quill requested", icon: null },
-          { text: "2 × Moonlit Tonic (Vexa)", icon: null },
-          {
-            text: "2 × Flask of Supreme Power (Vexa)",
-            icon: "https://render.worldofwarcraft.com/forever-eu/icons/56/inv_potion_41.jpg",
-          },
-        ],
+        embed: {
+          heading: "Quill’s crafting order",
+          description: `➜ **2 × ${order.recipe}**\n• 2 × ${other.recipe}`,
+        },
         rows: [
           [
-            {
-              kind: "link",
-              url: "https://planner.example/c/the-late-shift/lead/crafting",
-            },
+            { label: "Validate", id: accept },
+            { label: "Decline", id: `co:${order.id}:n` },
+            { url: "https://planner.example/c/the-late-shift/lead/crafting" },
           ],
         ],
       },
     });
+    await expect(handleButton(accept, buyer, deps)).rejects.toThrow();
+    await expect(handleButton("co:wrong:y", maker, deps)).rejects.toThrow();
     expect(await list(people.vexa)).toMatchObject([
       { incoming: true, customer: "Quill" },
       { incoming: true },
@@ -124,10 +130,41 @@ describe("craft orders", () => {
     expect(await change(people.quill, order.id, "accepted")).toBe(409);
     expect(await change(people.mendra, order.id, "accepted")).toBe(409);
     expect(await change(people.vexa, order.id, "completed")).toBe(409);
-    expect(await change(people.vexa, order.id, "accepted")).toBe(200);
+    const next = await handleButton(accept, maker, deps);
+    const decline = `co:${other.id}:n`;
+
+    expect(next).toMatchObject({
+      mode: "update",
+      message: {
+        embed: {
+          description: `✓ 2 × ${order.recipe}\n➜ **2 × ${other.recipe}**`,
+        },
+        rows: [
+          [
+            { label: "Validate" },
+            { label: "Decline", id: decline },
+            { label: "Open Crafting" },
+          ],
+        ],
+      },
+    });
+    expect(await handleButton(accept, maker, deps)).toEqual(next);
     expect(await change(people.vexa, order.id, "declined")).toBe(409);
     expect(await change(people.vexa, order.id, "completed")).toBe(200);
-    expect(await change(people.vexa, other.id, "declined")).toBe(200);
+    const done = await handleButton(decline, maker, deps);
+
+    expect(done.message.embed?.description).toBe(
+      `✓✓ 2 × ${order.recipe}\n✗ 2 × ${other.recipe}`
+    );
+    expect(done.message.rows).toEqual([
+      [
+        {
+          kind: "link",
+          label: "Open Crafting",
+          url: "https://planner.example/c/the-late-shift/lead/crafting",
+        },
+      ],
+    ]);
     expect(await change(people.vexa, other.id, "accepted")).toBe(409);
     expect(await list(people.quill)).toContainEqual(
       expect.objectContaining({
@@ -142,6 +179,15 @@ describe("craft orders", () => {
       .where(eq(schema.outbox.kind, "craft-response"));
 
     expect(replies).toHaveLength(3);
+    const accepted = must(
+      replies.find((reply) => reply.text.includes("accepted")),
+      "acceptance"
+    );
+    const confirmation = await compose(accepted, deps.site, Date.now());
+
+    expect(JSON.stringify(confirmation)).toContain(
+      "mail the materials to **Vexa**"
+    );
     const reminders = replies.filter((reply) =>
       reply.text.includes("mail the materials")
     );
@@ -153,5 +199,67 @@ describe("craft orders", () => {
     expect(new Set(replies.map((row) => row.userId))).toEqual(
       new Set([await userIdOf("Quill")])
     );
+  });
+
+  test("every recipe in a long cart reaches Discord exactly once", async () => {
+    const recipes = Array.from(
+      { length: 50 },
+      (_, index) => `Tonic ${String(index)} ${"x".repeat(180)}`
+    );
+    const items = recipes.map((recipe) => ({ ...item, makerId, recipe }));
+
+    await db()
+      .insert(schema.characterRecipes)
+      .values(
+        recipes.map((name, index) => ({
+          name,
+          profession: item.profession,
+          characterId: makerId,
+          recipeId: 800000 + index,
+        }))
+      );
+    expect(
+      await statusOf("POST", path, {
+        token: people.mendra,
+        body: { batchId: crypto.randomUUID(), items },
+      })
+    ).toBe(200);
+    const messages = await db()
+      .select()
+      .from(schema.outbox)
+      .where(eq(schema.outbox.kind, "craft-request"));
+    const descriptions: string[] = [];
+
+    for (const notice of messages.filter((row) => row.text.includes("xxx"))) {
+      const result = await compose(
+        notice,
+        "https://planner.example",
+        Date.now()
+      );
+
+      if ("message" in result) {
+        const description = must(
+          result.message.embed?.description,
+          "a list of crafts"
+        );
+
+        expect(description.length).toBeLessThanOrEqual(4096);
+        expect(result.message.embed?.footer).toContain("Part ");
+        descriptions.push(description);
+      }
+    }
+
+    expect(descriptions.length).toBeGreaterThan(1);
+    const lines = descriptions.join("\n").split("\n");
+
+    expect(lines).toHaveLength(recipes.length);
+
+    for (const recipe of recipes) {
+      expect(
+        lines.some(
+          (line) => line === `➜ **2 × ${recipe}**` || line === `• 2 × ${recipe}`
+        )
+      ).toBe(true);
+    }
   });
 });

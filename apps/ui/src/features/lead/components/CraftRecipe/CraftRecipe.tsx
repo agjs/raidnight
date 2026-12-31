@@ -18,7 +18,7 @@ const CB_RECIPE =
 
 export function CraftRecipeView({ view }: ICraftRecipeViewProps) {
   return (
-    <div className='group/recipe flex items-center gap-2 border-b border-hairline last:border-b-0'>
+    <div className='flex items-center gap-2 border-b border-hairline last:border-b-0'>
       <div className={CB_RECIPE}>
         <CraftItemIcon
           icon={view.icon}

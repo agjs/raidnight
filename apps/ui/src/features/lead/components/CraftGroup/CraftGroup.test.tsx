@@ -4,6 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ICraftOption } from "@/features/lead/Lead.types";
+import { CartContext } from "@/features/lead/components/CraftCart/CraftCart.context";
 import { CraftGroupView } from "@/features/lead/components/CraftGroup/CraftGroup";
 import type { TCraftGroupSource } from "@/features/lead/components/CraftGroup/CraftGroup.types";
 import {
@@ -42,6 +43,29 @@ const GROUP: TCraftGroupSource = {
 };
 
 describe("CraftGroupView", () => {
+  test("places the cart after the makers on both the main recipe and its alternatives", () => {
+    const alt = { ...OPTION, name: "Tonic", best: false };
+    const view = groupViewOf({
+      ...GROUP,
+      rows: [{ note: null, options: [OPTION, alt] }]
+    });
+    const action = () => ({ count: 0, add: () => undefined });
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <CartContext.Provider value={action}>
+          <CraftGroupView view={view} />
+        </CartContext.Provider>
+      </MemoryRouter>
+    );
+
+    expect(html.match(/>Ada<\/a>|Add [^"]+ to cart/g)).toEqual([
+      ">Ada</a>",
+      "Add Flask of Titans to cart",
+      ">Ada</a>",
+      "Add Tonic to cart"
+    ]);
+  });
+
   test("shows the group header, the item, its maker and the note", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>

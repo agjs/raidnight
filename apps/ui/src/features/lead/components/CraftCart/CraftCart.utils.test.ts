@@ -4,6 +4,7 @@ import {
   catalogueOf,
   linesOf,
   orderCart,
+  orderTab,
   parseCart,
   recipeFor,
   totalsOf,
@@ -108,5 +109,21 @@ test("submits a complete selection with its retry id and no client-supplied cust
     items: [
       { makerId: "other", quantity: 4, profession: "Alchemy", recipe: "Tonic" }
     ]
+  });
+});
+
+describe("crafting order tabs", () => {
+  test("keeps open orders in the player's active list", () => {
+    for (const status of ["pending", "accepted"] as const) {
+      expect(orderTab(status, true)).toBe("incoming");
+      expect(orderTab(status, false)).toBe("outgoing");
+    }
+  });
+
+  test("archives finished orders for both players", () => {
+    for (const status of ["completed", "declined"] as const) {
+      expect(orderTab(status, true)).toBe("archived");
+      expect(orderTab(status, false)).toBe("archived");
+    }
   });
 });

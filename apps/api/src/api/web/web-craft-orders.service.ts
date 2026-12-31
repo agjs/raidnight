@@ -7,9 +7,11 @@ import { characterRows } from "../raids";
 import { db, type ITransaction } from "../../clients/postgres/connection";
 import {
   craftOrders as orders,
+  communities,
   memberships,
   outbox,
 } from "../../clients/postgres/schema";
+import { requireFirst } from "../../lib/collections/require";
 import { ApiErrors } from "../../lib/errors";
 import type { Member } from "../../middleware/viewer.types";
 
@@ -114,7 +116,38 @@ async function resolveCart(viewer: Member, cart: ICart) {
   });
 }
 
-// One notification per crafter even if the cart contains several of their recipes.
+/*
+ * Reserve room for quantity, punctuation, status and emphasis even after a decision.
+ * The same recipes must stay together when the bot reloads a message after a click.
+ */
+function orderPages(items: Order[]) {
+  const pages: Order[][] = [];
+  let page: Order[] = [];
+  let size = 0;
+
+  for (const item of items.toSorted((left, right) =>
+    left.id.localeCompare(right.id)
+  )) {
+    const length = item.recipe.length + item.crafter.length + 36;
+
+    if (size + length > 3950 && page.length > 0) {
+      pages.push(page);
+      page = [];
+      size = 0;
+    }
+
+    page.push(item);
+    size += length;
+  }
+
+  if (page.length > 0) {
+    pages.push(page);
+  }
+
+  return pages;
+}
+
+// Keep one message per crafter whenever the entire list fits the Discord embed.
 async function notifyCrafters(tx: ITransaction, rows: Order[], slug: string) {
   const notices = new Map<string, Order[]>();
 
@@ -126,31 +159,21 @@ async function notifyCrafters(tx: ITransaction, rows: Order[], slug: string) {
   }
 
   await tx.insert(outbox).values(
-    [...notices].map(([userId, items]) => {
-      const sections = items.slice(0, 4).map((item) => ({
-        text: `${String(item.quantity)} × ${item.recipe} (${item.crafter})`,
-        icon: aboutItem(item.recipe, item.profession).icon,
-      }));
+    [...notices].flatMap(([userId, items]) =>
+      orderPages(items).map((page) => {
+        const first = requireFirst(page, "a crafting request");
+        const names = page.map(
+          (item) => `• ${String(item.quantity)} × ${item.recipe}`
+        );
 
-      sections.unshift({
-        text: `${rows[0]?.customer ?? "A player"} requested`,
-        icon: null,
-      });
-
-      if (items.length > 4) {
-        sections.push({
-          text: `And ${String(items.length - 4)} more in Crafting.`,
-          icon: null,
-        });
-      }
-
-      return {
-        userId,
-        kind: "craft-request",
-        payload: { slug, sections },
-        text: sections.map((section) => section.text).join("\n"),
-      };
-    })
+        return {
+          userId,
+          kind: "craft-request",
+          payload: { slug, orderId: first.id },
+          text: `${first.customer}’s crafting order\n${names.join("\n")}`,
+        };
+      })
+    )
   );
 }
 
@@ -222,7 +245,11 @@ export async function placeOrders(viewer: Member, cart: ICart) {
   });
 }
 
-export function decideOrder(viewer: Member, id: string, status: Decision) {
+export function decideOrder(
+  viewer: Pick<Member, "id" | "communityId" | "communitySlug">,
+  id: string,
+  status: Decision
+) {
   return db().transaction(async (tx) => {
     const [order] = await tx
       .update(orders)
@@ -251,10 +278,77 @@ export function decideOrder(viewer: Member, id: string, status: Decision) {
     await tx.insert(outbox).values({
       userId: order.customerId,
       kind: "craft-response",
-      payload: { slug: viewer.communitySlug, sections: [{ text, icon }] },
+      payload: {
+        slug: viewer.communitySlug,
+        item: `${String(order.quantity)} × ${order.recipe}`,
+        icon,
+        status,
+        crafter: order.crafter,
+      },
       text,
     });
 
     return { ok: true };
   });
+}
+
+// A DM follows one customer's cart, restricted to the recipient's own recipes.
+export async function craftRequestOf(id: string, crafterId: string) {
+  const [entry] = await db()
+    .select({ order: orders, slug: communities.slug })
+    .from(orders)
+    .innerJoin(communities, eq(communities.id, orders.communityId))
+    .innerJoin(
+      memberships,
+      and(
+        eq(memberships.communityId, orders.communityId),
+        eq(memberships.userId, orders.crafterId)
+      )
+    )
+    .where(
+      and(
+        eq(orders.id, id),
+        eq(orders.crafterId, crafterId),
+        isNull(memberships.removedAt),
+        isNull(communities.closedAt)
+      )
+    );
+
+  if (!entry) {
+    return null;
+  }
+
+  const { order, slug } = entry;
+  const batch = await db()
+    .select()
+    .from(orders)
+    .where(
+      and(
+        eq(orders.communityId, order.communityId),
+        eq(orders.customerId, order.customerId),
+        eq(orders.batchId, order.batchId),
+        eq(orders.crafterId, crafterId)
+      )
+    )
+    .orderBy(orders.id);
+  const pages = orderPages(batch);
+  const items = pages.find((page) => page.some((item) => item.id === id));
+
+  if (!items) {
+    return null;
+  }
+
+  const pending = items.filter((row) => row.status === "pending");
+  const current = pending[0] ?? order;
+
+  return {
+    order,
+    slug,
+    current,
+    items,
+    page: pages.indexOf(items) + 1,
+    pageCount: pages.length,
+    remaining: pending.length,
+    icon: aboutItem(current.recipe, current.profession).icon,
+  };
 }
