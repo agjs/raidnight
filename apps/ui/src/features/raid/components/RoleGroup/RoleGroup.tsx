@@ -48,8 +48,7 @@ export function RoleGroup(props: IRoleGroupProps) {
     >
       <Cap as='h3' gap='md'>
         {label} · {members.length}
-        {COPY.of}
-        {size}
+        {members.length < size && `${COPY.of}${String(size)}`}
         {tentative > 0 && ` · ${String(tentative)}${COPY.tentative}`}
       </Cap>
       <div className={COLS}>
