@@ -5,7 +5,7 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
-## [0.3.0] - 2026-12-28
+## [0.3.0] - 2026-12-31
 
 ### Added
 
@@ -29,9 +29,9 @@ release notes, so write it for players.
 - The Report tab shows **Deaths** as a sixth count once a fight has counted them.
 - An **Invites** tab for the leader and the assistants: who of the next boss's players is not here yet, the
   tanks first, then the healers. **Invite** beside a name invites that player, and **Invite all** the lot. **Skip**
-  leaves a player out of **Invite all** and of the count; they are then listed under **Skipped** with **Invite again**. The list is kept through a reload and starts
-  empty when you load the plan of another raid. Nothing is skipped by itself. A long list is paged with the mouse
-  wheel.
+  leaves a player out of **Invite all** and of the count; they are then listed under **Skipped** with **Invite
+  again**. The list is kept through a reload and starts empty when you load the plan of another raid. Nothing is
+  skipped by itself. A long list is paged with the mouse wheel.
 - A **Leader** tab for the leader and the assistants: the plan in use with **Paste a newer plan** and **Send**, the
   loot desk's switches, who swaps before the next boss with **Tell the raid**, and the way into test mode.
 - **Raid warning when a roll starts**, a new switch that is on: the line that says who may roll goes out as a raid
@@ -42,14 +42,14 @@ release notes, so write it for players.
   mouse), what is held for you, the bosses you sit out, and the groups as they are in the raid right now.
 - Two reserves on one item. A plan from the site can name a player twice for the same item. That player is shown
   once with **x2** after the name, on the Loot tab, in the item's tooltip and in raid chat, and may roll twice: the
-  better roll counts. An older addon reads the same plan and gives that player one roll. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
-  with one roll each. Plans that name every player once work as before.
+  better roll counts. The roll's announcement then ends with "/roll now, once for each reserve." A tie is rolled off
+  with one roll each. An older addon reads the same plan and gives that player one roll. Plans that name every
+  player once work as before.
 - Off-spec rolls. For an item anyone may roll on, a plain `/roll` is a main-spec roll and `/roll 99` an off-spec
   roll. Any main-spec roll beats any off-spec roll, and within each the higher number wins. Before, a `/roll 99`
   was not counted at all. The roll's announcement says "/roll for main spec, /roll 99 for off spec.", and the Loot
   tab and the winner's line in raid chat add **(off spec)** to such a roll. A tie is rolled off by the number alone.
   For a reserved item both ways of rolling count the same.
-
 - The roll on the Loot tab. The item's card shows how many seconds are left over a thin bar, and every roller in a
   row: position, class, name, a bar and the number, with **Leading** on the one in front. Rolls anyone may join are
   in two lists, **Main spec** and **Off spec**; a roll for a reserved item lists who rolled and who is **Still to
@@ -85,7 +85,7 @@ release notes, so write it for players.
     and how. An item's icon is shown only when the game has one.
   - The Report tab shows the night as five counts above **Copy the report**.
   - The box you paste a plan into shows when it has the keyboard, and says in one line what to do.
-  - The window is drawn with the game's font until the addon's own font files are added to it.
+  - The window is written in Manrope, the font of the site.
 - Shorter button names: **Invite**, **End the roll**, **Give to** a player, **Copy the report**.
 - The line under the window's title names the plan and its next boss.
 - A wipe and the kill right after it on the same boss each get their own damage and healing numbers. Before, a wipe
