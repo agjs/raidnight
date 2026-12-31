@@ -26,9 +26,19 @@ export function lockActionOf(locked: boolean | null): "auto" | "lock" | "open" {
   return locked ? "lock" : "open";
 }
 
+// A vote still leaves a drop open for reserves. A hold or a decided sale does not.
+function canSuggest(item: IRaidLootBody["items"][number]): boolean {
+  return (
+    item.best &&
+    !item.hold &&
+    item.sale?.status !== "sold" &&
+    item.sale?.status !== "for_sale"
+  );
+}
+
 export function toRaidLoot(
   raidId: string,
-  loot: Pick<IRaidLootBody, "items" | "bestInSlot" | "wornKnown">
+  loot: Pick<IRaidLootBody, "items" | "bestInSlot" | "wornKnown" | "gearReadAt">
 ): IRaidLoot {
   const reservedBy: Record<number, string[]> = {};
   const holds: Record<number, IHold> = {};
@@ -61,7 +71,7 @@ export function toRaidLoot(
       canEquip: i.canUse,
       score: i.score,
       tag: i.tag,
-      suggested: i.best,
+      suggested: canSuggest(i),
       bestInSlot: i.bestInSlot
     };
     const entry: LootEntry = {
@@ -76,6 +86,7 @@ export function toRaidLoot(
       set: i.setName,
       stats: i.stats,
       level: i.level,
+      upgrade: i.upgrade ?? undefined,
       icon: i.icon,
       link: i.link,
       ...(i.onlyClasses ? { only: i.onlyClasses.map((c) => classOf(c)) } : {}),
@@ -104,6 +115,7 @@ export function toRaidLoot(
     holds,
     sales,
     bestInSlot: loot.bestInSlot,
+    gearReadAt: loot.gearReadAt ?? undefined,
     wornKnown: loot.wornKnown
   };
 }

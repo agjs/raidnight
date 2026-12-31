@@ -47,3 +47,22 @@ export function useAskToJoinMutation() {
     }
   });
 }
+
+/** The raid's loot suggestions and the player's profile both use the same equipment snapshot. */
+export function useCheckGearMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ([raidId]: [raidId: string]) =>
+      unwrap(
+        apiClient.POST("/api/raids/{id}/gear/check", {
+          params: { path: { id: raidId } }
+        })
+      ),
+    onSuccess: () => {
+      forgetShared();
+
+      return queryClient.invalidateQueries();
+    }
+  });
+}

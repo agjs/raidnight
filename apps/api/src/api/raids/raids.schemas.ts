@@ -301,6 +301,10 @@ export const EntryCheckResponse = t.Object({
   ]),
 });
 
+export const GearCheckResponse = t.Object({
+  status: t.Union([t.Literal("synced"), t.Literal("kept"), t.Literal("off")]),
+});
+
 export const RaidPageResponse = t.Object({
   raid: t.Object({
     id: t.String(),
@@ -402,6 +406,7 @@ const LootItemView = t.Object({
   seen: t.Boolean(),
   canUse: t.Boolean(),
   score: t.Number(),
+  upgrade: t.Nullable(t.Object({ percent: t.Number(), over: t.String() })),
   tag: NullableString,
   best: t.Boolean(),
   bestInSlot: t.Boolean(),
@@ -419,6 +424,7 @@ export const RaidLootResponse = t.Object({
     total: Type.Integer(),
     inRaid: Type.Integer(),
   }),
+  gearReadAt: NullableString,
   wornKnown: t.Boolean(),
   reserveLimit: Type.Integer(),
   picks: t.Array(Type.Integer()),

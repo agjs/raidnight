@@ -17,13 +17,15 @@ export interface ILootRow {
   best: boolean;
   bestInSlot: boolean;
   wearing: boolean;
+  upgrade: { percent: number; over: string } | null;
 }
 
 /** What the character has on, as the game reports it: its slot there, our item id when we know the item, and its numbers. */
 export interface IWorn {
   slot: string;
   itemId: number | null;
-  stats: Record<string, number> | null;
+  name: string;
+  stats: ILootItem["stats"] | null;
 }
 
 /** Counts for a spec's best-in-slot list: its size, and how many of its pieces drop in the raid. */

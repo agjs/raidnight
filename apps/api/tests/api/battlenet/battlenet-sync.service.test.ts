@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { refreshCharacterGear } from "../../../src/api/battlenet";
+import { recheckGear } from "../../../src/api/raids/raids-gear.service";
 import {
   type IBlizzardApi,
   type Region,
@@ -118,6 +119,39 @@ const payload = (ids: [number, string, string][]) => ({
 });
 
 describe("Blizzard gear refresh", () => {
+  test("manual gear reads keep the snapshot on error and wait a minute between attempts", async () => {
+    const characterId = await seedCharacter();
+    const now = Date.UTC(2026, 11, 30);
+    const game = fakeApi(() => payload([[HEAD, "HEAD", "Test Helm"]]));
+    const failing = fakeApi(() => {
+      throw new IntegrationError("rate_limited", "busy");
+    });
+
+    expect(await recheckGear(characterId, null, now)).toEqual({
+      status: "off",
+    });
+    expect(await recheckGear(characterId, game, now)).toEqual({
+      status: "synced",
+    });
+    expect(await recheckGear(characterId, failing, now + 1_000)).toEqual({
+      status: "synced",
+    });
+    expect(await recheckGear(characterId, failing, now + 61_000)).toEqual({
+      status: "kept",
+    });
+    expect(await recheckGear(characterId, game, now + 62_000)).toEqual({
+      status: "kept",
+    });
+
+    const [saved] = await db()
+      .select()
+      .from(schema.characterEquipment)
+      .where(eq(schema.characterEquipment.characterId, characterId));
+
+    expect(saved?.name).toBe("Test Helm");
+    expect(saved?.syncedAt.getTime()).toBe(now);
+  });
+
   test("writes every equipped id, matched ones into character_items, unknown ids kept unmatched", async () => {
     await seedItems();
     const characterId = await seedCharacter();

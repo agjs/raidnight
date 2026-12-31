@@ -58,6 +58,32 @@ describe("sectionsOf", () => {
     expect(sectionsOf([], bosses, "all", "all")).toEqual([]);
   });
 
+  test("ranks estimates across bosses, with unpriced suggestions separate", () => {
+    const small = {
+      ...helm,
+      item: { ...helm.item, upgrade: { percent: 4, over: "Hat" } }
+    };
+    const large = {
+      ...ring,
+      item: { ...ring.item, upgrade: { percent: 20, over: "Band" } }
+    };
+    const sections = sectionsOf(
+      [small, hood, large],
+      bosses,
+      "all",
+      "suggested"
+    );
+
+    expect(sections.map((section) => section.rows)).toEqual([
+      [large, small],
+      [hood]
+    ]);
+    expect(sectionsOf([small], bosses, "armor", "suggested")).toHaveLength(1);
+    expect(sectionsOf([hood], bosses, "all", "suggested")[0]?.heading).toBe(
+      "3 · Cid"
+    );
+  });
+
   test("splits by boss and drops bosses with nothing", () => {
     const sections = sectionsOf(rows, bosses, "all", "usable");
 

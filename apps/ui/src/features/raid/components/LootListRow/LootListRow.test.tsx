@@ -69,6 +69,23 @@ afterAll(() => {
 });
 
 describe("LootListRow", () => {
+  it("keeps the boss and the comparison together in a ranked list", () => {
+    const row = {
+      ...PROPS.row,
+      canEquip: true,
+      suggested: true,
+      item: { ...PROPS.row.item, upgrade: { percent: 18, over: "Old Band" } }
+    };
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <LootListRow {...PROPS} row={row} />
+      </QueryClientProvider>
+    );
+
+    expect(html).toContain("finger · item level 120 · Gruul");
+    expect(html).toContain("+18% slot value vs Old Band");
+  });
+
   it("dims an item the class cannot equip and names its slot and level", () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>

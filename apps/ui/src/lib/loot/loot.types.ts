@@ -61,6 +61,8 @@ export interface IItem {
   /** Flattened stats; numbers are stat values, strings are effect lines. */
   stats: Record<string, number | string>;
   level: number | null;
+  /** Estimated gain in this slot for the current spec, when comparable. */
+  upgrade?: { percent: number; over: string };
   /** The name of the game's picture for the item. */
   icon?: string | null;
   /** The item's page in the item database, from the loot data. Absent or null: the item has none. */
@@ -103,7 +105,8 @@ export interface IRaidLoot {
   sales: Record<number, ISale>;
   /** The spec's best-in-slot list: how many pieces it has, and how many drop in this raid. */
   bestInSlot: { total: number; inRaid: number };
-  /** The game has told us what the character wears, so suggestions are only what beats it. */
+  /** The last equipment snapshot can be partial. Each upgrade needs its own baseline. */
+  gearReadAt?: string;
   wornKnown: boolean;
 }
 

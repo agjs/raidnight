@@ -45,6 +45,8 @@ export function LootTab(props: ILootTabProps) {
           />
           <SalesSummary loot={view.loot} rows={view.rows} />
           <LootNote
+            raidId={view.loot.raidId}
+            gearReadAt={view.loot.gearReadAt}
             filter={view.filter}
             specName={view.specName}
             cls={props.character.cls}

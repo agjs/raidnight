@@ -5,6 +5,7 @@ import {
   BossRequestBodySchema,
   BossRequestResponse,
   EntryCheckResponse,
+  GearCheckResponse,
   RaidLootResponse,
   RaidPageResponse,
   StandingBodySchema,
@@ -13,6 +14,7 @@ import {
 import { characterOf } from "./raids-character.service";
 import { raidById } from "./raids-detail.service";
 import { recheckEntry } from "./raids-entry.service";
+import { recheckGear } from "./raids-gear.service";
 import { raidLootFor } from "./raids-loot.service";
 import { raidPageFor } from "./raids-page.service";
 import { decideBossRequest, requestBoss } from "../loot";
@@ -52,6 +54,24 @@ export const raidPageRoutes = new Elysia({ name: "raidPageRoutes" })
       params: t.Object({ id: UUID }),
       response: { 200: RaidLootResponse },
       detail: { tags: ["Raids"] },
+    }
+  )
+  .post(
+    "/raids/:id/gear/check",
+    async ({ viewer, params }) => {
+      const { char } = await characterOf(requireRole(viewer, ROLE.member));
+
+      await raidById(params.id, viewer);
+
+      return recheckGear(char.id);
+    },
+    {
+      params: t.Object({ id: UUID }),
+      response: { 200: GearCheckResponse },
+      detail: {
+        tags: ["Raids"],
+        summary: "Read the viewer's equipment from the game again",
+      },
     }
   )
   .post(

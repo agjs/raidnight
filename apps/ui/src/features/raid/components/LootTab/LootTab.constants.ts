@@ -20,6 +20,8 @@ export const BOARD_ICON = "users";
 export const COPY = {
   of: "of",
   board: "Reserves",
+  upgrades: "Estimated upgrades",
+  other: "Other suggestions",
   allKinds: "All",
   noMatch: "No item with that name.",
   nothing: "Nothing to show here.",

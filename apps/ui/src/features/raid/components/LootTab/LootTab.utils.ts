@@ -9,6 +9,7 @@ import {
 
 import type { IReserveBoard } from "@/features/raid/Raid.types";
 import type { ILootSection } from "@/features/raid/components/LootResults/index";
+import { COPY } from "@/features/raid/components/LootTab/LootTab.constants";
 
 export function shownRows(
   rows: LootRow[],
@@ -22,7 +23,7 @@ export function shownRows(
   );
 }
 
-/** Split by boss while no kind is picked; otherwise, and for best in slot, one list sorted for the kind. */
+/** Put comparable suggestions first. Otherwise keep the usual groups by boss or kind. */
 export function sectionsOf(
   rows: LootRow[],
   bosses: { name: string }[],
@@ -31,6 +32,27 @@ export function sectionsOf(
 ): ILootSection[] {
   if (rows.length === 0) {
     return [];
+  }
+
+  if (
+    filter === "suggested" &&
+    rows.some((row) => row.item.upgrade !== undefined)
+  ) {
+    const upgrades = rows.filter((row) => row.item.upgrade !== undefined);
+    const others = rows.filter((row) => row.item.upgrade === undefined);
+
+    return [
+      {
+        key: "upgrades",
+        heading: COPY.upgrades,
+        rows: upgrades.sort(
+          (first, second) =>
+            (second.item.upgrade?.percent ?? 0) -
+            (first.item.upgrade?.percent ?? 0)
+        )
+      },
+      { key: "other", heading: COPY.other, rows: others }
+    ].filter((section) => section.rows.length > 0);
   }
 
   if (kind !== "all" || filter === "bis") {
