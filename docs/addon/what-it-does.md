@@ -17,6 +17,11 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
 - **Sort the groups** puts the raid into the in-game groups the site planned for the next boss: one click, out of
   combat, leader or assistant. It moves a few players, waits for the game to confirm, and goes on until everyone is in
   place. Players the plan does not seat are moved only when they are in the way.
+- The Raid tab's second page, **Bosses**, says what each role does on every boss of the supported raids, in a few
+  short lines, with the player's own role first. It opens on the next boss, and a list opens any other. It needs no
+  plan. The leader or an assistant sends it to the group's chat with **Share to chat**, in five lines. The game can keep
+  addons out of chat during a boss fight, so share it before the pull. The texts come with the addon; the site has no
+  say in them.
 - Item tooltips say who reserved an item and who it is held for.
 - The **Loot** tab shows each item that dropped as one row: its icon and name, with the game's own tooltip under the
   mouse, who reserved it, how its roll stands, and its buttons. An item that was handed out leaves the list and

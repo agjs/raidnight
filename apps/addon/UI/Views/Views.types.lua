@@ -22,6 +22,8 @@
 --   action   a sentence at the left and its buttons at the right
 --   option   one of a list of things to try: its button at the left, then what it does
 --   empty    a tab with nothing to show yet: one sentence and at most two buttons, centred
+--   switch   which page of a tab is open: its buttons side by side at the left, in the styles "on" and "off"
+--   chooser  one of a long list: what is chosen, in a box that opens the list, and buttons at the right
 --   gap      space between two groups of blocks
 
 ---@alias RaidNightBlockKind
@@ -39,6 +41,8 @@
 ---| "action"
 ---| "option"
 ---| "empty"
+---| "switch"
+---| "chooser"
 ---| "gap"
 ---@alias RaidNightTone
 ---| "ivory"
@@ -71,6 +75,12 @@
 ---@field style RaidNightButtonStyle?
 ---@field disabled boolean? there, but not to be pressed right now
 ---@field marked boolean? the tour asks the player to press this one
+
+-- A line of the list a chooser opens: something to pick, or without an action a heading.
+---@class RaidNightChoice
+---@field text string
+---@field action RaidNightAction?
+---@field chosen boolean?
 
 ---@class RaidNightStat
 ---@field label string
@@ -105,12 +115,13 @@
 ---@class RaidNightBlock
 ---@field kind RaidNightBlockKind
 ---@field label string? line: the words in the column before the text
----@field text string? caption, panel, setting, section, action, option, empty, timer, tier
+---@field text string? caption, panel, setting, section, action, option, empty, timer, tier, chooser
 ---@field note string? panel, setting, section, tier, rank
 ---@field bar RaidNightAttendance? caption
 ---@field status RaidNightPart? caption: a few words at the right, after a small light when it has a tone
 ---@field button RaidNightButton? panel, section, line, option
----@field buttons RaidNightButton[]? line, setting, item, action, empty
+---@field buttons RaidNightButton[]? line, setting, item, action, empty, switch, chooser
+---@field choices RaidNightChoice[]? chooser
 ---@field rows RaidNightBlock[]? panel
 ---@field more string? panel: its quiet last line
 ---@field wheel string? panel: the list the mouse wheel pages through

@@ -25,6 +25,8 @@ local Roster = ns.module("UI.Window.Roster")
 local Items = ns.module("UI.Window.Items")
 ---@type UIWindowRoll
 local Roll = ns.module("UI.Window.Roll")
+---@type UIWindowMenu
+local Menu = ns.module("UI.Window.Menu")
 ---@type ServicesApi
 local Api = ns.module("Services.Api")
 ---@type UIWindowActions
@@ -120,6 +122,17 @@ function DRAW.action(block, top, left, width)
   local right = Canvas.buttons(block.buttons or {}, left + width, top, 36) - left - 10
   Rows.put(row, row.text, 0, right, 11, block.text or "")
   Widgets.textColor(row.text, COLOR.muted)
+  return 36
+end
+
+function DRAW.switch(block, top, left)
+  Canvas.buttons(block.buttons, left, top, Style.BUTTON_HEIGHT, { fromLeft = true, joined = true })
+  return Style.BUTTON_HEIGHT + 8
+end
+
+function DRAW.chooser(block, top, left, width)
+  local right = Canvas.buttons(block.buttons or {}, left + width, top, 36) - 12
+  Menu.chooser(block, top, left, right, 36)
   return 36
 end
 
@@ -237,6 +250,7 @@ function Blocks.draw(blocks, room)
     top = top + (draw and draw(blocks[i], top, 0, Style.INNER) or 0)
   end
   Caption.rest()
+  Menu.rest()
   panels.rest()
   cells.rest()
   Rows.rest()

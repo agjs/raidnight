@@ -6,6 +6,7 @@ local Helpers = {}
 Helpers.FILES = require("toc-files")({
   "Core/Namespace/",
   "Core/Text/",
+  "Features/Bosses/",
   "Features/Plan/",
   "Features/Session/",
   "Features/Loot/",

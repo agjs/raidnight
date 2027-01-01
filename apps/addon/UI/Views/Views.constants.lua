@@ -25,6 +25,9 @@ local _, ns = ...
 ---| "finish"
 ---| "test"
 ---| "tour"
+---| "raidPage"
+---| "boss"
+---| "shareBoss"
 
 -- What a click on a button asks for. The subclasses carry what their action needs.
 ---@class RaidNightAction
@@ -72,6 +75,19 @@ local _, ns = ...
 ---@class RaidNightTestAction: RaidNightAction
 ---@field step RaidNightTestStep
 
+---@alias RaidNightRaidPage "groups"|"bosses"
+---@class RaidNightRaidPageAction: RaidNightAction
+---@field page RaidNightRaidPage
+
+-- Opens the strategy of a boss. `at` is the boss the raid was at: once it moves on, so does the page.
+---@class RaidNightBossAction: RaidNightAction
+---@field boss string
+---@field at string?
+
+-- Says the strategy of a boss in the group's chat.
+---@class RaidNightShareBossAction: RaidNightAction
+---@field boss string
+
 ---@alias RaidNightTourMove "start"|"next"|"explore"|"restart"|"leave"
 ---@class RaidNightTourAction: RaidNightAction
 ---@field move RaidNightTourMove
@@ -104,6 +120,8 @@ local _, ns = ...
 ---@field earlier RaidNightSession? the last record, when it is from another night
 ---@field recording boolean?
 ---@field drops RaidNightDrop[]
+---@field raidPage RaidNightRaidPage? the open page of the Raid tab
+---@field pickedBoss { boss: string, at: string? }? the boss picked on its second page
 ---@field roll RaidNightRoll?
 ---@field results table<integer, RaidNightDeskResult>
 ---@field info fun(itemId: number): RaidNightDeskInfo

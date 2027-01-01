@@ -57,10 +57,10 @@ local function viewFor(tab, ctx)
   local tabs = Views.tabs(ctx)
   for i = 1, #tabs do
     if tabs[i].id == tab then
-      return Views[tab]
+      return tab == "raid" and Views.raidPages or Views[tab]
     end
   end
-  return Views.raid
+  return Views.raidPages
 end
 
 ---@param out RaidNightButton[]
