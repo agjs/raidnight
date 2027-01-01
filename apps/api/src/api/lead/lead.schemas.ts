@@ -120,6 +120,16 @@ export const DecisionListResponse = t.Array(
 
 export const RaidCreatedResponse = t.Object({ raidId: t.String() });
 
+// what a raid is missing, in words; null when nothing is
+export const CallResponse = t.Object({
+  missing: t.Nullable(t.String()),
+  // who would be asked now, and who can play but was asked a short while ago
+  players: Type.Integer(),
+  asked: Type.Integer(),
+});
+
+export const CalledResponse = t.Object({ asked: Type.Integer() });
+
 export const ContinueBody = t.Object({
   startsAt: t.Number(),
   // the positions of the bosses that are dead: nobody is planned on them

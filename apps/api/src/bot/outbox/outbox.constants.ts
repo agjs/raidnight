@@ -11,6 +11,7 @@ export const LEASE_MS = 2 * 60_000;
 export const NEWS_KINDS = [
   "raid-proposed",
   "raid-confirmed",
+  "raid-call",
   "spot-offer",
   "raid-standby",
   "raid-cancelled",
@@ -25,6 +26,7 @@ export const NEWS_KINDS = [
 export const CARD_KINDS = new Set([
   "raid-proposed",
   "raid-confirmed",
+  "raid-call",
   "spot-offer",
   "raid-standby",
   "raid-card",

@@ -29,6 +29,8 @@ export interface IRaidInfo {
     level: "playable" | "critical";
     summary: string;
   } | null;
+  /** The viewer leads here, and the raid is ahead and misses players: they can ask the community. */
+  canCall?: boolean;
   leaderName: string;
   guideUrl: string | null;
   /** Entry requirements, e.g. "Drakefire Amulet". */

@@ -39,6 +39,8 @@ export interface IRaidPageView {
   live: boolean;
   /** Opens the drawer that ends the raid. Null unless the raid is live and the viewer leads it. */
   onEnd: (() => void) | null;
+  /** Opens the drawer that asks the community for players. Null unless the server says the raid misses some. */
+  onCall: (() => void) | null;
   /** Opens the drawer that plans the raid's next night. Null unless the server says it can be continued. */
   onContinue: (() => void) | null;
   /** Opens the drawer that sets the gear this raid asks for. Null unless the viewer leads a raid that is not over. */
@@ -70,6 +72,9 @@ export interface IRaidPageView {
   isEndOpen: boolean;
   onOpenEnd: () => void;
   onCloseEnd: () => void;
+  isCallOpen: boolean;
+  onOpenCall: () => void;
+  onCloseCall: () => void;
   isContinueOpen: boolean;
   onOpenContinue: () => void;
   onCloseContinue: () => void;

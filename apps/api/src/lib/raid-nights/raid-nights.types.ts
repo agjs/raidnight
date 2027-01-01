@@ -10,4 +10,6 @@ export interface INightProgress {
   night: number;
   down: number;
   bosses: number;
+  // when the night before this one started
+  before: number;
 }

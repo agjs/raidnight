@@ -264,12 +264,14 @@ describe("continuing a raid", () => {
       later: null,
       canContinue: false,
     });
+    const first = await raidRow(night.raid.id);
     const info = must(await raidInfo(next.id), "the raid's facts");
 
     expect(info.progress).toEqual({
       night: 2,
       down: 2,
       bosses: night.bossIds.length,
+      before: first.startsAt.getTime(),
     });
   });
 

@@ -194,8 +194,21 @@ pages link to each other.
   them away. "Was there" means a place in the line-up or a mark as having come, without those marked as absent.
 - Their soft reserves and the items held for them come along, unless the item can no longer drop or they won it. A
   reserve on a dead boss is free to use again.
+- A leader who does not want to wait can press "Ask for players" on the next night, as on any raid (below). Everyone is
+  asked from then on, and the raid is posted in the channel.
 - A raid is continued once. Cancelling the next night makes room for another, which is also how a boss marked down by
   mistake is put right.
+
+## Asking for the players a raid misses
+
+While a confirmed raid is ahead and misses players, its leaders have an "Ask for players" button on the raid page. It
+says what is missing ("1 tank and 2 healers") and how many players would get the message before anything is sent.
+
+- Asked is whoever can play a missing role, with their main role or a second one they switch to, and has not answered.
+  Players who said no, who were taken out of the raid, or whose gear is under the raid's bar are left alone.
+- The Discord message names the missing roles and has the usual buttons to answer. On a later night of a raid it also
+  says which raid it continues. It is not sent when the places have filled or the player has answered meanwhile.
+- Nobody is asked this way twice within 20 hours for the same raid.
 
 ## A raid in progress, and past raids
 

@@ -1,9 +1,11 @@
 import { requireFirst } from "../collections/require";
 import { GROUPS } from "../roles/roles.constants";
 import { type Group } from "../roles/roles.types";
+import { countWords, listWords } from "../words/words";
 import { MIN_FILLED, WORD } from "./shortage.constants";
 import {
   type IBossNeed,
+  type IMissing,
   type IOpenPlace,
   type IShortage,
 } from "./shortage.types";
@@ -27,6 +29,24 @@ export function shortageOf(
       ? placesStillOpen(size - raiders, size)
       : shortageSummary(open, bosses.length),
   };
+}
+
+/** The groups a line-up is short of, each with the most any one boss misses. Empty when every place is taken. */
+export function missingFrom(open: readonly IOpenPlace[]): IMissing[] {
+  return GROUPS.flatMap((group) => {
+    const shorts = open
+      .filter((place) => place.group === group)
+      .map((place) => place.short);
+
+    return shorts.length === 0 ? [] : [{ group, count: Math.max(...shorts) }];
+  });
+}
+
+/** "1 tank and 2 healers". */
+export function missingWords(missing: readonly IMissing[]): string {
+  return listWords(
+    missing.map(({ group, count }) => countWords(count, ...WORD[group]))
+  );
 }
 
 function openPlaces(

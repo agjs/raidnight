@@ -74,7 +74,7 @@ describe("raids", () => {
       name: BARROW_NAME,
       startsAt: 1767225600000,
       site,
-      progress: { night: 2, down: 5, bosses: 8 },
+      progress: { night: 2, down: 5, bosses: 8, before: 1767052800000 },
     };
     const asked = raidAnnounced({
       ...view,
@@ -92,6 +92,50 @@ describe("raids", () => {
         value: "5 of 8 bosses are already down",
       });
     }
+  });
+
+  test("a later night says it continues the night before, by its weekday", () => {
+    const message = raidAnnounced({
+      raidId: "3",
+      name: BARROW_NAME,
+      startsAt: 1767225600000,
+      site,
+      status: "confirmed",
+      standing: "free",
+      timeZone: "Europe/Copenhagen",
+      progress: { night: 2, down: 5, bosses: 8, before: 1767052800000 },
+    });
+
+    expect(message.content).toContain("continues:");
+    expect(message.card?.note).toBe("Continues Tuesday's raid");
+  });
+
+  test("a call for players says which roles the raid needs", () => {
+    const view = {
+      raidId: "3",
+      name: BARROW_NAME,
+      startsAt: 1767225600000,
+      site,
+      status: "confirmed" as const,
+      standing: "busy" as const,
+      missing: "1 tank and 2 healers",
+    };
+    const plain = raidAnnounced(view);
+    const later = raidAnnounced({
+      ...view,
+      progress: { night: 2, down: 5, bosses: 8, before: 1767052800000 },
+    });
+
+    expect(plain.content).toContain("needs 1 tank and 2 healers:");
+    expect(plain.card?.note).toBe("Players needed");
+    expect(later.content).toContain(
+      "continues and needs 1 tank and 2 healers:"
+    );
+    expect(later.card?.lines).toContainEqual({
+      label: "Needed",
+      value: "1 tank and 2 healers",
+    });
+    expect(labels(later)).toContain("Can't make it");
   });
 
   test("after a press the button offers the other answer", () => {

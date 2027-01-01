@@ -20,6 +20,7 @@ const raid: IRaidDetailBody["raid"] = {
   settledAt: null,
   canReopen: false,
   shortage: null,
+  canCall: false,
   reserveLimit: 2,
   reservePerItem: 1,
   reservesLocked: false,

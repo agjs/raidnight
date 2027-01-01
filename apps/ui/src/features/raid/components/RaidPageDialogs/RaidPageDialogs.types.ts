@@ -9,6 +9,8 @@ export interface IRaidPageDialogsProps {
   onCloseEnd: () => void;
   /** Started and not ended yet: planning the next night ends it. */
   live: boolean;
+  isCallOpen: boolean;
+  onCloseCall: () => void;
   isContinueOpen: boolean;
   onCloseContinue: () => void;
   isAddonOpen: boolean;

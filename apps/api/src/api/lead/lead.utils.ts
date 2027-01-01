@@ -2,15 +2,17 @@ import { randomBytes } from "node:crypto";
 
 import { SETTLE_HOURS } from "./lead.constants";
 import { type IStoredMinimums } from "./lead.types";
-import { weightsOf, type RaidRow } from "../raids";
+import { weightsOf, type ICharacterRow, type RaidRow } from "../raids";
 import { ApiErrors } from "../../lib/errors";
 import { requireFirst } from "../../lib/collections/require";
 import { gearMinOf } from "../../lib/gear/gear-bar";
 import { DEFAULT_MINIMUMS } from "../../lib/priorities/priorities.constants";
 import { type IMinimums } from "../../lib/priorities/priorities.types";
 import { BUILTIN_PRESETS, checkWeights } from "../../lib/priorities/priorities";
+import { groupOf } from "../../lib/roles/roles";
 import { ROLES } from "../../lib/roles/roles.constants";
 import { type Role } from "../../lib/roles/roles.types";
+import { type IMissing } from "../../lib/shortage/shortage.types";
 import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 
@@ -80,4 +82,18 @@ export function standingLabel(standing: { core: boolean; isNew: boolean }) {
   }
 
   return standing.isNew ? "New" : "Regular";
+}
+
+/** Whether a character plays one of the missing groups: with the main role, or the second one they will switch to. */
+export function canFill(
+  character: Pick<ICharacterRow, "mainRole" | "secondRole" | "switchOk">,
+  missing: readonly IMissing[]
+): boolean {
+  const plays = [groupOf(character.mainRole)];
+
+  if (character.switchOk && character.secondRole !== null) {
+    plays.push(groupOf(character.secondRole));
+  }
+
+  return missing.some(({ group }) => plays.includes(group));
 }

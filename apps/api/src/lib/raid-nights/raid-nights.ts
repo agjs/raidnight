@@ -63,3 +63,16 @@ export function nightCardLine(progress: INightProgress): {
     value: downWords(progress.down, progress.bosses),
   };
 }
+
+/** "Continues Friday's raid", by the weekday in the reader's zone. */
+export function continuesLine(
+  progress: INightProgress,
+  timeZone: string
+): string {
+  const day = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    timeZone,
+  }).format(progress.before);
+
+  return `Continues ${day}'s raid`;
+}

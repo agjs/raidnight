@@ -17,6 +17,7 @@ export interface IAnnounce {
   timeZone?: string;
   now?: number; // the reader's zone and the present, to write the date in plain words
   reserves?: number; // soft reserves are open for this player: how many items they may pick
+  missing?: string; // the leaders ask for players: what the raid is short of, "1 tank and 2 healers"
   needs?: string; // the raid's gear bar in a line, when it has one
   progress?: INightProgress; // on a later night of a raid: which night, and the bosses already down
 }

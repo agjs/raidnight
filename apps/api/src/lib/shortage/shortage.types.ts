@@ -11,6 +11,12 @@ export interface IOpenPlace {
   short: number;
 }
 
+/** How many more players of one group a raid needs, at its shortest boss. */
+export interface IMissing {
+  group: Group;
+  count: number;
+}
+
 export interface IShortage {
   level: "none" | "playable" | "critical";
   open: IOpenPlace[];

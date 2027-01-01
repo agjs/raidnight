@@ -1,6 +1,7 @@
 import { EndRaidDialog } from "@/components/core/EndRaidDialog/index";
 
 import { AddonDialog } from "@/features/raid/components/AddonDialog/index";
+import { CallPlayersDialog } from "@/features/raid/components/CallPlayersDialog/index";
 import { CantMakeItDialog } from "@/features/raid/components/CantMakeItDialog/index";
 import { ContinueRaidDialog } from "@/features/raid/components/ContinueRaidDialog/index";
 import { useRaidPageDialogs } from "@/features/raid/components/RaidPageDialogs/RaidPageDialogs.hooks";
@@ -17,6 +18,9 @@ export function RaidPageDialogs(props: IRaidPageDialogsProps) {
       )}
       {props.isEndOpen && (
         <EndRaidDialog raid={raid} onClose={props.onCloseEnd} />
+      )}
+      {props.isCallOpen && (
+        <CallPlayersDialog raid={raid} onClose={props.onCloseCall} />
       )}
       {props.isContinueOpen && (
         <ContinueRaidDialog

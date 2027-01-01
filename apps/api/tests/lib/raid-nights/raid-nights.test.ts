@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  continuesLine,
   downWords,
   firstAskUntil,
   nextResetAfter,
@@ -61,9 +62,25 @@ describe("how far a raid has come, in words", () => {
   });
 
   test("a message names the night", () => {
-    expect(nightCardLine({ night: 2, down: 9, bosses: 13 })).toEqual({
-      label: "Night 2",
-      value: "9 of 13 bosses are already down",
-    });
+    expect(nightCardLine({ night: 2, down: 9, bosses: 13, before: 0 })).toEqual(
+      {
+        label: "Night 2",
+        value: "9 of 13 bosses are already down",
+      }
+    );
+  });
+
+  test("the night before is named by its weekday in the reader's zone", () => {
+    const progress = {
+      night: 2,
+      down: 9,
+      bosses: 13,
+      before: Date.UTC(2027, 0, 1, 23, 30),
+    };
+
+    expect(continuesLine(progress, "UTC")).toBe("Continues Friday's raid");
+    expect(continuesLine(progress, "Europe/Copenhagen")).toBe(
+      "Continues Saturday's raid"
+    );
   });
 });

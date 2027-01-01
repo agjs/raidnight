@@ -327,6 +327,8 @@ export const RaidPageResponse = t.Object({
     settledAt: NullableString,
     canReopen: t.Boolean(),
     shortage: t.Union([ShortageView, t.Null()]),
+    // the viewer leads here, and the raid is ahead and misses players: they can ask the community
+    canCall: t.Boolean(),
     reservesLocked: t.Boolean(),
     reservesLockOverride: NullableString,
     fill: FillView,

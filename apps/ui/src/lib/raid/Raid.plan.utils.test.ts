@@ -19,6 +19,7 @@ const raid: IRaidDetailBody["raid"] = {
   settledAt: null,
   canReopen: false,
   shortage: null,
+  canCall: false,
   reservesLocked: false,
   reservesLockOverride: null,
   fill: { signed: 2, playing: 1, benched: 1, summary: "1 of 40" },

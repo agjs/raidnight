@@ -1,5 +1,7 @@
 export * from "./lead-attendance.routes";
 export * from "./lead-attendance.service";
+export * from "./lead-call.routes";
+export * from "./lead-call.service";
 export * from "./lead-continue.routes";
 export * from "./lead-continue.service";
 export * from "./lead-gear.service";

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { holdsOf } from "../holds";
-import { catchUpRoster, canReopen, shortageFor } from "../lead";
+import { catchUpRoster, canReopen, missingIn, shortageFor } from "../lead";
 import { characterRows, fillOf } from "./raids-availability.service";
 import {
   groupCharactersOf,
@@ -151,6 +151,17 @@ async function gearViewFor(
   };
 }
 
+// A leader can ask the community for players while the raid is ahead and misses some.
+async function canCallFor(member: Member, raid: RaidRow): Promise<boolean> {
+  if (!isLeader(member)) {
+    return false;
+  }
+
+  const missing = await missingIn(raid);
+
+  return missing.length > 0;
+}
+
 /** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
 export async function raidPageFor(member: Member, raid: RaidRow) {
   const { def, bosses, allBosses, leaderName } = await raidDetail(raid);
@@ -199,6 +210,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
         raid.settledAt && raid.status === "confirmed"
           ? await shortageView(raid)
           : null,
+      canCall: await canCallFor(member, raid),
       reservesLocked: reservesLocked({
         override: raid.reservesLock,
         startsAt: raid.startsAt.getTime(),
