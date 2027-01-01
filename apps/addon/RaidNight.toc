@@ -54,6 +54,8 @@ Features\Bosses\Bosses.barrow.constants.lua
 Features\Bosses\Bosses.hyjal.constants.lua
 Features\Bosses\Bosses.hyjalEnd.constants.lua
 Features\Bosses\Bosses.onyxia.constants.lua
+Features\Bosses\Bosses.aboutBarrow.constants.lua
+Features\Bosses\Bosses.aboutHyjal.constants.lua
 Features\Bosses\Bosses.spells.constants.lua
 Features\Bosses\Bosses.utils.lua
 Features\Plan\Plan.types.lua

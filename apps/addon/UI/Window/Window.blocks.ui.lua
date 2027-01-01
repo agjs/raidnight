@@ -170,6 +170,7 @@ DRAW.groups = Roster.draw
 ---@type table<RaidNightBlockKind, RaidNightRowDraw>
 local IN_PANEL = {
   line = Rows.line,
+  prose = Rows.prose,
   setting = Rows.setting,
   item = Items.draw,
   timer = Roll.timer,

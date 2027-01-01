@@ -14,6 +14,13 @@
 ---@field melee string[]
 ---@field ranged string[]
 
+-- What a fight is about, for someone who reads it before the pull: `about` tells how the fight goes and what it turns
+-- on, in a few whole sentences, and `fails` where raids fail at it. Each is one text, kept in pieces that fit a line of
+-- code and are put together with a space. In our own words; `fails` follows what kill logs say wipes raids.
+---@class RaidNightBossStory
+---@field about string[]
+---@field fails string[]
+
 -- An ability of a boss. `words` are what the strategy calls it besides its name: each place where one of them stands
 -- shows the game's tooltip. `note` is a line of our own under that, for a spell whose tooltip says little or nothing.
 ---@class RaidNightBossSpell

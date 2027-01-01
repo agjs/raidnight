@@ -58,6 +58,15 @@ function Bosses.place(id)
   return places[id and at[id] or 1]
 end
 
+-- What the fight is about, and where raids fail at it.
+---@param id string
+---@return string about
+---@return string fails
+function Bosses.story(id)
+  local story = Bosses.ABOUT_BARROW[id] or Bosses.ABOUT_HYJAL[id]
+  return table.concat(story.about, " "), table.concat(story.fails, " ")
+end
+
 -- The id of the boss `by` places further on, across raids, or nil past either end.
 ---@param id string
 ---@param by integer

@@ -117,6 +117,20 @@ describe("Window.rows", function()
     scenarios.noErrors()
   end)
 
+  it("gives a text as many lines as it needs, and a label beside the first", function()
+    local Rows = open()
+    local words = { { text = ("The tank walks him to clean snow. "):rep(8), tone = "ivory" } }
+    local one = Rows.prose({ kind = "prose", parts = { { text = "Short." } } }, 0, 0, 520, true)
+    expect(one).toBe(33) -- a line of 13, and 10 above and below it
+    local wide = Rows.prose({ kind = "prose", parts = words }, 40, 0, 520, true)
+    local narrow = Rows.prose({ kind = "prose", label = "Where raids fail", parts = words }, 200, 0, 520, true, true)
+    expect(wide > one).toBe(true)
+    expect(narrow > wide).toBe(true)
+    expect((wide - one) % 17).toBe(0) -- each line more is 13 high and 4 apart
+    expect(mock.shows("Where raids fail")).toBe(true)
+    scenarios.noErrors()
+  end)
+
   it("draws a setting as a name over a sentence, with the halves of its switch joined at the right", function()
     local Rows = open()
     local height = Rows.setting({

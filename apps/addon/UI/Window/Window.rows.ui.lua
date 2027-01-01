@@ -27,6 +27,7 @@ local Api = ns.module("Services.Api")
 ---@field heading ForeverFontString
 ---@field strong ForeverFontString
 ---@field text ForeverFontString
+---@field prose ForeverFontString the one text that may take several lines
 ---@field label ForeverFontString
 ---@field note ForeverFontString
 ---@field value ForeverFontString
@@ -42,6 +43,7 @@ Rows.PAD = 12
 
 local COLOR = Style.COLOR
 local LABEL_WIDTH, TILE, ROLE, ROLE_AT = 108, 18, 13, 178
+local LEADING, PROSE_PAD = 4, 10 -- between the lines of a text, and above and below it
 
 ---@type { take: (fun(): RaidNightRow), rest: fun() }
 local rows
@@ -51,6 +53,9 @@ local function addTexts(row)
   row.heading = Widgets.fontString(row, "heading", COLOR.bright)
   row.strong = Widgets.fontString(row, "strong", COLOR.bright)
   row.text = Widgets.fontString(row, "body", COLOR.ivory)
+  row.prose = Widgets.fontString(row, "body", COLOR.ivory)
+  row.prose:SetWordWrap(true)
+  row.prose:SetSpacing(LEADING)
   row.label = Widgets.fontString(row, "small", COLOR.dim)
   row.note = Widgets.fontString(row, "small", COLOR.dim)
   row.value = Widgets.fontString(row, "sub", COLOR.muted, "RIGHT")
@@ -107,7 +112,7 @@ end
 function Rows.take(top, left, width, height)
   local row = rows.take()
   Widgets.place(row, Canvas.content(), left, top, width, height)
-  for _, fontString in ipairs({ row.heading, row.strong, row.text, row.label, row.note, row.value }) do
+  for _, fontString in ipairs({ row.heading, row.strong, row.text, row.prose, row.label, row.note, row.value }) do
     fontString:ClearAllPoints()
     fontString:SetWidth(0) -- as wide as its anchors or its text make it
     fontString:SetText("")
@@ -243,6 +248,28 @@ function Rows.line(block, top, left, width, inPanel, ruled)
     row.link, row.itemName = "item:" .. block.item.id, block.item.name
     row:EnableMouse(true)
   end
+  return height
+end
+
+-- A text as high as its lines need, with a label beside its first line.
+---@param block RaidNightBlock
+---@param top number
+---@param left number
+---@param width number
+---@param inPanel boolean?
+---@param ruled boolean?
+---@return number
+function Rows.prose(block, top, left, width, inPanel, ruled)
+  local pad = inPanel and Rows.PAD or 0
+  local row = Rows.take(top, left, width, Rows.LINE)
+  row.rule:SetShown(ruled == true)
+  local at = lead(row, block, pad, 13 + PROSE_PAD * 2)
+  row.prose:SetPoint("TOPLEFT", row, "TOPLEFT", at, -PROSE_PAD)
+  row.prose:SetWidth(width - pad - at) -- the width comes first: the height follows from it
+  row.prose:SetText(Widgets.rich(block.parts or {}))
+  linkSpells(row, block.parts or {})
+  local height = math.ceil(row.prose:GetStringHeight() or 0) + PROSE_PAD * 2
+  Widgets.place(row, Canvas.content(), left, top, width, height)
   return height
 end
 

@@ -154,6 +154,9 @@ local TEXT = {
     addLine(lines, block.extra)
     addLine(lines, block.warn)
   end,
+  prose = function(lines, block)
+    addLine(lines, block.label or Parts.text(block.parts), block.label and Parts.text(block.parts))
+  end,
   rank = function(lines, block)
     local words = { block.place, Parts.text(block.parts) }
     for _, pill in ipairs(block.pills or {}) do

@@ -39,7 +39,7 @@ Bosses.SPELLS = {
     { id = 1295641, name = "Arcane Cascade", words = { "Arcane Images", "Images", "images" } },
   },
   ["ravus-and-darlissa"] = {
-    { id = 1292375, name = "Primal Attraction", words = { "Charmed", "Charm" } },
+    { id = 1292375, name = "Primal Attraction", words = { "Charmed", "Charm", "charms", "charmed", "charm" } },
     { id = 1292397, name = "Out With a Bang" },
     { id = 1292412, name = "Wicked Discharge", words = { "pool" } },
   },
@@ -180,7 +180,7 @@ Bosses.SPELLS = {
     {
       id = 1271000,
       name = "Crushing Brambles",
-      words = { "Brambles", "bramble", "trapped" },
+      words = { "Brambles", "brambles", "bramble", "trapped" },
       note = "Wraps five players. They are stunned for 3 seconds, then rooted and hurt until the brambles break.",
     },
     { id = 1270648, name = "Dreamless Waking" },

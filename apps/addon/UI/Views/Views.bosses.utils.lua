@@ -1,6 +1,7 @@
--- The two pages of the Raid tab, and the second of them: what each role does on a boss. The player's own role comes
--- first, then what everyone does, then the other roles. It follows the next boss of the raid until the player picks
--- another one, and needs no plan. The leader and the assistants can share the strategy to the group's chat.
+-- The two pages of the Raid tab, and the second of them: what a fight is about and what each role does in it. The
+-- player's own role comes first, then what everyone does, then the other roles. It follows the next boss of the
+-- raid until the player picks another one, and needs no plan. The leader and the assistants can share the strategy
+-- to the group's chat.
 local _, ns = ...
 ---@class UIViews
 local Views = ns.module("UI.Views")
@@ -77,6 +78,21 @@ local function strategy(boss, own)
   return first, rest
 end
 
+-- What the fight is about, and where raids fail at it: to read before anyone looks for their own role.
+---@param id string
+---@return RaidNightBlock
+local function story(id)
+  local about, fails = Bosses.story(id)
+  return {
+    kind = "panel",
+    text = "What this fight is about",
+    rows = {
+      { kind = "prose", parts = partsOf(id, about) },
+      { kind = "prose", label = "Where raids fail", parts = partsOf(id, fails) },
+    },
+  }
+end
+
 -- Every boss of every raid, as the list to pick from.
 ---@param current string
 ---@param at string? the boss the raid is at: the pick is forgotten when the raid moves on
@@ -119,6 +135,7 @@ function Views.bosses(ctx)
   return {
     { kind = "caption", text = where },
     { kind = "chooser", text = boss.name, choices = choices(boss.id, at), buttons = buttons },
+    story(boss.id),
     { kind = "panel", rows = first },
     { kind = "panel", rows = rest },
   }

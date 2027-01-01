@@ -40,6 +40,28 @@ describe("Bosses texts", function()
     end)
   end)
 
+  it("tells what every fight is about and where raids fail, short enough to read before a pull", function()
+    local stories = 0
+    each(function(boss)
+      local about, fails = Bosses.story(boss.id)
+      expect(#about >= 250 and #about <= 420 and boss.id or boss.id .. ": " .. #about).toBe(boss.id)
+      expect(#fails >= 80 and #fails <= 160 and boss.id or boss.id .. ": " .. #fails).toBe(boss.id)
+      for _, text in ipairs({ about, fails }) do
+        expect(text:sub(-1)).toBe(".")
+        expect(text:find("  ", 1, true)).toBeNil()
+        expect(text:find("[\128-\255]")).toBeNil() -- plain letters: no dash or quote that a font may lack
+      end
+      stories = stories + 1
+    end)
+    local listed = 0
+    for _, list in ipairs({ Bosses.ABOUT_BARROW, Bosses.ABOUT_HYJAL }) do
+      for _ in pairs(list) do
+        listed = listed + 1
+      end
+    end
+    expect(listed).toBe(stories)
+  end)
+
   it("fits what a role does into one chat line", function()
     each(function(boss)
       local lines = Bosses.chatLines(boss.id)
@@ -93,8 +115,11 @@ describe("Bosses.chatLines", function()
 end)
 
 describe("Bosses.stretches", function()
-  -- Every line of a boss's strategy.
+  -- Every text about a boss: its story, and each line of its strategy.
   local function eachLine(boss, visit)
+    for _, text in ipairs({ Bosses.story(boss.id) }) do
+      visit(text)
+    end
     for _, role in ipairs(Bosses.ROLES) do
       for _, text in ipairs(boss[role[1]]) do
         visit(text)

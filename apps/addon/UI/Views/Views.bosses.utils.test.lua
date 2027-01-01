@@ -76,15 +76,25 @@ describe("Views.bosses", function()
 
   it("puts the player's own role first, then what everyone does, then the others", function()
     local blocks = Views.bosses(raid())
-    expect(labels(blocks, 1)).toEqual({ "You, tank", "Everyone" })
-    expect(labels(blocks, 2)).toEqual({ "Healers", "Melee", "Ranged" })
+    expect(labels(blocks, 2)).toEqual({ "You, tank", "Everyone" })
+    expect(labels(blocks, 3)).toEqual({ "Healers", "Melee", "Ranged" })
     blocks = Views.bosses(raid({ me = "Kaja Wildmane" })) -- the plan does not know them
-    expect(labels(blocks, 1)).toEqual({ "Everyone" })
-    expect(labels(blocks, 2)).toEqual({ "Tanks", "Healers", "Melee", "Ranged" })
+    expect(labels(blocks, 2)).toEqual({ "Everyone" })
+    expect(labels(blocks, 3)).toEqual({ "Tanks", "Healers", "Melee", "Ranged" })
+  end)
+
+  it("says what the fight is about before anything else, and where raids fail at it", function()
+    local story = Views.bosses(raid())[3]
+    expect(story.text).toBe("What this fight is about")
+    expect(#story.rows).toBe(2)
+    expect(Views.text({ story })).toContain("It is all about one long cast. About every 50 seconds Frigid Squall pulls")
+    expect(story.rows[1].label).toBeNil()
+    expect(story.rows[1].parts[2].spell.id).toBe(1302882)
+    expect(story.rows[2].label).toBe("Where raids fail")
   end)
 
   it("makes a link of each ability a line speaks of", function()
-    local parts = Views.bosses(raid())[3].rows[4].parts -- what everyone does, after the three lines of the tanks
+    local parts = Views.bosses(raid())[4].rows[4].parts -- what everyone does, after the three lines of the tanks
     expect(parts[1].text).toBe("Frigid Squall")
     expect(parts[1].tone).toBe("spell")
     expect(parts[1].spell.id).toBe(1302882)
