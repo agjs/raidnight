@@ -140,6 +140,36 @@ describe("Api.showSpellTooltip", function()
     expect(shown(nil, "A disease.")).toEqual({ "owner ANCHOR_RIGHT", "link spell:1258971", "line A disease.", "show" })
   end)
 
+  -- What the tooltip's first line says in the end, when the game wrote `text` there.
+  ---@param icon integer?
+  ---@param text string?
+  ---@return string?
+  local function title(icon, text)
+    local line = {
+      GetText = function()
+        return text
+      end,
+      SetText = function(_, now)
+        text = now
+      end,
+    }
+    local spells = {
+      GetSpellTexture = function()
+        return icon
+      end,
+    }
+    ns.withGlobals({ GameTooltip = tooltip({}), GameTooltipTextLeft1 = line, C_Spell = spells }, function()
+      Api.showSpellTooltip({}, 1258971, "Mycosis")
+    end)
+    return text
+  end
+
+  it("puts the spell's icon before the name the game shows", function()
+    expect(title(136048, "Mykose")).toBe("|T136048:20:20:0:0:64:64:5:59:5:59|t Mykose")
+    expect(title(136048, nil)).toBe("|T136048:20:20:0:0:64:64:5:59:5:59|t Mycosis")
+    expect(title(nil, "Mykose")).toBe("Mykose")
+  end)
+
   it("shows the name for a spell the client does not know", function()
     expect(shown(false, "A disease.")).toEqual({ "owner ANCHOR_RIGHT", "text Mycosis", "line A disease.", "show" })
   end)
