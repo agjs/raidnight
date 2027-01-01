@@ -2,7 +2,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.4.0"
+ns.version = "0.4.1"
 
 ---@type table<string, table>
 local modules = {}

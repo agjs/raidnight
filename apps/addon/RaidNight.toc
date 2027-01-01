@@ -2,7 +2,7 @@
 ## Title: Raid Night
 ## Notes: The in-game side of raidnight.party. Paste your raid's plan to see the line-up and the reserves in game, run reserve rolls and hand out loot. It records who was there, the boss fights and the loot, and gives you one text to paste back on the site.
 ## Author: Raid Night
-## Version: 0.4.0
+## Version: 0.4.1
 ## X-Website: https://raidnight.party
 ## X-License: MIT
 ## X-Curse-Project-ID: 1906900
