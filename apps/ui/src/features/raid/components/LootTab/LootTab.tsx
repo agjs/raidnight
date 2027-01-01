@@ -38,6 +38,8 @@ export function LootTab(props: ILootTabProps) {
         <div className='min-w-0'>
           <HoldsNotice holds={props.plan.holds} loot={view.loot} />
           <LootToolbar
+            raidId={view.loot.raidId}
+            gearReadAt={view.loot.gearReadAt}
             query={view.query}
             onQueryChange={view.onQueryChange}
             viewMode={view.viewMode}

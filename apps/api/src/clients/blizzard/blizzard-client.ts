@@ -10,6 +10,7 @@ import {
 import { requestJson } from "../http/http-client";
 import { type FetchLike } from "../http/http-client.types";
 import { hasErrorKind, IntegrationError } from "../http/integration-errors";
+import { blizzardConfig } from "../../config/integrations";
 import { type IBlizzardConfig } from "../../config/integrations.types";
 import { nowMs } from "../../lib/time/now";
 
@@ -142,4 +143,11 @@ export function createBlizzardClient(
     itemMedia: (region, itemId) =>
       get(region, itemMediaPath(region, itemId), "Blizzard item media"),
   };
+}
+
+/** The Blizzard API when its keys are set; null on a server without them, which reads nothing from the game. */
+export function liveGame(): IBlizzardApi | null {
+  const config = blizzardConfig();
+
+  return config ? createBlizzardClient(config) : null;
 }

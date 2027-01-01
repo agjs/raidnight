@@ -16,11 +16,13 @@ const UPGRADE_SHARE_OF_TOP = 0.8;
 // A row being decided: the public fields plus the slot, which the caller does not see.
 interface IDraftRow extends ILootRow {
   slot: string;
+  hasEffect: boolean;
 }
 
 interface ISlotDecision {
   best: boolean;
   tag: string;
+  upgrade?: ILootRow["upgrade"];
 }
 
 export function categoryOf(slot: string): string {
@@ -76,46 +78,60 @@ export function statScore(
     .reduce((total, contribution) => total + contribution, 0);
 }
 
-// Two-handers need the main hand; the off hand adds to it when it is worn too.
-function twoHandScore(scores: (number | null)[]): number | null {
-  const mainHand = scores.at(0) ?? null;
-  const offHand = scores.at(1) ?? 0;
-
-  return mainHand === null ? null : mainHand + offHand;
+// A written effect such as a proc is worth more than the numbers alone can tell us.
+function hasEffect(stats: ILootItem["stats"]): boolean {
+  return Object.entries(stats).some(
+    ([stat, value]) => typeof value === "string" && stat !== "weapon_damage"
+  );
 }
 
-/**
- * The score a drop has to beat in its slot: what is worn there now. Null when the slot is unknown or empty.
- *  With two places (rings) it is the weaker one; a two-hander has to beat both hands together.
- */
-export function wornScore(
+interface IWornScore {
+  score: number;
+  // A hand swap can affect both hands. Keep the score for filtering, but never quote a gain for it.
+  over: string | null;
+}
+
+/** Rings beat the weaker of two known rings. A two-hander must beat both hands together. */
+export function wornInSlot(
   slot: string,
   worn: readonly IWorn[],
   weights: Record<string, number>
-): number | null {
-  const places = WORN_SLOTS[slot];
+): IWornScore | null {
+  const places = WORN_SLOTS[slot] ?? [];
+  const pieces = places.flatMap((place) => {
+    const piece = worn.find((entry) => entry.slot === place);
 
-  if (places === undefined) {
-    return null;
-  }
+    if (!piece?.stats) {
+      return [];
+    }
 
-  const scores = places.map((place) => {
-    const piece = worn.find((wornPiece) => wornPiece.slot === place);
+    const score = statScore({ slot, stats: piece.stats }, weights);
 
-    return piece?.stats
-      ? statScore({ slot, stats: piece.stats }, weights)
-      : null;
+    return score > 0 ? [{ score, piece }] : [];
   });
+  const weaker = pieces.toSorted(
+    (first, second) => first.score - second.score
+  )[0];
 
-  if (slot === "two-hand") {
-    return twoHandScore(scores);
+  if (
+    slot === "two-hand" &&
+    pieces.some(({ piece }) => piece.slot === "main_hand")
+  ) {
+    return {
+      score: pieces.reduce((sum, entry) => sum + entry.score, 0),
+      over: null,
+    };
   }
 
-  if (scores.includes(null)) {
+  if (!weaker || pieces.length !== places.length) {
     return null;
   }
 
-  return Math.min(...scores.filter((score) => score !== null));
+  const comparable =
+    (categoryOf(slot) !== "weapon" || slot === "ranged" || slot === "thrown") &&
+    !pieces.some(({ piece }) => piece.stats !== null && hasEffect(piece.stats));
+
+  return { score: weaker.score, over: comparable ? weaker.piece.name : null };
 }
 
 function initialTagOf(wearing: boolean, bestInSlot: boolean): string | null {
@@ -138,6 +154,8 @@ function draftOf(
 
   return {
     wearing,
+    upgrade: null,
+    hasEffect: hasEffect(item.stats),
     itemId: item.id,
     bossPosition: item.bossPosition,
     canUse,
@@ -166,11 +184,11 @@ function tokenDecision(
 function upgradeTitle(
   rank: number,
   slot: string,
-  floor: number | null
+  upgrade: ILootRow["upgrade"]
 ): string {
   const label = rank === 0 ? "Best" : "2nd best";
 
-  return floor === null ? `${label} ${slot}` : `${label} upgrade: ${slot}`;
+  return upgrade === null ? `${label} ${slot}` : `${label} upgrade: ${slot}`;
 }
 
 // The rows of one slot that may be suggested: not worn, and beating the piece worn there when that is known.
@@ -208,20 +226,30 @@ function slotDecisions(
     return [];
   }
 
-  const floor = wornScore(slot, character.worn, character.weights);
-  const candidates = candidatesOf(rows, floor);
+  const worn = wornInSlot(slot, character.worn, character.weights);
+  const candidates = candidatesOf(rows, worn?.score ?? null);
   const top = candidates[0]?.score ?? 0;
 
   return candidates.flatMap((row, rank): [IDraftRow, ISlotDecision][] => {
-    const isUpgrade =
-      !row.bestInSlot &&
+    const isTop =
       top > 0 &&
       rank < TOP_SUGGESTIONS &&
       row.score >= top * UPGRADE_SHARE_OF_TOP;
 
-    return isUpgrade
-      ? [[row, { best: true, tag: upgradeTitle(rank, slot, floor) }]]
-      : [];
+    if (!row.bestInSlot && !isTop) {
+      return [];
+    }
+
+    const upgrade =
+      worn && worn.over !== null && !row.hasEffect
+        ? {
+            percent: ((row.score - worn.score) / worn.score) * 100,
+            over: worn.over,
+          }
+        : null;
+    const tag = row.tag ?? upgradeTitle(rank, slot, upgrade);
+
+    return [[row, { best: true, tag, upgrade }]];
   });
 }
 
@@ -255,7 +283,7 @@ export function surveyLoot(
   );
 
   return drafts.map((draft) => {
-    const { slot: _slot, ...row } = draft;
+    const { slot: _slot, hasEffect: _hasEffect, ...row } = draft;
     const decision = decisions.get(draft);
 
     return decision === undefined ? row : { ...row, ...decision };

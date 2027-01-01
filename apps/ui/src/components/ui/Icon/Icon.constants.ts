@@ -33,6 +33,8 @@ export const ICON_PATHS = {
   tick: '<path d="m5 12 5 5 9-11"/>',
   edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   undo: '<path d="M3 7v6h6M3 13a9 9 0 1 0 3-7"/>',
+  refresh:
+    '<path d="M21 12a9 9 0 0 1-15.5 6.200L3 16M3 12a9 9 0 0 1 15.5-6.200L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/>',
   redo: '<path d="M21 7v6h-6M21 13a9 9 0 1 1-3-7"/>',
   bold: '<path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/>',
   italic: '<path d="M19 4h-9M14 20H5M15 4 9 20"/>',

@@ -456,6 +456,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/raids/{id}/gear/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the viewer's equipment from the game again */
+        post: operations["postApiRaidsByIdGearCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/raids/{id}/standing": {
         parameters: {
             query?: never;
@@ -4872,6 +4889,7 @@ export interface operations {
                             total: number;
                             inRaid: number;
                         };
+                        gearReadAt: string | null;
                         wornKnown: boolean;
                         reserveLimit: number;
                         reservePerItem: number;
@@ -4902,6 +4920,10 @@ export interface operations {
                             seen: boolean;
                             canUse: boolean;
                             score: number;
+                            upgrade: ({
+                                percent: number;
+                                over: string;
+                            } | null) | null;
                             tag: string | null;
                             best: boolean;
                             bestInSlot: boolean;
@@ -4942,6 +4964,7 @@ export interface operations {
                             total: number;
                             inRaid: number;
                         };
+                        gearReadAt: string | null;
                         wornKnown: boolean;
                         reserveLimit: number;
                         reservePerItem: number;
@@ -4972,6 +4995,10 @@ export interface operations {
                             seen: boolean;
                             canUse: boolean;
                             score: number;
+                            upgrade: ({
+                                percent: number;
+                                over: string;
+                            } | null) | null;
                             tag: string | null;
                             best: boolean;
                             bestInSlot: boolean;
@@ -5012,6 +5039,7 @@ export interface operations {
                             total: number;
                             inRaid: number;
                         };
+                        gearReadAt: string | null;
                         wornKnown: boolean;
                         reserveLimit: number;
                         reservePerItem: number;
@@ -5042,6 +5070,10 @@ export interface operations {
                             seen: boolean;
                             canUse: boolean;
                             score: number;
+                            upgrade: ({
+                                percent: number;
+                                over: string;
+                            } | null) | null;
                             tag: string | null;
                             best: boolean;
                             bestInSlot: boolean;
@@ -5074,6 +5106,35 @@ export interface operations {
                                 } | null;
                             } | null;
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    postApiRaidsByIdGearCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: "synced" | "kept" | "off";
+                    };
+                    "multipart/form-data": {
+                        status: "synced" | "kept" | "off";
+                    };
+                    "text/plain": {
+                        status: "synced" | "kept" | "off";
                     };
                 };
             };

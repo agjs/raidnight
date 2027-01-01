@@ -8,6 +8,7 @@ import { ItemActions } from "@/features/raid/components/ItemActions/index";
 import { COPY } from "@/features/raid/components/LootCard/LootCard.constants";
 import { useLootCard } from "@/features/raid/components/LootCard/LootCard.hooks";
 import type { ILootCardProps } from "@/features/raid/components/LootCard/LootCard.types";
+import { LootUpgrade } from "@/features/raid/components/LootUpgrade/index";
 import { SaleBlock } from "@/features/raid/components/SaleBlock/index";
 
 // `ctx-card` marks the card's action column: the reserve button fills it and the leader's actions turn into quiet words.
@@ -41,6 +42,7 @@ export function LootCard(props: ILootCardProps) {
           </div>
         </div>
       </div>
+      <LootUpgrade upgrade={row.item.upgrade} />
       <div className='border-t border-hairline pt-3'>
         <ItemTooltip item={row.item} bossName={row.bossName} nameless />
       </div>

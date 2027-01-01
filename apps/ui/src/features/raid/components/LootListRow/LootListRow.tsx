@@ -7,6 +7,7 @@ import { ItemActions } from "@/features/raid/components/ItemActions/index";
 import { COPY } from "@/features/raid/components/LootListRow/LootListRow.constants";
 import { useLootListRow } from "@/features/raid/components/LootListRow/LootListRow.hooks";
 import type { ILootListRowProps } from "@/features/raid/components/LootListRow/LootListRow.types";
+import { LootUpgrade } from "@/features/raid/components/LootUpgrade/index";
 import { SaleBlock } from "@/features/raid/components/SaleBlock/index";
 
 // `ctx-list` marks the row's actions: the buttons in it are as tall as the row's reserve choice.
@@ -30,6 +31,7 @@ export function LootListRow(props: ILootListRowProps) {
           }
         />
         <small className='mt-px block text-[13px] text-dim'>{view.meta}</small>
+        <LootUpgrade upgrade={row.item.upgrade} />
         {view.stats !== null && (
           <small className='mt-px block text-[13px] text-fg-soft max-[800px]:hidden'>
             {view.stats}

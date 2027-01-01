@@ -26,6 +26,7 @@ const item = (over: Partial<Item>): Item => ({
   uniqueEquipped: null,
   canUse: true,
   score: 40,
+  upgrade: null,
   tag: null,
   best: false,
   bestInSlot: false,
@@ -42,6 +43,7 @@ const item = (over: Partial<Item>): Item => ({
 const loot = (items: Item[]): Parameters<typeof toRaidLoot>[1] => ({
   items,
   bestInSlot: { total: 17, inRaid: 3 },
+  gearReadAt: "2026-12-30T12:00:00Z",
   wornKnown: true
 });
 
@@ -85,6 +87,7 @@ describe("toRaidLoot", () => {
     ]);
     expect(result.raidId).toBe("r1");
     expect(result.bestInSlot).toEqual({ total: 17, inRaid: 3 });
+    expect(result.gearReadAt).toBe("2026-12-30T12:00:00Z");
     expect(result.wornKnown).toBe(true);
   });
 
@@ -113,6 +116,37 @@ describe("toRaidLoot", () => {
       suggested: true,
       bestInSlot: true
     });
+  });
+
+  test("keeps gains with the right drop and leaves unavailable items out of suggestions", () => {
+    const upgrade = { percent: 18, over: "Old Blade" };
+    const entries = toRaidLoot(
+      "r1",
+      loot([
+        item({ id: 1, best: true, upgrade }),
+        item({ id: 2, best: true, sale }),
+        item({ id: 3, best: true, sale: { ...sale, status: "voting" } }),
+        item({
+          id: 4,
+          best: true,
+          hold: {
+            characterId: "c2",
+            heldFor: "Dana",
+            reason: null,
+            setBy: "Aria"
+          }
+        })
+      ])
+    ).bosses[0]?.items;
+
+    expect(entries?.[0]?.upgrade).toEqual(upgrade);
+    expect(entries?.[1]?.upgrade).toBeUndefined();
+    expect(entries?.map((entry) => entry.suggested)).toEqual([
+      true,
+      false,
+      true,
+      false
+    ]);
   });
 
   test("leaves out class limits and uniqueness an item does not have", () => {

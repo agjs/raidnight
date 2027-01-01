@@ -152,6 +152,27 @@ describe("suggestedRows", () => {
     expect(rows.map((r) => r.item.id)).toEqual([1, 6, 5]);
   });
 
+  test("puts the strongest slot gains ahead of generic picks", () => {
+    const gear = {
+      ...loot,
+      bosses: [
+        {
+          bossIndex: 0,
+          bossName: "Ada",
+          items: [
+            entry(1, { bestInSlot: true }),
+            entry(2, { upgrade: { percent: 22, over: "Hat" } }),
+            entry(3, { upgrade: { percent: 10, over: "Boots" } })
+          ]
+        }
+      ]
+    };
+
+    expect(
+      suggestedRows(plan, gear, reserves).map((row) => row.item.id)
+    ).toEqual([2, 3, 1]);
+  });
+
   test("is empty without you, loot, or an open pick", () => {
     expect(suggestedRows({ ...plan, players: [] }, loot, reserves)).toEqual([]);
     expect(suggestedRows(plan, undefined, reserves)).toEqual([]);
