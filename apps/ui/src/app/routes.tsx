@@ -30,6 +30,7 @@ import { InsideWhenPossible } from "@/app/router/InsideWhenPossible";
 import { OldLink } from "@/app/router/OldLink";
 import { OpenShell } from "@/app/router/OpenShell";
 import { OuterGuard } from "@/app/router/OuterGuard";
+import { OutsideAlways } from "@/app/router/OutsideAlways";
 import { RaidLink } from "@/app/router/RaidLink";
 import { Start } from "@/app/router/Start";
 import { OLD_LINK_PATHS } from "@/app/router/routes.constants";
@@ -74,7 +75,7 @@ function communityRoutes(slug: string): RouteObject[] {
             { path: "/organize", element: <Organize /> },
             // the list of communities is also a page of the community you are in, so opening it reloads nothing
             { path: "/communities", element: <Communities /> },
-            { path: "/communities/:slug", element: <CommunityPage /> },
+            { path: "/communities/:slug", element: <OutsideAlways /> },
             { path: "/looking-for", element: <Recruiting /> }
           ]
         },
@@ -101,7 +102,11 @@ function outerRoutes(): RouteObject[] {
         {
           // open to everyone, and never moved into a community: the link is the same for every reader
           element: <OpenShell />,
-          children: [{ path: HOW_PATH, element: <HowItWorks /> }]
+          children: [
+            { path: HOW_PATH, element: <HowItWorks /> },
+            // the link people send to someone who might join: a visitor reads it before signing in
+            { path: "/communities/:slug", element: <CommunityPage /> }
+          ]
         },
         {
           element: <InsideWhenPossible />,
@@ -109,13 +114,6 @@ function outerRoutes(): RouteObject[] {
             {
               element: <OuterShell />,
               children: [{ path: "/communities", element: <Communities /> }]
-            },
-            {
-              // the link people send to someone who might join: a visitor reads it before signing in
-              element: <OpenShell />,
-              children: [
-                { path: "/communities/:slug", element: <CommunityPage /> }
-              ]
             }
           ]
         },

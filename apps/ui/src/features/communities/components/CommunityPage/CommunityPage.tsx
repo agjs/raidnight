@@ -97,7 +97,7 @@ function LeaderLinks({ view }: { view: ICommunityFoundView }) {
 
 function CommunityHero({ view }: { view: ICommunityFoundView }) {
   return (
-    <PageHero art={COMMUNITY_PAGE_ART} wide>
+    <PageHero art={COMMUNITY_PAGE_ART} wide broad>
       <div className='flex items-center gap-5 pt-6 max-[720px]:gap-3.5'>
         <Crest crest={view.community.crest} size={COMMUNITY_PAGE_CREST_SIZE} />
         <div className='min-w-0'>
@@ -117,6 +117,12 @@ function CommunityHero({ view }: { view: ICommunityFoundView }) {
           >
             {COMMUNITY_PAGE_COPY.discordServer}
           </LinkButton>
+        )}
+        {view.onCopyLink !== null && (
+          <Button variant='steel' size='large' onClick={view.onCopyLink}>
+            <Icon name='copy' />
+            {COMMUNITY_PAGE_COPY.copyLink}
+          </Button>
         )}
       </div>
       {view.action.kind === "asked" && <p>{COMMUNITY_PAGE_COPY.youAsked}</p>}

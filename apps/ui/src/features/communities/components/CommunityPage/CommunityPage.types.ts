@@ -28,6 +28,7 @@ export interface ICommunityFoundView {
   settingsPath: string | null;
   lookingForPath: string | null;
   gameInvite: string | null;
+  onCopyLink: (() => void) | null;
   showPlayers: boolean;
   applying: boolean;
   onCloseApply: () => void;

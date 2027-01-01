@@ -8,6 +8,7 @@
 --   line     one line of text made of parts (names are coloured by class), with a label in a column of its own,
 --            a class tile and a role picture before the text, a plaque after it, a value at the right and buttons.
 --            With `item` the mouse on it shows the game's tooltip for that item.
+--   prose    a text of several lines, made of parts like a line, with a label in a column of its own when it has one
 --   setting  a thing to decide: its name, a sentence about it, and its buttons at the right. A switch is two
 --            buttons in the styles "on" and "off".
 --   section  a heading for what follows, with a quiet note and one button at its right
@@ -22,12 +23,15 @@
 --   action   a sentence at the left and its buttons at the right
 --   option   one of a list of things to try: its button at the left, then what it does
 --   empty    a tab with nothing to show yet: one sentence and at most two buttons, centred
+--   switch   which page of a tab is open: its buttons side by side at the left, in the styles "on" and "off"
+--   chooser  one of a long list: what is chosen, in a box that opens the list, and buttons at the right
 --   gap      space between two groups of blocks
 
 ---@alias RaidNightBlockKind
 ---| "caption"
 ---| "panel"
 ---| "line"
+---| "prose"
 ---| "setting"
 ---| "section"
 ---| "stats"
@@ -39,9 +43,12 @@
 ---| "action"
 ---| "option"
 ---| "empty"
+---| "switch"
+---| "chooser"
 ---| "gap"
 ---@alias RaidNightTone
 ---| "ivory"
+---| "spell"
 ---| "muted"
 ---| "dim"
 ---| "brass"
@@ -60,6 +67,7 @@
 -- A piece of a line. With `class`, the window gives it the game's colour for that class.
 ---@class RaidNightPart
 ---@field text string
+---@field spell RaidNightBossSpell? an ability: the mouse on it shows what it does
 ---@field class string?
 ---@field tone RaidNightTone?
 
@@ -71,6 +79,12 @@
 ---@field style RaidNightButtonStyle?
 ---@field disabled boolean? there, but not to be pressed right now
 ---@field marked boolean? the tour asks the player to press this one
+
+-- A line of the list a chooser opens: something to pick, or without an action a heading.
+---@class RaidNightChoice
+---@field text string
+---@field action RaidNightAction?
+---@field chosen boolean?
 
 ---@class RaidNightStat
 ---@field label string
@@ -105,17 +119,18 @@
 ---@class RaidNightBlock
 ---@field kind RaidNightBlockKind
 ---@field label string? line: the words in the column before the text
----@field text string? caption, panel, setting, section, action, option, empty, timer, tier
+---@field text string? caption, panel, setting, section, action, option, empty, timer, tier, chooser
 ---@field note string? panel, setting, section, tier, rank
 ---@field bar RaidNightAttendance? caption
 ---@field status RaidNightPart? caption: a few words at the right, after a small light when it has a tone
 ---@field button RaidNightButton? panel, section, line, option
----@field buttons RaidNightButton[]? line, setting, item, action, empty
+---@field buttons RaidNightButton[]? line, setting, item, action, empty, switch, chooser
+---@field choices RaidNightChoice[]? chooser
 ---@field rows RaidNightBlock[]? panel
 ---@field more string? panel: its quiet last line
 ---@field wheel string? panel: the list the mouse wheel pages through
 ---@field items RaidNightStat[]? stats
----@field parts RaidNightPart[]? line
+---@field parts RaidNightPart[]? line, prose
 ---@field tile string? line: a class token, for the tile before the text
 ---@field dense boolean? line: one of a long list, a little lower than the others
 ---@field role RaidNightRoleIcon? line

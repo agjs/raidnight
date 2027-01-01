@@ -7,9 +7,12 @@ import { classOf } from "@/lib/game/Game.utils";
 import { classColour } from "@/lib/game/classes";
 import { useSession } from "@/lib/session/Session.queries";
 
+import { useToast } from "@/components/ui/Toast/index";
+
 import { useCommunity } from "@/features/communities/Communities.queries";
 import type { ICommunityPageBody } from "@/features/communities/Communities.types";
 import {
+  COMMUNITY_PAGE_COPY,
   HOME_LINK,
   LIST_LINK
 } from "@/features/communities/components/CommunityPage/CommunityPage.constants";
@@ -50,6 +53,7 @@ export function useCommunityPage(): ICommunityPageView | null {
   const { data: community, isError } = useCommunity(slug);
   const { data: session } = useSession();
   const applying = useApplying();
+  const toast = useToast();
 
   if (session === undefined) {
     return null;
@@ -83,6 +87,21 @@ export function useCommunityPage(): ICommunityPageView | null {
       : null,
     lookingForPath: can.plan
       ? communityPath(community.slug, "/looking-for")
+      : null,
+    // a member shares the page; a visitor already has its link
+    onCopyLink: isMember
+      ? () => {
+          void navigator.clipboard
+            .writeText(`${window.location.origin}${window.location.pathname}`)
+            .then(
+              () => {
+                toast(COMMUNITY_PAGE_COPY.linkCopied);
+              },
+              () => {
+                toast(COMMUNITY_PAGE_COPY.linkNotCopied);
+              }
+            );
+        }
       : null,
     gameInvite: isMember ? optionalText(community.gameInvite) : null,
     showPlayers: isInside,
