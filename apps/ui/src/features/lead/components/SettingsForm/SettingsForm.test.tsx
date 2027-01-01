@@ -12,6 +12,7 @@ const SAVED: ILeaderSettings = {
   overflowPercent: 10,
   protectedBossesPerPlayer: 1,
   softReservesPerPlayer: 2,
+  softReservesPerItem: 1,
   lateDropHours: 24,
   longestWaitSpots: 1,
   askAboutChanges: "",

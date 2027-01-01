@@ -65,6 +65,20 @@ local function checkMeter(checks)
   addCheck(checks, "The game's damage meter", ok, why)
 end
 
+---@type table<RaidNightDeathsSource, string>
+local DEATHS_NOTES = {
+  meter = "counted by the game's damage meter",
+  events = "counted from the game's death events",
+}
+
+-- Which way of counting deaths this client offers. With neither, a report carries no deaths at all.
+---@param checks RaidNightClientCheck[]
+local function checkDeaths(checks)
+  local source = Api.deathsSource()
+  local note = source and DEATHS_NOTES[source] or "this client offers no way to count them: reports have none"
+  addCheck(checks, "Deaths in boss fights", source ~= nil, note)
+end
+
 ---@return string?
 local function tooltipSystem()
   return (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and "new tooltip system")
@@ -94,6 +108,7 @@ function Api.diagnose()
   checkGroup(checks)
   checkLoot(checks)
   checkMeter(checks)
+  checkDeaths(checks)
   checkTooltips(checks)
   checkTexts(checks)
   return checks

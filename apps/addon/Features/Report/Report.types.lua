@@ -6,7 +6,10 @@
 --     people = { { n = name as the game showed it, c = class, id = <the site's character id when the plan had them>,
 --                  first, last }, ... },
 --     pulls = { { e = encounter id, n = name, p = <the plan's boss position>, t, d, kill, ["in"] = { numbers },
---                 dead = { numbers }, dmg = { { number, amount }, ... }, heal = {...}, taken = {...} }, ... },
+--                 dead = { numbers }, dmg = { { number, amount }, ... }, heal = {...}, taken = {...},
+--                 died = { { number, how often they died }, ... } }, ... },
+--   `dead` is who was down when the fight ended. `died` is every death during it, and is left out when the game
+--   offered no way to count them: the site then shows no deaths for the fight.
 --     checks = { { t, rows = { { number, flask 0/1, food 0/1 }, ... } }, ... },
 --     loot = { { i = item id, n = name, t, to = number, how, e = encounter id, p = boss position,
 --                rolls = { { number, roll }, ... } }, ... } }
@@ -42,6 +45,7 @@
 ---@field dmg number[][]?
 ---@field heal number[][]?
 ---@field taken number[][]?
+---@field died number[][]?
 
 ---@class RaidNightReportLoot
 ---@field i number

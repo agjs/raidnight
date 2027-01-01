@@ -73,4 +73,52 @@ function Helpers.night()
   return ns
 end
 
+-- A copy of a table with nothing shared, to compare the saved data before and after.
+function Helpers.copy(value)
+  if type(value) ~= "table" then
+    return value
+  end
+  local out = {}
+  for key, entry in pairs(value) do
+    out[Helpers.copy(key)] = Helpers.copy(entry)
+  end
+  return out
+end
+
+-- What the addon did to the game that other players would notice: chat, addon messages, invites, group moves and
+-- loot handed out, as one count.
+function Helpers.reachedTheGame()
+  local registry = mock.registry
+  return #registry.said + #registry.sent + #registry.invited + #registry.moved + #registry.given
+end
+
+-- Does what the tour of test mode asks for: its own button when the game would act next, otherwise the one
+-- button the window marks. A step that only waits needs nothing pressed. Then time passes, so sorting, rolls
+-- and hand-overs finish. Returns false at the tour's last step.
+function Helpers.followTour(ns)
+  local tour = ns.module("Features.TestMode").tour()
+  if not tour or tour.free or tour.final then
+    return false
+  end
+  if tour.next then
+    mock.click(tour.next)
+  elseif tour.target then
+    local marked = mock.marked()
+    if #marked ~= 1 then
+      error(#marked .. " buttons are marked at step " .. tour.step .. " of the tour", 2)
+    end
+    marked[1]:Click()
+  end
+  mock.advance(60)
+  return true
+end
+
+-- What the window shows right now on a tab, as text: the guide of test mode first, when it is on.
+function Helpers.tabText(ns, tab)
+  local Views = ns.module("UI.Views")
+  ns.module("UI.Window").show(tab)
+  local ctx = ns.module("UI.Window.Context").read()
+  return Views.guideText(Views.guide(ctx)) .. "\n" .. Views.text(Views.build(tab, ctx))
+end
+
 return Helpers

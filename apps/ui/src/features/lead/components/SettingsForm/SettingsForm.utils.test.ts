@@ -17,6 +17,7 @@ const settings: ILeaderSettings = {
   overflowPercent: 20,
   protectedBossesPerPlayer: 1,
   softReservesPerPlayer: 2,
+  softReservesPerItem: 1,
   lateDropHours: 24,
   longestWaitSpots: 2,
   askAboutChanges: "ask",

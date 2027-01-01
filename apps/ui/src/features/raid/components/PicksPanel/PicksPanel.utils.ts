@@ -4,6 +4,7 @@ import type {
   IRaidPlan,
   IReserveState
 } from "@/lib/raid/Raid.types";
+import { countedOnce } from "@/lib/raid/reserves";
 import { longDate, shortDate } from "@/lib/time/dates";
 
 import type {
@@ -35,13 +36,19 @@ export function pickedRows(
 ): IPicksCardRow[] {
   const bosses = loot?.bosses ?? [];
 
-  return picks.flatMap((id) => {
+  // a double reserve lists its item twice: it is one row here, marked as two
+  return countedOnce(picks, (id) => id).flatMap(({ entry: id, times }) => {
     for (const boss of bosses) {
       const item = boss.items.find((entry) => entry.id === id);
 
       if (item !== undefined) {
         return [
-          { item, bossName: boss.bossName, wantedBy: wantedBy(loot, id) }
+          {
+            item,
+            bossName: boss.bossName,
+            wantedBy: wantedBy(loot, id),
+            times
+          }
         ];
       }
     }

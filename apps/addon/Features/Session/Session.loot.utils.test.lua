@@ -68,4 +68,11 @@ describe("Session loot", function()
     expect(Session.award(session, "17064", "Shard", "Vexa", "roll", nil, nil, 1500)).toBeNil()
     expect(Session.award(session, 17064, "Shard", "Vexa", "stolen", nil, nil, 1500).how).toBe("looted")
   end)
+
+  it("keeps that a roll was for off spec, and nothing more for a main-spec roll", function()
+    local session = Session.new(nil, 1000)
+    local rolls = { { "Vexa Nightbloom", 64, "off" }, { "Quill Greymantle", 88, "main" } }
+    local award = Session.award(session, 17064, "Shard", "Vexa Nightbloom", "roll", rolls, nil, 1500)
+    expect(award.rolls).toEqual({ { award.to, 64, "off" }, { award.rolls[2][1], 88 } })
+  end)
 end)

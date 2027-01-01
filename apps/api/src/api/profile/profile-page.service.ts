@@ -33,7 +33,7 @@ async function reserveCountFor(
   characterId: string
 ): Promise<number> {
   const reserves = await db()
-    .select({ id: schema.softReserves.itemId })
+    .select({ times: schema.softReserves.times })
     .from(schema.softReserves)
     .where(
       and(
@@ -42,7 +42,7 @@ async function reserveCountFor(
       )
     );
 
-  return reserves.length;
+  return reserves.reduce((sum, reserve) => sum + reserve.times, 0);
 }
 
 /** One raid still to come, with the caller's answer to it and their soft reserves. */

@@ -41,6 +41,35 @@ function Text.list(items)
   return table.concat(items, ", ", 1, count - 1) .. " and " .. items[count]
 end
 
+-- The different entries of a list in the order they first appear, and how often each is in it.
+---@param items string[]
+---@return string[] different
+---@return table<string, integer> times
+function Text.tally(items)
+  local different, times = {}, {}
+  for i = 1, #items do
+    local item = items[i]
+    if not times[item] then
+      different[#different + 1] = item
+    end
+    times[item] = (times[item] or 0) + 1
+  end
+  return different, times
+end
+
+-- Each entry once, with how often it is in the list when that is more than once:
+-- { "Vexa", "Quill", "Vexa" } -> { "Vexa x2", "Quill" }.
+---@param items string[]
+---@return string[]
+function Text.counted(items)
+  local different, times = Text.tally(items)
+  for i = 1, #different do
+    local count = times[different[i]]
+    different[i] = different[i] .. (count > 1 and (" x" .. count) or "")
+  end
+  return different
+end
+
 ---@param value any
 ---@return string
 function Text.trim(value)

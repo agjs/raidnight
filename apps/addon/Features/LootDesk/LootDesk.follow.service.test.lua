@@ -1,0 +1,115 @@
+local fixtures = require("fixtures")
+local mock = require("wow-mock")
+
+-- The whole addon with the sample plan, as a raid member without lead.
+---@param initial table?
+---@return FeaturesLootDesk
+local function start(initial)
+  local members = fixtures.members()
+  members[1].rank = 2
+  local setup = { members = members, leader = false, name = "Quill Greymantle" }
+  for key, value in pairs(initial or {}) do
+    setup[key] = value
+  end
+  mock.install(setup)
+  local ns = mock.loadToc("", "RaidNight")
+  ns.module("Features.PlanInUse").importText(ns.module("Core.Codec").pack(fixtures.rawPlan()))
+  return ns.module("Features.LootDesk")
+end
+
+local SHARD = { { id = 17064, name = "Shard of the Scale" }, { id = 17001, name = "Plain Blade" } }
+
+describe("following the leader's loot desk", function()
+  it("shows what the leader's addon says has dropped, each with a link for the tooltip", function()
+    local Desk = start()
+    Desk.followDrops(SHARD)
+    expect(#Desk.drops).toBe(2)
+    expect(Desk.drops[1].id).toBe(17064)
+    expect(Desk.drops[1].name).toBe("Shard of the Scale")
+    expect(Desk.drops[1].link).toContain("item:17064:")
+    Desk.followDrops({})
+    expect(#Desk.drops).toBe(2)
+    expect(mock.registry.errors).toEqual({})
+  end)
+
+  it("watches a reserve roll for the players its own plan names, and hears their rolls itself", function()
+    local Desk = start()
+    Desk.followDrops(SHARD)
+    Desk.followRoll("Brakk Stonehollow", 17064, "Shard of the Scale", 20, true, nil)
+    local roll = assert(Desk.roll)
+    expect(roll.following).toBe("Brakk Stonehollow")
+    expect(roll.reserved).toBe(true)
+    expect(roll.allowed).toEqual({ "Quill Greymantle", "Vexa Nightbloom" })
+    expect(roll.link).toBe(Desk.drops[1].link)
+    mock.fire("CHAT_MSG_SYSTEM", "Vexa Nightbloom rolls 71 (1-100)")
+    mock.fire("CHAT_MSG_SYSTEM", "Quill Greymantle rolls 40 (1-100)")
+    expect(Desk.roll).toBe(roll) -- every roll is in, and still only the leader ends it
+    expect(#roll.rolls).toBe(2)
+    expect(mock.registry.said).toEqual({})
+  end)
+
+  it("watches an open roll, and a roll-off for the names the leader's addon gives", function()
+    local Desk = start()
+    Desk.followRoll("Brakk Stonehollow", 17001, "Plain Blade", 20, false, nil)
+    expect(Desk.roll.allowed).toBeNil()
+    expect(Desk.roll.reserved).toBe(false)
+    Desk.followRoll("Brakk Stonehollow", 17064, "Shard of the Scale", 20, true, { "Quill Greymantle", "Mendra" })
+    expect(Desk.roll.allowed).toEqual({ "Quill Greymantle", "Mendra" })
+    expect(Desk.roll.rerolls).toBe(1) -- names come with a roll-off only
+    expect(Desk.roll.i).toBe(17064)
+  end)
+
+  it("takes how the roll ended from the leader, with the rolls it heard", function()
+    local Desk = start()
+    Desk.followRoll("Brakk Stonehollow", 17064, "Shard of the Scale", 20, true, nil)
+    mock.fire("CHAT_MSG_SYSTEM", "Vexa Nightbloom rolls 71 (1-100)")
+    Desk.followEnd(17064, { "Vexa Nightbloom" }, 71, "main")
+    expect(Desk.roll).toBeNil()
+    local result = assert(Desk.resultFor(17064))
+    expect(result.winners).toEqual({ "Vexa Nightbloom" })
+    expect(result.high).toBe(71)
+    expect(result.how).toBe("reserve")
+    expect(result.rolls).toEqual({ { "Vexa Nightbloom", 71, "main" } })
+    Desk.followEnd(17001, { "Quill Greymantle" }, 12, "off") -- a roll this addon never saw start
+    expect(Desk.resultFor(17001).how).toBe("roll")
+    expect(Desk.resultFor(17001).tier).toBe("off")
+    expect(Desk.resultFor(17001).rolls).toEqual({})
+    expect(mock.registry.said).toEqual({})
+    expect(mock.registry.errors).toEqual({})
+  end)
+
+  it("drops a roll the leader called off, and only that one", function()
+    local Desk = start()
+    Desk.followRoll("Brakk Stonehollow", 17064, "Shard of the Scale", 20, true, nil)
+    Desk.followCancel(17001)
+    expect(Desk.roll ~= nil).toBe(true)
+    Desk.followCancel(17064)
+    expect(Desk.roll).toBeNil()
+    expect(Desk.resultFor(17064)).toBeNil()
+  end)
+
+  it("does not keep a roll open for ever when the leader's last word is lost", function()
+    local Desk = start()
+    Desk.followRoll("Brakk Stonehollow", 17064, "Shard of the Scale", 20, true, nil)
+    mock.advance(20 + Desk.FOLLOW_GRACE_SECONDS - 1)
+    expect(Desk.roll ~= nil).toBe(true)
+    mock.advance(2)
+    expect(Desk.roll).toBeNil()
+    expect(Desk.resultFor(17064)).toBeNil()
+  end)
+
+  it("takes nothing from another addon while this player hands out a loot or runs a roll of their own", function()
+    local shard = fixtures.link(17064, "Shard of the Scale")
+    local Desk = start({ leader = true, name = "Brakk Stonehollow", loot = { shard }, masterLooter = true })
+    mock.fire("LOOT_OPENED", false, false)
+    Desk.followDrops({ { id = 5, name = "Rag" } })
+    expect(Desk.drops[1].id).toBe(17064)
+    Desk.followRoll("Mendra Thornwick", 5, "Rag", 20, false, nil)
+    expect(Desk.roll).toBeNil()
+    Desk.start(17064)
+    Desk.followEnd(17064, { "Mendra Thornwick" }, 100, "main")
+    expect(Desk.roll ~= nil).toBe(true)
+    expect(Desk.resultFor(17064)).toBeNil()
+    expect(mock.registry.errors).toEqual({})
+  end)
+end)

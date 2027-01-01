@@ -33,6 +33,14 @@ describe("Meter.pick", function()
     expect(Meter.pick(sessions, "Chillhowl", 300)).toBe(2)
   end)
 
+  it("takes the wipe's own fight, not the kill that came right after it on the same boss", function()
+    local sessions = { { id = 1, name = "Chillhowl", seconds = 150 }, { id = 2, name = "Chillhowl", seconds = 300 } }
+    expect(Meter.pick(sessions, "Chillhowl", 150)).toBe(1)
+    expect(Meter.pick(sessions, "Chillhowl", 300)).toBe(2)
+    -- no fight of that length: the newest by name, as before
+    expect(Meter.pick(sessions, "Chillhowl", 900)).toBe(2)
+  end)
+
   it("takes nothing rather than the wrong fight", function()
     expect(Meter.pick({ { id = 1, name = "Barrow Rat", seconds = 12 } }, "Chillhowl", 300)).toBeNil()
     expect(Meter.pick({}, "Chillhowl", 300)).toBeNil()

@@ -51,4 +51,13 @@ describe("Report.summary", function()
       checks = 1,
     })
   end)
+
+  it("counts the deaths of the fights that counted them, and has none when no fight did", function()
+    local session, plan, index = night()
+    expect(Report.summary(Report.build(session, plan, index, "0.1.0")).deaths).toBeNil()
+    Session.meterDeaths(session, session.pulls[1], { { "Quill Greymantle", 1 }, { "Quill Greymantle", 1 } })
+    Session.pullStart(session, 502, "Well of Sorrow", fixtures.members(), 2000, true)
+    Session.pullEnd(session, 502, true, fixtures.members(), 2100)
+    expect(Report.summary(Report.build(session, plan, index, "0.1.0")).deaths).toBe(2)
+  end)
 end)

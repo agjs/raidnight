@@ -86,3 +86,18 @@ function Plan.changes(plan, fromBoss, toBoss)
     ["in"] = playersNotIn(plan, to["in"], numberSet(from["in"])),
   }
 end
+
+-- Splits players into those still to invite and those the leader skipped, each in the order given.
+--   skipped: a set of full names, or nil when nobody is skipped
+---@param players RaidNightPlanPlayer[]
+---@param skipped table<string, true>?
+---@return RaidNightPlanPlayer[] wanted
+---@return RaidNightPlanPlayer[] left
+function Plan.withoutSkipped(players, skipped)
+  local wanted, left = {}, {}
+  for i = 1, #players do
+    local list = skipped and skipped[Plan.fullName(players[i])] and left or wanted
+    list[#list + 1] = players[i]
+  end
+  return wanted, left
+end

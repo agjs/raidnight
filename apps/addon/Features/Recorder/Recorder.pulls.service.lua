@@ -19,8 +19,12 @@ local Meter = ns.module("Features.Meter")
 local function readMeter(session, pull, retry)
   local fight = Meter.pick(Api.meterSessions(), pull.name, pull.d or 0)
   local totals, found = Recorder.meterTotals(fight, Api.meterTotals)
-  if found then
+  if found and fight then
     Session.meter(session, pull, totals)
+    local deaths = Api.meterDeaths(fight)
+    if deaths then
+      Session.meterDeaths(session, pull, deaths)
+    end
     Events.emit("session")
   elseif retry then
     Scheduler.after(Recorder.METER_RETRY, function()
@@ -37,8 +41,20 @@ function Recorder.onEncounterStart(_, encounterId, encounterName)
     return
   end
   local session = Recorder.session(true)
-  Session.pullStart(session, encounterId, tostring(encounterName or "Boss"), Api.members(), Api.now())
+  local name, counts = tostring(encounterName or "Boss"), Api.countsDeathEvents()
+  Session.pullStart(session, encounterId, name, Api.members(), Api.now(), counts)
   Events.emit("session")
+end
+
+-- Someone or something died. Only a death during a boss fight is counted, and only a group member's.
+---@param _ string
+---@param guid string? nil when the game hides it
+function Recorder.onUnitDied(_, guid)
+  local session = Recorder.session(false)
+  local pull = session and Session.openPull(session)
+  if pull then
+    Session.death(pull, Api.deathOf(guid))
+  end
 end
 
 ---@param _ string

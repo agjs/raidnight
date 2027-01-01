@@ -26,3 +26,13 @@ describe("Text", function()
     expect(Text.matchFormat("Brakk receives loot: [A.B+C].", pattern, order)).toEqual({ "Brakk", "[A.B+C]" })
   end)
 end)
+
+describe("Text.fillFormat", function()
+  it("puts values into a format, and a pattern made from the same format reads them back", function()
+    expect(Text.fillFormat("%s rolls %d (%d-%d)", "Brakk", 87, 1, 100)).toBe("Brakk rolls 87 (1-100)")
+    local fmt = "%2$s goes to %1$s."
+    local text = Text.fillFormat(fmt, "Brakk", "the shard")
+    expect(text).toBe("the shard goes to Brakk.")
+    expect(Text.matchFormat(text, Text.formatToPattern(fmt))).toEqual({ "Brakk", "the shard" })
+  end)
+end)

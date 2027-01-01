@@ -34,6 +34,7 @@ const PROPS: ILootCardProps = {
   reserves: {
     picks: [7],
     limit: 2,
+    perItem: 1,
     started: false,
     leaderLock: null,
     locked: false,
