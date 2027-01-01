@@ -3,6 +3,8 @@ export interface IKeptReserve {
   characterId: string;
   itemId: number;
   at: string;
+  // how many reserves the player had on the item; absent means one
+  times?: number;
 }
 
 /** A hold as a cancel keeps it, so a restore can bring it back. */

@@ -47,7 +47,8 @@ local function accept(text, sender)
   if not plan then
     return
   end
-  if not Sync.takes(Current.plan, plan, Current.isMine()) then
+  -- "site" is the mark of a pasted plan, so nobody by that name sends one
+  if sender == "site" or not Sync.takes(Current.plan, plan, Current.isMine()) then
     return
   end
   Current.set(plan, sender)

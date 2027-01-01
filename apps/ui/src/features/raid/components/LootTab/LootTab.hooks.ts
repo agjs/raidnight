@@ -124,12 +124,7 @@ export function useLootTab({
     rows,
     filter,
     specName: `${spec?.name ?? ""} ${character.cls}`.trim(),
-    sections: sectionsOf(
-      shown,
-      plan.bosses,
-      kind,
-      isSearching ? "all" : filter
-    ),
+    sections: sectionsOf(shown, plan.bosses, kind, filter),
     emptyText: isSearching ? COPY.noMatch : COPY.nothing,
     more:
       hidden > 0

@@ -13,6 +13,7 @@ import {
   uniqueSlugOf,
 } from "./communities.utils";
 import { communityById } from "./communities.service";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { communityName, slugOf } from "../../lib/community-name/community-name";
@@ -239,7 +240,7 @@ async function membersOf(communityId: string): Promise<number> {
 
 async function starterNameOf(userId: string): Promise<string> {
   const [starter] = await db()
-    .select({ name: schema.users.displayName })
+    .select({ name: actingName })
     .from(schema.users)
     .where(eq(schema.users.id, userId));
 

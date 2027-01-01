@@ -1,4 +1,4 @@
--- Boss pulls: when a fight started and ended, who was there and who died. Pure.
+-- Boss pulls: when a fight started and ended, who was there and who was dead at the end. Pure.
 local _, ns = ...
 ---@class FeaturesSession
 local Session = ns.module("Features.Session")
@@ -19,6 +19,7 @@ end
 local function close(pull, kill, now)
   pull.d = math.max(0, now - pull.t)
   pull.kill = kill
+  Session.settleDeaths(pull)
 end
 
 -- A boss fight starts. An earlier fight that never ended (a reload mid-fight) is closed as a wipe first.
@@ -27,10 +28,13 @@ end
 ---@param encounterName string
 ---@param members RaidNightMember[]
 ---@param now number
+---@param countDeaths boolean? the game's death events will be counted during this fight
 ---@return RaidNightPull?
-function Session.pullStart(session, encounterId, encounterName, members, now)
+function Session.pullStart(session, encounterId, encounterName, members, now, countDeaths)
   local open = Session.openPull(session)
   if open then
+    -- nobody listened while the game was reloading, so its deaths are not all counted
+    Session.deathsUnsure(open)
     close(open, false, now)
   end
   if #session.pulls >= Session.MAX_PULLS then
@@ -38,6 +42,9 @@ function Session.pullStart(session, encounterId, encounterName, members, now)
   end
   local pull =
     { e = encounterId, name = encounterName, t = now, present = Session.seen(session, members, now), dead = {} }
+  if countDeaths then
+    pull.died = {}
+  end
   session.pulls[#session.pulls + 1] = pull
   return pull
 end

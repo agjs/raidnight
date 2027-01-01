@@ -1,6 +1,7 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { A_LEADER, REMOVED_REFUSAL } from "./raids-removals.constants";
 import { type IRemoval, type IRemovedPlayer } from "./raids-removals.types";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
@@ -17,7 +18,8 @@ function removalRows() {
       userId: schema.raidRemovals.userId,
       reason: schema.raidRemovals.reason,
       createdAt: schema.raidRemovals.createdAt,
-      by: schema.users.displayName,
+      // null when the leader who removed them is gone: the left join finds no user
+      by: sql<string | null>`${actingName}`,
       name: schema.characters.firstName,
       cls: schema.characters.class,
     })

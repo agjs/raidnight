@@ -7,6 +7,7 @@ import {
 } from "./sales.types";
 import { frozen, parseSaleStatus } from "./sales.utils";
 import { type RaidRow } from "../raids";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireValue } from "../../lib/collections/require";
@@ -104,7 +105,7 @@ async function saleListRows(raidId: string): Promise<ISaleListRow[]> {
       price: schema.itemSales.priceGold,
       note: schema.itemSales.note,
       status: schema.itemSales.status,
-      proposedBy: schema.users.displayName,
+      proposedBy: actingName,
       buyerCharacterId: schema.itemSales.buyerCharacterId,
     })
     .from(schema.itemSales)

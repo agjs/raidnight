@@ -90,6 +90,29 @@ local function installMoves()
   end
 end
 
+-- The game's class colours.
+local CLASS_COLORS = {
+  WARRIOR = { 0.78, 0.61, 0.43 },
+  PALADIN = { 0.96, 0.55, 0.73 },
+  HUNTER = { 0.67, 0.83, 0.45 },
+  ROGUE = { 1.00, 0.96, 0.41 },
+  PRIEST = { 1.00, 1.00, 1.00 },
+  SHAMAN = { 0.00, 0.44, 0.87 },
+  MAGE = { 0.25, 0.78, 0.92 },
+  WARLOCK = { 0.53, 0.53, 0.93 },
+  DRUID = { 1.00, 0.49, 0.04 },
+}
+
+local function installColors()
+  _G.C_ClassColor = {
+    GetClassColor = function(class)
+      local color = CLASS_COLORS[class]
+      return color and { r = color[1], g = color[2], b = color[3] } or nil
+    end,
+  }
+  _G.RAID_CLASS_COLORS = nil
+end
+
 local function installUnits()
   local state, registry = context.state, context.registry
   _G.UnitExists = function()
@@ -118,11 +141,38 @@ local function installUnits()
   }
 end
 
+-- Death events, in a client that says whose they are (state.deathEvents). A GUID is "Player-<raid index>",
+-- "Pet-<raid index>" or anything else for an enemy; state.tokens overrides the answer for a GUID, and a member's
+-- `feign` is what the game says about feigning death.
+local function installDeaths()
+  local state = context.state
+  _G.UnitTokenFromGUID, _G.UnitIsFeignDeath = nil, nil
+  if not state.deathEvents then
+    return
+  end
+  _G.UnitTokenFromGUID = function(guid)
+    if state.tokens and state.tokens[guid] ~= nil then
+      return state.tokens[guid]
+    end
+    local kind, index = guid:match("^(%a+)-(%d+)$")
+    if kind == "Player" and state.members[tonumber(index)] then
+      return "raid" .. index
+    end
+    return kind == "Pet" and "raidpet" .. index or nil
+  end
+  _G.UnitIsFeignDeath = function(unit)
+    local member = state.members[tonumber(unit:match("^raid(%d+)$")) or 0]
+    return member ~= nil and member.feign or false
+  end
+end
+
 function group.install()
+  installDeaths()
   installPlayer()
   installRoster()
   installMoves()
   installUnits()
+  installColors()
 end
 
 return group

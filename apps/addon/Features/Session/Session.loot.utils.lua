@@ -9,7 +9,8 @@ local People = ns.module("Features.Session.People")
 ---@type integer
 local SAME_AWARD_SECONDS = 60
 
--- { { key, roll }, ... }, or nil when there were no rolls.
+-- { { key, roll }, ... }, or nil when there were no rolls. A roll for off spec keeps "off" as its third value, so
+-- that the night can say how an item was won; a roll for main spec has none, as before there were tiers.
 ---@param session RaidNightSession
 ---@param rolls RaidNightRollRow[]?
 ---@param now number
@@ -22,7 +23,7 @@ local function rollRows(session, rolls, now)
   for i = 1, #rolls do
     local key = People.touch(session, rolls[i][1], nil, now)
     if key then
-      rows[#rows + 1] = { key, rolls[i][2] }
+      rows[#rows + 1] = { key, rolls[i][2], rolls[i][3] == "off" and "off" or nil }
     end
   end
   return rows

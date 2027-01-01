@@ -4184,6 +4184,7 @@ export interface operations {
                             status: string;
                             leader: string;
                             reserveLimit: number;
+                            reservePerItem: number;
                             settledAt: string | null;
                             canReopen: boolean;
                             shortage: {
@@ -4413,6 +4414,7 @@ export interface operations {
                             status: string;
                             leader: string;
                             reserveLimit: number;
+                            reservePerItem: number;
                             settledAt: string | null;
                             canReopen: boolean;
                             shortage: {
@@ -4642,6 +4644,7 @@ export interface operations {
                             status: string;
                             leader: string;
                             reserveLimit: number;
+                            reservePerItem: number;
                             settledAt: string | null;
                             canReopen: boolean;
                             shortage: {
@@ -4889,6 +4892,7 @@ export interface operations {
                         gearReadAt: string | null;
                         wornKnown: boolean;
                         reserveLimit: number;
+                        reservePerItem: number;
                         picks: number[];
                         raidName: string;
                         items: {
@@ -4963,6 +4967,7 @@ export interface operations {
                         gearReadAt: string | null;
                         wornKnown: boolean;
                         reserveLimit: number;
+                        reservePerItem: number;
                         picks: number[];
                         raidName: string;
                         items: {
@@ -5037,6 +5042,7 @@ export interface operations {
                         gearReadAt: string | null;
                         wornKnown: boolean;
                         reserveLimit: number;
+                        reservePerItem: number;
                         picks: number[];
                         raidName: string;
                         items: {
@@ -5364,6 +5370,7 @@ export interface operations {
                     "application/json": {
                         picks: number[];
                         limit: number;
+                        perItem: number;
                         started: boolean;
                         leaderLock: (boolean | null) | null;
                         locked: boolean;
@@ -5372,6 +5379,7 @@ export interface operations {
                     "multipart/form-data": {
                         picks: number[];
                         limit: number;
+                        perItem: number;
                         started: boolean;
                         leaderLock: (boolean | null) | null;
                         locked: boolean;
@@ -5380,6 +5388,7 @@ export interface operations {
                     "text/plain": {
                         picks: number[];
                         limit: number;
+                        perItem: number;
                         started: boolean;
                         leaderLock: (boolean | null) | null;
                         locked: boolean;

@@ -10,7 +10,7 @@ import type { IPicksRowProps } from "@/features/raid/components/PicksRow/PicksRo
  * (both carry `pick-start`).
  */
 export function PicksRow(props: IPicksRowProps) {
-  const { item, bossName, wantedBy, children } = usePicksRow(props);
+  const { item, bossName, wantedBy, timesText, children } = usePicksRow(props);
 
   return (
     <div className='flex items-center gap-2.5 border-t border-hairline py-2.5 [.pick-start+&]:border-t-0 [.pick-start+&]:pt-0'>
@@ -22,6 +22,11 @@ export function PicksRow(props: IPicksRowProps) {
           {wantedBy}
         </small>
       </div>
+      {timesText !== "" && (
+        <span className='rounded-[99px] bg-card-raised px-[9px] py-[2px] text-[12px] font-bold text-brass'>
+          {timesText}
+        </span>
+      )}
       {children}
     </div>
   );

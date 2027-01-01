@@ -23,6 +23,10 @@ function chat.install()
       table.insert(registry.said, { text = text, channel = channel })
     end,
   }
+  _G.RandomRoll = function(low, high)
+    table.insert(registry.rolled, { low, high })
+  end
+  _G.date = os.date
 end
 
 return chat

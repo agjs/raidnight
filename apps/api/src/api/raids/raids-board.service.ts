@@ -6,15 +6,16 @@ import { type RaidRow } from "./raids-detail.types";
 import { raidItems } from "./raids-loot.service";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
-import { reservesLocked } from "../../lib/reserves/reserves";
+import { eachReserve, reservesLocked } from "../../lib/reserves/reserves";
 import { nowMs } from "../../lib/time/now";
 
 // Every soft reserve of a raid, in the order the picks were made.
 async function picksInOrder(raidId: string) {
-  return db()
+  const rows = await db()
     .select({
       characterId: schema.softReserves.characterId,
       itemId: schema.softReserves.itemId,
+      times: schema.softReserves.times,
     })
     .from(schema.softReserves)
     .where(eq(schema.softReserves.raidId, raidId))
@@ -23,6 +24,9 @@ async function picksInOrder(raidId: string) {
       asc(schema.softReserves.characterId),
       asc(schema.softReserves.itemId)
     );
+
+  // a double reserve is two picks: the player is listed twice on the item, and the item twice among their picks
+  return eachReserve(rows);
 }
 
 // The raid's players: who is in the line-up, and who waits on the bench.

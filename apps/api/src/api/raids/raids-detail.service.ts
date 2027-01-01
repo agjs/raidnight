@@ -9,6 +9,7 @@ import type {
   PlanRow,
   RaidRow,
 } from "./raids-detail.types";
+import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { requireFirst } from "../../lib/collections/require";
@@ -63,7 +64,7 @@ export async function raidDetail(raid: RaidRow) {
     .where(eq(schema.bosses.raidKey, raid.raidKey))
     .orderBy(asc(schema.bosses.position));
   const [leader] = await db()
-    .select({ name: schema.users.displayName })
+    .select({ name: actingName })
     .from(schema.users)
     .where(eq(schema.users.id, raid.leaderUserId));
 

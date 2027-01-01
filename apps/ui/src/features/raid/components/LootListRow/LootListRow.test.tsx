@@ -11,6 +11,7 @@ const PROPS: ILootListRowProps = {
     item: {
       id: 7,
       name: "Band of Testing",
+      icon: "inv_jewelry_ring_01",
       quality: "epic",
       slot: "finger",
       type: null,
@@ -33,6 +34,7 @@ const PROPS: ILootListRowProps = {
   reserves: {
     picks: [],
     limit: 2,
+    perItem: 1,
     started: false,
     leaderLock: null,
     locked: false,
@@ -69,7 +71,7 @@ afterAll(() => {
 });
 
 describe("LootListRow", () => {
-  it("keeps the boss and the comparison together in a ranked list", () => {
+  it("says what the item replaces", () => {
     const row = {
       ...PROPS.row,
       canEquip: true,
@@ -82,8 +84,7 @@ describe("LootListRow", () => {
       </QueryClientProvider>
     );
 
-    expect(html).toContain("finger · item level 120 · Gruul");
-    expect(html).toContain("+18% slot value vs Old Band");
+    expect(html).toContain("Replaces Old Band");
   });
 
   it("dims an item the class cannot equip and names its slot and level", () => {
@@ -95,6 +96,9 @@ describe("LootListRow", () => {
 
     expect(html).toContain("opacity-55");
     expect(html).toContain('data-name="band of testing"');
+    expect(html).toMatch(
+      /<button[^>]+aria-expanded="false"[^>]*><img [^>]+inv_jewelry_ring_01[^>]*>Band of Testing<\/button>/
+    );
     expect(html).toContain("finger · item level 120");
     expect(html).toContain("Warrior");
   });

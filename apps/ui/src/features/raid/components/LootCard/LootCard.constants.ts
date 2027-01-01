@@ -1,3 +1,3 @@
 export const COPY = {
-  alsoReservedBy: "· also reserved by "
+  alsoReservedBy: "Also reserved by "
 } as const;

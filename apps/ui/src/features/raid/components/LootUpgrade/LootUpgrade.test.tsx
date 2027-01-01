@@ -4,20 +4,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { LootUpgrade } from "@/features/raid/components/LootUpgrade/LootUpgrade";
 
 describe("LootUpgrade", () => {
-  test("names the equipped item and limits the estimate to its slot", () => {
+  test("names the worn item this one replaces", () => {
     const html = renderToStaticMarkup(
       <LootUpgrade upgrade={{ percent: 12.6, over: "Old Hat" }} />
     );
 
-    expect(html).toContain("Est. +13% slot value vs Old Hat");
+    expect(html).toContain("Replaces Old Hat");
+    expect(html).not.toContain("%");
   });
 
-  test("distinguishes a small gain from a missing comparison", () => {
-    expect(
-      renderToStaticMarkup(
-        <LootUpgrade upgrade={{ percent: 0.2, over: "Old Hat" }} />
-      )
-    ).toContain("&lt;1%");
+  test("shows nothing without a worn item to compare with", () => {
     expect(renderToStaticMarkup(<LootUpgrade upgrade={undefined} />)).toBe("");
   });
 });

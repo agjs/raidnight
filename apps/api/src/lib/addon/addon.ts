@@ -57,8 +57,43 @@ function reservesOf(input: IPlanInput, numbers: (ids: string[]) => number[]) {
       ids: rows.map((row) => row.characterId),
     }))
     .sort((left, right) => left.i - right.i)
-    .map((reserve) => ({ i: reserve.i, n: reserve.n, p: numbers(reserve.ids) }))
+    .map((reserve) => {
+      const extra = extraReserves(reserve.ids, numbers);
+
+      return {
+        i: reserve.i,
+        n: reserve.n,
+        p: numbers(reserve.ids),
+        ...(extra.length > 0 ? { x: extra } : {}),
+        ...bossField(input, reserve.i),
+      };
+    })
     .filter((reserve) => reserve.p.length > 0);
+}
+
+/*
+ * A double reserve names its player twice among an item's reserves. `p` lists each player once, as it always has,
+ * so an addon from before double reserves still reads the plan (and gives that player one roll); `x` lists the
+ * player once more for each further reserve.
+ */
+function extraReserves(
+  ids: string[],
+  numbers: (ids: string[]) => number[]
+): number[] {
+  return ids
+    .filter((id, index) => ids.indexOf(id) !== index)
+    .flatMap((id) => numbers([id]))
+    .toSorted((left, right) => left - right);
+}
+
+// The boss that drops an item, as the plan's own boss position; left out when no boss of the plan does.
+function bossField(input: IPlanInput, itemId: number): { b?: number } {
+  const position = input.bossOf?.get(itemId);
+
+  return position !== undefined &&
+    input.bosses.some((boss) => boss.position === position)
+    ? { b: position }
+    : {};
 }
 
 function byFirstNameThenId(
@@ -124,7 +159,14 @@ export function buildPlan(input: IPlanInput): IAddonPlan {
 
         return number === undefined
           ? []
-          : [{ i: hold.itemId, n: hold.itemName, p: number }];
+          : [
+              {
+                i: hold.itemId,
+                n: hold.itemName,
+                p: number,
+                ...bossField(input, hold.itemId),
+              },
+            ];
       })
       .sort((left, right) => left.i - right.i),
     sales: input.sales

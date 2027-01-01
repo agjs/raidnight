@@ -17,6 +17,7 @@ import type {
   IBoardItemRow,
   IBoardItemView,
   IBoardPlayerRow,
+  IBoardReserver,
   IReserveBoardProps
 } from "@/features/raid/components/ReserveBoard/ReserveBoard.types";
 
@@ -26,10 +27,24 @@ const NAMES = "flex flex-wrap gap-x-3 gap-y-0.5 text-[14.5px]";
 const NOTE = "text-[13.5px] text-dim";
 
 function toItemName(view: IBoardItemView) {
-  return view.item === null ? (
-    <b key={view.key}>{view.name}</b>
-  ) : (
-    <ItemName key={view.key} item={view.item} bossName={view.bossName} />
+  return (
+    <span key={view.key}>
+      {view.item === null ? (
+        <b>{view.name}</b>
+      ) : (
+        <ItemName item={view.item} bossName={view.bossName} />
+      )}
+      <span className={NOTE}>{view.timesText}</span>
+    </span>
+  );
+}
+
+function toReserver(who: IBoardReserver) {
+  return (
+    <span key={who.characterId}>
+      <PlayerLink name={who.name} characterId={who.characterId} />
+      <span className={NOTE}>{who.timesText}</span>
+    </span>
   );
 }
 
@@ -44,7 +59,7 @@ function toPerson(who: IBoardPerson) {
 }
 
 function toItemRow(row: IBoardItemRow) {
-  const reservedBy = row.reservedBy.map(toPerson);
+  const reservedBy = row.reservedBy.map(toReserver);
 
   return (
     <li key={row.key} className={ROW}>

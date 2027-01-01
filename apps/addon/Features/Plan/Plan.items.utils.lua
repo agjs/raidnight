@@ -60,9 +60,30 @@ local function readNamed(raw, what, count, readWho)
     if not who then
       return nil, "One of the " .. what .. " in the plan names a player who is not in it."
     end
-    out[#out + 1] = { i = entry.i, n = itemName(entry), p = who }
+    -- `b` is the position of the boss that drops the item: an older plan has none, and one that is no number goes
+    local boss = Check.isInteger(entry.b) and entry.b >= 1 and entry.b or nil
+    out[#out + 1] = { i = entry.i, n = itemName(entry), p = who, b = boss }
   end
   return out
+end
+
+-- The reserves, each with its extra reserves (`x`): the players who reserved the item more than once.
+---@param raw any
+---@param count integer
+---@return RaidNightPlanReserve[]?, string?
+local function readReserves(raw, count)
+  local reserves, reservesErr = readNamed(raw, "reserves", count, Check.playerNumbers)
+  if not reserves then
+    return nil, reservesErr
+  end
+  for i = 1, #reserves do
+    local extra = Check.extraReserves(raw[i].x, reserves[i].p) -- `raw[i]` is the entry `reserves[i]` was read from
+    if not extra then
+      return nil, "One of the reserves in the plan has an extra reserve for a player who did not reserve the item."
+    end
+    reserves[i].x = #extra > 0 and extra or nil
+  end
+  return reserves
 end
 
 ---@param raw any
@@ -88,7 +109,7 @@ end
 ---@param playerCount integer
 ---@return {reserves: RaidNightPlanReserve[], holds: RaidNightPlanHold[], sales: RaidNightPlanSale[]}?, string?
 function Items.read(raw, playerCount)
-  local reserves, reservesErr = readNamed(raw.reserves, "reserves", playerCount, Check.playerNumbers)
+  local reserves, reservesErr = readReserves(raw.reserves, playerCount)
   if not reserves then
     return nil, reservesErr
   end

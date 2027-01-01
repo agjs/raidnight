@@ -10,6 +10,7 @@ import { type IKept } from "./raids-cancel.types";
 import {
   keptDate,
   keptOf,
+  moreThanOnce,
   toldUserIdsOf,
   validKept,
   whenOf,
@@ -96,6 +97,7 @@ async function keptNow(raidId: string): Promise<IKept> {
       characterId: row.characterId,
       itemId: row.itemId,
       at: row.createdAt.toISOString(),
+      ...moreThanOnce(row.times),
     })),
     holds: holds.map((row) => ({
       itemId: row.itemId,
@@ -286,6 +288,7 @@ export async function restoreRaid(
             raidId: raid.id,
             characterId: reserve.characterId,
             itemId: reserve.itemId,
+            times: reserve.times ?? 1,
             createdAt: keptDate(reserve.at, now),
           }))
         )

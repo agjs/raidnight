@@ -5,6 +5,7 @@ import {
   hasValue,
   isListed,
   isNonEmpty,
+  weaponSpeed,
   whatWords
 } from "@/lib/loot/loot.text";
 import type { ICardLines, IItem } from "@/lib/loot/loot.types";
@@ -39,11 +40,7 @@ function cardWeapon(stats: IItem["stats"]): string | null {
     ? `${String(stats.weapon_dps)} per second`
     : "";
 
-  return [
-    String(stats.weapon_damage),
-    `Speed ${Number(stats.weapon_speed).toFixed(2)}`,
-    perSecond
-  ]
+  return [String(stats.weapon_damage), weaponSpeed(stats), perSecond]
     .filter(isNonEmpty)
     .join(" · ");
 }

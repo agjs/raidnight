@@ -1,0 +1,66 @@
+local scenarios = require("scenarios")
+
+---@return table Pieces
+---@return table frame
+local function make()
+  local Pieces = scenarios.start().module("UI.Window.Pieces")
+  return Pieces, CreateFrame("Frame", nil, UIParent)
+end
+
+describe("Window.pieces", function()
+  it("makes a plaque as wide as its words: gold words on dark, or dark words on gold", function()
+    local Pieces, frame = make()
+    local pill = Pieces.pill(frame)
+    local short = Pieces.setPill(pill, "3")
+    local long = Pieces.setPill(pill, "3 to move")
+    expect(long > short).toBe(true)
+    expect(pill:GetWidth()).toBe(long)
+    expect(pill:GetHeight()).toBe(Pieces.PILL_HEIGHT)
+    expect(pill.label:GetText()).toBe("3 to move")
+    expect(pill.label._set.SetTextColor[3] > 0.4).toBe(true)
+    expect(pill.fill._set.SetGradient[3].r < 0.3).toBe(true)
+    Pieces.setPill(pill, "You", "gold")
+    expect(pill.fill._set.SetGradient[3].r > 0.9).toBe(true)
+    expect(pill.label._set.SetTextColor[3] < 0.1).toBe(true)
+    scenarios.noErrors()
+  end)
+
+  it("fills a bar by a share, never past either end, and shows nothing for nobody", function()
+    local Pieces, frame = make()
+    local bar = Pieces.bar(frame)
+    Pieces.setBar(bar, 0.5)
+    expect(bar.fill._width).toBe((Pieces.BAR_WIDTH - 2) / 2)
+    expect(bar.fill:IsShown()).toBe(true)
+    Pieces.setBar(bar, 7)
+    expect(bar.fill._width).toBe(Pieces.BAR_WIDTH - 2)
+    Pieces.setBar(bar, 0)
+    expect(bar.fill:IsShown()).toBe(false)
+    scenarios.noErrors()
+  end)
+
+  it("draws a class as a tile in the class's colour with its first letter", function()
+    local Pieces, frame = make()
+    local tile = Pieces.tile(frame, 18)
+    Pieces.setTile(tile, "ROGUE")
+    expect(tile.letter:GetText()).toBe("R")
+    expect({ tile:GetWidth(), tile:GetHeight() }).toEqual({ 18, 18 })
+    local rogue = { unpack(tile.fill._set.SetColorTexture, 1, 3) }
+    expect(rogue[1] > 0.9 and rogue[3] < 0.5).toBe(true) -- the game's yellow for rogues
+    Pieces.setTile(tile, nil)
+    expect(tile.letter:GetText()).toBe("?")
+    expect(tile.fill._set.SetColorTexture[1] ~= rogue[1]).toBe(true)
+    scenarios.noErrors()
+  end)
+
+  it("gives a panel a black rim, a dark ground and a line of light under it", function()
+    local Pieces, frame = make()
+    local before = #require("wow-mock").registry.frames
+    Pieces.sink(frame)
+    local made = require("wow-mock").registry.frames
+    expect(#made - before).toBe(3)
+    expect(made[before + 1]._set.SetColorTexture).toEqual({ n = 4, 0, 0, 0, 1 })
+    expect(made[before + 2]._set.SetGradient[1]).toBe("VERTICAL")
+    expect({ made[before + 3]:GetPoint(1) }).toEqual({ "TOPLEFT", frame, "BOTTOMLEFT", 0, 0 })
+    scenarios.noErrors()
+  end)
+end)

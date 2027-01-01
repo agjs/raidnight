@@ -26,6 +26,11 @@ local mock = {
   loadToc = require("mock.loader").loadToc,
   click = screen.click,
   hasButton = screen.hasButton,
+  marked = screen.marked,
+  texts = screen.texts,
+  shows = screen.shows,
+  squeezedTexts = screen.squeezedTexts,
+  button = screen.button,
   first = screen.first,
 }
 

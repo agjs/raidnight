@@ -50,9 +50,9 @@
         {
           "name": "Amethrax",
           "needs": {
-            "tanks": 1,
+            "tanks": 2,
             "healers": 2,
-            "damage": 7
+            "damage": 6
           },
           "guide": "https://talentsforever.com/raids/barrow-deeps/amethrax"
         },

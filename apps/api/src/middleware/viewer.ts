@@ -1,6 +1,7 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { createHash, randomBytes } from "node:crypto";
+import { actingName } from "../clients/postgres/acting-name";
 import { db } from "../clients/postgres/connection";
 import * as schema from "../clients/postgres/schema";
 import { hasText } from "../clients/http/values.utils";
@@ -53,7 +54,7 @@ async function signedInUser(token: string) {
     .select({
       id: schema.users.id,
       discordId: schema.users.discordId,
-      displayName: schema.users.displayName,
+      displayName: actingName,
       timeZone: schema.users.timeZone,
       platformOwner: schema.users.platformOwner,
     })

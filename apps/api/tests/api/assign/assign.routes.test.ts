@@ -392,14 +392,16 @@ describe("signing a player up for a settled raid", () => {
     const [decision] = await decisionsOf("Jorah", barrow, SIGNED_UP);
 
     expect(must(decision, "the record").record.title).toBe(
-      "Jorah was signed up for The Barrow Deeps by Vexa"
+      "Jorah was signed up for The Barrow Deeps by Vexa Duskmere"
     );
-    expect(must(decision, "the record").record.signedUpBy).toBe("Vexa");
+    expect(must(decision, "the record").record.signedUpBy).toBe(
+      "Vexa Duskmere"
+    );
 
     const notices = await outboxFor("Jorah", barrow, SIGNED_UP);
 
     expect(notices.map((notice) => notice.text)).toEqual([
-      "Vexa signed you up for The Barrow Deeps as healer. Can't make it? Say so below.",
+      "Vexa Duskmere signed you up for The Barrow Deeps as healer. Can't make it? Say so below.",
     ]);
     // one message, not a second one about the place
     expect(await outboxFor("Jorah", barrow, "lineup-change")).toEqual([]);
@@ -622,7 +624,7 @@ describe("signing a player up for a raid that still plans itself", () => {
     expect(await namesIn(onyxia, "healer")).toContain("Varro");
     expect(must(await answerOf("Varro", onyxia), "the yes").answer).toBe("in");
     expect(await noticesOf("Varro", onyxia)).toEqual([
-      "Vexa signed you up for Onyxia's Lair as healer. Can't make it? Say so below.",
+      "Vexa Duskmere signed you up for Onyxia's Lair as healer. Can't make it? Say so below.",
     ]);
   });
 

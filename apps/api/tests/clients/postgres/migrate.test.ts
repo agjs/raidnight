@@ -1029,3 +1029,30 @@ describe("0012: raid entry quests", () => {
     ).toBe(false);
   });
 });
+
+describe("0013: a double reserve", () => {
+  test("every raid still allows one reserve an item, every reserve counts once, and the old server can still reserve", async () => {
+    const scratch = await scratchDatabase("double");
+
+    await atSchemaAfter(scratch, 13);
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE reserve_per_item <> 1"
+      )
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM soft_reserves WHERE times <> 1"
+      )
+    ).toBe(0);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM information_schema.columns WHERE table_name = 'soft_reserves' AND column_name = 'times' AND column_default = '1' AND is_nullable = 'NO'"
+      )
+    ).toBe(1);
+  });
+});

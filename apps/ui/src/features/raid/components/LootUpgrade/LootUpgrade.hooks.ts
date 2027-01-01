@@ -1,12 +1,7 @@
+import { COPY } from "@/features/raid/components/LootUpgrade/LootUpgrade.constants";
 import type { ILootUpgradeProps } from "@/features/raid/components/LootUpgrade/LootUpgrade.types";
 
-/** A small positive gain should never round down to a claim of zero. */
+/** What the player would take off for this item. Nothing when there is no worn piece to compare with. */
 export function useLootUpgrade({ upgrade }: ILootUpgradeProps) {
-  if (upgrade === undefined) {
-    return null;
-  }
-
-  const gain = upgrade.percent < 1 ? "<1%" : `+${upgrade.percent.toFixed(0)}%`;
-
-  return `Est. ${gain} slot value vs ${upgrade.over}`;
+  return upgrade === undefined ? null : `${COPY.replaces}${upgrade.over}`;
 }

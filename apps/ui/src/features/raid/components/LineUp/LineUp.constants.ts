@@ -11,7 +11,7 @@ export const COPY = {
   back: "You are back",
   playPrefix: "You play ",
   finalLine:
-    "This line-up is final: nobody is moved now. An open place goes to the next player who says yes.",
+    "This line-up is final: only a leader moves players now. An open place goes to the next player who says yes.",
   provisionalStart:
     "This line-up is provisional: it changes with every answer until ",
   provisionalEnd: ", then everyone is told their place."

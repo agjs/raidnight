@@ -49,6 +49,14 @@ local COMMANDS = {
     ns.module("Features.Recorder").finish()
     Text.say("This raid night is finished. /rn report still gives its report.")
   end,
+  auto = function()
+    local on = not Store.setting("autoLoot")
+    ns.module("Features.LootDesk").setAuto(on)
+    Text.say(
+      on and "Automatic hand-out is on: every loot you open as master looter is handed out by itself."
+        or "Automatic hand-out is off: loot waits for your click on Hand out this loot."
+    )
+  end,
   quiet = function()
     local on = not Store.setting("announce")
     Store.set("announce", on)
@@ -68,6 +76,12 @@ local COMMANDS = {
   clear = function()
     ns.module("Features.PlanInUse").clear()
     Text.say("The plan is forgotten.")
+  end,
+  test = function()
+    local ok, err = ns.module("Features.TestMode").toggle()
+    say(ok, err)
+    -- starting it opens the window on the tour's first step; leaving it redraws what is open
+    ns.module("UI.Window").refresh()
   end,
   help = function()
     Text.say("version " .. ns.version)

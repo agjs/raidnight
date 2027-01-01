@@ -48,14 +48,19 @@ export function useToggleReserveMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ([raidId, itemId]: [raidId: string, itemId: number]) => {
+    // `again` puts one more reserve on an item already picked, in a raid that allows a double reserve
+    mutationFn: async ([raidId, itemId, again]: [
+      raidId: string,
+      itemId: number,
+      again?: boolean
+    ]) => {
       const { picks } = await unwrap(
         apiClient.GET("/api/raids/{id}/reserves", {
           params: { path: { id: raidId } }
         })
       );
 
-      if (picks.includes(itemId)) {
+      if (picks.includes(itemId) && again !== true) {
         await apiClient.DELETE("/api/raids/{id}/reserves/{itemId}", {
           params: { path: { id: raidId, itemId } }
         });
