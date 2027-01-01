@@ -23,5 +23,5 @@ export const TOOLTIP_LINE_CLASS = {
 export const ITEM_TOOLTIP_CLASS = {
   body: "text-[13.5px] leading-[1.45] text-white",
   name: "mb-px text-[15.5px] font-bold",
-  split: "flex justify-between gap-4"
+  split: "flex justify-between gap-4 [&>span:last-child]:shrink-0"
 } as const;

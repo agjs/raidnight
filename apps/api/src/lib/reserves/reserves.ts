@@ -1,3 +1,4 @@
+import { DEFAULT_RESERVE_LIMIT } from "./reserves.constants";
 import { type ReserveRefusal } from "./reserves.types";
 
 /*
@@ -44,6 +45,8 @@ export function canReserve(input: {
   picks: readonly number[];
   itemId: number;
   limit: number;
+  // how many of the player's reserves may go on one item; 1 when the raid does not allow doubles
+  perItem?: number;
   locked: boolean;
   remove: boolean;
   // the item is held for a player: nobody can soft-reserve it
@@ -53,13 +56,13 @@ export function canReserve(input: {
     return { ok: false, reason: "locked" };
   }
 
-  const has = input.picks.includes(input.itemId);
+  const times = timesPicked(input.picks, input.itemId);
 
   if (input.remove) {
-    return has ? { ok: true } : { ok: false, reason: "not_reserved" };
+    return times > 0 ? { ok: true } : { ok: false, reason: "not_reserved" };
   }
 
-  if (has) {
+  if (times >= (input.perItem ?? 1)) {
     return { ok: false, reason: "already_reserved" };
   }
 
@@ -76,4 +79,50 @@ export function canReserve(input: {
   }
 
   return { ok: true };
+}
+
+// How many of a player's picks are on one item. Picks list an item once for each reserve on it.
+export function timesPicked(picks: readonly number[], itemId: number): number {
+  return picks.filter((pick) => pick === itemId).length;
+}
+
+// Reserve rows as single reserves: a row with times 2 is listed twice, where it stands.
+export function eachReserve<T extends { times: number }>(
+  rows: readonly T[]
+): T[] {
+  return rows.flatMap((row) =>
+    Array.from({ length: Math.max(1, row.times) }, () => row)
+  );
+}
+
+// A name with how many reserves it stands for, when that is more than one: "Quill ×2".
+export function withTimes(name: string, times: number): string {
+  return times > 1 ? `${name} ×${times}` : name;
+}
+
+/*
+ * A community's reserve rules as a raid carries them: how many items each player may reserve, and how many of
+ * those may go on one item. A stored value that is not a whole number falls back; one item never takes more
+ * than the player has.
+ */
+export function reserveRules(stored: ReadonlyMap<string, unknown>): {
+  reserveLimit: number;
+  reservePerItem: number;
+} {
+  const reserveLimit = wholeOr(
+    stored.get("softReservesPerPlayer"),
+    DEFAULT_RESERVE_LIMIT
+  );
+  const perItem = wholeOr(stored.get("softReservesPerItem"), 1);
+
+  return {
+    reserveLimit,
+    reservePerItem: Math.max(1, Math.min(perItem, reserveLimit)),
+  };
+}
+
+function wholeOr(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0
+    ? value
+    : fallback;
 }

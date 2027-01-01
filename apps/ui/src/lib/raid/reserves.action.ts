@@ -1,4 +1,5 @@
 import type { IReserveState } from "@/lib/raid/Raid.types";
+import { timesPicked } from "@/lib/raid/reserves.times";
 import type { ReserveAction } from "@/lib/raid/reserves.types";
 
 /** What the button for one item should do. */
@@ -25,4 +26,19 @@ export function picksLeft(
   }
 
   return state.limit - state.picks.length;
+}
+
+/** Whether a second reserve may go on an item the player already picked: the raid allows it and a pick is left. */
+export function canReserveAgain(
+  state: Pick<IReserveState, "picks" | "limit" | "locked" | "perItem">,
+  itemId: number
+): boolean {
+  const times = timesPicked(state.picks, itemId);
+
+  return (
+    !state.locked &&
+    times > 0 &&
+    times < state.perItem &&
+    state.picks.length < state.limit
+  );
 }

@@ -1,8 +1,13 @@
-import { reserveAction } from "@/lib/raid/reserves";
+import {
+  canReserveAgain,
+  reserveAction,
+  timesPicked
+} from "@/lib/raid/reserves";
 
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useToggleReserveMutation } from "@/features/raid/Raid.loot.mutations";
+import { COPY } from "@/features/raid/components/ReserveButton/ReserveButton.constants";
 import type {
   IReserveButtonProps,
   IReserveButtonView
@@ -19,7 +24,8 @@ export function useReserveButton(
   const { raidId, itemId, itemName, reserves } = props;
   const toggle = useToggleReserveMutation();
   const toast = useToast();
-  const isPicked = reserves.picks.includes(itemId);
+  const times = timesPicked(reserves.picks, itemId);
+  const isPicked = times > 0;
   const action = reserveAction(reserves, itemId);
 
   const handleClick = () => {
@@ -30,10 +36,21 @@ export function useReserveButton(
     });
   };
 
+  const handleAgain = () => {
+    toggle.mutate([raidId, itemId, true], {
+      onSuccess: () => {
+        toast(`${COPY.twice} ${itemName}.`);
+      }
+    });
+  };
+
   return {
-    label: reserveLabel(action, isPicked),
+    label: reserveLabel(action, isPicked, times),
     buttonVariant: reserveButtonVariant(action, isPicked),
     isDisabled: action === "locked" || action === "full",
-    handleClick
+    handleClick,
+    canReserveAgain: canReserveAgain(reserves, itemId),
+    againLabel: COPY.again,
+    handleAgain
   };
 }

@@ -5,6 +5,8 @@ export interface IPicksCardRow {
   item: IItem;
   bossName: string;
   wantedBy: string;
+  /** How many of the player's reserves are on the item; absent means one. */
+  times?: number;
 }
 
 /** Below the picks: a way to the loot while it is open to you, a line saying how the lock stands, or nothing. */

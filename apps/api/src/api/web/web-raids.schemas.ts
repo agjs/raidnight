@@ -23,6 +23,7 @@ export const RaidRequestsResponseSchema = t.Array(
 export const RaidReservesResponseSchema = t.Object({
   picks: t.Array(t.Number()),
   limit: t.Number(),
+  perItem: t.Number(),
   started: t.Boolean(),
   leaderLock: t.Nullable(t.Boolean()),
   locked: t.Boolean(),

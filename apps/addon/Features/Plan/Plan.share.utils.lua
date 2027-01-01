@@ -4,12 +4,12 @@ local _, ns = ...
 ---@class FeaturesPlan
 local Plan = ns.module("Features.Plan")
 
----@param list {i: integer, p: integer|integer[]}[]
+---@param list {i: integer, p: integer|integer[], x: integer[]?, b: integer?}[]
 ---@return table[]
 local function withoutNames(list)
   local out = {}
   for i = 1, #list do
-    out[i] = { i = list[i].i, p = list[i].p }
+    out[i] = { i = list[i].i, p = list[i].p, x = list[i].x, b = list[i].b }
   end
   return out
 end

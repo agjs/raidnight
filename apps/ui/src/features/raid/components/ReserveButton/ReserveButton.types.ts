@@ -14,4 +14,8 @@ export interface IReserveButtonView {
   buttonVariant: "primary" | "steel";
   isDisabled: boolean;
   handleClick: () => void;
+  /** A second reserve on the same item, when the raid allows it and a pick is left. */
+  canReserveAgain: boolean;
+  againLabel: string;
+  handleAgain: () => void;
 }

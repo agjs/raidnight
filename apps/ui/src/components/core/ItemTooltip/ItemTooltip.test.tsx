@@ -66,3 +66,60 @@ test("a tooltip shown by hover cannot be reached, so it holds no link", () => {
 test("an item without a link shows no action", () => {
   expect(tooltip({ ...BLADE, link: null }, true)).not.toContain("<a ");
 });
+
+test("the Forever wand shows its weapon details and stats before pinning", () => {
+  const wand: IItem = {
+    ...BLADE,
+    id: 278226,
+    name: "Wand of Forgotten Wails",
+    slot: "ranged",
+    type: "wand",
+    ilvl: 70,
+    level: 60,
+    bind: "bop",
+    classes: ["mage", "priest", "warlock"],
+    stats: {
+      weapon_damage: "119 - 223 Shadow Damage",
+      weapon_speed: 2,
+      weapon_dps: 85.5,
+      intellect: 7,
+      stamina: 5,
+      spell_power: 14
+    },
+    link: "https://items.example/item=278226"
+  };
+  const html = tooltip(wand, false);
+
+  expect(html).toContain("Item Level 70");
+  expect(html).toContain("Binds when picked up");
+  expect(html).toContain(
+    "<span>119 - 223 Shadow Damage</span><span>Speed 2.00</span>"
+  );
+  expect(html).toContain("(85.5 damage per second)");
+  expect(html).toContain("+7 Intellect");
+  expect(html).toContain("+5 Stamina");
+  expect(html).toContain("Requires Level 60");
+  expect(html).toContain("Equip: +14 Spell Power");
+  expect(html).not.toContain("href=");
+  expect(tooltip(wand, true)).toContain(
+    'href="https://items.example/item=278226"'
+  );
+});
+
+test("a tier token shows its class limits without guessing the reward's stats", () => {
+  const html = tooltip(
+    {
+      ...BLADE,
+      id: 279040,
+      name: "Corrupted Boots of the Warden",
+      slot: "token",
+      only: ["Hunter", "Mage", "Druid"],
+      link: null
+    },
+    false
+  );
+
+  expect(html).toContain("<span>Token</span>");
+  expect(html).toContain("Classes: Hunter, Mage, Druid");
+  expect(html).not.toContain("Equip:");
+});

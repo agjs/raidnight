@@ -61,6 +61,13 @@ export function isNonEmpty(part: string): boolean {
   return part !== "";
 }
 
+/** Damage can be known even when the weapon's speed is not. */
+export function weaponSpeed(stats: IItem["stats"]): string {
+  const speed = Number(stats.weapon_speed);
+
+  return Number.isFinite(speed) && speed > 0 ? `Speed ${speed.toFixed(2)}` : "";
+}
+
 /**
  * The effect lines of an item, in the order its stats list them: "Equip: ...", "Use: ..." and
  * "Chance on hit: ...".

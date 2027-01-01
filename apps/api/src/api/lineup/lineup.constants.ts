@@ -40,3 +40,6 @@ export const GROUP_CHANGED = "group changed";
 
 // A player's line on a boss where a leader's change was undone.
 export const CHANGE_UNDONE = "change undone";
+
+// How long a player's notice of a line-up change waits, so a run of changes by the leader is told once.
+export const LINEUP_NOTICE_WAIT_MS = 10 * 60 * 1000;

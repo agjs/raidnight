@@ -4,6 +4,7 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   overflowRatio: 0.3, // share over the raid size that may play before anyone is benched
   protectedBossesPerPlayer: 1,
   softReservesPerPlayer: 2,
+  softReservesPerItem: 1, // how many of a player's reserves may go on one item; 2 allows a double reserve
   lateCancelHours: 12,
   longestWaitSpotsPerRaid: 2,
   spotOfferWaitHours: 24,

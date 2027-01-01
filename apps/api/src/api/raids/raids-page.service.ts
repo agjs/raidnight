@@ -187,6 +187,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       status: raid.status,
       leader: leaderName,
       reserveLimit: raid.reserveLimit,
+      reservePerItem: raid.reservePerItem,
       // the line-up is provisional until it settles: by itself a day before the start, or earlier by a leader
       settledAt: raid.settledAt ? raid.settledAt.toISOString() : null,
       canReopen: canReopen(raid),

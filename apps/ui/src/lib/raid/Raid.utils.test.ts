@@ -76,6 +76,7 @@ describe("toReserveState", () => {
     const state = {
       picks: [17, 42],
       limit: 2,
+      perItem: 1,
       started: false,
       leaderLock: null,
       locked: true,

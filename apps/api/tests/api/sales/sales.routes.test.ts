@@ -271,7 +271,7 @@ describe("selling an item", () => {
     expect(sale).toMatchObject({
       status: "voting",
       price: 500,
-      proposedBy: "Vexa",
+      proposedBy: "Vexa Duskmere",
       note: "Nobody needs it",
       voters: voters.length,
       canVote: true,

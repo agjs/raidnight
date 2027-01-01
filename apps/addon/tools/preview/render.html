@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Shows a dump of the addon's window (tools/mock/dump.lua). Open this file in a browser and drop a dump on it,
+     or let tools/preview/shoot.js drive it. Nothing is loaded from the network. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Raid Night window preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #1b1a18;
+        color: #efe6d2;
+        font: 13px/1.4 system-ui, sans-serif;
+      }
+      #stage {
+        position: relative;
+        display: inline-block;
+      }
+      #backdrop {
+        display: block;
+      }
+      #window {
+        display: block;
+      }
+      #stage.over #window {
+        position: absolute;
+      }
+      #help {
+        padding: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="help">
+      Drop a dump (.json) here. Scale <input id="scale" type="number" value="1.5" step="0.1" min="0.5" max="4" />
+    </div>
+    <div id="stage"><img id="backdrop" alt="" hidden /><canvas id="window"></canvas></div>
+    <script src="render.js"></script>
+    <script>
+      "use strict";
+      const canvas = document.getElementById("window");
+      const scaleInput = document.getElementById("scale");
+      let current = null;
+
+      // Called by shoot.js as well: draws a dump and returns what the renderer reports. The addon's pictures
+      // are read from media/ beside this file first.
+      window.show = async (dump, options) => {
+        current = dump;
+        await RaidNightPreview.load(dump, "media");
+        return RaidNightPreview.draw(canvas, dump, options);
+      };
+
+      const redraw = () => {
+        if (current) window.show(current, { scale: Number(scaleInput.value), background: "#3a342c" });
+      };
+
+      scaleInput.addEventListener("change", redraw);
+      document.addEventListener("dragover", (event) => event.preventDefault());
+      document.addEventListener("drop", async (event) => {
+        event.preventDefault();
+        const file = event.dataTransfer.files[0];
+        if (file) {
+          current = JSON.parse(await file.text());
+          redraw();
+        }
+      });
+    </script>
+  </body>
+</html>

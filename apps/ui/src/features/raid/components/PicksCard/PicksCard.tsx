@@ -29,6 +29,7 @@ export function PicksCard(props: IPicksCardProps) {
       item={row.item}
       bossName={row.bossName}
       wantedBy={row.wantedBy}
+      times={row.times}
     />
   ));
 

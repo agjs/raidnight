@@ -101,6 +101,14 @@ function Sync.isSharing()
   return sending ~= nil
 end
 
+-- Drops a share that is under way or waiting to start. The pieces not yet sent are never sent.
+function Sync.stopSharing()
+  sending = nil
+  askedMeanwhile = false
+  lastShare = 0
+  Scheduler.cancel("share")
+end
+
 ---@return string?
 local function whyNotShare()
   if not Current.isMine() then

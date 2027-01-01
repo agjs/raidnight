@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { type RaidRow } from "../../api/raids";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
-import { reservesLocked } from "../../lib/reserves/reserves";
+import { reservesLocked, withTimes } from "../../lib/reserves/reserves";
 
 export interface IReservesView {
   picks: string[];
@@ -17,7 +17,7 @@ export async function reservesFor(
   nowMs: number
 ): Promise<IReservesView> {
   const rows = await db()
-    .select({ name: schema.items.name })
+    .select({ name: schema.items.name, times: schema.softReserves.times })
     .from(schema.softReserves)
     .innerJoin(schema.items, eq(schema.items.id, schema.softReserves.itemId))
     .where(
@@ -28,7 +28,7 @@ export async function reservesFor(
     );
 
   return {
-    picks: rows.map((row) => row.name),
+    picks: rows.map((row) => withTimes(row.name, row.times)),
     limit: raid.reserveLimit,
     locked: reservesLocked({
       override: raid.reservesLock,

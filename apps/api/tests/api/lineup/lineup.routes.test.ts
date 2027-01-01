@@ -397,7 +397,7 @@ describe("a change, its decision and notice, and undo", () => {
       .where(eq(schema.outbox.kind, "lineup-change"));
 
     expect(
-      notices.some((n) => n.text.includes("Vexa changed your place"))
+      notices.some((n) => n.text.includes("Vexa Duskmere changed your place"))
     ).toBe(true);
 
     // a later automatic re-plan keeps the pin
@@ -680,7 +680,8 @@ describe("a group move moves nobody else", () => {
       expect(changeOf(c).changed.map((x) => x.name)).toContain(partner.name);
     }
 
-    expect(await noticeCount()).toBe(notices + moved.length);
+    // a waiting notice is replaced, not added to: never more than one new one per moved player
+    expect(await noticeCount()).toBeLessThanOrEqual(notices + moved.length);
 
     const after = groupMap(await board());
 
@@ -803,8 +804,10 @@ describe("a leader puts a player in a role they did not list", () => {
       .where(eq(schema.outbox.userId, must(thistle, "Thistle").id));
     const told = notices.filter((row) => row.kind === "lineup-change");
 
-    expect(must(told.at(-1), "the notice to Thistle").text).toContain(
-      "moved from ranged to tank"
+    // one notice, however often the leader moved them: it says who and which raid, the page says the rest
+    expect(told).toHaveLength(1);
+    expect(must(told.at(0), "the notice to Thistle").text).toBe(
+      "Vexa Duskmere changed your place in The Barrow Deeps. Your page has the new line-up."
     );
 
     const undone = await call(

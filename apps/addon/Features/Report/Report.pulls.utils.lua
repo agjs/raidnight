@@ -44,6 +44,10 @@ local function buildPull(pull, numberOf, position)
       entry[kind] = Numbers.amounts(pull[kind], numberOf)
     end
   end
+  -- deaths only where they were counted: an empty list says nobody died, no list says nobody knows
+  if type(pull.died) == "table" then
+    entry.died = Numbers.amounts(pull.died, numberOf)
+  end
   return entry
 end
 

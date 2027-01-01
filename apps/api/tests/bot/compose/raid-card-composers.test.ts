@@ -153,7 +153,7 @@ describe("a leader removes a player and adds them back", () => {
 
     expect(sent.filter((entry) => entry.via === "send").length).toBe(1);
     expect(notice.content).toContain(
-      "Vexa removed you from **The Barrow Deeps**"
+      "Vexa Duskmere removed you from **The Barrow Deeps**"
     );
     expect(notice.content).toContain(
       'Reason: "Two warlocks is one too many tonight"'
@@ -163,7 +163,9 @@ describe("a leader removes a player and adds them back", () => {
     );
     expect(actionIds(notice)).toEqual([]);
     expect(labels(notice)).toEqual(["Open the raid"]);
-    expect(notice.card?.note).toContain("Vexa removed you from this raid");
+    expect(notice.card?.note).toContain(
+      "Vexa Duskmere removed you from this raid"
+    );
     expect(notice.card?.lines).toContainEqual({
       label: "Reason",
       value: "Two warlocks is one too many tonight",
@@ -188,7 +190,7 @@ describe("a leader removes a player and adds them back", () => {
     const reply = must(transport.lastResponse(), "the reply").reply;
 
     expect(reply.mode).toBe("update");
-    expect(reply.message.content).toContain("Vexa removed you from");
+    expect(reply.message.content).toContain("Vexa Duskmere removed you from");
     expect(actionIds(reply.message)).toEqual([]);
     expect(await answerOf(quill.id)).toBe("out");
   });

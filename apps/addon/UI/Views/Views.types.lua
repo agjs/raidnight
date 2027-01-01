@@ -1,0 +1,149 @@
+-- What a view hands the window: blocks. A view decides what is shown and in which order; the window decides how a
+-- block is drawn. No frames, no sizes and no colours here, only what a thing is.
+--
+--   caption  the slim first line of a tab: a small heading in capitals at the left, and at the right how many of
+--            the raid are here (a bar) or a status
+--   panel    a sunken box: a heading in capitals with a note and one button, then its rows (lines and settings),
+--            and a quiet last line ("3 more below"). With `wheel` the mouse wheel pages through its rows.
+--   line     one line of text made of parts (names are coloured by class), with a label in a column of its own,
+--            a class tile and a role picture before the text, a plaque after it, a value at the right and buttons.
+--            With `item` the mouse on it shows the game's tooltip for that item.
+--   setting  a thing to decide: its name, a sentence about it, and its buttons at the right. A switch is two
+--            buttons in the styles "on" and "off".
+--   section  a heading for what follows, with a quiet note and one button at its right
+--   stats    a few counts side by side: a number over its label
+--   groups   the raid's groups as boxes of up to five names, two side by side; a seat says where its player
+--            sits now when that is another group, and which one is the player
+--   item     the head of the card of the item that is being dealt with: icon and name (the game's tooltip on
+--            hover), a line about it or who won it, who came after, why it cannot be handed over, and its buttons
+--   timer    how long a roll still runs: a line of words over a thin bar
+--   tier     a small heading inside a roll: "Main spec", with a quiet note behind it
+--   rank     one roller: position, class tile, name, plaques, a thin bar and the number
+--   action   a sentence at the left and its buttons at the right
+--   option   one of a list of things to try: its button at the left, then what it does
+--   empty    a tab with nothing to show yet: one sentence and at most two buttons, centred
+--   gap      space between two groups of blocks
+
+---@alias RaidNightBlockKind
+---| "caption"
+---| "panel"
+---| "line"
+---| "setting"
+---| "section"
+---| "stats"
+---| "groups"
+---| "item"
+---| "timer"
+---| "tier"
+---| "rank"
+---| "action"
+---| "option"
+---| "empty"
+---| "gap"
+---@alias RaidNightTone
+---| "ivory"
+---| "muted"
+---| "dim"
+---| "brass"
+---| "red"
+---| "gold"
+---| "bright"
+---| "green"
+---| "epic"
+---| "rare"
+---| "uncommon"
+---| "legendary"
+---@alias RaidNightButtonStyle "primary"|"quiet"|"commit"|"danger"|"ghost"|"on"|"off"|"close"
+---@alias RaidNightPillLook "dark"|"gold"
+---@alias RaidNightRoleIcon "tank"|"healer"|"damage"
+
+-- A piece of a line. With `class`, the window gives it the game's colour for that class.
+---@class RaidNightPart
+---@field text string
+---@field class string?
+---@field tone RaidNightTone?
+
+-- `style`: primary and commit are the one thing to press (gold); everything else is steel. `ghost` is a link in
+-- the guide; `on` and `off` are the halves of a switch.
+---@class RaidNightButton
+---@field text string
+---@field action RaidNightAction? what a click asks for; the window's own buttons (the text box's) have none
+---@field style RaidNightButtonStyle?
+---@field disabled boolean? there, but not to be pressed right now
+---@field marked boolean? the tour asks the player to press this one
+
+---@class RaidNightStat
+---@field label string
+---@field value string
+
+-- A few words in a small framed box.
+---@class RaidNightPill
+---@field text string
+---@field look RaidNightPillLook?
+
+-- How many of the players a boss needs are in the group.
+---@class RaidNightAttendance
+---@field here integer
+---@field of integer
+
+---@class RaidNightSeat
+---@field name string
+---@field class string?
+---@field role RaidNightRoleIcon?
+---@field from integer? the group the player sits in now, when it is not this one
+---@field you boolean? this seat is the player's own
+
+---@class RaidNightGroupBox
+---@field number integer
+---@field seats RaidNightSeat[]
+
+-- The item a line is about, for the game's tooltip.
+---@class RaidNightLineItem
+---@field id integer
+---@field name string
+
+---@class RaidNightBlock
+---@field kind RaidNightBlockKind
+---@field label string? line: the words in the column before the text
+---@field text string? caption, panel, setting, section, action, option, empty, timer, tier
+---@field note string? panel, setting, section, tier, rank
+---@field bar RaidNightAttendance? caption
+---@field status RaidNightPart? caption: a few words at the right, after a small light when it has a tone
+---@field button RaidNightButton? panel, section, line, option
+---@field buttons RaidNightButton[]? line, setting, item, action, empty
+---@field rows RaidNightBlock[]? panel
+---@field more string? panel: its quiet last line
+---@field wheel string? panel: the list the mouse wheel pages through
+---@field items RaidNightStat[]? stats
+---@field parts RaidNightPart[]? line
+---@field tile string? line: a class token, for the tile before the text
+---@field dense boolean? line: one of a long list, a little lower than the others
+---@field role RaidNightRoleIcon? line
+---@field pill RaidNightPill? line: after the text
+---@field right RaidNightPart|RaidNightPart[]|nil line: at its right end, one part or several
+---@field item RaidNightLineItem? line
+---@field groups RaidNightGroupBox[]? groups
+---@field id integer? item
+---@field link string? item
+---@field name string? item
+---@field claim RaidNightPart[]? item: the line under its name
+---@field win RaidNightPart[]? item: who won it, in place of that line, after the winner's class tile
+---@field extra string? item: who came after the winner
+---@field warn string? item: why it cannot be handed over right now
+---@field stack boolean? item: its buttons stand one over the other
+---@field lit boolean? panel: with a rim of brass, as the card of the item being dealt with
+---@field share number? timer, rank: how full its bar is, from 0 to 1
+---@field place string? rank
+---@field pills RaidNightPill[]? rank
+---@field value string? rank
+---@field lead boolean? rank: this roll leads
+---@field mine boolean? rank: this roll is the player's own
+---@field dim boolean? rank: a roll that does not decide right now
+
+-- The strip that guides a player through test mode.
+---@class RaidNightGuide
+---@field tag string
+---@field note string
+---@field text string
+---@field primary RaidNightButton?
+---@field links RaidNightButton[]
