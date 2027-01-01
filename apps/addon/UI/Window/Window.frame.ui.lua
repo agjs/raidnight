@@ -29,8 +29,8 @@ local window
 ---@type ForeverFontString
 local statusText
 
--- Hangs the window by its top left corner, so that a change of height moves its bottom edge and nothing else. The
--- corner is put on a pixel: everything in the window is placed in whole pixels from there.
+-- Hangs the window by its top left corner, so that a change of height moves its bottom edge and nothing else.
+-- Everything in the window is placed in whole pixels from that corner.
 ---@param frame ForeverFrame
 ---@return number? left
 ---@return number? top
@@ -39,7 +39,7 @@ local function hangByTopLeft(frame)
   if type(left) ~= "number" or type(top) ~= "number" then
     return nil
   end
-  left, top = Api.snap(frame, left), Api.snap(frame, top)
+  left, top = Api.hang(frame, left), Api.hang(frame, top)
   frame:ClearAllPoints()
   frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
   return left, top

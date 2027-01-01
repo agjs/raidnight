@@ -75,6 +75,17 @@ function Api.snap(frame, value)
   return pixel and math.floor(value / pixel + 0.5) * pixel or value
 end
 
+-- Where a window hangs on the screen: a quarter of a pixel past the pixel nearest to `value`. The game rounds every
+-- edge once more, and on a screen with an odd number of pixels an edge on a whole one is halfway for it: then one
+-- line is gone and the next is twice as thick. A quarter further, all edges of the window round the same way.
+---@param frame table
+---@param value number
+---@return number
+function Api.hang(frame, value)
+  local pixel = pixelOf(frame)
+  return pixel and Api.snap(frame, value) + pixel / 4 or value
+end
+
 -- Whether the game took a font file. Where SetFont itself says so, that is believed; an older client says nothing,
 -- and there the text's font is read back: a file that is not there leaves the font the text had.
 ---@param fontString table

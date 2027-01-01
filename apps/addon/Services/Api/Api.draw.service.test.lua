@@ -55,6 +55,17 @@ describe("drawing through the game", function()
     rawset(_G, "GetPhysicalScreenSize", nil)
   end)
 
+  it("hangs a window a quarter of a pixel past a pixel, and in the same place when asked again", function()
+    local Api = start()
+    expect(Api.hang(UIParent, 12.4)).toBe(12.4)
+    rawset(_G, "GetPhysicalScreenSize", function()
+      return 2560, 1536 -- a pixel is half a unit
+    end)
+    expect(Api.hang(UIParent, 12.4)).toBe(12.625)
+    expect(Api.hang(UIParent, 12.625)).toBe(12.625)
+    rawset(_G, "GetPhysicalScreenSize", nil)
+  end)
+
   it("falls back to the game's font while the addon's font file is not there", function()
     local Api = start()
     local _, text = regions()

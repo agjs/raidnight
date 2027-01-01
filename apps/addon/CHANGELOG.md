@@ -5,6 +5,14 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
+## [0.4.1] - 2027-01-02
+
+### Fixed
+
+- The thin lines between the rows of a panel are all there and equally thick. With the game in a window, some were
+  missing and others twice as thick.
+- The dark panels have their right border again. At some window sizes it was cut off.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added
