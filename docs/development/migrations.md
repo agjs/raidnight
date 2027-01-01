@@ -176,3 +176,14 @@ Two new columns, each with a default; nothing is changed or copied, and there is
 - `soft_reserves.times`: how many reserves a player has on the item. 1 for every existing reserve.
 - The old server names neither column, so its inserts take the defaults. While it runs beside the new one it reads a
   double reserve as a single one; that ends when the old server stops.
+
+## 0014: the community page and applications
+
+New columns only, each empty or with a default; nothing is changed or copied, and there is no second step.
+
+- `communities.about_doc`: the description with its formatting. `about` goes on holding its plain text, and a
+  description written by the old server shows as plain paragraphs: where the two differ, `about` counts.
+- `communities.recruiting`: the classes and roles the community looks for. An empty list for every existing one.
+- `communities.contact_user_id`: the leader who shows their character as the one to whisper. Nobody at first.
+- `join_requests.message_doc`, `groups`, `weekdays`, `character_id`: what a person says when they apply. `message`
+  goes on holding the plain text, so the old server lists new requests, and its own inserts take the defaults.

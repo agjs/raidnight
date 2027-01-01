@@ -8,6 +8,10 @@ const request = {
   name: "quill",
   realName: null,
   message: "Holy priest, Tuesdays",
+  messageDoc: null,
+  groups: [],
+  weekdays: [],
+  characterId: null,
   createdAt: "2026-12-01T18:00:00.000Z"
 };
 
@@ -17,13 +21,17 @@ describe("toJoinRequests", () => {
       toJoinRequests([
         {
           ...request,
-          characters: [{ firstName: "Quill", cls: "priest", spec: "holy" }]
+          characters: [
+            { id: "c1", firstName: "Quill", cls: "priest", spec: "holy" }
+          ]
         }
       ])
     ).toEqual([
       {
         ...request,
-        characters: [{ firstName: "Quill", cls: "Priest", spec: "holy" }]
+        characters: [
+          { id: "c1", firstName: "Quill", cls: "Priest", spec: "holy" }
+        ]
       }
     ]);
   });
@@ -33,7 +41,9 @@ describe("toJoinRequests", () => {
       toJoinRequests([
         {
           ...request,
-          characters: [{ firstName: "Quill", cls: "bard", spec: "lute" }]
+          characters: [
+            { id: "c1", firstName: "Quill", cls: "bard", spec: "lute" }
+          ]
         }
       ])
     ).toThrow();

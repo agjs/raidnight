@@ -4,3 +4,5 @@
 export * from "@/lib/game/specs.roles";
 export * from "@/lib/game/specs.names";
 export * from "@/lib/game/specs.groups";
+export * from "@/lib/game/specs.groups.constants";
+export type * from "@/lib/game/specs.groups.types";

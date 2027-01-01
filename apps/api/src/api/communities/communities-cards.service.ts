@@ -15,7 +15,6 @@ import { isPublic, publicStateOf } from "./communities.utils";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { crestOf } from "../../lib/crests/crests";
-import { ApiErrors } from "../../lib/errors";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { nowMs } from "../../lib/time/now";
 
@@ -34,7 +33,9 @@ async function activeMemberIds(communityId: string): Promise<string[]> {
 }
 
 /** The raids a community has finished, the latest first. */
-async function finishedRaidsOf(communityId: string): Promise<IFinishedRaid[]> {
+export async function finishedRaidsOf(
+  communityId: string
+): Promise<IFinishedRaid[]> {
   const rows = await db()
     .select({
       id: schema.scheduledRaids.id,
@@ -59,7 +60,7 @@ async function finishedRaidsOf(communityId: string): Promise<IFinishedRaid[]> {
 }
 
 /** How many of a raid's roster played (were not benched). */
-async function playersOf(raidId: string): Promise<number> {
+export async function playersOf(raidId: string): Promise<number> {
   const roster = await db()
     .select({ benched: schema.raidRoster.benched })
     .from(schema.raidRoster)
@@ -108,9 +109,10 @@ function youOf(isMember: boolean, asked: boolean): ICommunityCard["you"] {
   return asked ? "asked" : "none";
 }
 
-async function cardOf(
+/** A community's card for the person looking, or for a visitor who is not signed in (null). */
+export async function cardOf(
   community: CommunityRow,
-  userId: string,
+  userId: string | null,
   now: number
 ): Promise<ICommunityCard> {
   const memberIds = await activeMemberIds(community.id);
@@ -118,8 +120,11 @@ async function cardOf(
   const recent = finished.filter(
     (raid) => raid.startsAt.getTime() >= now - SIX_WEEKS_MS
   );
-  const isMember = memberIds.includes(userId);
-  const asked = isMember ? false : await hasOpenRequest(community.id, userId);
+  const isMember = userId !== null && memberIds.includes(userId);
+  const asked =
+    userId !== null &&
+    !isMember &&
+    (await hasOpenRequest(community.id, userId));
 
   return {
     slug: community.slug,
@@ -227,33 +232,4 @@ export async function listedCommunities(
   );
 
   return cards.toSorted(activityOrder);
-}
-
-/** One community's page. An unlisted community is shown only to its members. */
-export async function communityPage(
-  slug: string,
-  userId: string,
-  now = nowMs()
-): Promise<ICommunityCard> {
-  const [community] = await db()
-    .select()
-    .from(schema.communities)
-    .where(
-      and(
-        eq(schema.communities.slug, slug.toLowerCase()),
-        isNull(schema.communities.closedAt)
-      )
-    );
-
-  if (!community) {
-    throw ApiErrors.notFound("no such community");
-  }
-
-  const card = await cardOf(community, userId, now);
-
-  if (!isPublic(community) && card.you !== ROLE.member) {
-    throw ApiErrors.notFound("no such community");
-  }
-
-  return card;
 }

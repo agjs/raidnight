@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import { JOIN_MESSAGE_MAX } from "./communities.constants";
 import { type CommunityRow, type PublicState } from "./communities.types";
 import { isReservedSlug } from "../../lib/community-name/community-name";
+import { plainTextOf, richTextOf } from "../../lib/rich-text/rich-text";
+import { type IRichTextDoc } from "../../lib/rich-text/rich-text.types";
 import { env } from "../../config/env";
 
 export const newInviteCode = () => randomBytes(16).toString("base64url");
@@ -125,4 +127,28 @@ export function joinMessageOf(raw: string | null | undefined): string | null {
     .slice(0, JOIN_MESSAGE_MAX);
 
   return tidied === "" ? null : tidied;
+}
+
+/*
+ * The description with its formatting. `about` is its plain text; where the two differ, `about` was written without
+ * the formatting and is the one that counts.
+ */
+export function aboutDocOf(
+  community: Pick<CommunityRow, "about" | "aboutDoc">
+): IRichTextDoc | null {
+  const { about, aboutDoc } = community;
+
+  return aboutDoc !== null && plainTextOf(aboutDoc) === about
+    ? aboutDoc
+    : richTextOf(about);
+}
+
+/*
+ * A name a stranger chose for themself, as it may stand in a message the bot sends: without the characters Discord
+ * reads as formatting, a mention or an address.
+ */
+export function plainName(name: string): string {
+  const plain = name.replace(/[[\]()<>*_~`|\\@#:/]/g, "").trim();
+
+  return plain === "" ? "Someone" : plain;
 }

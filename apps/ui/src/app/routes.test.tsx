@@ -27,6 +27,7 @@ test("a community answers exactly its own addresses", () => {
     "/organize",
     "/communities",
     "/communities/:slug",
+    "/looking-for",
     "*"
   ]);
 });

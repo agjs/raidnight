@@ -1,74 +1,92 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import { communityPath } from "@/lib/community/community";
+import { permissionsOf } from "@/lib/community/permissions";
+import { classOf } from "@/lib/game/Game.utils";
+import { classColour } from "@/lib/game/classes";
 import { useSession } from "@/lib/session/Session.queries";
-import { longDate } from "@/lib/time/dates";
 
 import { useCommunity } from "@/features/communities/Communities.queries";
-import type {
-  ICommunityPageView,
-  IRecentRaidRow
-} from "@/features/communities/components/CommunityPage/CommunityPage.types";
+import type { ICommunityPageBody } from "@/features/communities/Communities.types";
 import {
-  dayOf,
-  formatSince,
+  HOME_LINK,
+  LIST_LINK
+} from "@/features/communities/components/CommunityPage/CommunityPage.constants";
+import type { ICommunityPageView } from "@/features/communities/components/CommunityPage/CommunityPage.types";
+import {
+  actionOf,
+  factsLineOf,
+  opensApplying,
   optionalText
 } from "@/features/communities/components/CommunityPage/CommunityPage.utils";
+
+/** Whether the application is open. Closing it also takes it out of the address, so a refresh does not reopen it. */
+function useApplying() {
+  const [params, setParams] = useSearchParams();
+  const [isOpen, setIsOpen] = useState(() => opensApplying(params));
+
+  return {
+    isOpen,
+    onOpen: () => {
+      setIsOpen(true);
+    },
+    onClose: () => {
+      setIsOpen(false);
+      setParams({}, { replace: true });
+    }
+  };
+}
+
+function contactOf(contact: ICommunityPageBody["contact"]) {
+  return contact === null
+    ? null
+    : { name: contact.name, colour: classColour(classOf(contact.cls)) };
+}
 
 /** One community's page. Null while loading. */
 export function useCommunityPage(): ICommunityPageView | null {
   const { slug = "" } = useParams();
   const { data: community, isError } = useCommunity(slug);
   const { data: session } = useSession();
-  const [asking, setAsking] = useState(false);
+  const applying = useApplying();
+
+  if (session === undefined) {
+    return null;
+  }
+
+  const isSignedIn = session.signedIn;
 
   if (isError) {
-    return { kind: "missing" };
+    return { kind: "missing", back: isSignedIn ? LIST_LINK : HOME_LINK };
   }
 
   if (community === undefined) {
     return null;
   }
 
-  const isSignedIn = session?.signedIn === true;
-  const insideThisCommunity = isSignedIn && session.community?.slug === slug;
-  const isAdmin = insideThisCommunity && session.role === "admin";
+  const isInside = isSignedIn && session.community?.slug === slug;
+  const can = permissionsOf(isInside ? session : null);
   const isMember = community.you === "member";
-  const recentRaids: IRecentRaidRow[] = community.recentRaids.map((raid) => ({
-    key: raid.startsAt + raid.name,
-    date: longDate(dayOf(raid.startsAt)),
-    name: raid.name,
-    players: raid.players
-  }));
 
   return {
     kind: "found",
-    name: community.name,
-    slug: community.slug,
-    sinceText: formatSince(community.since),
+    community,
+    factsLine: factsLineOf(community),
+    back: isSignedIn ? LIST_LINK : null,
+    action: actionOf(community, isSignedIn, applying.onOpen),
     discordUrl: optionalText(community.discordUrl),
-    settingsPath: `${communityPath(community.slug)}/settings`,
-    isAdmin,
-    openPath: communityPath(community.slug),
-    isMember,
-    canAsk: community.you === "none",
-    hasAsked: community.you === "asked",
-    onOpenAsk: () => {
-      setAsking(true);
-    },
-    aboutText: optionalText(community.about),
-    inside: insideThisCommunity,
-    recentRaids,
+    contact: isMember ? null : contactOf(community.contact),
+    aboutDoc: community.aboutDoc,
+    settingsPath: can.settings
+      ? communityPath(community.slug, "/settings")
+      : null,
+    lookingForPath: can.plan
+      ? communityPath(community.slug, "/looking-for")
+      : null,
     gameInvite: isMember ? optionalText(community.gameInvite) : null,
-    stats: {
-      members: community.members,
-      raidsPerWeek: community.raidsPerWeek,
-      raidsLastSixWeeks: community.raidsLastSixWeeks
-    },
-    asking,
-    onCloseAsk: () => {
-      setAsking(false);
-    }
+    showPlayers: isInside,
+    applying: applying.isOpen && isSignedIn && !isMember,
+    onCloseApply: applying.onClose
   };
 }

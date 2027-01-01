@@ -13,8 +13,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const INVITE_DAY_MS = DAY_MS;
 
 // ---- the community's own page, the list of communities, and asking to join ---------------------------
-export const ABOUT_MAX = 600;
-
 export const OPEN_REQUESTS_PER_PERSON = 5;
 
 export const JOIN_MESSAGE_MAX = 280;
@@ -25,6 +23,9 @@ export const RECENT_WINDOW_WEEKS = 6;
 export const SIX_WEEKS_MS = 7 * RECENT_WINDOW_WEEKS * DAY_MS;
 
 export const RECENT_RAIDS_SHOWN = 5;
+
+// how many of the raids to come a community's page lists
+export const UPCOMING_RAIDS_SHOWN = 5;
 
 export const LISTED_COMMUNITIES_LIMIT = 200;
 

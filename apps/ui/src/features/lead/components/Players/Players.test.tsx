@@ -29,6 +29,7 @@ const ROW: IPlayersRowView = {
 };
 
 const BASE: IPlayersView = {
+  choosesLookingFor: false,
   lead: false,
   listCount: 1,
   showSearch: false,

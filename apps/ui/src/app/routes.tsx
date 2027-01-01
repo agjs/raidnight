@@ -10,6 +10,7 @@ import { Join } from "@/features/auth/components/Join/index";
 import { SignIn } from "@/features/auth/components/SignIn/index";
 import { Communities } from "@/features/communities/components/Communities/index";
 import { CommunityPage } from "@/features/communities/components/CommunityPage/index";
+import { Recruiting } from "@/features/communities/components/Recruiting/index";
 import { HOW_PATH } from "@/features/how-it-works/components/HowItWorks/HowItWorks.constants";
 import { HowItWorks } from "@/features/how-it-works/components/HowItWorks/index";
 import { CancelledRaids } from "@/features/lead/components/CancelledRaids/index";
@@ -73,7 +74,8 @@ function communityRoutes(slug: string): RouteObject[] {
             { path: "/organize", element: <Organize /> },
             // the list of communities is also a page of the community you are in, so opening it reloads nothing
             { path: "/communities", element: <Communities /> },
-            { path: "/communities/:slug", element: <CommunityPage /> }
+            { path: "/communities/:slug", element: <CommunityPage /> },
+            { path: "/looking-for", element: <Recruiting /> }
           ]
         },
         { path: "*", element: <Navigate to='/calendar' replace /> }
@@ -106,8 +108,12 @@ function outerRoutes(): RouteObject[] {
           children: [
             {
               element: <OuterShell />,
+              children: [{ path: "/communities", element: <Communities /> }]
+            },
+            {
+              // the link people send to someone who might join: a visitor reads it before signing in
+              element: <OpenShell />,
               children: [
-                { path: "/communities", element: <Communities /> },
                 { path: "/communities/:slug", element: <CommunityPage /> }
               ]
             }

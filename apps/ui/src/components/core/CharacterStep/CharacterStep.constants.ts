@@ -88,7 +88,7 @@ export const STEP_CLASS = {
   note: "flex items-center gap-2 mt-1 mb-[14px] mx-0 text-[13.5px] text-dim",
   // the form beside how the character will look in a line-up; the preview goes first on a narrow screen
   setup:
-    "grid grid-cols-[minmax(0,1fr)_280px] items-start gap-12 max-[800px]:grid-cols-[1fr] max-[800px]:gap-6",
+    "grid grid-cols-[minmax(0,1fr)_280px] items-start gap-12 max-[800px]:grid-cols-[1fr] max-[800px]:gap-6 @max-[700px]:grid-cols-[1fr] @max-[700px]:gap-6",
   preview: "sticky top-6 max-[800px]:static max-[800px]:order-[-1]",
   previewLine: "mt-2.5 mb-0 mx-0 text-left text-[13.5px] text-muted"
 } as const;

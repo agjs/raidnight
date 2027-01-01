@@ -1,13 +1,13 @@
 import { useState } from "react";
 
 import { permissionsOf } from "@/lib/community/permissions";
+import type { IRichTextDoc } from "@/lib/rich-text/RichText.types";
 import { useSession } from "@/lib/session/Session.queries";
 
 import { useToast } from "@/components/ui/Toast/index";
 
 import { useSaveRulesMutation } from "@/features/lead/Lead.settings.mutations";
 import { useRules } from "@/features/lead/Lead.settings.queries";
-import type { IRulesDoc } from "@/features/lead/Lead.types";
 import { COPY } from "@/features/lead/components/Rules/Rules.constants";
 import type { IRulesView } from "@/features/lead/components/Rules/Rules.types";
 import {
@@ -22,7 +22,7 @@ export function useRulesView(): IRulesView | undefined {
   const { data: session } = useSession();
   const save = useSaveRulesMutation();
   const toast = useToast();
-  const [draft, setDraft] = useState<IRulesDoc | null>(null);
+  const [draft, setDraft] = useState<IRichTextDoc | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
   if (data === undefined) {

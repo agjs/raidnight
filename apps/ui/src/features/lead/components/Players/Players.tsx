@@ -8,6 +8,7 @@ import { ClassIcon } from "@/components/core/ClassIcon/index";
 import { CopyInvite } from "@/components/core/CopyInvite/index";
 import { PlayerLink } from "@/components/core/PlayerLink/index";
 import { Verified } from "@/components/core/Verified/index";
+import { LinkButton } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Mark } from "@/components/ui/Mark/index";
 import { Search, SearchInput } from "@/components/ui/Search/index";
@@ -138,6 +139,12 @@ export function PlayersView({ view }: IPlayersViewProps) {
         )}
         {view.lead && (
           <ToolbarTools>
+            {view.choosesLookingFor && (
+              <LinkButton variant='quiet' to='/looking-for'>
+                <Icon name='search' />
+                {COPY.lookingFor}
+              </LinkButton>
+            )}
             <CopyInvite variant='primary' label={COPY.invite} />
           </ToolbarTools>
         )}
