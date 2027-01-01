@@ -50,6 +50,18 @@ local function gameKnows(link)
   return call(item.GetItemInfoInstant, link) ~= nil
 end
 
+-- The game's tooltip, empty and beside `owner`, or nil when this client's lacks what is needed.
+---@param owner table
+---@return table?
+local function openTooltip(owner)
+  ---@type table? the export lists few of the tooltip's methods, so each one used is checked first
+  local tooltip = GameTooltip
+  if not (tooltip and tooltip.SetOwner and tooltip.SetHyperlink and tooltip.SetText) then
+    return nil
+  end
+  return pcall(tooltip.SetOwner, tooltip, owner, "ANCHOR_RIGHT") and tooltip or nil
+end
+
 -- Shows the game's tooltip for an item beside `owner`. An item the game does not know (a pretend one of test mode)
 -- gets its name alone. Returns true when a tooltip is shown.
 ---@param owner table the frame the tooltip belongs to
@@ -57,12 +69,8 @@ end
 ---@param name string
 ---@return boolean
 function Api.showItemTooltip(owner, link, name)
-  ---@type table? the export lists few of the tooltip's methods, so each one used is checked first
-  local tooltip = GameTooltip
-  if not (tooltip and tooltip.SetOwner and tooltip.SetHyperlink and tooltip.SetText) then
-    return false
-  end
-  if not pcall(tooltip.SetOwner, tooltip, owner, "ANCHOR_RIGHT") then
+  local tooltip = openTooltip(owner)
+  if not tooltip then
     return false
   end
   local ok
@@ -75,6 +83,28 @@ function Api.showItemTooltip(owner, link, name)
     pcall(tooltip.Show, tooltip)
   end
   return ok
+end
+
+-- Shows the game's tooltip for a spell beside `owner`, with `note` under it. A spell the client does not know gets its
+-- name alone. Returns true when a tooltip is shown.
+---@param owner table the frame the tooltip belongs to
+---@param id integer
+---@param name string
+---@param note string?
+---@return boolean
+function Api.showSpellTooltip(owner, id, name, note)
+  local tooltip = openTooltip(owner)
+  if not tooltip then
+    return false
+  end
+  local unknown = C_Spell and call(C_Spell.DoesSpellExist, id) == false
+  if unknown or not pcall(tooltip.SetHyperlink, tooltip, "spell:" .. id) then
+    pcall(tooltip.SetText, tooltip, name)
+  end
+  if note and tooltip.AddLine then
+    pcall(tooltip.AddLine, tooltip, note, 1, 0.82, 0, true)
+  end
+  return (pcall(tooltip.Show, tooltip))
 end
 
 function Api.hideTooltip()

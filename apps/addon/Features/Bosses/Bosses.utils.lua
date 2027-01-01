@@ -78,3 +78,65 @@ function Bosses.chatLines(id)
   end
   return lines
 end
+
+-- The first of a spell's words in `text` from `from` on, as a whole word.
+---@param text string
+---@param word string
+---@param from integer
+---@return integer? first
+---@return integer? last
+local function findWord(text, word, from)
+  local first, last = text:find(word, from, true)
+  while first do
+    if not (text:sub(first - 1, first - 1):find("%a") or text:sub(last + 1, last + 1):find("%a")) then
+      return first, last
+    end
+    first, last = text:find(word, first + 1, true)
+  end
+  return nil
+end
+
+-- The next ability in `text` from `from` on. Of two that start at one place, the one with more words counts.
+---@param spells RaidNightBossSpell[]
+---@param text string
+---@param from integer
+---@return integer? first
+---@return integer? last
+---@return RaidNightBossSpell? spell
+local function nextSpell(spells, text, from)
+  local first, last, found
+  local function try(spell, word)
+    local starts, ends = findWord(text, word, from)
+    if starts and (not first or starts < first or (starts == first and ends > last)) then
+      first, last, found = starts, ends, spell
+    end
+  end
+  for _, spell in ipairs(spells) do
+    try(spell, spell.name)
+    for _, word in ipairs(spell.words or {}) do
+      try(spell, word)
+    end
+  end
+  return first, last, found
+end
+
+-- A line of a boss's strategy, cut where the words for its abilities start and end.
+---@param id string
+---@param text string
+---@return RaidNightGuideStretch[]
+function Bosses.stretches(id, text)
+  local out, from = {}, 1
+  while from <= #text do
+    local first, last, spell = nextSpell(Bosses.SPELLS[id] or {}, text, from)
+    if not first or not last then
+      out[#out + 1] = { text = text:sub(from) }
+      break
+    end
+    if first > from then
+      out[#out + 1] = { text = text:sub(from, first - 1) }
+    end
+    out[#out + 1] = { text = text:sub(first, last), spell = spell }
+    from = last + 1
+  end
+  return out
+end

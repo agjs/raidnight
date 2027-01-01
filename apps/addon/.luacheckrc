@@ -22,7 +22,7 @@ read_globals = {}
 
 local GAME = {
   -- Services/Api/*: every game function the addon calls
-  "C_ChatInfo", "C_ClassColor", "C_DamageMeter", "C_EncodingUtil", "C_Item", "C_PartyInfo", "C_Secrets", "C_UnitAuras", "Enum", "GameTooltip",
+  "C_ChatInfo", "C_ClassColor", "C_DamageMeter", "C_EncodingUtil", "C_Item", "C_PartyInfo", "C_Secrets", "C_Spell", "C_UnitAuras", "Enum", "GameTooltip",
   "GameTooltip_AddNormalLine", "GetLootSlotInfo", "GetLootSlotLink", "GetLootSourceInfo", "GetMasterLootCandidate", "GetNumGroupMembers", "GetNumLootItems",
   "GetRaidRosterInfo", "GetServerTime", "GiveMasterLoot", "InCombatLockdown", "IsInGroup", "IsInInstance", "IsInRaid",
   "IsMasterLooter", "SetRaidSubgroup", "SwapRaidSubgroup",

@@ -113,3 +113,40 @@ describe("Api.showItemTooltip", function()
     end)
   end)
 end)
+
+describe("Api.showSpellTooltip", function()
+  ---@param known boolean|nil
+  ---@param note string?
+  ---@return string[]
+  local function shown(known, note)
+    local log = {}
+    local made = tooltip(log)
+    made.AddLine = function(_, text)
+      log[#log + 1] = "line " .. text
+    end
+    local spells = known ~= nil and {
+      DoesSpellExist = function()
+        return known
+      end,
+    } or false
+    ns.withGlobals({ GameTooltip = made, C_Spell = spells }, function()
+      expect(Api.showSpellTooltip({}, 1258971, "Mycosis", note)).toBe(true)
+    end)
+    return log
+  end
+
+  it("shows the game's tooltip, with our own line under it when there is one", function()
+    expect(shown(true)).toEqual({ "owner ANCHOR_RIGHT", "link spell:1258971", "show" })
+    expect(shown(nil, "A disease.")).toEqual({ "owner ANCHOR_RIGHT", "link spell:1258971", "line A disease.", "show" })
+  end)
+
+  it("shows the name for a spell the client does not know", function()
+    expect(shown(false, "A disease.")).toEqual({ "owner ANCHOR_RIGHT", "text Mycosis", "line A disease.", "show" })
+  end)
+
+  it("does nothing in a client whose tooltip lacks what it needs", function()
+    ns.withGlobals({ GameTooltip = false }, function()
+      expect(Api.showSpellTooltip({}, 1258971, "Mycosis")).toBe(false)
+    end)
+  end)
+end)

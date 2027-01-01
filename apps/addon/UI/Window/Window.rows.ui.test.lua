@@ -96,6 +96,27 @@ describe("Window.rows", function()
     scenarios.noErrors()
   end)
 
+  it("shows what an ability does with the mouse on its name, and forgets it when the row is used again", function()
+    local Rows = open()
+    local spell = { id = 1258971, name = "Mycosis", note = "A disease." }
+    local parts = { { text = "Mycosis", tone = "spell", spell = spell }, { text = ": walk out", tone = "ivory" } }
+    Rows.line({ kind = "line", parts = parts }, 0, 0, 520, true)
+    local row = rowOf("|cff71d5ff|Hspell:1258971|hMycosis|h|r|cffefe6d2: walk out|r")
+    expect(row._set.EnableMouse).toEqual({ n = 1, true })
+    expect(row._set.SetHyperlinksEnabled).toEqual({ n = 1, true })
+    row:GetScript("OnHyperlinkEnter")(row, "spell:1")
+    expect(GameTooltip._set.SetHyperlink).toBeNil()
+    row:GetScript("OnHyperlinkEnter")(row, "spell:1258971")
+    expect(GameTooltip._set.SetHyperlink[1]).toBe("spell:1258971")
+    row:GetScript("OnHyperlinkLeave")(row)
+    Rows.rest()
+    Rows.line({ kind = "line", parts = { { text = "Plain words" } } }, 0, 0, 520, true)
+    expect(rowOf("Plain words")).toBe(row)
+    expect(next(row.spells)).toBeNil()
+    expect(row._set.EnableMouse).toEqual({ n = 1, false })
+    scenarios.noErrors()
+  end)
+
   it("draws a setting as a name over a sentence, with the halves of its switch joined at the right", function()
     local Rows = open()
     local height = Rows.setting({

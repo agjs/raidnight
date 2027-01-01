@@ -46,6 +46,7 @@
 ---| "gap"
 ---@alias RaidNightTone
 ---| "ivory"
+---| "spell"
 ---| "muted"
 ---| "dim"
 ---| "brass"
@@ -64,6 +65,7 @@
 -- A piece of a line. With `class`, the window gives it the game's colour for that class.
 ---@class RaidNightPart
 ---@field text string
+---@field spell RaidNightBossSpell? an ability: the mouse on it shows what it does
 ---@field class string?
 ---@field tone RaidNightTone?
 

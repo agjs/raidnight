@@ -1,7 +1,7 @@
 -- One row of a view: the frame every line of text is drawn on. It carries the texts a row can have (a label in a
 -- column of its own, the words, a sentence under them, a value at the right) and the small pieces a line of a
 -- list can have (a class tile, a role picture, a plaque). A block places the ones it uses; the others stay empty.
--- The mouse on a row that is about an item shows the game's tooltip for it.
+-- The mouse on a row that is about an item shows the game's tooltip for it, and so does the mouse on an ability.
 local _, ns = ...
 ---@class UIWindowRows
 ---@field LINE number the height of a line in a panel
@@ -35,6 +35,7 @@ local Api = ns.module("Services.Api")
 ---@field role ForeverTexture
 ---@field link string the item's link, for the tooltip; "" when the row is not about an item
 ---@field itemName string
+---@field spells table<string, RaidNightBossSpell> the abilities its words link to, by link
 
 Rows.LINE, Rows.DENSE = 32, 28
 Rows.PAD = 12
@@ -60,7 +61,7 @@ local function create()
   ---@type RaidNightRow
   local row = CreateFrame("Frame", nil, Canvas.content())
   row:SetFrameLevel(Canvas.content():GetFrameLevel() + 2)
-  row.link, row.itemName = "", ""
+  row.link, row.itemName, row.spells = "", "", {}
   row.rule = Widgets.hairline(row, "TOP", COLOR.rule)
   row.glow = Paint.rect(row, "BACKGROUND", 0, COLOR.hover)
   row.glow:Hide()
@@ -78,6 +79,14 @@ local function create()
     self.glow:Hide()
     Api.hideTooltip()
   end)
+  row:SetHyperlinksEnabled(true)
+  row:SetScript("OnHyperlinkEnter", function(self, link)
+    local spell = self.spells[link]
+    if spell then
+      Api.showSpellTooltip(self, spell.id, spell.name, spell.note)
+    end
+  end)
+  row:SetScript("OnHyperlinkLeave", Api.hideTooltip)
   return row
 end
 
@@ -110,8 +119,8 @@ function Rows.take(top, left, width, height)
   row.tile:Hide()
   row.pill:Hide()
   row.role:Hide()
-  row.link, row.itemName = "", ""
-  row:EnableMouse(false) -- only a row about an item takes the mouse: the others let the window be dragged
+  row.link, row.itemName, row.spells = "", "", {}
+  row:EnableMouse(false) -- only a row with a tooltip takes the mouse: the others let the window be dragged
   return row
 end
 
@@ -195,6 +204,18 @@ local function lineHeight(block, inPanel)
   return (block.button or block.buttons) and Style.BUTTON_HEIGHT + 4 or 24
 end
 
+-- Lets the abilities in a line's words answer to the mouse.
+---@param row RaidNightRow
+---@param parts RaidNightPart[]
+local function linkSpells(row, parts)
+  for _, part in ipairs(parts) do
+    if part.spell then
+      row.spells["spell:" .. part.spell.id] = part.spell
+      row:EnableMouse(true)
+    end
+  end
+end
+
 -- One line: a label, a tile, the words, a plaque, a role, a value and buttons, whichever of them it has.
 ---@param block RaidNightBlock
 ---@param top number
@@ -217,6 +238,7 @@ function Rows.line(block, top, left, width, inPanel, ruled)
   local at = lead(row, block, pad, height)
   Rows.put(row, row.text, at, right, (height - 13) / 2, Widgets.rich(block.parts or {}))
   trail(row, block, at, pad)
+  linkSpells(row, block.parts or {})
   if block.item then
     row.link, row.itemName = "item:" .. block.item.id, block.item.name
     row:EnableMouse(true)

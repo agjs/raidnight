@@ -14,6 +14,19 @@
 ---@field melee string[]
 ---@field ranged string[]
 
+-- An ability of a boss. `words` are what the strategy calls it besides its name: each place where one of them stands
+-- shows the game's tooltip. `note` is a line of our own under that, for a spell whose tooltip says little or nothing.
+---@class RaidNightBossSpell
+---@field id integer
+---@field name string
+---@field words string[]?
+---@field note string?
+
+-- A stretch of a line: plain words, or the words that stand for an ability.
+---@class RaidNightGuideStretch
+---@field text string
+---@field spell RaidNightBossSpell?
+
 ---@class RaidNightGuideRaid
 ---@field name string
 ---@field bosses RaidNightBossGuide[]

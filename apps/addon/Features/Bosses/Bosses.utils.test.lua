@@ -91,3 +91,63 @@ describe("Bosses.chatLines", function()
     expect(lines[5]:sub(1, 7)).toBe("Ranged:")
   end)
 end)
+
+describe("Bosses.stretches", function()
+  -- Every line of a boss's strategy.
+  local function eachLine(boss, visit)
+    for _, role in ipairs(Bosses.ROLES) do
+      for _, text in ipairs(boss[role[1]]) do
+        visit(text)
+      end
+    end
+  end
+
+  it("cuts a line around the words that stand for an ability", function()
+    local cut = Bosses.stretches("sonya-darkhallow", "Shadow Strike: other tank taunts at once")
+    expect(#cut).toBe(2)
+    expect(cut[1].text).toBe("Shadow Strike")
+    expect(cut[1].spell.id).toBe(1292387)
+    expect(cut[2]).toEqual({ text = ": other tank taunts at once" })
+    cut = Bosses.stretches("dellynar-songwood", "First tank's Orb: 3 of you block it")
+    expect(cut[2].text).toBe("Orb")
+    expect(cut[2].spell.name).toBe("Arcane Orb")
+  end)
+
+  it("takes whole words only, and the longer of two that start at one place", function()
+    expect(Bosses.stretches("sylvestris-dusksong", "He leaps, no sleap")).toEqual({ { text = "He leaps, no sleap" } })
+    local cut = Bosses.stretches("the-wild-king", "Wild Form: stay off")
+    expect(cut[1].text).toBe("Wild Form")
+    expect(Bosses.stretches("bandalar", "Kill every Treant")[2].text).toBe("Treant")
+  end)
+
+  it("leaves a line of a boss without abilities as it is", function()
+    expect(Bosses.stretches("nobody", "Shadow Strike")).toEqual({ { text = "Shadow Strike" } })
+  end)
+
+  it("loses no letter of any line, and finds every word that is listed for a boss", function()
+    local bosses = 0
+    for _, raid in ipairs(Bosses.RAIDS) do
+      for _, boss in ipairs(raid.bosses) do
+        bosses = bosses + 1
+        local found = {}
+        eachLine(boss, function(text)
+          local joined = ""
+          for _, stretch in ipairs(Bosses.stretches(boss.id, text)) do
+            joined = joined .. stretch.text
+            found[stretch.spell and stretch.text or ""] = true
+          end
+          expect(joined).toBe(text)
+        end)
+        for _, spell in ipairs(assert(Bosses.SPELLS[boss.id], boss.id)) do
+          local seen = found[spell.name]
+          for _, word in ipairs(spell.words or {}) do
+            expect({ boss.id, word, found[word] }).toEqual({ boss.id, word, true })
+            seen = true
+          end
+          expect({ spell.name, seen }).toEqual({ spell.name, true })
+        end
+      end
+    end
+    expect(bosses).toBe(23)
+  end)
+end)

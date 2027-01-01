@@ -83,6 +83,14 @@ describe("Views.bosses", function()
     expect(labels(blocks, 2)).toEqual({ "Tanks", "Healers", "Melee", "Ranged" })
   end)
 
+  it("makes a link of each ability a line speaks of", function()
+    local parts = Views.bosses(raid())[3].rows[4].parts -- what everyone does, after the three lines of the tanks
+    expect(parts[1].text).toBe("Frigid Squall")
+    expect(parts[1].tone).toBe("spell")
+    expect(parts[1].spell.id).toBe(1302882)
+    expect(parts[2]).toEqual({ text = ": run past 20 yards", tone = "ivory" })
+  end)
+
   it("lists every boss under the name of its raid, with the open one marked", function()
     local choices = Views.bosses(raid())[2].choices
     expect(#choices).toBe(26)

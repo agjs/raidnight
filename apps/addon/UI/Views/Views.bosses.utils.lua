@@ -35,13 +35,27 @@ local function ownRole(ctx)
   return number and ctx.plan and ctx.plan.players[number].r or nil
 end
 
+-- A line of a strategy, with the abilities in it as links.
+---@param id string
+---@param text string
+---@return RaidNightPart[]
+local function partsOf(id, text)
+  local parts = {}
+  for index, stretch in ipairs(Bosses.stretches(id, text)) do
+    parts[index] = say(stretch.text, stretch.spell and "spell" or "ivory")
+    parts[index].spell = stretch.spell
+  end
+  return parts
+end
+
 -- The lines of one role: its name stands beside the first.
 ---@param rows RaidNightBlock[]
 ---@param label string
----@param lines string[]
-local function addRole(rows, label, lines)
-  for i = 1, #lines do
-    add(rows, { kind = "line", label = i == 1 and label or "", parts = { say(lines[i], "ivory") } })
+---@param boss RaidNightBossGuide
+---@param role RaidNightRole|"everyone"
+local function addRole(rows, label, boss, role)
+  for index, text in ipairs(boss[role]) do
+    add(rows, { kind = "line", label = index == 1 and label or "", parts = partsOf(boss.id, text) })
   end
 end
 
@@ -53,11 +67,11 @@ end
 local function strategy(boss, own)
   local first, rest = {}, {}
   if own then
-    addRole(first, YOU[own], boss[own])
+    addRole(first, YOU[own], boss, own)
   end
   for _, role in ipairs(Bosses.ROLES) do
     if role[1] ~= own then
-      addRole(role[1] == "everyone" and first or rest, role[2], boss[role[1]])
+      addRole(role[1] == "everyone" and first or rest, role[2], boss, role[1])
     end
   end
   return first, rest

@@ -14,6 +14,8 @@ release notes, so write it for players.
   when the plan knows it. Everyone with the addon can read it, with or without a plan.
 - The page opens on the raid's next boss and moves on with the raid. A list with every boss, and **Previous** and
   **Next**, open any other one.
+- The abilities in a strategy are links: hold the mouse on one and the game's tooltip says what it does. Where the game
+  says little, a line of our own is under it.
 - **Share to chat**, for the leader and the assistants: one click sends the strategy to the group's chat in five lines,
   one for everyone and one for each role, so players without the addon read it too. Share it before the pull: the
   game can keep addons out of chat during a boss fight, and the addon then says so.

@@ -207,6 +207,7 @@ local function hexOf(class)
 end
 
 -- Parts as one coloured text: a part with a class in the game's colour for it, one with a tone in that colour.
+-- An ability is a link, which the row it stands on answers to.
 ---@param parts RaidNightPart[]
 ---@return string
 function Widgets.rich(parts)
@@ -214,7 +215,8 @@ function Widgets.rich(parts)
   for i = 1, #parts do
     local part = parts[i]
     local hex = hexOf(part.class) or (part.tone and Text.COLORS[part.tone])
-    out[i] = hex and Text.color(hex, part.text) or part.text
+    local text = part.spell and ("|Hspell:" .. part.spell.id .. "|h" .. part.text .. "|h") or part.text
+    out[i] = hex and Text.color(hex, text) or text
   end
   return table.concat(out)
 end
