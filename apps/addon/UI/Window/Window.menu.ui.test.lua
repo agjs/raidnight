@@ -2,12 +2,12 @@ local mock = require("wow-mock")
 local scenarios = require("scenarios")
 local noErrors = scenarios.noErrors
 
--- The window on the Bosses page, at the plan's next boss.
+-- The window on the Boss Guides page, at the plan's next boss.
 ---@return table ns
 local function open()
   local ns = scenarios.night()
   ns.module("UI.Window").show("raid")
-  mock.click("Bosses")
+  mock.click("Boss Guides")
   return ns
 end
 

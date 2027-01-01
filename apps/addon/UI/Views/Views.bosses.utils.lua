@@ -157,7 +157,7 @@ function Views.raidPages(ctx)
   local sorting = ctx.tour and ctx.tour.target == "sort"
   local open = not sorting and ctx.raidPage or "groups"
   local blocks = {
-    { kind = "switch", buttons = { pageButton("Groups", "groups", open), pageButton("Bosses", "bosses", open) } },
+    { kind = "switch", buttons = { pageButton("Groups", "groups", open), pageButton("Boss Guides", "bosses", open) } },
   }
   return Parts.join(blocks, open == "bosses" and Views.bosses(ctx) or Views.raid(ctx))
 end

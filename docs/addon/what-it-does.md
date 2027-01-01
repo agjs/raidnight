@@ -17,9 +17,9 @@ addon, so nobody else pastes anything. A master looter who wants the addon to ha
 - **Sort the groups** puts the raid into the in-game groups the site planned for the next boss: one click, out of
   combat, leader or assistant. It moves a few players, waits for the game to confirm, and goes on until everyone is in
   place. Players the plan does not seat are moved only when they are in the way.
-- The Raid tab's second page, **Bosses**, explains every boss of the supported raids: what the fight is about and
-  where raids fail at it, then what each role does in a few short lines, with the player's own role first. It opens on
-  the next boss, and a list opens any other. It needs no plan. The abilities in it are links: the mouse on one shows
+- The Raid tab's second page, **Boss Guides**, explains every boss of the supported raids: what the fight is about
+  and where raids fail at it, then what each role does in a few short lines, with the player's own role first. It opens
+  on the next boss, and a list opens any other. It needs no plan. The abilities in it are links: the mouse on one shows
   the game's tooltip for it. The leader or an assistant sends it to the group's chat with **Share to chat**, in five
   lines. The game can keep addons out of chat during a boss fight, so share it before the pull. The texts come with
   the addon; the site has no say in them.

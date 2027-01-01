@@ -13,8 +13,8 @@ The addon is useful only together with a raid planned on the site.
   this boss out, and who is in the group without a place in the plan.
 - **Invites and swaps.** One click invites the missing players. Before a boss with changes, one click tells the raid
   who sits out and who comes in.
-- **Boss strategies.** What each role does on every boss, in a few short lines on the Raid tab's Bosses page. One click
-  shares it to the group's chat before the pull.
+- **Boss strategies.** What each role does on every boss, in a few short lines on the Raid tab's Boss Guides page. One
+  click shares it to the group's chat before the pull.
 - **Sort the groups.** One click puts the raid into the groups the site planned for the next boss. It works out of
   combat, for the leader or an assistant, and moves a few players at a time until everyone is in place.
 - **Reserve rolls.** Open a boss's loot and the Loot tab lists its epic items, and any item in the plan, with who
@@ -33,7 +33,7 @@ The addon is useful only together with a raid planned on the site.
 
 - You paste nothing. When your leader uses Raid Night, the plan arrives by itself while you are in their raid.
 - The Raid tab shows the next boss and who sits it out.
-- Its Bosses page tells you what your role does on any boss, with or without a plan.
+- Its Boss Guides page tells you what your role does on any boss, with or without a plan.
 - Item tooltips say who reserved an item and who it is held for.
 - Rolls are counted the same way for everyone: the leader's addon counts them and says the winner in raid chat.
 

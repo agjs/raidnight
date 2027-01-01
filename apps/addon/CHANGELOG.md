@@ -9,8 +9,8 @@ release notes, so write it for players.
 
 ### Added
 
-- Boss strategies. The Raid tab has a second page, **Bosses**: for every boss of The Barrow Deeps, Hyjal Summit and
-  Onyxia's Lair, what tanks, healers, melee, ranged and everyone do, in a few short lines. Your own role comes first
+- Boss strategies. The Raid tab has a second page, **Boss Guides**: for every boss of The Barrow Deeps, Hyjal Summit
+  and Onyxia's Lair, what tanks, healers, melee, ranged and everyone do, in a few short lines. Your own role comes first
   when the plan knows it. Everyone with the addon can read it, with or without a plan.
 - **What this fight is about** stands above that for every boss: how the fight goes and what it turns on, in a few
   sentences, and where most raids fail at it.
