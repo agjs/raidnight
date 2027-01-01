@@ -65,7 +65,7 @@ describe("LootCard", () => {
     expect(html).toContain("border-brass");
     expect(html).toContain("Band of Testing");
     expect(html.replaceAll("<!-- -->", "")).toContain("Drops from Gruul");
-    expect(html).not.toContain("also reserved by");
+    expect(html).not.toContain("Also reserved by");
   });
 
   it("links an item to the item database only when the loot data has its page", () => {

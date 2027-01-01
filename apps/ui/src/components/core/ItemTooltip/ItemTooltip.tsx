@@ -10,8 +10,6 @@ import type {
   TooltipRow
 } from "@/components/core/ItemTooltip/ItemTooltip.types";
 
-export { QUALITY_COLOUR } from "@/components/core/ItemTooltip/ItemTooltip.constants";
-
 function renderTooltipRows(rows: TooltipRow[]) {
   return rows.map((row) =>
     row.kind === "split" ? (
@@ -27,14 +25,18 @@ function renderTooltipRows(rows: TooltipRow[]) {
   );
 }
 
+export { QUALITY_COLOUR } from "@/components/core/ItemTooltip/ItemTooltip.constants";
+
 export function ItemTooltip(props: IItemTooltipProps) {
   const view = useItemTooltip(props);
 
   return (
     <div className={ITEM_TOOLTIP_CLASS.body}>
-      <div className={ITEM_TOOLTIP_CLASS.name} style={view.nameStyle}>
-        {view.name}
-      </div>
+      {view.named && (
+        <div className={ITEM_TOOLTIP_CLASS.name} style={view.nameStyle}>
+          {view.name}
+        </div>
+      )}
       {renderTooltipRows(view.rows)}
       {view.pinned && <ItemLink item={view.item} look='line' />}
     </div>

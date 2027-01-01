@@ -1,4 +1,10 @@
-import { type CSSProperties, useCallback, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useId,
+  useMemo,
+  useState
+} from "react";
 
 import type { IItem } from "@/lib/loot/loot.types";
 
@@ -9,6 +15,7 @@ import { useAnchoredBox } from "@/components/ui/Popover/Popover.hooks";
 export interface IItemNameView {
   ref: (node: HTMLElement | null) => void;
   tipRef: (node: HTMLElement | null) => void;
+  tipId: string;
   open: boolean;
   pinned: boolean;
   nameColour: string | undefined;
@@ -21,32 +28,37 @@ export interface IItemNameView {
 /** Hover or focus opens the tooltip; a click pins it until the next click, a press outside, or Escape. */
 export function useItemName(item: IItem): IItemNameView {
   const tip = useAnchoredBox();
-  const [hover, setHover] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  const tipId = useId();
+  const [state, setState] = useState<"closed" | "preview" | "pinned">("closed");
+  const open = state !== "closed";
+  const pinned = state === "pinned";
   const inside = useMemo(() => [tip.anchor, tip.box], [tip.anchor, tip.box]);
   const dismiss = useCallback(() => {
-    setPinned(false);
+    setState("closed");
   }, []);
 
-  useDismissOnOutside(pinned, dismiss, inside, "mousedown");
-
-  const open = pinned || hover;
+  useDismissOnOutside(open, dismiss, inside, "pointerdown");
 
   return {
     ref: tip.anchorRef,
     tipRef: tip.boxRef,
+    tipId,
     open,
     pinned,
     nameColour: itemColour(item.quality),
     tipStyle: tip.style,
     hoverOn: () => {
-      setHover(true);
+      if (!pinned) {
+        setState("preview");
+      }
     },
     hoverOff: () => {
-      setHover(false);
+      if (!pinned) {
+        dismiss();
+      }
     },
     toggle: () => {
-      setPinned((current) => !current);
+      setState(pinned ? "closed" : "pinned");
     }
   };
 }

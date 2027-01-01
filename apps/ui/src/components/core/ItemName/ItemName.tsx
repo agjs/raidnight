@@ -12,7 +12,13 @@ import type { IItemNameProps } from "@/components/core/ItemName/ItemName.types";
 import { ItemTooltip } from "@/components/core/ItemTooltip/index";
 import { Button } from "@/components/ui/Button/index";
 
-export function ItemName({ item, bossName, size, block }: IItemNameProps) {
+export function ItemName({
+  item,
+  bossName,
+  size,
+  block,
+  picture
+}: IItemNameProps) {
   const view = useItemName(item);
 
   return (
@@ -28,12 +34,14 @@ export function ItemName({ item, bossName, size, block }: IItemNameProps) {
           ref={view.ref}
           colour={view.nameColour}
           aria-expanded={view.open}
+          aria-describedby={view.open ? view.tipId : undefined}
           onMouseEnter={view.hoverOn}
           onMouseLeave={view.hoverOff}
           onFocus={view.hoverOn}
           onBlur={view.hoverOff}
           onClick={view.toggle}
         >
+          {picture}
           {item.name}
         </Button>
       </span>
@@ -41,6 +49,7 @@ export function ItemName({ item, bossName, size, block }: IItemNameProps) {
         ? createPortal(
             <div
               ref={view.tipRef}
+              id={view.tipId}
               className={cn(
                 ITEM_NAME_CLASS.tip,
                 view.pinned

@@ -72,7 +72,10 @@ export function statLabel(key: string): string {
 
 /** A stat as the game writes it: "+12 Stamina". */
 export function statText(stats: IItem["stats"], key: string): string {
-  return `+${String(stats[key])} ${statLabel(key)}`;
+  const value = stats[key];
+  const sign = typeof value === "number" && value > 0 ? "+" : "";
+
+  return `${sign}${String(value)} ${statLabel(key)}`;
 }
 
 /** The numeric stats worth showing as "+N Label" lines in the item list. */
