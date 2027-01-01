@@ -73,6 +73,13 @@ function byStrength(
   first: { item: LootEntry },
   second: { item: LootEntry }
 ): number {
+  const byGain =
+    (second.item.upgrade?.percent ?? 0) - (first.item.upgrade?.percent ?? 0);
+
+  if (byGain !== 0) {
+    return byGain;
+  }
+
   const bestFirst =
     Number(second.item.bestInSlot) - Number(first.item.bestInSlot);
 
@@ -80,7 +87,7 @@ function byStrength(
 }
 
 /**
- * A short list to pick from without opening the loot browser: the strongest pieces for the player, best first,
+ * A short list to pick from without opening the loot browser: estimated gains first, then best in slot,
  * from bosses they play.
  */
 export function suggestedRows(

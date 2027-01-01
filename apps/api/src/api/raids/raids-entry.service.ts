@@ -1,8 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { createBlizzardClient } from "../../clients/blizzard/blizzard-client";
+import { liveGame } from "../../clients/blizzard/blizzard-client";
 import { type IBlizzardApi } from "../../clients/blizzard/blizzard-client.types";
 import { db } from "../../clients/postgres/connection";
-import { blizzardConfig } from "../../config/integrations";
 import { ApiErrors } from "../../lib/errors";
 import { nowMs } from "../../lib/time/now";
 import { refreshCharacterQuests } from "../battlenet";
@@ -117,13 +116,6 @@ export async function notReadyToEnter(
           ];
     })
     .toSorted((first, second) => first.name.localeCompare(second.name));
-}
-
-/** The Blizzard API when its keys are set; null on a server without them, which reads nobody's quests. */
-function liveGame(): IBlizzardApi | null {
-  const config = blizzardConfig();
-
-  return config ? createBlizzardClient(config) : null;
 }
 
 /*

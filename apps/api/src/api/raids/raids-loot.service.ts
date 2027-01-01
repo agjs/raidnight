@@ -161,15 +161,21 @@ async function bisListOf(char: ICharacterRow): Promise<BisEntryRow[]> {
 async function wornOf(
   char: ICharacterRow,
   bisList: BisEntryRow[]
-): Promise<IWorn[]> {
+): Promise<{ worn: IWorn[]; gearReadAt: string | null }> {
   const gear = await db()
     .select({
       slot: schema.characterEquipment.slot,
-      itemId: schema.characterEquipment.itemId,
+      itemId: schema.characterEquipment.blizzardItemId,
+      syncedAt: schema.characterEquipment.syncedAt,
+      catalogue: schema.items.stats,
       stats: schema.characterEquipment.stats,
       name: schema.characterEquipment.name,
     })
     .from(schema.characterEquipment)
+    .leftJoin(
+      schema.items,
+      eq(schema.items.id, schema.characterEquipment.blizzardItemId)
+    )
     .where(eq(schema.characterEquipment.characterId, char.id));
   const wornNames = new Set(gear.map((gearRow) => gearRow.name.toLowerCase()));
   const tokens = bisList
@@ -184,7 +190,18 @@ async function wornOf(
       name: bisEntry.name,
     }));
 
-  return [...gear, ...tokens];
+  // Where both pieces are in our Forever catalogue, compare like with like, including any written effects.
+  const equipped = gear.map(({ slot, itemId, name, stats, catalogue }) => ({
+    slot,
+    itemId,
+    name,
+    stats: catalogue && Object.keys(catalogue).length > 0 ? catalogue : stats,
+  }));
+
+  return {
+    worn: [...equipped, ...tokens],
+    gearReadAt: gear[0]?.syncedAt.toISOString() ?? null,
+  };
 }
 
 function lootRowsOf(
@@ -231,7 +248,7 @@ export async function raidLootFor(
     );
   const bisList = await bisListOf(char);
   const items = forFaction(await raidItems(raid.raidKey), char.faction);
-  const worn = await wornOf(char, bisList);
+  const { worn, gearReadAt } = await wornOf(char, bisList);
   const rows = lootRowsOf(items, char, weights?.weights ?? {}, bisList, worn);
   const byId = new Map(rows.map((entryRow) => [entryRow.itemId, entryRow]));
   const chars = await characterRows(member.communityId);
@@ -275,6 +292,7 @@ export async function raidLootFor(
         category: categoryOf(item.slot),
         canUse: row.canUse,
         score: row.score,
+        upgrade: row.upgrade,
         tag: row.tag,
         best: row.best,
         bestInSlot: row.bestInSlot,
@@ -302,7 +320,10 @@ export async function raidLootFor(
       inRaid: bisSummary(bisList, new Set(items.map((itemRow) => itemRow.id)))
         .inRaid,
     },
-    wornKnown: worn.some((wornRow) => wornRow.stats !== null),
+    gearReadAt,
+    wornKnown: worn.some(
+      ({ stats }) => stats !== null && Object.keys(stats).length > 0
+    ),
     reserveLimit: raid.reserveLimit,
     reservePerItem: raid.reservePerItem,
     picks,

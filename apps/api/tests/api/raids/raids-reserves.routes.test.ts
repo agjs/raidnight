@@ -89,6 +89,22 @@ describe("loot and soft reserves", () => {
     expect(r.data?.items.every((i) => typeof i.score === "number")).toBe(true);
   });
 
+  test("only a signed-in member can recheck their gear for an existing raid", async () => {
+    const check = api.api.raids({ id: barrow }).gear.check;
+
+    expect(await statusOf(check.post())).toBe(401);
+    expect(
+      await statusOf(
+        api.api
+          .raids({ id: "00000000-0000-4000-8000-000000000000" })
+          .gear.check.post(undefined, signedInAs(quill))
+      )
+    ).toBe(404);
+    const response = await check.post(undefined, signedInAs(quill));
+
+    expect(response.data).toEqual({ status: "off" });
+  });
+
   test("soft reserves: up to the limit, refused beyond it, and removable", async () => {
     const lootList = await api.api
       .raids({ id: barrow })

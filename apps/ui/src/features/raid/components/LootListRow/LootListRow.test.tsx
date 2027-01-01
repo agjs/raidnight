@@ -71,6 +71,22 @@ afterAll(() => {
 });
 
 describe("LootListRow", () => {
+  it("says what the item replaces", () => {
+    const row = {
+      ...PROPS.row,
+      canEquip: true,
+      suggested: true,
+      item: { ...PROPS.row.item, upgrade: { percent: 18, over: "Old Band" } }
+    };
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <LootListRow {...PROPS} row={row} />
+      </QueryClientProvider>
+    );
+
+    expect(html).toContain("Replaces Old Band");
+  });
+
   it("dims an item the class cannot equip and names its slot and level", () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>

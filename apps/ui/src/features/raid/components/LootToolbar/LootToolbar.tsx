@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Search, SearchInput } from "@/components/ui/Search/index";
 import { Seg, SegButton } from "@/components/ui/Seg/index";
@@ -43,6 +44,15 @@ export function LootToolbar(props: ILootToolbarProps) {
           </SegButton>
         </Seg>
       </div>
+      <Button
+        variant='steel'
+        size='small'
+        title={view.gearHint}
+        onClick={view.onUpdateGear}
+      >
+        <Icon name='refresh' />
+        {COPY.updateGear}
+      </Button>
     </div>
   );
 }

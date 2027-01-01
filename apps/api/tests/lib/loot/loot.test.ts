@@ -4,9 +4,9 @@ import {
   categoryOf,
   statScore,
   surveyLoot,
-  wornScore,
+  wornInSlot,
 } from "../../../src/lib/loot/loot";
-import { type ILootItem } from "../../../src/lib/loot/loot.types";
+import { type ILootItem, type IWorn } from "../../../src/lib/loot/loot.types";
 import { must } from "../../helpers/must";
 
 const weights = {
@@ -194,6 +194,10 @@ describe("best in slot", () => {
   });
 });
 
+function equipped(slot: string, itemId: number, stamina: number): IWorn {
+  return { slot, itemId, name: `Worn ${itemId}`, stats: { stamina } };
+}
+
 test("with worn gear known, only what beats it is suggested, and a worn piece never is", () => {
   const w = { Stamina: 1 };
   const piece = (id: number, slot: string, stamina: number): ILootItem => ({
@@ -213,11 +217,11 @@ test("with worn gear known, only what beats it is suggested, and a worn piece ne
     piece(5, "trinket", 5),
   ];
   const worn = [
-    { slot: "head", itemId: 99, stats: { stamina: 15 } },
-    { slot: "finger_1", itemId: 98, stats: { stamina: 20 } },
-    { slot: "finger_2", itemId: 97, stats: { stamina: 8 } },
-    { slot: "trinket_1", itemId: 96, stats: { stamina: 50 } },
-    { slot: "trinket_2", itemId: 95, stats: { stamina: 50 } },
+    equipped("head", 99, 15),
+    equipped("finger_1", 98, 20),
+    equipped("finger_2", 97, 8),
+    equipped("trinket_1", 96, 50),
+    equipped("trinket_2", 95, 50),
   ];
   const by = new Map(
     surveyLoot(items, { class: "warrior", weights: w, worn }).map((r) => [
@@ -226,31 +230,101 @@ test("with worn gear known, only what beats it is suggested, and a worn piece ne
     ])
   );
 
-  expect(must(by.get(1), "item 1").tag).toBe("Best upgrade: head");
+  expect(must(by.get(1), "item 1")).toMatchObject({
+    tag: "Best upgrade: head",
+    upgrade: { percent: 100, over: "Worn 99" },
+  });
+  expect(must(by.get(4), "ring").upgrade).toEqual({
+    percent: 50,
+    over: "Worn 97",
+  });
+  expect(must(by.get(5), "trinket").upgrade).toBeNull();
   expect(must(by.get(2), "item 2").best).toBe(false); // beats the worn 15, but is under four fifths of the best
   expect(must(by.get(3), "item 3").best).toBe(false); // worse than what is worn
   expect(must(by.get(4), "item 4").best).toBe(true); // beats the weaker of the two rings
   expect(must(by.get(5), "item 5").best).toBe(true); // trinkets are not compared
   expect(
-    wornScore(
+    wornInSlot(
       "two-hand",
-      [
-        { slot: "main_hand", itemId: 1, stats: { stamina: 10 } },
-        { slot: "off_hand", itemId: 2, stats: { stamina: 5 } },
-      ],
+      [equipped("main_hand", 1, 10), equipped("off_hand", 2, 5)],
       w
     )
-  ).toBe(15);
+  ).toEqual({ score: 15, over: null });
   // a best-in-slot piece that is already worn is shown as worn, not suggested
   const mine = surveyLoot([piece(1, "head", 30)], {
     class: "warrior",
     weights: w,
     bestInSlot: new Set([1]),
-    worn: [{ slot: "head", itemId: 1, stats: { stamina: 30 } }],
+    worn: [equipped("head", 1, 30)],
   })[0];
 
+  expect(must(mine, "mine").upgrade).toBeNull();
   expect(must(mine, "mine").best).toBe(false);
   expect(must(mine, "mine").tag).toBe("You wear this");
+});
+
+describe("estimated upgrades", () => {
+  const ring = item(11, "finger", { stamina: 15 });
+  const helm = item(12, "head", { stamina: 20, strength: 10 });
+  const gain = (drop: ILootItem, worn: IWorn[]) =>
+    rowFor(
+      surveyLoot([drop], {
+        class: "Warrior",
+        weights,
+        worn,
+        bestInSlot: new Set([drop.id]),
+      }),
+      drop.id
+    ).upgrade;
+
+  test("compares weighted stats on a best-in-slot drop and skips ties and downgrades", () => {
+    expect(gain(helm, [equipped("head", 1, 32)])).toEqual({
+      percent: 25,
+      over: "Worn 1",
+    });
+    expect(gain(helm, [equipped("head", 1, 40)])).toBeNull();
+    expect(gain(helm, [equipped("head", 1, 42)])).toBeNull();
+  });
+
+  test("needs a positive baseline in every ring slot", () => {
+    const first = equipped("finger_1", 1, 12);
+    const second = equipped("finger_2", 2, 25);
+
+    expect(gain(ring, [])).toBeNull();
+    expect(gain(ring, [first])).toBeNull();
+
+    const unknown: IWorn["stats"][] = [
+      null,
+      {},
+      { stamina: 0 },
+      { intellect: 3 },
+    ];
+
+    for (const stats of unknown) {
+      expect(gain(ring, [first, { ...second, stats }])).toBeNull();
+    }
+  });
+
+  test("does not price hand swaps, tokens or written effects", () => {
+    const worn = [equipped("main_hand", 1, 5), equipped("off_hand", 2, 10)];
+
+    for (const slot of [
+      "two-hand",
+      "one-hand",
+      "main hand",
+      "held in off-hand",
+      "off hand",
+      "token",
+    ]) {
+      expect(gain({ ...helm, slot }, worn)).toBeNull();
+    }
+
+    const effect = { stamina: 10, equip_1: "A chance to deal extra damage" };
+    const hat = equipped("head", 1, 5);
+
+    expect(gain({ ...helm, stats: effect }, [hat])).toBeNull();
+    expect(gain(helm, [{ ...hat, stats: effect }])).toBeNull();
+  });
 });
 
 describe("what is not gear", () => {

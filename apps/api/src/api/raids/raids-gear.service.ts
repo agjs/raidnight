@@ -1,6 +1,14 @@
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { signupsFor } from "./raids-detail.service";
 import { type ICharacterRow, type RaidRow } from "./raids-detail.types";
+import {
+  BLIZZARD_SOURCE,
+  refreshCharacterGear,
+  storeGearScore,
+} from "../battlenet";
+import { RECHECK_EVERY_MS } from "./raids-entry.constants";
+import { liveGame } from "../../clients/blizzard/blizzard-client";
+import { type IBlizzardApi } from "../../clients/blizzard/blizzard-client.types";
 import { NO_GEAR } from "./raids-gear.constants";
 import {
   type IBelowBarPlayer,
@@ -336,4 +344,46 @@ export async function belowBarOf(
         ]
       : [];
   });
+}
+
+/** Read just this player's gear. As with entry checks, give the game a minute between attempts. */
+export async function recheckGear(
+  characterId: string,
+  game: IBlizzardApi | null = liveGame(),
+  now: number = nowMs()
+): Promise<{ status: "synced" | "kept" | "off" }> {
+  if (game === null) {
+    return { status: "off" };
+  }
+
+  const [last] = await db()
+    .select()
+    .from(schema.characterSync)
+    .where(
+      and(
+        eq(schema.characterSync.characterId, characterId),
+        eq(schema.characterSync.source, BLIZZARD_SOURCE)
+      )
+    );
+
+  if (
+    last?.lastErrorAt &&
+    now - last.lastErrorAt.getTime() < RECHECK_EVERY_MS
+  ) {
+    return { status: "kept" };
+  }
+
+  if (last?.syncedAt && now - last.syncedAt.getTime() < RECHECK_EVERY_MS) {
+    return { status: "synced" };
+  }
+
+  const result = await refreshCharacterGear(game, characterId, new Date(now));
+
+  if (result.status !== "synced") {
+    return { status: "kept" };
+  }
+
+  await storeGearScore(characterId);
+
+  return { status: "synced" };
 }
