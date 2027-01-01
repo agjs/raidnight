@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { connect, db, migrateDatabase, sql } from "../../helpers/db";
@@ -261,8 +261,9 @@ async function quartersOf(scratch: Scratch, discordId: string) {
   return rows.map((row) => `${row.weekday}-${row.quarter}`);
 }
 
-afterAll(async () => {
-  for (const { name, scratch } of scratches) {
+/** After each test, not once at the end: dropping them all takes longer than one hook may. */
+afterEach(async () => {
+  for (const { name, scratch } of scratches.splice(0)) {
     await scratch.client.end();
     await db().execute(sql.raw(`DROP DATABASE IF EXISTS "${name}"`));
   }
