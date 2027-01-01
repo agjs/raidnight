@@ -1,5 +1,6 @@
 import { cn } from "@/lib/classnames/cn";
-import { cardLines, dropLine } from "@/lib/loot/loot";
+
+import { QUALITY_COLOUR } from "@/components/core/ItemTooltip/index";
 
 import type {
   ILootCardProps,
@@ -26,8 +27,7 @@ export function useLootCard({
       !row.canEquip && sale === undefined && "opacity-55"
     ),
     tag: textOrNull(row.tag),
-    lines: cardLines(row.item),
-    dropLine: dropLine(row.item, row.bossName),
+    nameStyle: { color: QUALITY_COLOUR[row.item.quality] },
     others: othersReserved(loot, row),
     holdReason: textOrNull(hold?.reason)
   };

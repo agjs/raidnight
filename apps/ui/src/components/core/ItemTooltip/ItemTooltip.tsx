@@ -25,16 +25,19 @@ function renderTooltipRows(rows: TooltipRow[]) {
   );
 }
 
+export { QUALITY_COLOUR } from "@/components/core/ItemTooltip/ItemTooltip.constants";
+
 export function ItemTooltip(props: IItemTooltipProps) {
   const view = useItemTooltip(props);
 
   return (
     <div className={ITEM_TOOLTIP_CLASS.body}>
-      <div className={ITEM_TOOLTIP_CLASS.name} style={view.nameStyle}>
-        {view.name}
-      </div>
+      {view.named && (
+        <div className={ITEM_TOOLTIP_CLASS.name} style={view.nameStyle}>
+          {view.name}
+        </div>
+      )}
       {renderTooltipRows(view.rows)}
-      <div className={ITEM_TOOLTIP_CLASS.reference}>{view.reference}</div>
       {view.pinned && <ItemLink item={view.item} look='line' />}
     </div>
   );

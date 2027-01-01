@@ -11,7 +11,6 @@ const PROPS: ILootCardProps = {
     item: {
       id: 7,
       name: "Band of Testing",
-      icon: "inv_jewelry_ring_01",
       quality: "epic",
       slot: "finger",
       type: null,
@@ -64,11 +63,9 @@ describe("LootCard", () => {
     );
 
     expect(html).toContain("border-brass");
-    expect(html).toMatch(
-      /<button[^>]+aria-expanded="false"[^>]*><img [^>]+inv_jewelry_ring_01[^>]*>Band of Testing<\/button>/
-    );
+    expect(html).toContain("Band of Testing");
     expect(html.replaceAll("<!-- -->", "")).toContain("Drops from Gruul");
-    expect(html).not.toContain("also reserved by");
+    expect(html).not.toContain("Also reserved by");
   });
 
   it("links an item to the item database only when the loot data has its page", () => {

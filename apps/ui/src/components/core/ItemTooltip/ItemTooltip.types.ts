@@ -8,6 +8,8 @@ export interface IItemTooltipProps {
    * to the item's page in the item database, when the item has one.
    */
   pinned?: boolean;
+  /** Leave the name out: the loot card prints it beside the picture and shows these lines as its body. */
+  nameless?: boolean;
 }
 
 export type TooltipRow =

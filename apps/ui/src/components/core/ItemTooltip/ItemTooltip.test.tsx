@@ -67,7 +67,7 @@ test("an item without a link shows no action", () => {
   expect(tooltip({ ...BLADE, link: null }, true)).not.toContain("<a ");
 });
 
-test("the Forever wand shows its exact item, weapon details and stats before pinning", () => {
+test("the Forever wand shows its weapon details and stats before pinning", () => {
   const wand: IItem = {
     ...BLADE,
     id: 278226,
@@ -86,11 +86,10 @@ test("the Forever wand shows its exact item, weapon details and stats before pin
       stamina: 5,
       spell_power: 14
     },
-    link: "https://www.wowhead.com/forever/item=278226"
+    link: "https://items.example/item=278226"
   };
   const html = tooltip(wand, false);
 
-  expect(html).toContain("WoW: Forever · Item 278226");
   expect(html).toContain("Item Level 70");
   expect(html).toContain("Binds when picked up");
   expect(html).toContain(
@@ -103,7 +102,7 @@ test("the Forever wand shows its exact item, weapon details and stats before pin
   expect(html).toContain("Equip: +14 Spell Power");
   expect(html).not.toContain("href=");
   expect(tooltip(wand, true)).toContain(
-    'href="https://www.wowhead.com/forever/item=278226"'
+    'href="https://items.example/item=278226"'
   );
 });
 
@@ -120,7 +119,6 @@ test("a tier token shows its class limits without guessing the reward's stats", 
     false
   );
 
-  expect(html).toContain("WoW: Forever · Item 279040");
   expect(html).toContain("<span>Token</span>");
   expect(html).toContain("Classes: Hunter, Mage, Druid");
   expect(html).not.toContain("Equip:");
