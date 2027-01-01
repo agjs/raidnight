@@ -31,6 +31,10 @@ local Loot = ns.module("Features.Loot")
 local paged = {}
 ---@type integer? the lesser item a raid member is being picked for
 local picking
+---@type RaidNightRaidPage the open page of the Raid tab
+local raidPage = "groups"
+---@type { boss: string, at: string? }? the boss picked on its second page, and the one the raid was at then
+local pickedBoss
 
 -- How many lines a long list can be paged down at most.
 ---@param list string
@@ -56,6 +60,18 @@ end
 function Context.pick(itemId)
   picking = itemId
   paged.members = 0
+end
+
+---@param page RaidNightRaidPage
+function Context.openRaidPage(page)
+  raidPage = page
+end
+
+-- Shows the strategy of a boss until the raid moves on from the one it is at.
+---@param boss string
+---@param at string?
+function Context.pickBoss(boss, at)
+  pickedBoss = { boss = boss, at = at }
 end
 
 -- Pages a long list by so many lines, never past either end: the mouse wheel over it.
@@ -87,11 +103,19 @@ function Context.sessions()
   return session, nil
 end
 
+-- Adds what the player opened on the Raid tab.
+---@param ctx RaidNightViewContext
+---@return RaidNightViewContext
+local function withRaidPage(ctx)
+  ctx.raidPage, ctx.pickedBoss = raidPage, pickedBoss
+  return ctx
+end
+
 ---@return RaidNightViewContext
 function Context.read()
   local session, earlier = Context.sessions()
   local _, _, pastedAt = Store.plan()
-  return {
+  return withRaidPage({
     me = Api.playerName(),
     now = Api.now(),
     rollSeconds = Loot.ROLL_SECONDS,
@@ -126,7 +150,7 @@ function Context.read()
     testing = TestMode.on(),
     test = TestMode.status(),
     tour = TestMode.tour(),
-  }
+  })
 end
 
 -- The report of the last session, as text. Returns nil and a sentence when there is nothing to send.

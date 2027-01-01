@@ -21,3 +21,7 @@ LOOT_ITEM_PUSHED_SELF = nil
 -- C_ClassColor first and reads this only when that is missing.
 ---@type table<string, { r: number, g: number, b: number }>?
 RAID_CLASS_COLORS = nil
+
+-- The first line of the game's tooltip, which is named after the tooltip and not in the client's export.
+---@type table?
+GameTooltipTextLeft1 = nil
