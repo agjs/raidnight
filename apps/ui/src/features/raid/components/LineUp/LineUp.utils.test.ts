@@ -5,6 +5,7 @@ import type { IRaidInfo, IRosterPlayer } from "@/lib/raid/Raid.types";
 
 import {
   currentBossIndex,
+  firstBossIndex,
   hasPickOn,
   isOver,
   lineUpMode,
@@ -74,12 +75,21 @@ const raid: IRaidInfo = {
 
 describe("lineUp utils", () => {
   test("falls back to the first boss for a bad address", () => {
-    expect(currentBossIndex("2", 3)).toBe(2);
-    expect(currentBossIndex(null, 3)).toBe(0);
-    expect(currentBossIndex("3", 3)).toBe(0);
-    expect(currentBossIndex("-1", 3)).toBe(0);
-    expect(currentBossIndex("1.5", 3)).toBe(0);
-    expect(currentBossIndex("x", 3)).toBe(0);
+    expect(currentBossIndex("2", [{}, {}, {}])).toBe(2);
+    expect(currentBossIndex(null, [{}, {}, {}])).toBe(0);
+    expect(currentBossIndex("3", [{}, {}, {}])).toBe(0);
+    expect(currentBossIndex("-1", [{}, {}, {}])).toBe(0);
+    expect(currentBossIndex("1.5", [{}, {}, {}])).toBe(0);
+    expect(currentBossIndex("x", [{}, {}, {}])).toBe(0);
+  });
+
+  test("a boss killed on an earlier night is never the one shown", () => {
+    const bosses = [{ down: true }, { down: true }, { down: false }, {}];
+
+    expect(firstBossIndex(bosses)).toBe(2);
+    expect(currentBossIndex(null, bosses)).toBe(2);
+    expect(currentBossIndex("0", bosses)).toBe(2);
+    expect(currentBossIndex("3", bosses)).toBe(3);
   });
 
   test("shows roles unless groups are asked for", () => {

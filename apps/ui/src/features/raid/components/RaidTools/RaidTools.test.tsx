@@ -15,6 +15,7 @@ describe("RaidTools", () => {
           onOpenAddon={noop}
           onCopyLink={null}
           onRun={null}
+          onContinue={null}
           onEnd={null}
         />
       </MemoryRouter>
@@ -33,6 +34,7 @@ describe("RaidTools", () => {
           onOpenAddon={noop}
           onCopyLink={null}
           onRun={null}
+          onContinue={null}
           onEnd={noop}
         />
       </MemoryRouter>
@@ -48,6 +50,7 @@ describe("RaidTools", () => {
           onOpenAddon={noop}
           onCopyLink={noop}
           onRun={null}
+          onContinue={null}
           onEnd={null}
         />
       </MemoryRouter>
@@ -63,6 +66,7 @@ describe("RaidTools", () => {
           onOpenAddon={null}
           onCopyLink={noop}
           onRun={null}
+          onContinue={null}
           onEnd={null}
         />
       </MemoryRouter>
@@ -80,6 +84,7 @@ describe("RaidTools", () => {
           onOpenAddon={noop}
           onCopyLink={null}
           onRun={noop}
+          onContinue={null}
           onEnd={noop}
         />
       </MemoryRouter>
@@ -88,6 +93,25 @@ describe("RaidTools", () => {
     expect(html).toContain("Run this raid</button>");
     // the main action stays last
     expect(html.indexOf("Run this raid")).toBeLessThan(
+      html.indexOf("End raid")
+    );
+  });
+
+  test("a leader continues a raid that is not finished from here", () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <RaidTools
+          onOpenAddon={noop}
+          onCopyLink={null}
+          onRun={null}
+          onContinue={noop}
+          onEnd={noop}
+        />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain("Continue another night</button>");
+    expect(html.indexOf("Continue another night")).toBeLessThan(
       html.indexOf("End raid")
     );
   });

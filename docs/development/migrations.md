@@ -176,3 +176,16 @@ Two new columns, each with a default; nothing is changed or copied, and there is
 - `soft_reserves.times`: how many reserves a player has on the item. 1 for every existing reserve.
 - The old server names neither column, so its inserts take the defaults. While it runs beside the new one it reads a
   double reserve as a single one; that ends when the old server stops.
+
+## 0014: a raid continued on another night
+
+Three new columns and one index; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.continues_raid_id`: the night this raid continues. Empty for every raid that exists.
+- `scheduled_raids.bosses_down`: the positions of the bosses killed on an earlier night. An empty list for every raid
+  that exists.
+- `scheduled_raids.first_ask_until`: until when only the players of the night before are asked. Empty when everyone is
+  asked at once, which is how every raid that exists was announced.
+- `raids_one_next_night` keeps a raid from being continued twice, unless the other night was cancelled.
+- The old server reads none of them. While it runs beside the new one it plans every boss of a raid that was continued
+  meanwhile, and its page shows no boss as down. The next answer after it stops plans the raid again.

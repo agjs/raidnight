@@ -112,8 +112,13 @@ export function breaksOf(plan: IPlan): string[] {
   );
 }
 
+/** Where a boss is in the editor's list: not its position when bosses before it were killed on an earlier night. */
+export function bossIndexOf(ed: IEditor, bossPosition: number): number {
+  return ed.bosses.findIndex((boss) => boss.position === bossPosition);
+}
+
 export function bossAt(ed: IEditor, bossPosition: number): IBossInfo {
-  const boss = ed.bosses[bossPosition - 1];
+  const boss = ed.bosses[bossIndexOf(ed, bossPosition)];
 
   if (!boss) {
     throw ApiErrors.notFound("no such boss");

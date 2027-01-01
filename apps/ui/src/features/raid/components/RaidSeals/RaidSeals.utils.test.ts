@@ -43,7 +43,10 @@ function boss(name: string): IBoss {
   };
 }
 
-function plan(slots: BossSlot[], extra: Partial<IRaidPlan> = {}): IRaidPlan {
+function plan(
+  slots: (BossSlot | null)[],
+  extra: Partial<IRaidPlan> = {}
+): IRaidPlan {
   return {
     raid,
     fillSummary: "",
@@ -281,5 +284,23 @@ describe("an ended raid", () => {
     // no bar, or a raid that is over: nothing to say
     expect(gearSeal({ bar: null, mine: null, below: [] })).toBeUndefined();
     expect(gearSeal({ bar, mine, below: [] }, true)).toBeUndefined();
+  });
+});
+
+describe("a later night of a raid", () => {
+  test("counts only the bosses left to fight", () => {
+    const bosses = ["Ada", "Bru", "Cid", "Dax", "Eli"].map((name, index) => ({
+      ...boss(name),
+      down: index === 0
+    }));
+    const night = (slots: (BossSlot | null)[]) =>
+      nightOf(props({ plan: plan(slots, { bosses }) }));
+
+    expect(night([null, "out", "out", "out", "ranged"])).toBe(
+      "You sit out 3 of 4 bosses"
+    );
+    expect(night([null, "ranged", "ranged", "ranged", "ranged"])).toContain(
+      "You play every boss"
+    );
   });
 });

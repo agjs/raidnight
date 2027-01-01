@@ -160,31 +160,39 @@ function changesBetween(
   return changes;
 }
 
-// Per boss: lineup by role, in-game groups with their buffs, and the changes from the boss before.
+/*
+ * Per boss: lineup by role, in-game groups with their buffs, and the changes from the boss before. A boss killed on
+ * an earlier night keeps its number in the list, with nobody on it; the changes skip it.
+ */
 export function bossViews(
   bosses: IBossRecord[],
   plan: PlanRow[],
   names: Map<string, INameOf>,
-  characters: ReadonlyMap<string, IGroupCharacter>
+  characters: ReadonlyMap<string, IGroupCharacter>,
+  down: readonly number[] = []
 ) {
   let prev: Record<string, Slot> | null = null;
 
   return bosses.map((boss) => {
-    const rows = plan.filter((pick) => pick.bossId === boss.id);
+    const isDown = down.includes(boss.position);
+    const rows = isDown ? [] : plan.filter((pick) => pick.bossId === boss.id);
     const playing = rows.flatMap((row) =>
       isRole(row.role) ? [{ characterId: row.characterId, role: row.role }] : []
     );
     const current: Record<string, Slot> = Object.fromEntries(
       rows.map((row) => [row.characterId, row.role] as const)
     );
-    const changes = prev ? changesBetween(prev, current, names) : [];
+    const changes = prev && !isDown ? changesBetween(prev, current, names) : [];
 
-    prev = current;
+    if (!isDown) {
+      prev = current;
+    }
 
     return {
       position: boss.position,
       name: boss.name,
       guide: boss.guide,
+      down: isDown,
       needs: {
         tank: boss.needTanks,
         healer: boss.needHealers,

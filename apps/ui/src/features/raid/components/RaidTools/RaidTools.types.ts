@@ -5,6 +5,8 @@ export interface IRaidToolsProps {
   onCopyLink: (() => void) | null;
   /** Opens the leader's drawer for this raid: its time, sign-ups, readiness and its end. */
   onRun: (() => void) | null;
+  /** Opens the drawer that plans the raid's next night. Null unless it was played, has bosses left, and the viewer leads it. */
+  onContinue: (() => void) | null;
   /** Opens the drawer that ends the raid. Null unless it has started, is not ended, and the viewer leads it. */
   onEnd: (() => void) | null;
 }

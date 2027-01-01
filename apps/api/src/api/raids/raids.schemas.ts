@@ -145,10 +145,16 @@ const ChangeView = t.Object({
   to: t.Optional(t.String()),
 });
 
+const NightLink = t.Nullable(
+  t.Object({ id: t.String(), startsAt: t.String() })
+);
+
 const BossView = t.Object({
   position: Type.Integer(),
   name: t.String(),
   guide: NullableString,
+  // killed on an earlier night of this raid: nobody is planned on it
+  down: t.Boolean(),
   needs: t.Object({
     tank: Type.Integer(),
     healer: Type.Integer(),
@@ -324,6 +330,13 @@ export const RaidPageResponse = t.Object({
     reservesLocked: t.Boolean(),
     reservesLockOverride: NullableString,
     fill: FillView,
+    night: t.Object({
+      number: Type.Integer(),
+      earlier: NightLink,
+      later: NightLink,
+      // the viewer leads here, the raid was played, and a boss can still be killed before the weekly reset
+      canContinue: t.Boolean(),
+    }),
   }),
   bosses: t.Array(BossView),
   holds: t.Array(

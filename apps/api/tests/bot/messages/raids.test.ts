@@ -4,6 +4,7 @@ import {
   raidDeclined,
   raidGearNeeded,
   raidRemoved,
+  raidSigned,
   raidStandby,
   standingSaved,
 } from "../../../src/bot/messages/raids";
@@ -65,6 +66,32 @@ describe("raids", () => {
 
     expect(ids(yes)).toEqual(["st:3:out"]);
     expect(labels(yes)).toContain("Can't make it");
+  });
+
+  test("a later night of a raid says which night it is and how far the raid has come", () => {
+    const view = {
+      raidId: "3",
+      name: BARROW_NAME,
+      startsAt: 1767225600000,
+      site,
+      progress: { night: 2, down: 5, bosses: 8 },
+    };
+    const asked = raidAnnounced({
+      ...view,
+      status: "confirmed",
+      standing: "free",
+    });
+    const signed = raidSigned({ ...view, settlesAt: null });
+
+    for (const message of [asked, signed]) {
+      expect(message.content).toContain(
+        "Night 2: 5 of 8 bosses are already down."
+      );
+      expect(message.card?.lines).toContainEqual({
+        label: "Night 2",
+        value: "5 of 8 bosses are already down",
+      });
+    }
   });
 
   test("after a press the button offers the other answer", () => {

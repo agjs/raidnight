@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = {
   MEMBERSHIP_DEFAULT_PRESET_SET: "membership.default_preset_set",
   LEAD_RAID_CANCELLED: "lead.raid_cancelled",
   RAID_CANCELLED: "raid.cancelled",
+  RAID_CONTINUED: "raid.continued",
   RAID_LOG_LINKED: "raid.log_linked",
   RAID_PLAYER_REMOVED: "raid.player_removed",
   RAID_PLAYER_ADDED_BACK: "raid.player_added_back",

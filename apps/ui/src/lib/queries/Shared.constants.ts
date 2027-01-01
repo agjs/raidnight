@@ -14,6 +14,7 @@ export const SHARED_KEYS = {
   authMethods: () => ["auth-methods"] as const,
   attendance: (raidId: string) => ["attendance", raidId] as const,
   members: () => ["members"] as const,
+  nextNight: (raidId: string) => ["next-night", raidId] as const,
   startOptions: (
     raidKey: string | null,
     hours: number | null,

@@ -1,14 +1,15 @@
 import type { RaidRole } from "@/lib/game/Game.types";
 import type { IParty, IRosterPlayer } from "@/lib/raid/Raid.types";
 import { noteFor } from "@/lib/raid/groups";
+import { slotAt } from "@/lib/raid/groups.slots";
 
 const PARTY_SIZE = 5;
 
 /** The role a party member plays on the boss, falling back to their own when they have no place. */
 function roleOn(player: IRosterPlayer, bossIndex: number): RaidRole {
-  const slot = player.slots[bossIndex];
+  const slot = slotAt(player, bossIndex);
 
-  return slot === undefined || slot === "out" ? player.role : slot;
+  return slot === "out" ? player.role : slot;
 }
 
 export function partyViewOf(

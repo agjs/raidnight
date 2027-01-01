@@ -1,3 +1,4 @@
+import { Type } from "@sinclair/typebox";
 import { t } from "elysia";
 
 /*
@@ -119,6 +120,12 @@ export const DecisionListResponse = t.Array(
 
 export const RaidCreatedResponse = t.Object({ raidId: t.String() });
 
+export const ContinueBody = t.Object({
+  startsAt: t.Number(),
+  // the positions of the bosses that are dead: nobody is planned on them
+  bossesDown: t.Array(Type.Integer({ minimum: 1 }), { maxItems: 50 }),
+});
+
 export const StartTimesResponse = t.Object({
   timeZone: t.String(),
   pool: t.Number(),
@@ -138,6 +145,20 @@ export const StartTimesResponse = t.Object({
       taken: t.Nullable(t.String()),
     })
   ),
+});
+
+// What a leader sees before they continue a raid: the bosses, dead or not, and the evenings left.
+export const NextNightResponse = t.Object({
+  bosses: t.Array(
+    t.Object({
+      position: t.Number(),
+      name: t.String(),
+      down: t.Boolean(),
+    })
+  ),
+  // the weekly reset: the raid's dead bosses come back then
+  resetsAt: t.String(),
+  times: StartTimesResponse,
 });
 
 export const RaidTimesResponse = t.Object({

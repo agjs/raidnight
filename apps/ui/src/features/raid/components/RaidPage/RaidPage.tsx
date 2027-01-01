@@ -72,6 +72,7 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
             onRun={view.onRun}
             onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
             onCopyLink={view.onCopyLink}
+            onContinue={view.onContinue}
             onEnd={view.onEnd}
           />
         )}
@@ -108,6 +109,9 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
         onCloseCant={view.onCloseCant}
         isEndOpen={view.isEndOpen}
         onCloseEnd={view.onCloseEnd}
+        live={view.live}
+        isContinueOpen={view.isContinueOpen}
+        onCloseContinue={view.onCloseContinue}
         isAddonOpen={view.isAddonOpen}
         onCloseAddon={view.onCloseAddon}
         onReportSaved={view.onOpenRecord}

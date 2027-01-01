@@ -84,6 +84,7 @@ export async function composeAnnouncement({
       site,
       held: await heldLinesFor(info.raid.id),
       community: info.community,
+      progress: info.progress,
       raidKey: info.raid.raidKey,
       needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       timeZone: player.timeZone,

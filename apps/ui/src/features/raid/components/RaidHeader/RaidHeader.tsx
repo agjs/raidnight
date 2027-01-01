@@ -5,6 +5,7 @@ import { GearNotice } from "@/features/raid/components/GearNotice/index";
 import { COPY } from "@/features/raid/components/RaidHeader/RaidHeader.constants";
 import { useRaidHeader } from "@/features/raid/components/RaidHeader/RaidHeader.hooks";
 import type { IRaidHeaderProps } from "@/features/raid/components/RaidHeader/RaidHeader.types";
+import { RaidNights } from "@/features/raid/components/RaidNights/index";
 import { RaidSeals } from "@/features/raid/components/RaidSeals/index";
 import { RaidStepper } from "@/features/raid/components/RaidStepper/index";
 import { RemovedNotice } from "@/features/raid/components/RemovedNotice/index";
@@ -50,6 +51,7 @@ export function RaidHeader(props: IRaidHeaderProps) {
             live={props.live}
             standing={standing}
           />
+          <RaidNights plan={plan} />
           {view.removal !== null && <RemovedNotice removal={view.removal} />}
           {view.gear !== null && (
             <GearNotice

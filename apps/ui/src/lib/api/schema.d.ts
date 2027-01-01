@@ -1260,6 +1260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead/raids/{id}/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiLeadRaidsByIdContinue"];
+        put?: never;
+        post: operations["postApiLeadRaidsByIdContinue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/raids/{id}/priorities": {
         parameters: {
             query?: never;
@@ -4199,11 +4215,24 @@ export interface operations {
                                 benched: number;
                                 summary: string;
                             };
+                            night: {
+                                number: number;
+                                earlier: ({
+                                    id: string;
+                                    startsAt: string;
+                                } | null) | null;
+                                later: ({
+                                    id: string;
+                                    startsAt: string;
+                                } | null) | null;
+                                canContinue: boolean;
+                            };
                         };
                         bosses: {
                             position: number;
                             name: string;
                             guide: string | null;
+                            down: boolean;
                             needs: {
                                 tank: number;
                                 healer: number;
@@ -4429,11 +4458,24 @@ export interface operations {
                                 benched: number;
                                 summary: string;
                             };
+                            night: {
+                                number: number;
+                                earlier: ({
+                                    id: string;
+                                    startsAt: string;
+                                } | null) | null;
+                                later: ({
+                                    id: string;
+                                    startsAt: string;
+                                } | null) | null;
+                                canContinue: boolean;
+                            };
                         };
                         bosses: {
                             position: number;
                             name: string;
                             guide: string | null;
+                            down: boolean;
                             needs: {
                                 tank: number;
                                 healer: number;
@@ -4659,11 +4701,24 @@ export interface operations {
                                 benched: number;
                                 summary: string;
                             };
+                            night: {
+                                number: number;
+                                earlier: ({
+                                    id: string;
+                                    startsAt: string;
+                                } | null) | null;
+                                later: ({
+                                    id: string;
+                                    startsAt: string;
+                                } | null) | null;
+                                canContinue: boolean;
+                            };
                         };
                         bosses: {
                             position: number;
                             name: string;
                             guide: string | null;
+                            down: boolean;
                             needs: {
                                 tank: number;
                                 healer: number;
@@ -11372,6 +11427,302 @@ export interface operations {
                         startsAt: string;
                         restoresTo: "proposed" | "confirmed";
                     }[];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getApiLeadRaidsByIdContinue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bosses: {
+                            position: number;
+                            name: string;
+                            down: boolean;
+                        }[];
+                        resetsAt: string;
+                        times: {
+                            timeZone: string;
+                            pool: number;
+                            size: number;
+                            rows: {
+                                start: number;
+                                free: number;
+                                filled: boolean;
+                                taken: (string | null) | null;
+                            }[];
+                            quarters: {
+                                start: number;
+                                free: number;
+                                taken: (string | null) | null;
+                            }[];
+                        };
+                    };
+                    "multipart/form-data": {
+                        bosses: {
+                            position: number;
+                            name: string;
+                            down: boolean;
+                        }[];
+                        resetsAt: string;
+                        times: {
+                            timeZone: string;
+                            pool: number;
+                            size: number;
+                            rows: {
+                                start: number;
+                                free: number;
+                                filled: boolean;
+                                taken: (string | null) | null;
+                            }[];
+                            quarters: {
+                                start: number;
+                                free: number;
+                                taken: (string | null) | null;
+                            }[];
+                        };
+                    };
+                    "text/plain": {
+                        bosses: {
+                            position: number;
+                            name: string;
+                            down: boolean;
+                        }[];
+                        resetsAt: string;
+                        times: {
+                            timeZone: string;
+                            pool: number;
+                            size: number;
+                            rows: {
+                                start: number;
+                                free: number;
+                                filled: boolean;
+                                taken: (string | null) | null;
+                            }[];
+                            quarters: {
+                                start: number;
+                                free: number;
+                                taken: (string | null) | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdContinue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    startsAt: number;
+                    bossesDown: number[];
+                };
+                "multipart/form-data": {
+                    startsAt: number;
+                    bossesDown: number[];
+                };
+                "text/plain": {
+                    startsAt: number;
+                    bossesDown: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        raidId: string;
+                    };
+                    "multipart/form-data": {
+                        raidId: string;
+                    };
+                    "text/plain": {
+                        raidId: string;
+                    };
                 };
             };
             400: {

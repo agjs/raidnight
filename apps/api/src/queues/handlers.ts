@@ -4,6 +4,7 @@ import * as schema from "../clients/postgres/schema";
 import { notifyPlayer } from "./notify";
 import {
   askAttendance,
+  askOthers,
   checkOffer,
   finishCharacterDrop,
   sendFinalReserves,
@@ -23,6 +24,7 @@ export const handlers: Record<string, Handler> = {
   "reserves-final": sendFinalReserves,
   "weekly-check-user": sendWeeklyCheck,
   settle: settleLineup,
+  "ask-others": askOthers,
   "drop-start": finishCharacterDrop,
   "short-deadline": retireShortDeadline,
   "offer-check": checkOffer,

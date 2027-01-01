@@ -2,6 +2,7 @@ import { type IEditor, type Ask } from "./lineup.types";
 import {
   breaksOf,
   bossAt,
+  bossIndexOf,
   planChangeOrNull,
   stateOf,
 } from "./lineup-plan.utils";
@@ -31,7 +32,7 @@ export function optionsForPlayer(
   later: boolean,
   onlyGroups: boolean
 ): IPlayerOption[] {
-  const first = bossPosition - 1;
+  const first = bossIndexOf(ed, bossPosition);
   const boss = bossAt(ed, bossPosition);
   const pins = ed.pins.get(boss.id) ?? new Map<string, IPin>();
   const state = stateOf(ed, boss.id, pins);
@@ -86,7 +87,7 @@ export function swapPreview(
   withId: string,
   later: boolean
 ): IPlayerOption | null {
-  const first = bossPosition - 1;
+  const first = bossIndexOf(ed, bossPosition);
   const boss = bossAt(ed, bossPosition);
   const state = stateOf(
     ed,

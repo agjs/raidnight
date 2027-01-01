@@ -125,7 +125,7 @@ export function useLineUpEdit(
     const result = dropResult(target, {
       id,
       role,
-      slot: mover.slots[bossIndex],
+      slot: mover.slots[bossIndex] ?? undefined,
       partyNumber: partyOf(id)
     });
 

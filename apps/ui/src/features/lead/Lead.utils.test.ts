@@ -24,7 +24,8 @@ const raid: IRaidDetailBody["raid"] = {
   reservePerItem: 1,
   reservesLocked: false,
   reservesLockOverride: null,
-  fill: FILL
+  fill: FILL,
+  night: { number: 1, earlier: null, later: null, canContinue: false }
 };
 
 const catalog: ICatalogBody["raids"] = [

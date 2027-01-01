@@ -1056,3 +1056,47 @@ describe("0013: a double reserve", () => {
     ).toBe(1);
   });
 });
+
+describe("0014: a raid continued on another night", () => {
+  test("every raid is a raid of its own with no boss down, and the old server can still plan raids", async () => {
+    const scratch = await scratchDatabase("nights");
+
+    await atSchemaAfter(scratch, 14);
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO users (id, discord_id, display_name)
+          VALUES ('00000000-0000-0000-0000-000000000001', '1', 'Ann');
+        INSERT INTO communities (id, slug, name, invite_code, created_by_user_id)
+          VALUES ('00000000-0000-0000-0000-000000000002', 'ours', 'Ours', 'code', '00000000-0000-0000-0000-000000000001');
+        INSERT INTO raids (key, name, size, source_slug) VALUES ('old', 'Old raid', 40, 'old');
+      `)
+    );
+    const idOf = (id: number) => `00000000-0000-0000-0000-00000000001${id}`;
+    const plan = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001')`;
+    const planNext = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id, continues_raid_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001', ${idOf(0)}::uuid)`;
+
+    await scratch.db.execute(plan(0));
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE continues_raid_id IS NULL AND first_ask_until IS NULL AND bosses_down = '[]'"
+      )
+    ).toBe(1);
+    expect(await isRefused(scratch, plan(1))).toBe(false);
+
+    // a night is carried on once; a cancelled second night makes room for another
+    expect(await isRefused(scratch, planNext(2))).toBe(false);
+    expect(await isRefused(scratch, planNext(3))).toBe(true);
+    await scratch.db.execute(
+      sql.raw(
+        "UPDATE scheduled_raids SET status = 'cancelled' WHERE continues_raid_id IS NOT NULL"
+      )
+    );
+    expect(await isRefused(scratch, planNext(3))).toBe(false);
+  });
+});

@@ -176,6 +176,27 @@ it, and after the raid it stays as the record of how the reserves stood.
 Players confirm attendance after the raid, and a leader can mark or correct anyone. The in-game addon can add the
 night's record: [docs/addon/what-it-does.md](../addon/what-it-does.md).
 
+## A raid over several nights
+
+A long raid is often not finished in one evening. Once a raid has started, and until the weekly reset, its leaders can
+continue it on another night. The next night is a raid of its own with its own page, answers and line-up, and both
+pages link to each other.
+
+- The leader says which bosses are down and picks the evening. What the night's report or log recorded is filled in
+  already. A raid still being played ends when its next night is planned.
+- The next night shows only the bosses left to fight, and says how many are already down. Nobody is planned on a dead
+  boss and its loot is not offered.
+- The evenings are ranked by who was there, not by the whole community, and none is offered after the reset.
+- Whoever was there is asked first, for a day, or for half the time left when the next night is closer than two days.
+  If places are still open then, everyone else is asked, and only then is the raid posted in the community's channel.
+  A next night that is moved to another time asks everyone at once.
+- Whoever was there keeps their place ahead of anyone else who says yes, and the gear the raid asks for does not turn
+  them away. "Was there" means a place in the line-up or a mark as having come, without those marked as absent.
+- Their soft reserves and the items held for them come along, unless the item can no longer drop or they won it. A
+  reserve on a dead boss is free to use again.
+- A raid is continued once. Cancelling the next night makes room for another, which is also how a boss marked down by
+  mistake is put right.
+
 ## A raid in progress, and past raids
 
 A raid that has started stays the raid on the Raids page, with its line-up, reserves, loot and the leader's tools,
@@ -209,8 +230,9 @@ and opens on it.
 ## Game facts the planner uses
 
 - Characters are identified by a first name and surname within a region, and by a faction. A community is one faction.
-- Raids reset weekly. The planner does not offer a second run of the same raid to a character in the same reset week
-  unless a leader allows it.
+- Raids reset weekly, every raid at the same moment: Tuesday 15:00 UTC in the US, Wednesday 04:00 in Europe and
+  Wednesday 23:00 in Korea and Taiwan. That is the schedule the game's makers have announced as their current plan
+  (`lib/raid-nights`). Bosses stay dead until then, so a raid can be continued until then.
 - A raid that asks for something to get in says so in a row above its tabs until it is over. For a quest chain (Onyxia's
   Lair) each player sees whether the game lists their last quest as finished, how many of the chain's quests are done
   when it does not, and that it could not be checked when their character was never read. The game's list updates when

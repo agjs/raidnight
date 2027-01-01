@@ -34,6 +34,12 @@ export function RaidTools(props: IRaidToolsProps) {
           {COPY.run}
         </Button>
       )}
+      {props.onContinue !== null && (
+        <Button variant='steel' size='small' onClick={props.onContinue}>
+          <Icon name='calendar' />
+          {COPY.continue}
+        </Button>
+      )}
       {props.onEnd !== null && (
         <Button variant='steel' size='small' onClick={props.onEnd}>
           <Icon name='tick' />

@@ -1,7 +1,8 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { characterRows } from "./raids-availability.service";
 import { raidDetail, signupsFor } from "./raids-detail.service";
-import { type RaidRow } from "./raids-detail.types";
+import { type ISignup, type RaidRow } from "./raids-detail.types";
+import { cameBefore } from "./raids-nights.service";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { reservesLocked } from "../../lib/reserves/reserves";
@@ -15,15 +16,48 @@ import { queueMessages } from "../../queues/notify";
 
 /*
  * Every player with a character hears about a proposed or confirmed raid. The message says whether
- * they are counted in, from their usual times and their answer.
+ * they are counted in, from their usual times and their answer. While a later night of a raid is still asking the
+ * players of the night before, only they hear of it.
  */
 export async function announceRaid(
   raid: RaidRow,
-  kind: "raid-proposed" | "raid-confirmed"
+  kind: "raid-proposed" | "raid-confirmed",
+  now: number = nowMs()
+) {
+  const signups = await signupsFor(raid, await characterRows(raid.communityId));
+  const asksFirst =
+    raid.firstAskUntil !== null && raid.firstAskUntil.getTime() > now;
+  const first = asksFirst ? await cameBefore(raid) : null;
+
+  await tellOfRaid(
+    raid,
+    kind,
+    first === null
+      ? signups
+      : signups.filter((signup) => first.has(signup.character.id))
+  );
+}
+
+/** The players who were not there the night before are asked as well: those who have not answered by themselves. */
+export async function announceToOthers(raid: RaidRow) {
+  const signups = await signupsFor(raid, await characterRows(raid.communityId));
+  const first = await cameBefore(raid);
+
+  await tellOfRaid(
+    raid,
+    "raid-confirmed",
+    signups.filter(
+      (signup) => signup.answer === null && !first.has(signup.character.id)
+    )
+  );
+}
+
+async function tellOfRaid(
+  raid: RaidRow,
+  kind: "raid-proposed" | "raid-confirmed",
+  signups: readonly ISignup[]
 ) {
   const { def } = await raidDetail(raid);
-  const chars = await characterRows(raid.communityId);
-  const signups = await signupsFor(raid, chars);
   const name = def.name;
 
   await queueMessages(

@@ -1,6 +1,8 @@
 import { plainTime, plainUntil } from "../core/time";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { linesOrCounted } from "../../lib/words/words";
+import { nightCardLine } from "../../lib/raid-nights/raid-nights";
+import { type INightProgress } from "../../lib/raid-nights/raid-nights.types";
 import { ASK } from "./raids.constants";
 import { type IAnnounce, type ICardBase } from "./raids.types";
 import {
@@ -52,6 +54,17 @@ function inCommunity(community: string | undefined): string {
 // " · <community>" on a card's note line, when the raid belongs to a community.
 function communityNote(community: string | undefined): string {
   return community === undefined || community === "" ? "" : ` · ${community}`;
+}
+
+// On a later night of a raid: which night it is and the bosses already down. As a card line, and in a message.
+function nightCardLines(progress: INightProgress | undefined) {
+  return progress === undefined ? [] : [nightCardLine(progress)];
+}
+
+function nightText(progress: INightProgress | undefined): string {
+  return nightCardLines(progress)
+    .map((line) => `\n${line.label}: ${line.value}.`)
+    .join("");
 }
 
 // The reserves sentence in a message, when soft reserves are open for the player.
@@ -118,16 +131,20 @@ export function raidAnnounced(announce: IAnnounce): IOutMessage {
   const needs = announce.needs === undefined ? "" : `\n${announce.needs}`;
 
   return {
-    ...msg(`${head}${needs}\n${body}${reserves}${heldText(announce.held)}`, [
-      ...answerButtons(announce.raidId, announce.standing),
-      ...reservesButtons,
-      link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
-    ]),
+    ...msg(
+      `${head}${nightText(announce.progress)}${needs}\n${body}${reserves}${heldText(announce.held)}`,
+      [
+        ...answerButtons(announce.raidId, announce.standing),
+        ...reservesButtons,
+        link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
+      ]
+    ),
     card: {
       title: announce.name,
       note: `${announce.status === "confirmed" ? "Raid confirmed" : "Raid proposed, not confirmed yet"}${communityNote(announce.community)}`,
       lines: [
         { label: "When", value: whenPlain(announce) },
+        ...nightCardLines(announce.progress),
         ...(announce.needs === undefined
           ? []
           : [{ label: "Gear", value: announce.needs }]),
@@ -194,7 +211,7 @@ export function raidSigned(
 
   return {
     ...msg(
-      `You are ${signed} for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
+      `You are ${signed} for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.${nightText(view.progress)}\n${settles}${reserves}`,
       [
         ...signedButtons(view.raidId, view.tentative === true),
         ...reservesButtons,
@@ -206,6 +223,7 @@ export function raidSigned(
       note: `You are ${signed}${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
+        ...nightCardLines(view.progress),
         { label: "Your place", value: settles },
         ...reservesCardLines(view.reserves),
       ],

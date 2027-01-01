@@ -3,7 +3,7 @@ import { holdsOf } from "../holds";
 import { salesOf } from "../sales";
 import { type IBoardPerson, type IReserveBoard } from "./raids-board.types";
 import { type RaidRow } from "./raids-detail.types";
-import { raidItems } from "./raids-loot.service";
+import { itemsLeftIn } from "./raids-loot.service";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { eachReserve, reservesLocked } from "../../lib/reserves/reserves";
@@ -88,7 +88,7 @@ export async function reserveBoardOf(raid: RaidRow): Promise<IReserveBoard> {
     ...holds.map((hold) => hold.itemId),
     ...sales.map((sale) => sale.itemId),
   ]);
-  const drops = await raidItems(raid.raidKey);
+  const drops = await itemsLeftIn(raid);
   const items = drops.filter((item) => marked.has(item.id));
 
   return {

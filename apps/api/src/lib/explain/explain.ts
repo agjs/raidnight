@@ -200,10 +200,17 @@ function fewerSitOutsParagraph(context: IExplainContext): string[] {
   return [`Fewer sit-outs went to ${list.join(" and ")}.`];
 }
 
+// What kept the player a place ahead of the others, when something did.
+function placeReason({ rec, me, subjectId }: IExplainContext): string {
+  if (rec.priorities.cameBefore?.includes(subjectId) === true) {
+    return " You played the night before, so your place came first.";
+  }
+
+  return me.pinned === "in" ? " A leader pinned you in for this raid." : "";
+}
+
 function explainIn(context: IExplainContext): IOutcomeText {
-  const { raidName, sits, bossCount, summary, me } = context;
-  const pinned =
-    me.pinned === "in" ? " A leader pinned you in for this raid." : "";
+  const { raidName, sits, bossCount, summary } = context;
 
   return {
     title:
@@ -211,7 +218,7 @@ function explainIn(context: IExplainContext): IOutcomeText {
         ? `Sits out ${sits} of ${bossCount} bosses in ${raidName}`
         : `Plays every boss in ${raidName}`,
     paragraphs: [
-      `You were in ${raidName}: ${summary}.${pinned}`,
+      `You were in ${raidName}: ${summary}.${placeReason(context)}`,
       ...sitOutParagraphs(context),
       ...fewerSitOutsParagraph(context),
     ],

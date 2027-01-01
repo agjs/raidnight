@@ -110,6 +110,7 @@ export function useRaidDialogs() {
   const [isCantOpen, setCantOpen] = useState(false);
   const [isAddonOpen, setAddonOpen] = useState(false);
   const [isEndOpen, setEndOpen] = useState(false);
+  const [isContinueOpen, setContinueOpen] = useState(false);
   const [params] = useSearchParams();
   // a new raid, and an old Organize link, open the raid with the leader's drawer already out
   const [isRunOpen, setRunOpen] = useState(() => params.get("run") === "1");
@@ -128,6 +129,13 @@ export function useRaidDialogs() {
     },
     onCloseEnd: () => {
       setEndOpen(false);
+    },
+    isContinueOpen,
+    onOpenContinue: () => {
+      setContinueOpen(true);
+    },
+    onCloseContinue: () => {
+      setContinueOpen(false);
     },
     isRunOpen,
     onOpenRun: () => {
@@ -207,6 +215,8 @@ export function useRaidPage(): IRaidPageView | null {
       session.isLeader && !played && !reserves.started ? reach.data : undefined,
     live,
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,
+    onContinue:
+      plan.night?.canContinue === true ? dialogs.onOpenContinue : null,
     // the gear a raid asks for is a leader's to set, until the raid is over
     onRun: can.plan && !played ? dialogs.onOpenRun : null,
     isRunOpen: dialogs.isRunOpen && can.plan && !played,
