@@ -207,10 +207,9 @@ describe("RaidHeader", () => {
       </QueryClientProvider>
     ).replaceAll("<!-- -->", "");
 
-  test("everyone reads what the raid asks for; a player under it reads their score in place of the answer buttons", () => {
+  test("a player under what the raid asks for reads their score in place of the answer buttons", () => {
     const html = renderWithGear(MINE, "ask");
 
-    expect(html).toContain("Needs: 0.5 set or equal · gear score 780");
     expect(html).toContain("Ann has gear score 762 · this raid needs 780");
     expect(html).toContain("Ask to join</button>");
     expect(html).not.toContain("Sign up");
@@ -220,8 +219,6 @@ describe("RaidHeader", () => {
     const enough = renderWithGear({ verdict: "ok" }, "ask");
     const letIn = renderWithGear({ letIn: true }, "ask");
 
-    // a bar the player clears is settled, so the heading does not repeat it
-    expect(enough).not.toContain("Needs: 0.5 set or equal");
     expect(enough).not.toContain("this raid needs 780");
     expect(enough).not.toContain("Ask to join");
     expect(letIn).not.toContain("Ask to join");

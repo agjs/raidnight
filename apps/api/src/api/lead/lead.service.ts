@@ -7,7 +7,12 @@ import {
   PLAIN_EVENING_HOUR,
   SETTLE_HOURS,
 } from "./lead.constants";
-import { announceRaid, type RaidRow, settingsOf } from "../raids";
+import {
+  announceRaid,
+  mustStartBefore,
+  type RaidRow,
+  settingsOf,
+} from "../raids";
 import { type IProposalInput } from "./lead.types";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
@@ -21,9 +26,32 @@ import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 import { enqueue } from "../../queues/runner";
 
+/** Books what happens around a raid's start by itself: the reminders, the reserves lock and the end of the night. */
+export async function bookRaidJobs(raid: RaidRow, start: number) {
+  // jobs booked for an earlier time stay in the queue; each checks the raid's real time when it runs
+  await enqueue(
+    "reminder",
+    { raidId: raid.id, when: "24h" },
+    new Date(start - 24 * HOUR_MS)
+  );
+  await enqueue(
+    "reminder",
+    { raidId: raid.id, when: "1h" },
+    new Date(start - HOUR_MS)
+  );
+  // a leader ends the raid; this job ends one that nobody ended, once the grace after its planned end has passed
+  await enqueue(
+    "attendance-ask",
+    { raidId: raid.id },
+    new Date(autoEndMs({ ...raid, startsAt: new Date(start) }))
+  );
+  await enqueue("reserves-final", { raidId: raid.id }, new Date(start));
+}
+
 /*
  * Sets a raid's start. A proposed raid becomes confirmed; a confirmed one that has not started is moved, and since
  * a yes for one evening is not a yes for another, the answers are cleared and everyone is asked again.
+ * A later night of a raid asks the players of the night before first; moved, it asks everyone at once.
  * Either way reminders and the attendance question are booked for the new time and the players are told.
  */
 export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
@@ -47,6 +75,16 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
     throw ApiErrors.badRequest("the start must be in the future");
   }
 
+  const before = await mustStartBefore(raid);
+
+  if (before !== null && start >= before.getTime()) {
+    throw ApiErrors.conflict(
+      "the raid resets before then and its dead bosses come back; start a new raid instead"
+    );
+  }
+
+  const askOthersAt = moved ? null : raid.firstAskUntil;
+
   // a new time starts the plan over: nothing is settled for an evening nobody has answered for
   await db().transaction(async (tx) => {
     await tx
@@ -57,6 +95,7 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
         confirmedAt: new Date(current),
         ...(moved ? { movedAt: new Date(current) } : {}),
         settledAt: null,
+        firstAskUntil: askOthersAt,
       })
       .where(eq(schema.scheduledRaids.id, raid.id));
 
@@ -67,30 +106,19 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
     }
   });
 
-  // jobs booked for an earlier time stay in the queue; each checks the raid's real time when it runs
-  await enqueue(
-    "reminder",
-    { raidId: raid.id, when: "24h" },
-    new Date(start - 24 * HOUR_MS)
-  );
-  await enqueue(
-    "reminder",
-    { raidId: raid.id, when: "1h" },
-    new Date(start - HOUR_MS)
-  );
-  // a leader ends the raid; this job ends one that nobody ended, once the grace after its planned end has passed
-  await enqueue(
-    "attendance-ask",
-    { raidId: raid.id },
-    new Date(autoEndMs({ ...raid, startsAt: new Date(start) }))
-  );
-  await enqueue("reserves-final", { raidId: raid.id }, new Date(start));
+  await bookRaidJobs(raid, start);
+
   const confirmed = {
     ...raid,
     startsAt: new Date(start),
     status: "confirmed" as const,
     settledAt: null,
+    firstAskUntil: askOthersAt,
   };
+
+  if (askOthersAt !== null) {
+    await enqueue("ask-others", { raidId: raid.id }, askOthersAt);
+  }
 
   await announceRaid(confirmed, "raid-confirmed");
   // Reserves are open from confirmation until the raid starts: the confirmation message itself says so.

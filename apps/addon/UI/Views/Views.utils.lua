@@ -57,10 +57,10 @@ local function viewFor(tab, ctx)
   local tabs = Views.tabs(ctx)
   for i = 1, #tabs do
     if tabs[i].id == tab then
-      return Views[tab]
+      return tab == "raid" and Views.raidPages or Views[tab]
     end
   end
-  return Views.raid
+  return Views.raidPages
 end
 
 ---@param out RaidNightButton[]
@@ -153,6 +153,9 @@ local TEXT = {
     addLine(lines, Parts.text(block.win or block.claim))
     addLine(lines, block.extra)
     addLine(lines, block.warn)
+  end,
+  prose = function(lines, block)
+    addLine(lines, block.label or Parts.text(block.parts), block.label and Parts.text(block.parts))
   end,
   rank = function(lines, block)
     local words = { block.place, Parts.text(block.parts) }

@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, inArray, notInArray } from "drizzle-orm";
 import { datesLeftThisWeek } from "../../api/availability";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { localParts } from "../../lib/time/time";
 import { dayLabel } from "../core/time";
@@ -46,7 +47,7 @@ async function upcomingRaidRows(player: IPlayer, nowMs: number) {
     .select({
       id: schema.scheduledRaids.id,
       startsAt: schema.scheduledRaids.startsAt,
-      name: schema.raids.name,
+      name: raidTitle,
     })
     .from(schema.scheduledRaids)
     .innerJoin(

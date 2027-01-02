@@ -1,11 +1,13 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { placeLate, recordVersion, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
-  moreThanOnce,
+  keptNow,
+  keptToBring,
   raidDetail,
   removalOf,
+  restoreKept,
   signupsFor,
   whenOf,
   type ICharacterRow,
@@ -13,7 +15,6 @@ import {
   type RaidRow,
 } from "../raids";
 import { clearPlace, signUpByLeader } from "../standing";
-import { keptToBring, restoreKept } from "./removals-kept.service";
 import {
   type IAddBackResult,
   type IRaidWords,
@@ -88,46 +89,6 @@ async function isInRaid(
     );
 
   return signup?.counted === true || rostered !== undefined;
-}
-
-// The player's soft reserves and holds in this raid as they stand, in the order they were made.
-async function keptNow(raidId: string, characterId: string): Promise<IKept> {
-  const reserves = await db()
-    .select()
-    .from(schema.softReserves)
-    .where(
-      and(
-        eq(schema.softReserves.raidId, raidId),
-        eq(schema.softReserves.characterId, characterId)
-      )
-    )
-    .orderBy(asc(schema.softReserves.createdAt));
-  const holds = await db()
-    .select()
-    .from(schema.itemHolds)
-    .where(
-      and(
-        eq(schema.itemHolds.raidId, raidId),
-        eq(schema.itemHolds.characterId, characterId)
-      )
-    )
-    .orderBy(asc(schema.itemHolds.createdAt));
-
-  return {
-    reserves: reserves.map((row) => ({
-      characterId: row.characterId,
-      itemId: row.itemId,
-      at: row.createdAt.toISOString(),
-      ...moreThanOnce(row.times),
-    })),
-    holds: holds.map((row) => ({
-      itemId: row.itemId,
-      characterId: row.characterId,
-      reason: row.reason,
-      setByUserId: row.setByUserId,
-      at: row.createdAt.toISOString(),
-    })),
-  };
 }
 
 // Everything the player had in the raid leaves its table in one step, and the removal with what it kept is written.

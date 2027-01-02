@@ -1,22 +1,25 @@
 // The community's rules: every member reads them here, an admin writes them in place.
 import { Suspense, lazy } from "react";
 
+import { RichTextView } from "@/components/core/RichTextView/index";
 import { Button } from "@/components/ui/Button/index";
 import { Empty } from "@/components/ui/Empty/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Toolbar, ToolbarTools } from "@/components/ui/Toolbar/index";
 
-import { COPY } from "@/features/lead/components/Rules/Rules.constants";
+import {
+  COPY,
+  RULES_MAX_LENGTH
+} from "@/features/lead/components/Rules/Rules.constants";
 import { useRulesView } from "@/features/lead/components/Rules/Rules.hooks";
 import type {
   IRulesEditorActionsProps,
   IRulesViewProps,
   IRulesWriteButtonProps
 } from "@/features/lead/components/Rules/Rules.types";
-import { RulesView } from "@/features/lead/components/RulesView/index";
 
-const RulesEditor = lazy(
-  () => import("@/features/lead/components/RulesEditor/RulesEditor")
+const RichTextEditor = lazy(
+  () => import("@/components/core/RichTextEditor/RichTextEditor")
 );
 
 // the date of the last change; the page heading above already says "Rules"
@@ -54,8 +57,12 @@ function RulesBody({ view }: IRulesViewProps) {
   if (view.isEditing) {
     return (
       <Suspense fallback={null}>
-        <RulesEditor
+        <RichTextEditor
           initial={view.rules}
+          label={COPY.label}
+          placeholder={COPY.placeholder}
+          maxLength={RULES_MAX_LENGTH}
+          size='page'
           onChange={view.onDraftChange}
           actions={
             <RulesEditorActions
@@ -70,7 +77,7 @@ function RulesBody({ view }: IRulesViewProps) {
   }
 
   if (view.rules !== null) {
-    return <RulesView doc={view.rules} />;
+    return <RichTextView doc={view.rules} />;
   }
 
   return (

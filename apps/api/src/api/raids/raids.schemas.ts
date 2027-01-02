@@ -145,10 +145,16 @@ const ChangeView = t.Object({
   to: t.Optional(t.String()),
 });
 
+const NightLink = t.Nullable(
+  t.Object({ id: t.String(), startsAt: t.String() })
+);
+
 const BossView = t.Object({
   position: Type.Integer(),
   name: t.String(),
   guide: NullableString,
+  // killed on an earlier night of this raid: nobody is planned on it
+  down: t.Boolean(),
   needs: t.Object({
     tank: Type.Integer(),
     healer: Type.Integer(),
@@ -302,7 +308,12 @@ export const EntryCheckResponse = t.Object({
 });
 
 export const GearCheckResponse = t.Object({
-  status: t.Union([t.Literal("synced"), t.Literal("kept"), t.Literal("off")]),
+  status: t.Union([
+    t.Literal("synced"),
+    t.Literal("kept"),
+    t.Literal("off"),
+    t.Literal("missing"),
+  ]),
 });
 
 export const RaidPageResponse = t.Object({
@@ -321,9 +332,33 @@ export const RaidPageResponse = t.Object({
     settledAt: NullableString,
     canReopen: t.Boolean(),
     shortage: t.Union([ShortageView, t.Null()]),
+    // the viewer leads here, and the raid is ahead and misses players: they can ask the community
+    canCall: t.Boolean(),
     reservesLocked: t.Boolean(),
     reservesLockOverride: NullableString,
     fill: FillView,
+    night: t.Object({
+      number: Type.Integer(),
+      earlier: NightLink,
+      later: NightLink,
+      // the viewer leads here, the raid was played, and a boss can still be killed before the weekly reset
+      canContinue: t.Boolean(),
+    }),
+    // the two teams of a raid that was split; null for every other raid
+    teams: t.Nullable(
+      t.Object({
+        letter: t.Union([t.Literal("A"), t.Literal("B")]),
+        a: t.String(),
+        b: t.String(),
+        // the viewer plays in the other team
+        inOther: t.Boolean(),
+        atOnce: t.Boolean(),
+      })
+    ),
+    // everyone who said yes, with a place or not
+    signedUp: Type.Integer(),
+    // the viewer leads here, and the raid is ahead and still one team
+    canSplit: t.Boolean(),
   }),
   bosses: t.Array(BossView),
   holds: t.Array(

@@ -1,3 +1,5 @@
+import type { GetBody } from "@/lib/api/client.types";
+import type { paths as IPaths } from "@/lib/api/schema";
 import type { PublicState } from "@/lib/community/Community.types";
 
 /** A community that asked to be public, as the platform's owner reviews it. */
@@ -40,3 +42,23 @@ export interface IMyCommunityCard extends ICommunityCard {
   role: "admin" | "leader" | "helper" | "member";
   nextRaid: { name: string; startsAt: string; confirmed: boolean } | null;
 }
+
+/** One community's own page, as anyone may read it. */
+export type ICommunityPageBody = GetBody<"/api/communities/{slug}">;
+
+/** What a person sends when they apply to a community. */
+export type IApplicationBody = NonNullable<
+  NonNullable<
+    IPaths["/api/communities/{slug}/requests"]["post"]["requestBody"]
+  >["content"]["application/json"]
+>;
+
+/** What a leader sees where they choose who the community looks for, and what they save. */
+export type IRecruitingBody = GetBody<"/api/lead/recruiting">;
+
+export type IRecruitingSaveBody = NonNullable<
+  IPaths["/api/lead/recruiting"]["put"]["requestBody"]
+>["content"]["application/json"];
+
+/** One kind of player a community looks for. */
+export type IWanted = ICommunityPageBody["recruiting"][number];

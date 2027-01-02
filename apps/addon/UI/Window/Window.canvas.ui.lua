@@ -49,7 +49,10 @@ end
 function Canvas.build(frame)
   scroll = CreateFrame("ScrollFrame", nil, frame)
   Canvas.setTop(Style.HEADER)
-  scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -Style.PAD, Style.PAD)
+  -- as wide as the panels are once they are on pixels: a little less, and their right border is cut off
+  local pad = Api.snap(scroll, Style.PAD)
+  local right = frame:GetWidth() - pad - Api.snap(scroll, Style.INNER)
+  scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -right, pad)
   Widgets.wheelScroll(scroll, function()
     return hidden
   end)

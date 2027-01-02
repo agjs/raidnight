@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { busyElsewhere, freeFor } from "./raids-availability.service";
 import { pinOf } from "./raids-detail.utils";
 import { slotOf } from "./raids-roles.utils";
+import { titleOf } from "./raids-teams.service";
 import type {
   ICharacterRow,
   ISignup,
@@ -58,7 +59,7 @@ export async function raidDetail(raid: RaidRow) {
       .where(eq(schema.raids.key, raid.raidKey)),
     `the raid ${raid.raidKey}`
   );
-  const bosses = await db()
+  const allBosses = await db()
     .select()
     .from(schema.bosses)
     .where(eq(schema.bosses.raidKey, raid.raidKey))
@@ -68,7 +69,16 @@ export async function raidDetail(raid: RaidRow) {
     .from(schema.users)
     .where(eq(schema.users.id, raid.leaderUserId));
 
-  return { def, bosses, leaderName: leader?.name ?? "" };
+  return {
+    // one of two teams is called by its team too, wherever the raid is named
+    def: { ...def, name: await titleOf(raid, def.name) },
+    // the bosses to fight that night: one killed on an earlier night is not among them
+    bosses: allBosses.filter(
+      (boss) => !raid.bossesDown.includes(boss.position)
+    ),
+    allBosses,
+    leaderName: leader?.name ?? "",
+  };
 }
 
 // Where every character stands for a raid: the answer, the forecast from usual hours, and whether they are signed up.
@@ -112,6 +122,7 @@ export async function signupsFor(
       answer,
       answerLate: Boolean(answerRow?.lateCancel),
       tentative: answer === "in" && Boolean(answerRow?.tentative),
+      setAside: answer === "in" && Boolean(answerRow?.setAside),
       free: isFree,
       pinned: pin,
       counted,

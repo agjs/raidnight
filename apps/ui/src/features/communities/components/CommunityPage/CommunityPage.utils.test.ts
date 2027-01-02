@@ -1,10 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  dayOf,
+  actionOf,
+  factsLineOf,
   formatSince,
+  opensApplying,
   optionalText
 } from "@/features/communities/components/CommunityPage/CommunityPage.utils";
+
+const NOOP = () => undefined;
 
 describe("optionalText", () => {
   test("drops empty values", () => {
@@ -15,14 +19,50 @@ describe("optionalText", () => {
   });
 });
 
-describe("formatSince", () => {
+describe("the line under the name", () => {
   test("words the month and year", () => {
     expect(formatSince("2026-03-15T12:00:00")).toBe("March 2026");
   });
+
+  test("says how many play here and since when, and nothing about raids a week", () => {
+    const since = "2026-03-15T12:00:00";
+
+    expect(factsLineOf({ members: 1, since })).toBe(
+      "1 member · here since March 2026"
+    );
+    expect(factsLineOf({ members: 45, since })).toBe(
+      "45 members · here since March 2026"
+    );
+  });
 });
 
-describe("dayOf", () => {
-  test("keeps the calendar day", () => {
-    expect(dayOf("2026-03-15T19:30:00Z")).toBe("2026-03-15");
+describe("actionOf", () => {
+  test("a visitor signs in first and comes back to the application", () => {
+    expect(actionOf({ slug: "late", you: "none" }, false, NOOP)).toEqual({
+      kind: "signIn",
+      to: "/signin?back=%2Fcommunities%2Flate%3Fapply%3D1"
+    });
+  });
+
+  test("a player applies, has applied, or opens their own community", () => {
+    expect(actionOf({ slug: "late", you: "none" }, true, NOOP).kind).toBe(
+      "apply"
+    );
+    expect(actionOf({ slug: "late", you: "asked" }, true, NOOP).kind).toBe(
+      "asked"
+    );
+    expect(actionOf({ slug: "late", you: "member" }, true, NOOP).kind).toBe(
+      "open"
+    );
+  });
+});
+
+describe("opensApplying", () => {
+  test("by the link, or back from Battle.net", () => {
+    expect(opensApplying(new URLSearchParams("apply=1"))).toBe(true);
+    expect(opensApplying(new URLSearchParams("battlenet=connected"))).toBe(
+      true
+    );
+    expect(opensApplying(new URLSearchParams(""))).toBe(false);
   });
 });

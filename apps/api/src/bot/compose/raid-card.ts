@@ -1,5 +1,12 @@
 import { SETTLE_HOURS } from "../../api/lead";
-import { gearCheckFor, removalOf, type ICharacterRow } from "../../api/raids";
+import {
+  gearCheckFor,
+  otherTeamOf,
+  removalOf,
+  teamLetterOf,
+  type ICharacterRow,
+  type RaidRow,
+} from "../../api/raids";
 import {
   gearNeedLine,
   gearRefusalText,
@@ -11,6 +18,7 @@ import { type IPlayer, type IRaidInfo } from "../data/data.types";
 import {
   raidAnnounced,
   raidDeclined,
+  raidOtherTeam,
   raidGearNeeded,
   raidRemoved,
   raidSigned,
@@ -53,6 +61,7 @@ export async function raidCard(
     raidKey: raid.raidKey,
     timeZone: player.timeZone,
     now: nowMs,
+    progress: info.progress,
   };
 
   // out by a leader's decision: the card says so and offers no answer, whatever the player pressed before
@@ -71,6 +80,13 @@ export async function raidCard(
       lateCancel: options.lateCancel,
       undoMinutes: options.undoMinutes,
     });
+  }
+
+  // in the other team of this raid: this card points there, and asks nothing
+  const team = standing === "in" ? null : await teamElsewhere(raid, character);
+
+  if (team !== null) {
+    return raidOtherTeam({ ...base, team });
   }
 
   if (standing !== "in") {
@@ -127,6 +143,25 @@ export async function raidCard(
     ...base,
     role: ROLE_WORD[character.mainRole] ?? character.mainRole,
   });
+}
+
+// The team the player is in when it is not this one. Null when they are in neither, or the raid was never split.
+async function teamElsewhere(
+  raid: RaidRow,
+  character: ICharacterRow
+): Promise<{ letter: string; raidId: string } | null> {
+  const other = await otherTeamOf(raid);
+
+  if (other === null) {
+    return null;
+  }
+
+  const { standing } = await standingFor(other, character);
+  const letter = await teamLetterOf(other);
+
+  return standing === "in" && letter !== null
+    ? { letter, raidId: other.id }
+    : null;
 }
 
 // When a confirmed raid's places settle (a day before it starts), if that is still ahead; null otherwise.

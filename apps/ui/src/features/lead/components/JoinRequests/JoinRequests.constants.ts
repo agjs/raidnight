@@ -3,7 +3,7 @@ export const COPY = {
   manyHeadlineSuffix: " people ask to join",
   noCharacter: "No character yet",
   charactersSeparator: " · ",
-  quote: '"',
+  appliesWith: "Applies with ",
   decline: "Decline",
   accept: "Accept",
   declinedSuffix: " was declined.",
@@ -24,4 +24,8 @@ export const CALLOUT_META_CLASS =
 
 /** One request: a row of the note, with no hairline of its own. */
 export const REQUEST_ROW_CLASS =
-  "relative m-0 flex min-h-[60px] w-full items-center gap-2 border-0 px-0 pt-2.5 pb-0 text-left text-fg-soft no-underline [font:inherit]";
+  "relative m-0 flex min-h-[60px] w-full items-center gap-2 max-[640px]:flex-wrap max-[640px]:[&>div]:basis-full border-0 px-0 pt-2.5 pb-0 text-left text-fg-soft no-underline [font:inherit]";
+
+/** What the person wrote, set a little smaller than a page's text and never taller than a few lines at once. */
+export const REQUEST_MESSAGE_CLASS =
+  "mt-1.5 max-h-[260px] overflow-y-auto [overflow-wrap:anywhere] [&>div]:text-[14.5px] [&_p:last-child]:mb-0";

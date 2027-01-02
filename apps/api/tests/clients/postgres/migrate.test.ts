@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { connect, db, migrateDatabase, sql } from "../../helpers/db";
@@ -261,8 +261,9 @@ async function quartersOf(scratch: Scratch, discordId: string) {
   return rows.map((row) => `${row.weekday}-${row.quarter}`);
 }
 
-afterAll(async () => {
-  for (const { name, scratch } of scratches) {
+/** After each test, not once at the end: dropping them all takes longer than one hook may. */
+afterEach(async () => {
+  for (const { name, scratch } of scratches.splice(0)) {
     await scratch.client.end();
     await db().execute(sql.raw(`DROP DATABASE IF EXISTS "${name}"`));
   }
@@ -950,7 +951,7 @@ describe("0006: a yes can be tentative", () => {
       )
     ).toBe(1);
 
-    // 0014: no orders are invented for existing communities.
+    // 0017: no orders are invented for existing communities.
     expect(
       await numberOf(scratch, "SELECT count(*) AS n FROM craft_orders")
     ).toBe(0);
@@ -1035,6 +1036,45 @@ describe("0012: raid entry quests", () => {
   });
 });
 
+describe("0014: the community page", () => {
+  test("communities and requests stay as they were, and the old server can still write both", async () => {
+    const scratch = await scratchDatabase("apply");
+
+    await atSchemaAfter(scratch, 14);
+    await scratch.db.execute(
+      sql.raw(
+        "INSERT INTO users (discord_id, display_name) VALUES ('1', 'Old member')"
+      )
+    );
+    await scratch.db.execute(
+      sql.raw(
+        "INSERT INTO communities (slug, name, invite_code, about, created_by_user_id) SELECT 'old', 'Old', 'code', 'We raid.', id FROM users"
+      )
+    );
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM communities WHERE about = 'We raid.' AND about_doc IS NULL AND recruiting = '[]' AND contact_user_id IS NULL"
+      )
+    ).toBe(1);
+    expect(
+      await isRefused(
+        scratch,
+        sql.raw(
+          "INSERT INTO join_requests (community_id, user_id, message) SELECT c.id, u.id, 'Hi' FROM communities c, users u"
+        )
+      )
+    ).toBe(false);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM join_requests WHERE groups = '[]' AND weekdays = '[]' AND character_id IS NULL AND message_doc IS NULL"
+      )
+    ).toBe(1);
+  });
+});
+
 describe("0013: a double reserve", () => {
   test("every raid still allows one reserve an item, every reserve counts once, and the old server can still reserve", async () => {
     const scratch = await scratchDatabase("double");
@@ -1059,5 +1099,93 @@ describe("0013: a double reserve", () => {
         "SELECT count(*) AS n FROM information_schema.columns WHERE table_name = 'soft_reserves' AND column_name = 'times' AND column_default = '1' AND is_nullable = 'NO'"
       )
     ).toBe(1);
+  });
+});
+
+describe("0015: a raid continued on another night", () => {
+  test("every raid is a raid of its own with no boss down, and the old server can still plan raids", async () => {
+    const scratch = await scratchDatabase("nights");
+
+    await atSchemaAfter(scratch, 15);
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO users (id, discord_id, display_name)
+          VALUES ('00000000-0000-0000-0000-000000000001', '1', 'Ann');
+        INSERT INTO communities (id, slug, name, invite_code, created_by_user_id)
+          VALUES ('00000000-0000-0000-0000-000000000002', 'ours', 'Ours', 'code', '00000000-0000-0000-0000-000000000001');
+        INSERT INTO raids (key, name, size, source_slug) VALUES ('old', 'Old raid', 40, 'old');
+      `)
+    );
+    const idOf = (id: number) => `00000000-0000-0000-0000-00000000001${id}`;
+    const plan = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001')`;
+    const planNext = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id, continues_raid_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001', ${idOf(0)}::uuid)`;
+
+    await scratch.db.execute(plan(0));
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE continues_raid_id IS NULL AND first_ask_until IS NULL AND bosses_down = '[]'"
+      )
+    ).toBe(1);
+    expect(await isRefused(scratch, plan(1))).toBe(false);
+
+    // a night is carried on once; a cancelled second night makes room for another
+    expect(await isRefused(scratch, planNext(2))).toBe(false);
+    expect(await isRefused(scratch, planNext(3))).toBe(true);
+    await scratch.db.execute(
+      sql.raw(
+        "UPDATE scheduled_raids SET status = 'cancelled' WHERE continues_raid_id IS NOT NULL"
+      )
+    );
+    expect(await isRefused(scratch, planNext(3))).toBe(false);
+  });
+});
+
+describe("0016: a raid split in two teams", () => {
+  test("every raid is one team with nobody set aside, and the old server can still plan raids and take answers", async () => {
+    const scratch = await scratchDatabase("teams");
+
+    await atSchemaAfter(scratch, 16);
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO users (id, discord_id, display_name)
+          VALUES ('00000000-0000-0000-0000-000000000001', '1', 'Ann');
+        INSERT INTO communities (id, slug, name, invite_code, created_by_user_id)
+          VALUES ('00000000-0000-0000-0000-000000000002', 'ours', 'Ours', 'code', '00000000-0000-0000-0000-000000000001');
+        INSERT INTO raids (key, name, size, source_slug) VALUES ('old', 'Old raid', 40, 'old');
+      `)
+    );
+    const idOf = (id: number) => `00000000-0000-0000-0000-00000000001${id}`;
+    const plan = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001')`;
+    const split = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id, split_from_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001', ${idOf(0)}::uuid)`;
+
+    await scratch.db.execute(plan(0));
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE split_from_id IS NULL"
+      )
+    ).toBe(1);
+    expect(await isRefused(scratch, plan(1))).toBe(false);
+
+    // a raid has one Team B; a cancelled one makes room for another
+    expect(await isRefused(scratch, split(2))).toBe(false);
+    expect(await isRefused(scratch, split(3))).toBe(true);
+    await scratch.db.execute(
+      sql.raw(
+        "UPDATE scheduled_raids SET status = 'cancelled' WHERE split_from_id IS NOT NULL"
+      )
+    );
+    expect(await isRefused(scratch, split(3))).toBe(false);
   });
 });

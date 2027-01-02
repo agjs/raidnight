@@ -17,6 +17,8 @@ local Tabs = ns.module("UI.Window.Tabs")
 local Guide = ns.module("UI.Window.Guide")
 ---@type UIWindowCanvas
 local Canvas = ns.module("UI.Window.Canvas")
+---@type UIWindowMenu
+local Menu = ns.module("UI.Window.Menu")
 ---@type UIWindowBlocks
 local Blocks = ns.module("UI.Window.Blocks")
 ---@type UIWindowTextPanel
@@ -99,6 +101,7 @@ local function build()
   Tabs.build(frame, pickTab)
   Guide.build(frame)
   Canvas.build(frame)
+  Menu.build(frame)
   Blocks.build()
   TextPanel.build(frame)
   Frame.finish(frame, Window.refresh)

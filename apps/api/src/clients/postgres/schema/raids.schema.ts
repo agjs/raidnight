@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -178,6 +180,23 @@ export const scheduledRaids = pgTable(
       withTimezone: true,
     }),
     logError: text("log_error"),
+    // the earlier night this raid carries on from: the same raid in the same reset week; null for a raid of its own
+    continuesRaidId: uuid("continues_raid_id").references(
+      (): AnyPgColumn => scheduledRaids.id,
+      { onDelete: "set null" }
+    ),
+    // the positions of the bosses killed on an earlier night: nobody is planned on them and their loot is gone
+    bossesDown: jsonb("bosses_down").$type<number[]>().notNull().default([]),
+    // until then only the players of the night before are asked; null: everyone is asked at once
+    firstAskUntil: timestamp("first_ask_until", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    // set on Team B: the raid with too many sign-ups it was split from, which is Team A; null for every other raid
+    splitFromId: uuid("split_from_id").references(
+      (): AnyPgColumn => scheduledRaids.id,
+      { onDelete: "set null" }
+    ),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -185,7 +204,17 @@ export const scheduledRaids = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("raids_start").on(table.startsAt)]
+  (table) => [
+    index("raids_start").on(table.startsAt),
+    // a raid has one second team; a cancelled one makes room for another
+    uniqueIndex("raids_one_second_team")
+      .on(table.splitFromId)
+      .where(sql`${table.status} <> 'cancelled'`),
+    // a night is carried on once; a cancelled second night makes room for another
+    uniqueIndex("raids_one_next_night")
+      .on(table.continuesRaidId)
+      .where(sql`${table.status} <> 'cancelled'`),
+  ]
 );
 
 // A player's explicit answer per raid, for one of their characters.
@@ -205,6 +234,8 @@ export const raidAnswers = pgTable(
     lateCancel: boolean("late_cancel").notNull().default(false),
     // a yes that is not sure yet: counted as a yes everywhere, and shown as tentative
     tentative: boolean("tentative").notNull().default(false),
+    // a leader of a raid with two teams left this yes out of both: the player waits on standby and is not planned
+    setAside: boolean("set_aside").notNull().default(false),
     answeredAt: timestamp("answered_at", { mode: "date", withTimezone: true })
       .notNull()
       .defaultNow(),

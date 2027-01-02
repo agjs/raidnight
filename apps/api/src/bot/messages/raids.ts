@@ -1,6 +1,11 @@
 import { plainTime, plainUntil } from "../core/time";
 import { type IOutMessage } from "../../clients/discord/discord-transport.types";
 import { linesOrCounted } from "../../lib/words/words";
+import {
+  continuesLine,
+  nightCardLine,
+} from "../../lib/raid-nights/raid-nights";
+import { type INightProgress } from "../../lib/raid-nights/raid-nights.types";
 import { ASK } from "./raids.constants";
 import { type IAnnounce, type ICardBase } from "./raids.types";
 import {
@@ -54,6 +59,17 @@ function communityNote(community: string | undefined): string {
   return community === undefined || community === "" ? "" : ` · ${community}`;
 }
 
+// On a later night of a raid: which night it is and the bosses already down. As a card line, and in a message.
+function nightCardLines(progress: INightProgress | undefined) {
+  return progress === undefined ? [] : [nightCardLine(progress)];
+}
+
+function nightText(progress: INightProgress | undefined): string {
+  return nightCardLines(progress)
+    .map((line) => `\n${line.label}: ${line.value}.`)
+    .join("");
+}
+
 // The reserves sentence in a message, when soft reserves are open for the player.
 function reservesSentence(reserves: number | undefined): string {
   const count = reserves ?? 0;
@@ -103,10 +119,44 @@ export function heldCardLines(held: string[] | undefined) {
   }));
 }
 
-// A raid was proposed or confirmed: says whose raid it is and asks for an answer, with the matching buttons.
+// What the first line says of the raid: that it is on, that it goes on from another night, or who it needs.
+function announcedHead(announce: IAnnounce): string {
+  const where = inCommunity(announce.community);
+  const needs =
+    announce.missing === undefined ? "" : `needs ${announce.missing}`;
+  const at = when(announce.startsAt);
+
+  if (announce.progress !== undefined) {
+    return `**${announce.name}** continues${where}${needs === "" ? "" : ` and ${needs}`}: ${at}.`;
+  }
+
+  if (needs !== "") {
+    return `**${announce.name}**${where} ${needs}: ${at}.`;
+  }
+
+  return `**${announce.name}** is ${announce.status}${where}: ${at}.`;
+}
+
+// The same on the card, as the note under the raid's name.
+function announcedNote(announce: IAnnounce): string {
+  if (announce.progress !== undefined) {
+    return announce.timeZone === undefined
+      ? "Continues an earlier night"
+      : continuesLine(announce.progress, announce.timeZone);
+  }
+
+  if (announce.missing !== undefined) {
+    return "Players needed";
+  }
+
+  return announce.status === "confirmed"
+    ? "Raid confirmed"
+    : "Raid proposed, not confirmed yet";
+}
+
+// A raid was proposed or confirmed, or asks for the players it misses: says whose raid it is and asks for an answer, with the matching buttons.
 export function raidAnnounced(announce: IAnnounce): IOutMessage {
-  const state = announce.status === "confirmed" ? "confirmed" : "proposed";
-  const head = `**${announce.name}** is ${state}${inCommunity(announce.community)}: ${when(announce.startsAt)}.`;
+  const head = announcedHead(announce);
   const body = ASK[announce.standing].line;
   // one message, not two: a confirmed raid says in the same card that reserves are open
   const reserves = reservesSentence(announce.reserves);
@@ -118,16 +168,23 @@ export function raidAnnounced(announce: IAnnounce): IOutMessage {
   const needs = announce.needs === undefined ? "" : `\n${announce.needs}`;
 
   return {
-    ...msg(`${head}${needs}\n${body}${reserves}${heldText(announce.held)}`, [
-      ...answerButtons(announce.raidId, announce.standing),
-      ...reservesButtons,
-      link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
-    ]),
+    ...msg(
+      `${head}${nightText(announce.progress)}${needs}\n${body}${reserves}${heldText(announce.held)}`,
+      [
+        ...answerButtons(announce.raidId, announce.standing),
+        ...reservesButtons,
+        link(raidUrl(announce.site, announce.raidId), LABEL.openRaid),
+      ]
+    ),
     card: {
       title: announce.name,
-      note: `${announce.status === "confirmed" ? "Raid confirmed" : "Raid proposed, not confirmed yet"}${communityNote(announce.community)}`,
+      note: `${announcedNote(announce)}${communityNote(announce.community)}`,
       lines: [
         { label: "When", value: whenPlain(announce) },
+        ...nightCardLines(announce.progress),
+        ...(announce.missing === undefined
+          ? []
+          : [{ label: "Needed", value: announce.missing }]),
         ...(announce.needs === undefined
           ? []
           : [{ label: "Gear", value: announce.needs }]),
@@ -194,7 +251,7 @@ export function raidSigned(
 
   return {
     ...msg(
-      `You are ${signed} for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.\n${settles}${reserves}`,
+      `You are ${signed} for **${view.name}**${inCommunity(view.community)}: ${when(view.startsAt)}.${nightText(view.progress)}\n${settles}${reserves}`,
       [
         ...signedButtons(view.raidId, view.tentative === true),
         ...reservesButtons,
@@ -206,6 +263,7 @@ export function raidSigned(
       note: `You are ${signed}${communityNote(view.community)}`,
       lines: [
         { label: "When", value: whenPlain(view) },
+        ...nightCardLines(view.progress),
         { label: "Your place", value: settles },
         ...reservesCardLines(view.reserves),
       ],
@@ -319,6 +377,16 @@ export function raidGearNeeded(
       thumb: thumbOf(view.raidKey),
     },
   };
+}
+
+/** The player was put in the other team of a raid that was split: the card says which, and links there. */
+export function raidOtherTeam(
+  view: ICardBase & { team: { letter: string; raidId: string } }
+): IOutMessage {
+  return msg(
+    `This raid has two teams now, and you are in **Team ${view.team.letter}**. Your card for it says when and with whom.`,
+    [link(raidUrl(view.site, view.team.raidId), LABEL.openRaid)]
+  );
 }
 
 /*

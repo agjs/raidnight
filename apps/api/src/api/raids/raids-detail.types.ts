@@ -43,6 +43,7 @@ export interface ISignup {
   answer: "in" | "out" | null;
   answerLate: boolean;
   tentative: boolean; // the yes is not sure yet
+  setAside: boolean; // a leader left them out of both teams: on standby, whatever the planner would do
   free: boolean;
   pinned: "in" | "out" | null;
   counted: boolean; // on the roster list for planning

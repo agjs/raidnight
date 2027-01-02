@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
 import {
   MAX_RAID_POSTS,
   MAX_ROLE_CHANGES,
@@ -9,6 +9,7 @@ import { type IChannelSync } from "./channels.types";
 import { type IGuildChannels } from "../../clients/discord/discord-channels.types";
 import { errorCodeOf } from "../../clients/discord/discord-transport";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { env } from "../../config/env";
 import { logger } from "../../config/logger";
@@ -264,13 +265,16 @@ async function letInSafely(
   }
 }
 
-/** Coming raids of an open community with a channel, that the channel has not been told about. */
+/**
+ * Coming raids of an open community with a channel, that the channel has not been told about. A later night of a
+ * raid waits until the players of the night before have had their time to answer.
+ */
 function raidsToPost(now: number) {
   return db()
     .select({
       id: schema.scheduledRaids.id,
       startsAt: schema.scheduledRaids.startsAt,
-      name: schema.raids.name,
+      name: raidTitle,
       channelId: schema.communities.discordChannelId,
       // the raid is written on its leader's server clock
       timeZone: schema.users.timeZone,
@@ -293,6 +297,10 @@ function raidsToPost(now: number) {
         isNull(schema.scheduledRaids.channelPostedAt),
         inArray(schema.scheduledRaids.status, ["proposed", "confirmed"]),
         gt(schema.scheduledRaids.startsAt, new Date(now)),
+        or(
+          isNull(schema.scheduledRaids.firstAskUntil),
+          lte(schema.scheduledRaids.firstAskUntil, new Date(now))
+        ),
         isNull(schema.communities.closedAt),
         isNotNull(schema.communities.discordChannelId)
       )

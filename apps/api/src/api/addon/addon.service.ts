@@ -6,7 +6,8 @@ import { type IReportView } from "./addon.types";
 import {
   planRows,
   raidDetail,
-  raidItems,
+  itemsLeftIn,
+  roleMostPlayed,
   type PlanRow,
   type RaidRow,
 } from "../raids";
@@ -128,7 +129,7 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
   const reserves = await reservesOf(raid.id);
   const holds = await holdsOf(raid.id);
   const sales = await salesOf(raid.id);
-  const items = await raidItems(raid.raidKey);
+  const items = await itemsLeftIn(raid);
   const built = buildPlan({
     raid: {
       id: raid.id,
@@ -139,7 +140,11 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
       community,
     },
     madeAt: now,
-    players: roster,
+    // the role the line-up gives a player, which a leader may have changed from the character's own
+    players: roster.map((player) => ({
+      ...player,
+      role: roleMostPlayed(plan, { id: player.id, mainRole: player.role }),
+    })),
     bosses: bosses.map((boss) => {
       const playing = playingOn(plan, boss.id);
 
@@ -259,7 +264,8 @@ export async function addonReport(
   }
 
   const roster = await rosterOf(raid);
-  const { bosses } = await raidDetail(raid);
+  // a boss ticked as down by mistake is still in the report: every boss of the raid is read
+  const { allBosses: bosses } = await raidDetail(raid);
   const marks = await db()
     .select({
       characterId: schema.attendanceRecords.characterId,

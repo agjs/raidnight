@@ -75,6 +75,21 @@ export const raidPageRoutes = new Elysia({ name: "raidPageRoutes" })
     }
   )
   .post(
+    "/gear/check",
+    async ({ viewer }) => {
+      const { char } = await characterOf(requireRole(viewer, ROLE.member));
+
+      return recheckGear(char.id);
+    },
+    {
+      response: { 200: GearCheckResponse },
+      detail: {
+        tags: ["Raids"],
+        summary: "Read the viewer's equipment from the game again",
+      },
+    }
+  )
+  .post(
     "/raids/:id/standing",
     async ({ viewer, params, body }) => {
       const { viewerMember, char } = await characterOf(

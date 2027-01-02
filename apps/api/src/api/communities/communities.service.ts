@@ -10,7 +10,8 @@ import { communityName, slugOf } from "../../lib/community-name/community-name";
 import { crestOf } from "../../lib/crests/crests";
 import { ApiErrors } from "../../lib/errors";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
-import { cleanRules } from "../../lib/rules/rules";
+import { RULES_LIMITS } from "../../lib/rich-text/rich-text.constants";
+import { cleanRichText } from "../../lib/rich-text/rich-text";
 import { nowMs } from "../../lib/time/now";
 
 export async function communityById(id: string): Promise<CommunityRow> {
@@ -218,7 +219,7 @@ export async function slugOfRaidFor(
 
 /** An admin saves the community's rules. The text is checked first. */
 export async function saveCommunityRules(communityId: string, rules: unknown) {
-  const cleaned = cleanRules(rules);
+  const cleaned = cleanRichText(rules, RULES_LIMITS);
 
   if (!cleaned.ok) {
     throw ApiErrors.badRequest(cleaned.error);

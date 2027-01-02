@@ -41,6 +41,13 @@ local function sendLines(text, channel)
   return sent
 end
 
+-- Whether the client takes no chat from addons right now, as during a boss fight.
+---@return boolean
+function Api.chatIsLocked()
+  local ask = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+  return Api.plain(Api.call(ask)) == true
+end
+
 -- Says something in the middle of everyone's screen, as a raid warning. Only the leader and the assistants of a
 -- raid may send one: anyone else, and a party, gets it in the group's chat instead.
 ---@param text string

@@ -177,7 +177,42 @@ Two new columns, each with a default; nothing is changed or copied, and there is
 - The old server names neither column, so its inserts take the defaults. While it runs beside the new one it reads a
   double reserve as a single one; that ends when the old server stops.
 
-## 0014: crafting orders
+## 0014: the community page and applications
+
+New columns only, each empty or with a default; nothing is changed or copied, and there is no second step.
+
+- `communities.about_doc`: the description with its formatting. `about` goes on holding its plain text, and a
+  description written by the old server shows as plain paragraphs: where the two differ, `about` counts.
+- `communities.recruiting`: the classes and roles the community looks for. An empty list for every existing one.
+- `communities.contact_user_id`: the leader who shows their character as the one to whisper. Nobody at first.
+- `join_requests.message_doc`, `groups`, `weekdays`, `character_id`: what a person says when they apply. `message`
+  goes on holding the plain text, so the old server lists new requests, and its own inserts take the defaults.
+
+## 0015: a raid continued on another night
+
+Three new columns and one index; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.continues_raid_id`: the night this raid continues. Empty for every raid that exists.
+- `scheduled_raids.bosses_down`: the positions of the bosses killed on an earlier night. An empty list for every raid
+  that exists.
+- `scheduled_raids.first_ask_until`: until when only the players of the night before are asked. Empty when everyone is
+  asked at once, which is how every raid that exists was announced.
+- `raids_one_next_night` keeps a raid from being continued twice, unless the other night was cancelled.
+- The old server reads none of them. While it runs beside the new one it plans every boss of a raid that was continued
+  meanwhile, and its page shows no boss as down. The next answer after it stops plans the raid again.
+
+## 0016: a raid split in two teams
+
+Two new columns and one index; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.split_from_id`: the raid a second team was split from, which is Team A. Empty for every raid that
+  exists.
+- `raid_answers.set_aside`: a yes the leaders left out of both teams for now. False for every answer that exists.
+- `raids_one_second_team` keeps a raid from being split twice, unless the other second team was cancelled.
+- The old server reads neither. While it runs beside the new one it shows Team B as an ordinary raid of the same name
+  and plans the players who were set aside. The next change after it stops plans the team again.
+
+## 0017: crafting orders
 
 The new `craft_orders` table starts empty. A cart can contain one row per recipe and the batch ID lets
 the server recognise a retry. The previous server ignores the table and can deliver queued notifications

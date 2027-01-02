@@ -4,6 +4,8 @@ export * from "./communities-admin.routes";
 export * from "./communities.schemas";
 export * from "./communities.service";
 export * from "./communities-cards.service";
+export * from "./communities-page.service";
+export * from "./communities-recruiting.service";
 export * from "./communities-admin.service";
 export * from "./communities-invites.service";
 export * from "./communities-raid-links.service";

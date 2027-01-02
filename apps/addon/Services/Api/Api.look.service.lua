@@ -4,6 +4,9 @@ local _, ns = ...
 local Api = ns.module("Services.Api")
 local call, plain = Api.call, Api.plain
 
+-- An icon in a text: 20 high and wide, of 64 pixels, without the frame that is painted around it.
+local ICON_SHAPE = ":20:20:0:0:64:64:5:59:5:59|t "
+
 -- The game's colour for a class ("WARRIOR"): red, green, blue from 0 to 1, or nil when the game has none.
 ---@param classToken string?
 ---@return number? red
@@ -50,6 +53,18 @@ local function gameKnows(link)
   return call(item.GetItemInfoInstant, link) ~= nil
 end
 
+-- The game's tooltip, empty and beside `owner`, or nil when this client's lacks what is needed.
+---@param owner table
+---@return table?
+local function openTooltip(owner)
+  ---@type table? the export lists few of the tooltip's methods, so each one used is checked first
+  local tooltip = GameTooltip
+  if not (tooltip and tooltip.SetOwner and tooltip.SetHyperlink and tooltip.SetText) then
+    return nil
+  end
+  return pcall(tooltip.SetOwner, tooltip, owner, "ANCHOR_RIGHT") and tooltip or nil
+end
+
 -- Shows the game's tooltip for an item beside `owner`. An item the game does not know (a pretend one of test mode)
 -- gets its name alone. Returns true when a tooltip is shown.
 ---@param owner table the frame the tooltip belongs to
@@ -57,12 +72,8 @@ end
 ---@param name string
 ---@return boolean
 function Api.showItemTooltip(owner, link, name)
-  ---@type table? the export lists few of the tooltip's methods, so each one used is checked first
-  local tooltip = GameTooltip
-  if not (tooltip and tooltip.SetOwner and tooltip.SetHyperlink and tooltip.SetText) then
-    return false
-  end
-  if not pcall(tooltip.SetOwner, tooltip, owner, "ANCHOR_RIGHT") then
+  local tooltip = openTooltip(owner)
+  if not tooltip then
     return false
   end
   local ok
@@ -75,6 +86,43 @@ function Api.showItemTooltip(owner, link, name)
     pcall(tooltip.Show, tooltip)
   end
   return ok
+end
+
+-- Puts a spell's icon before the name in the game's tooltip, which shows none for a spell. Without an icon, or in a
+-- client that names the line otherwise, the tooltip stays as the game made it.
+---@param id integer
+---@param name string what the line says when the addon may not read it
+local function addSpellIcon(id, name)
+  local icon = C_Spell and plain(call(C_Spell.GetSpellTexture, id))
+  ---@type table?
+  local title = GameTooltipTextLeft1
+  if icon and title then
+    local text = plain(call(title.GetText, title)) or name
+    pcall(title.SetText, title, "|T" .. icon .. ICON_SHAPE .. text)
+  end
+end
+
+-- Shows the game's tooltip for a spell beside `owner`, with its icon, and with `note` under it. A spell the
+-- client does not know gets its name alone. Returns true when a tooltip is shown.
+---@param owner table the frame the tooltip belongs to
+---@param id integer
+---@param name string
+---@param note string?
+---@return boolean
+function Api.showSpellTooltip(owner, id, name, note)
+  local tooltip = openTooltip(owner)
+  if not tooltip then
+    return false
+  end
+  local unknown = C_Spell and call(C_Spell.DoesSpellExist, id) == false
+  if unknown or not pcall(tooltip.SetHyperlink, tooltip, "spell:" .. id) then
+    pcall(tooltip.SetText, tooltip, name)
+  end
+  addSpellIcon(id, name)
+  if note and tooltip.AddLine then
+    pcall(tooltip.AddLine, tooltip, note, 1, 0.82, 0, true)
+  end
+  return (pcall(tooltip.Show, tooltip))
 end
 
 function Api.hideTooltip()

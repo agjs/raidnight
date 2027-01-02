@@ -10,6 +10,7 @@ export const COPY = {
   searchLabel: "Search players",
   searchPlaceholder: "Search by name or class",
   invite: "Invite players",
+  lookingFor: "Who are you looking for?",
   all: "All",
   noOne: "No one matches.",
   none: "–",

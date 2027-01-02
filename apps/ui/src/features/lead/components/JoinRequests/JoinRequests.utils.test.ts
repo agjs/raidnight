@@ -6,8 +6,8 @@ import {
   charactersLineOf,
   declinedMessage,
   headlineOf,
-  messageLineOf,
-  nameLineOf
+  nameLineOf,
+  offerLineOf
 } from "@/features/lead/components/JoinRequests/JoinRequests.utils";
 
 describe("headlineOf", () => {
@@ -29,19 +29,32 @@ describe("charactersLineOf", () => {
   test("lists each character", () => {
     expect(
       charactersLineOf([
-        { firstName: "Ada", spec: "Fire", cls: "Mage" },
-        { firstName: "Bo", spec: "Arms", cls: "Warrior" }
+        { id: "a", firstName: "Ada", spec: "Fire", cls: "Mage" },
+        { id: "b", firstName: "Bo", spec: "Arms", cls: "Warrior" }
       ])
     ).toBe(`Ada, Fire Mage${COPY.charactersSeparator}Bo, Arms Warrior`);
     expect(charactersLineOf([])).toBe(COPY.noCharacter);
   });
 });
 
-describe("messageLineOf", () => {
-  test("quotes a message and drops an empty one", () => {
-    expect(messageLineOf("hi")).toBe(`${COPY.quote}hi${COPY.quote}`);
-    expect(messageLineOf("")).toBeNull();
-    expect(messageLineOf(null)).toBeNull();
+describe("offerLineOf", () => {
+  test("names only what the person filled in", () => {
+    expect(
+      offerLineOf({
+        characters: [],
+        characterId: null,
+        groups: ["damage"],
+        weekdays: []
+      })
+    ).toBe("Damage");
+    expect(
+      offerLineOf({
+        characters: [],
+        characterId: null,
+        groups: [],
+        weekdays: []
+      })
+    ).toBeNull();
   });
 });
 

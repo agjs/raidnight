@@ -1,3 +1,5 @@
+import { isSameDoc } from "@/lib/rich-text/RichText.utils";
+
 import type { ICommunitySettings } from "@/features/lead/Lead.types";
 import { PUBLIC_NOTE } from "@/features/lead/components/SettingsCommunityForm/SettingsCommunityForm.constants";
 import type {
@@ -31,7 +33,7 @@ export function isCommunityDirty(
   return (
     isRenamedTo(draft.name, saved.name) ||
     draft.crest !== (saved.crest ?? "") ||
-    draft.about !== (saved.about ?? "") ||
+    !isSameDoc(draft.aboutDoc, saved.aboutDoc) ||
     draft.discordUrl !== (saved.discordUrl ?? "") ||
     draft.gameInvite !== (saved.gameInvite ?? "") ||
     draft.listed !== saved.listed
@@ -45,7 +47,7 @@ export function buildCommunitySavePayload(
 ): TCommunitySaveInput {
   return {
     ...(isRenamedTo(draft.name, saved.name) ? { name: draft.name.trim() } : {}),
-    about: draft.about,
+    aboutDoc: draft.aboutDoc,
     discordUrl: draft.discordUrl,
     gameInvite: draft.gameInvite,
     listed: draft.listed,

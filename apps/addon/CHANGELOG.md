@@ -5,6 +5,31 @@ All notable changes to the Raid Night addon are documented in this file. The for
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The release workflow publishes a version's section as its
 release notes, so write it for players.
 
+## [0.4.1] - 2027-01-02
+
+### Fixed
+
+- The thin lines between the rows of a panel are all there and equally thick. With the game in a window, some were
+  missing and others twice as thick.
+- The dark panels have their right border again. At some window sizes it was cut off.
+
+## [0.4.0] - 2027-01-01
+
+### Added
+
+- Boss strategies. The Raid tab has a second page, **Boss Guides**: for every boss of The Barrow Deeps, Hyjal Summit
+  and Onyxia's Lair, what tanks, healers, melee, ranged and everyone do, in a few short lines. Your own role comes first
+  when the plan knows it. Everyone with the addon can read it, with or without a plan.
+- **What this fight is about** stands above that for every boss: how the fight goes and what it turns on, in a few
+  sentences, and where most raids fail at it.
+- The page opens on the raid's next boss and moves on with the raid. A list with every boss, and **Previous** and
+  **Next**, open any other one.
+- The abilities in a strategy are links: hold the mouse on one and the game's tooltip says what it does, with the
+  ability's icon. Where the game says little, a line of our own is under it.
+- **Share to chat**, for the leader and the assistants: one click sends the strategy to the group's chat in five lines,
+  one for everyone and one for each role, so players without the addon read it too. Share it before the pull: the
+  game can keep addons out of chat during a boss fight, and the addon then says so.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

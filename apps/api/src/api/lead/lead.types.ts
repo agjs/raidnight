@@ -41,13 +41,35 @@ export interface IStartTimesQuery {
 export type CandidateRaid = Pick<
   RaidRow,
   "communityId" | "raidKey" | "lengthHours"
->;
+> & {
+  // the bosses that need no players: dead since an earlier night
+  bossesDown?: readonly number[];
+  // count these characters alone; everyone in the community when left out
+  only?: readonly string[];
+  // leave out the starts from this moment on
+  before?: Date | null;
+};
+
+/** A boss as the next night of a raid needs to know it. */
+export interface INextNightBoss {
+  id: number;
+  position: number;
+  name: string;
+}
+
+/** The next night of a raid, as its leader decides it. */
+export interface IContinueInput {
+  startsAt: number;
+  bossesDown: number[];
+}
 
 export interface IBookedRaid {
   startsAt: Date;
   lengthHours: number;
   name: string;
   status: string;
+  continuesRaidId: string | null;
+  bossesDown: number[];
 }
 
 export interface IPrioritySnapshot {

@@ -42,12 +42,42 @@ import { nowMs } from "../../lib/time/now";
 
 /** What a start-time table needs to know about a raid: where it is and how long it runs. */
 // Boss rows in the order the raid runs them; the planner and the line-up both read bosses this way.
-async function bossesOf(raidKey: string) {
-  return db()
+async function bossesOf(raid: CandidateRaid) {
+  const bosses = await db()
     .select()
     .from(schema.bosses)
-    .where(eq(schema.bosses.raidKey, raidKey))
+    .where(eq(schema.bosses.raidKey, raid.raidKey))
     .orderBy(asc(schema.bosses.position));
+
+  return bosses.filter(
+    (boss) => !(raid.bossesDown ?? []).includes(boss.position)
+  );
+}
+
+// The starts of the coming week that the raid can have.
+function startsFor(
+  raid: CandidateRaid,
+  timeZone: string,
+  now: number,
+  minutes?: number[]
+): number[] {
+  const before = raid.before?.getTime() ?? Infinity;
+
+  return candidateStarts(
+    timeZone,
+    now,
+    START_DAYS,
+    START_HOURS,
+    minutes
+  ).filter((start) => start < before);
+}
+
+// The players to count: the whole community, or the ones the question is about.
+async function playersFor(raid: CandidateRaid): Promise<ICharacterRow[]> {
+  return characterRows(
+    raid.communityId,
+    raid.only === undefined ? undefined : [...raid.only]
+  );
 }
 
 /*
@@ -106,14 +136,8 @@ export async function freeByQuarter(
   leaderTz: string | null
 ): Promise<{ start: number; free: number }[]> {
   const now = nowMs();
-  const chars = await characterRows(raid.communityId);
-  const starts = candidateStarts(
-    leaderTz ?? TZ_FALLBACK,
-    now,
-    START_DAYS,
-    START_HOURS,
-    START_MINUTES
-  );
+  const chars = await playersFor(raid);
+  const starts = startsFor(raid, leaderTz ?? TZ_FALLBACK, now, START_MINUTES);
   const candidates = await freeAtStarts(raid, chars, starts, now);
 
   return candidates
@@ -132,12 +156,12 @@ export async function candidateTable(
   raid: CandidateRaid,
   leaderTz: string | null
 ) {
-  const bosses = await bossesOf(raid.raidKey);
+  const bosses = await bossesOf(raid);
   const needs = raidNeeds(bosses);
   const timeZone = leaderTz ?? TZ_FALLBACK;
   const now = nowMs();
-  const chars = await characterRows(raid.communityId);
-  const starts = candidateStarts(timeZone, now, START_DAYS, START_HOURS);
+  const chars = await playersFor(raid);
+  const starts = startsFor(raid, timeZone, now);
   const candidates = await freeAtStarts(raid, chars, starts, now);
   const ranked = rankStartTimes(candidates, needs);
 

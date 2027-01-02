@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { holdsOf } from "../holds";
-import { catchUpRoster, canReopen, shortageFor } from "../lead";
+import { catchUpRoster, canReopen, missingIn, shortageFor } from "../lead";
 import { characterRows, fillOf } from "./raids-availability.service";
 import {
   groupCharactersOf,
@@ -10,8 +10,10 @@ import {
   tentativeIn,
 } from "./raids-detail.service";
 import { notReadyToEnter, raidEntryOf } from "./raids-entry.service";
+import { nightsOf } from "./raids-nights.service";
 import { raidRecordOf } from "./raids-past.service";
 import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
+import { teamsOf } from "./raids-teams.service";
 import { removalOf, removedFrom } from "./raids-removals.service";
 import { picksOf } from "./raids-picks.service";
 import {
@@ -150,9 +152,62 @@ async function gearViewFor(
   };
 }
 
+// A leader can ask the community for players while the raid is ahead and misses some.
+async function canCallFor(member: Member, raid: RaidRow): Promise<boolean> {
+  if (!isLeader(member)) {
+    return false;
+  }
+
+  const missing = await missingIn(raid);
+
+  return missing.length > 0;
+}
+
+// The teams of a raid that was split, and the one the viewer is in.
+async function teamsViewOf(raid: RaidRow, mine: ICharacterRow | undefined) {
+  const pair = await teamsOf(raid);
+
+  if (pair === null) {
+    return null;
+  }
+
+  const isIn = async (team: RaidRow) => {
+    const [signup] = mine ? await signupsFor(team, [mine]) : [];
+
+    return signup?.counted === true;
+  };
+
+  const inThis = await isIn(raid);
+  const letter = raid.id === pair.A.id ? ("A" as const) : ("B" as const);
+  const other = letter === "A" ? pair.B : pair.A;
+  const inOther = !inThis && (await isIn(other));
+
+  return {
+    letter,
+    a: pair.A.id,
+    b: pair.B.id,
+    // the viewer plays in the other team: this page does not ask them for an answer
+    inOther,
+    atOnce: pair.A.startsAt.getTime() === pair.B.startsAt.getTime(),
+  };
+}
+
+/*
+ * A leader can split a raid that is ahead in two teams. A later night of a raid stays one: its players are bound to
+ * the bosses they killed the night before.
+ */
+export function canSplit(raid: RaidRow, now: number = nowMs()): boolean {
+  return (
+    raid.status === "confirmed" &&
+    raid.startsAt.getTime() > now &&
+    raid.continuesRaidId === null &&
+    raid.splitFromId === null
+  );
+}
+
 /** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
 export async function raidPageFor(member: Member, raid: RaidRow) {
-  const { def, bosses, leaderName } = await raidDetail(raid);
+  const { def, bosses, allBosses, leaderName } = await raidDetail(raid);
   const chars = await characterRows(member.communityId);
   const names = new Map(
     chars.map((character) => [
@@ -164,16 +219,23 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
   await catchUpRoster(raid);
   const plan = await planRows(raid.id);
   const views = bossViews(
-    bosses,
+    allBosses,
     plan,
     names,
-    await groupCharactersOf([...new Set(plan.map((row) => row.characterId))])
+    await groupCharactersOf([...new Set(plan.map((row) => row.characterId))]),
+    raid.bossesDown
   );
+  const nights = await nightsOf(raid, allBosses);
   const requests = await openRequestsOf(raid.id);
   const bossPos = new Map(
     bosses.map((bisEntry) => [bisEntry.id, bisEntry.position])
   );
   const mine = chars.find((character) => character.userId === member.id);
+
+  const teams = await teamsViewOf(raid, mine);
+
+  const signups = await signupsFor(raid, chars);
+  const signedUp = signups.filter((signup) => signup.counted);
 
   return {
     raid: {
@@ -196,6 +258,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
         raid.settledAt && raid.status === "confirmed"
           ? await shortageView(raid)
           : null,
+      canCall: await canCallFor(member, raid),
       reservesLocked: reservesLocked({
         override: raid.reservesLock,
         startsAt: raid.startsAt.getTime(),
@@ -203,6 +266,15 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       }),
       reservesLockOverride: raid.reservesLock,
       fill: await fillOf(raid, chars, def.size),
+      // a raid too long for one evening is played over several: which night this is, and the ones around it
+      night: {
+        ...nights,
+        canContinue: nights.canContinue && isLeader(member),
+      },
+      // a raid with too many sign-ups is split in two teams, each a raid of its own
+      teams,
+      signedUp: signedUp.length,
+      canSplit: teams === null && isLeader(member) && canSplit(raid),
     },
     bosses: views,
     holds: await holdsOf(raid.id),

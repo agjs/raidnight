@@ -3,6 +3,7 @@ import { writePins } from "./lineup-pins.service";
 import {
   breaksOf,
   bossAt,
+  bossIndexOf,
   planChangeOrThrow,
   stateOf,
 } from "./lineup-plan.utils";
@@ -56,7 +57,7 @@ export async function applyChange(
   later: boolean
 ): Promise<IChangeResult> {
   const ed = await loadEditor(raid);
-  const first = bossPosition - 1;
+  const first = bossIndexOf(ed, bossPosition);
   const boss = bossAt(ed, bossPosition);
 
   if (!ed.players.has(id)) {

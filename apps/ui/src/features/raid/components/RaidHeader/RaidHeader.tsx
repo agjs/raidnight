@@ -1,16 +1,17 @@
 import { PageHero } from "@/components/core/PageHero/index";
+import { LinkButton } from "@/components/ui/Button/index";
 
 import { AnswerActions } from "@/features/raid/components/AnswerActions/index";
 import { GearNotice } from "@/features/raid/components/GearNotice/index";
 import { COPY } from "@/features/raid/components/RaidHeader/RaidHeader.constants";
 import { useRaidHeader } from "@/features/raid/components/RaidHeader/RaidHeader.hooks";
 import type { IRaidHeaderProps } from "@/features/raid/components/RaidHeader/RaidHeader.types";
-import { RaidSeals } from "@/features/raid/components/RaidSeals/index";
+import { RaidNights } from "@/features/raid/components/RaidNights/index";
 import { RaidStepper } from "@/features/raid/components/RaidStepper/index";
 import { RemovedNotice } from "@/features/raid/components/RemovedNotice/index";
 
 export function RaidHeader(props: IRaidHeaderProps) {
-  const { plan, played, standing } = props;
+  const { plan, standing } = props;
   const view = useRaidHeader(props);
 
   return (
@@ -28,8 +29,8 @@ export function RaidHeader(props: IRaidHeaderProps) {
           className='animate-[raid-in_.32s_cubic-bezier(.2,.7,.2,1)_both] motion-reduce:animate-none'
           key={plan.raid.id}
         >
-          <h1 className='my-0 overflow-hidden pb-[.08em] text-[44px] leading-[1.05] tracking-[-.035em] text-ellipsis whitespace-nowrap text-fg [text-shadow:0_2px_24px_rgba(0,0,0,.7)] max-[720px]:text-[34px]'>
-            {plan.raid.name}
+          <h1 className='my-0 overflow-hidden pb-[.08em] text-[44px] leading-[1.05] tracking-[-.035em] text-ellipsis whitespace-nowrap text-fg [text-shadow:0_2px_24px_rgba(0,0,0,.7)] max-[720px]:text-[34px] max-[720px]:whitespace-normal'>
+            {view.title}
           </h1>
           <div className='text-[15px] text-muted [text-shadow:0_1px_14px_rgba(0,0,0,.85)]'>
             {view.isConfirmed ? (
@@ -43,13 +44,7 @@ export function RaidHeader(props: IRaidHeaderProps) {
               <b>{COPY.noTime}</b>
             )}
           </div>
-          <RaidSeals
-            plan={plan}
-            characterName={props.characterName}
-            played={played}
-            live={props.live}
-            standing={standing}
-          />
+          <RaidNights plan={plan} />
           {view.removal !== null && <RemovedNotice removal={view.removal} />}
           {view.gear !== null && (
             <GearNotice
@@ -57,6 +52,16 @@ export function RaidHeader(props: IRaidHeaderProps) {
               bar={view.gear.bar}
               mine={view.gear.mine}
             />
+          )}
+          {view.otherTeam !== null && (
+            <div className='mt-4 flex flex-wrap items-center gap-3'>
+              <b className='text-[16px] text-fg [text-shadow:0_1px_14px_rgba(0,0,0,.85)]'>
+                {view.otherTeam.text}
+              </b>
+              <LinkButton to={view.otherTeam.to} variant='steel' size='small'>
+                {COPY.openTeam}
+              </LinkButton>
+            </div>
           )}
           {view.canAnswer && (
             <AnswerActions

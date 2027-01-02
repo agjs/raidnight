@@ -21,6 +21,31 @@ describe("Api.sayToGroup", function()
   end)
 end)
 
+describe("Api.chatIsLocked", function()
+  ---@param answer function|nil
+  ---@return boolean
+  local function locked(answer)
+    local out
+    ns.withGlobals({ C_ChatInfo = { InChatMessagingLockdown = answer } }, function()
+      out = Api.chatIsLocked()
+    end)
+    return out
+  end
+
+  it("is what the client says, and never on a client that does not say", function()
+    expect(locked(function()
+      return true
+    end)).toBe(true)
+    expect(locked(function()
+      return false
+    end)).toBe(false)
+    expect(locked(nil)).toBe(false)
+    ns.withGlobals({ C_ChatInfo = false }, function()
+      expect(Api.chatIsLocked()).toBe(false)
+    end)
+  end)
+end)
+
 describe("Api.chatFormats", function()
   it("falls back to English", function()
     ns.withGlobals({ RANDOM_ROLL_RESULT = false }, function()

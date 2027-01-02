@@ -8,6 +8,7 @@ local noErrors = scenarios.noErrors
 local function open()
   local ns = start()
   SlashCmdList.RAIDNIGHT("")
+  ns.module("UI.Window.Blocks").draw({}, 400) -- no button of a view is left on screen
   return ns, ns.module("UI.Window.Canvas")
 end
 

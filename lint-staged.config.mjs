@@ -1,5 +1,6 @@
 // Staged files only, run from the repository root by .husky/pre-commit. Each command changes into its app, so the
-// same configs as the gates apply: Oxlint, the ESLint remainder, then Prettier.
+// same configs as the gates apply: Oxlint, the ESLint remainder, then Prettier. lint-staged starts no shell, so `sh -c`.
+// A commit that touches only files Oxlint ignores (the generated API types) has nothing to lint, which is no error.
 import { relative, resolve } from "node:path";
 
 const ROOT = import.meta.dirname;
@@ -14,9 +15,9 @@ function appCommands(app, files) {
   const list = inside(app, files);
 
   return [
-    `cd apps/${app} && bunx oxlint --type-aware ${list}`,
-    `cd apps/${app} && bunx eslint -c eslint.remainder.config.mjs ${list}`,
-    `cd apps/${app} && bunx prettier --check ${list}`,
+    `sh -c "cd apps/${app} && bunx oxlint --no-error-on-unmatched-pattern --type-aware ${list}"`,
+    `sh -c "cd apps/${app} && bunx eslint -c eslint.remainder.config.mjs ${list}"`,
+    `sh -c "cd apps/${app} && bunx prettier --check ${list}"`,
   ];
 }
 

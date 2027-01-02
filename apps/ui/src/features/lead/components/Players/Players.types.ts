@@ -50,6 +50,8 @@ export interface IPlayersFilterView {
 /** The roster as the view draws it, already filtered and sorted by the hook. */
 export interface IPlayersView {
   lead: boolean;
+  /** Leaders choose which classes and roles the community looks for. */
+  choosesLookingFor: boolean;
   listCount: number;
   showSearch: boolean;
   showFilters: boolean;

@@ -21,8 +21,12 @@ export function RaidSeals(props: IRaidSealsProps) {
     </span>
   ));
 
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
-    <div className='mt-1 flex flex-wrap content-start gap-x-[18px] gap-y-1 text-[13px] [text-shadow:0_1px_14px_rgba(0,0,0,.85)]'>
+    <div className='-mt-2 mb-5 flex flex-wrap content-start gap-x-[22px] gap-y-1 text-[13.5px]'>
       {items}
     </div>
   );

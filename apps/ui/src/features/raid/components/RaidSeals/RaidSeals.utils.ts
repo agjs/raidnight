@@ -1,9 +1,11 @@
 import { classNames } from "@/lib/classnames/classNames";
 import { ROLE_NAME } from "@/lib/game/specs";
 import { gearInTheWay } from "@/lib/raid/Raid.gear.utils";
+import { bossesToFight } from "@/lib/raid/Raid.nights.utils";
 import type { IRaidPlan, IRosterPlayer } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
+import { overfullText } from "@/features/raid/Raid.overfull.utils";
 import { COPY } from "@/features/raid/components/RaidSeals/RaidSeals.constants";
 import type {
   IRaidSeal,
@@ -49,7 +51,7 @@ export function nightOf({
   }
 
   if (sits.length > 2) {
-    return `You sit out ${String(sits.length)} of ${String(plan.bosses.length)} bosses`;
+    return `You sit out ${String(sits.length)} of ${String(bossesToFight(plan).length)} bosses`;
   }
 
   const back = returnBossOf(you, plan.bosses);
@@ -187,6 +189,13 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
       className: classNames(settled && "g"),
       text: placesText(plan.raid)
     });
+  }
+
+  const overfull = plan.raid.canSplit === true ? overfullText(plan) : null;
+
+  // more players than places is the leader's to solve: the toolbar's split button is the way out
+  if (overfull !== null) {
+    seals.push({ key: "overfull", className: undefined, text: overfull });
   }
 
   // a shortage that only counts the open places repeats the spots line just before it, so it is left out

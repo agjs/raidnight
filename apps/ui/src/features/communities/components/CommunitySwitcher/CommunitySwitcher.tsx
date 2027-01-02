@@ -79,6 +79,23 @@ function AllCommunities({
   );
 }
 
+/** The current community's own page: the one to read, and the link to send to someone who might join. */
+function OwnPage({ slug }: { slug: string }) {
+  return (
+    <RowLink
+      role='menuitem'
+      variant='menu'
+      compact
+      href={`${COMMUNITY_MENU_PATHS.communities}/${encodeURIComponent(slug)}`}
+    >
+      <Icon name='open' />
+      <RowText>
+        <RowName>{COMMUNITY_MENU_COPY.page}</RowName>
+      </RowText>
+    </RowLink>
+  );
+}
+
 /** The rows alone, for a menu that holds more than communities: the player's communities, then the list of all. */
 export function CommunityRows(props: ICommunityRowsProps) {
   const entryRows = orderEntries(props.communities, props.current.slug).map(
@@ -88,6 +105,7 @@ export function CommunityRows(props: ICommunityRowsProps) {
   return (
     <>
       {entryRows}
+      <OwnPage slug={props.current.slug} />
       <AllCommunities inside={props.inside} onClose={props.onClose} />
     </>
   );
@@ -123,6 +141,7 @@ export function CommunityMenu(props: ICommunityMenuProps) {
           <Menu floating role='menu'>
             {entryRows}
             <div className='mt-1 border-t border-hairline pt-1'>
+              <OwnPage slug={props.current.slug} />
               <AllCommunities inside={props.inside} onClose={view.onClose} />
             </div>
           </Menu>

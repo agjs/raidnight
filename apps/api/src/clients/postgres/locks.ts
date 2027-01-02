@@ -21,3 +21,13 @@ export async function lockPlayerAnswers(
 ): Promise<void> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
 }
+
+// One lock per raid: two leaders asking for players at the same moment ask each player once.
+export async function lockRaidCalls(
+  tx: ITransaction,
+  raidId: string
+): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`call:${raidId}`}))`
+  );
+}

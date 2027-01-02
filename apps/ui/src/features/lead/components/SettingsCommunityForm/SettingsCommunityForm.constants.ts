@@ -1,3 +1,5 @@
+export const ABOUT_MAX_LENGTH = 2000;
+
 export const COPY = {
   title: "Community page",
   viewPage: "View the page",

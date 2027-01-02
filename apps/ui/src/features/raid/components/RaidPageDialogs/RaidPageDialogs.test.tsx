@@ -31,11 +31,27 @@ describe("RaidPageDialogs", () => {
       renderToStaticMarkup(
         <RaidPageDialogs
           raid={raid}
+          plan={{
+            raid,
+            fillSummary: "",
+            bosses: [],
+            players: [],
+            bench: [],
+            holds: [],
+            yourStanding: "free"
+          }}
+          isSplitOpen={false}
+          onCloseSplit={noop}
           played={false}
           isCantOpen={false}
           onCloseCant={noop}
           isEndOpen={false}
           onCloseEnd={noop}
+          live={false}
+          isCallOpen={false}
+          onCloseCall={noop}
+          isContinueOpen={false}
+          onCloseContinue={noop}
           isAddonOpen={false}
           onCloseAddon={noop}
           onReportSaved={noop}

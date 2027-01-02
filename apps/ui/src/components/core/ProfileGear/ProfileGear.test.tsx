@@ -12,7 +12,7 @@ describe("useProfileGearView", () => {
   test("says when the gear was read", () => {
     expect(
       useProfileGearView({ gear: [], readAt: "2026-03-01T12:00:00Z" }).readNote
-    ).toMatch(/^read from the game on \d+ March$/);
+    ).toMatch(/^read from the game every day, last on \d+ March$/);
   });
 
   test("says nothing when it was never read", () => {

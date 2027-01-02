@@ -2,14 +2,38 @@ import type { RaidRole } from "@/lib/game/Game.types";
 import { classOf } from "@/lib/game/Game.utils";
 import { changeText } from "@/lib/raid/Raid.server.utils";
 import type {
+  BossSlot,
   IBoss,
+  INightLink,
   IRaidDetailBody,
   IRaidInfo,
+  IRaidNight,
   IRaidPlan,
   IRosterPlayer
 } from "@/lib/raid/Raid.types";
+import { localDate } from "@/lib/time/dates.local";
 
 const SLOTS = ["tank", "healer", "melee", "ranged", "out"] as const;
+
+const isPlaying = (slot: BossSlot | null): slot is RaidRole =>
+  slot !== null && slot !== "out";
+
+function nightLink(
+  link: IRaidDetailBody["raid"]["night"]["earlier"]
+): INightLink | null {
+  return link === null
+    ? null
+    : { id: link.id, date: localDate(new Date(link.startsAt)) };
+}
+
+function nightOf(night: IRaidDetailBody["raid"]["night"]): IRaidNight {
+  return {
+    number: night.number,
+    earlier: nightLink(night.earlier),
+    later: nightLink(night.later),
+    canContinue: night.canContinue
+  };
+}
 
 /** The plan of one raid: each boss's line-up, and every player's place boss by boss. */
 export function toRaidPlan(
@@ -45,6 +69,7 @@ export function toRaidPlan(
 
     return {
       name: b.name,
+      down: b.down,
       guideUrl: b.guide,
       need: {
         tanks: b.needs.tank,
@@ -92,11 +117,12 @@ export function toRaidPlan(
 
   // A player's slot per boss, in boss order.
   for (const [id, player] of players) {
-    player.slots = detail.bosses.map(
-      (b): RaidRole | "out" =>
-        SLOTS.find((r) => b.lineup[r].some((m) => m.id === id)) ?? "out"
+    player.slots = detail.bosses.map((b): RaidRole | "out" | null =>
+      b.down
+        ? null
+        : (SLOTS.find((r) => b.lineup[r].some((m) => m.id === id)) ?? "out")
     );
-    player.role = player.slots.find((s) => s !== "out") ?? "melee";
+    player.role = player.slots.find(isPlaying) ?? "melee";
     player.protectedBoss = protectedAt.get(id) ?? null;
     player.pinned = detail.bosses.map((b) =>
       SLOTS.some((r) => b.lineup[r].some((m) => m.id === id && m.pinned))
@@ -105,14 +131,16 @@ export function toRaidPlan(
 
   const all = [...players.values()];
   const bench = all
-    .filter((p) => p.slots.every((s) => s === "out"))
+    .filter((p) => !p.slots.some(isPlaying))
     .map((p) => ({ id: p.id, name: p.name, cls: p.cls }));
 
   return {
     raid: info,
+    teams: detail.raid.teams,
+    night: nightOf(detail.raid.night),
     fillSummary: detail.raid.fill.summary,
     bosses,
-    players: all.filter((p) => !p.slots.every((s) => s === "out")),
+    players: all.filter((p) => p.slots.some(isPlaying)),
     bench,
     yourStanding: detail.me?.standing ?? "busy",
     yourTentative: detail.me?.tentative ?? false,

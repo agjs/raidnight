@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { holdFor } from "../holds";
 import { saleBlocking } from "../sales";
-import { forFaction, raidItems } from "./raids-loot.service";
+import { forFaction, itemsLeftIn } from "./raids-loot.service";
 import { picksOf } from "./raids-picks.service";
 import { removalOf } from "./raids-removals.service";
 import { type ICharacterRow, type RaidRow } from "./raids-detail.types";
@@ -36,7 +36,7 @@ export async function reserveItemFor(
     );
   }
 
-  const items = forFaction(await raidItems(raid.raidKey), char.faction);
+  const items = forFaction(await itemsLeftIn(raid), char.faction);
   const item = items.find((itemRow) => itemRow.id === itemId);
 
   if (!item) {

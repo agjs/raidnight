@@ -1,5 +1,5 @@
 /**
- * A choice between a few short options. `Seg` is the frame of a switch and `SegButton` one option of it;
+ * A choice between a few short options. `Seg` is the track of a switch and `SegButton` one option of it;
  * `Chip` is an option that stands on its own, as a pill. Their look is closed: no `className`, no `style`.
  */
 import { cn } from "@/lib/classnames/cn";

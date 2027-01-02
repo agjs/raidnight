@@ -150,4 +150,25 @@ describe("explainRoster: the answer comes only from the stored record, and names
   test("someone who is not on the roster has no explanation", () => {
     expect(explainRoster(rec, "99", "The Barrow Deeps")).toBeNull();
   });
+
+  test("on a later night, a player who was there the night before reads that their place came first", () => {
+    const later: IStoredRoster = {
+      ...rec,
+      candidates: rec.candidates.map((candidate) =>
+        candidate.id === "1" ? { ...candidate, pinned: "in" } : candidate
+      ),
+      priorities: { ...rec.priorities, cameBefore: ["1"] },
+    };
+    const text = (id: string) =>
+      must(
+        explainRoster(later, id, "The Barrow Deeps"),
+        "the explanation"
+      ).paragraphs.join(" ");
+
+    expect(text("1")).toContain(
+      "You played the night before, so your place came first."
+    );
+    expect(text("1")).not.toContain("A leader pinned you in");
+    expect(text("3")).not.toContain("the night before");
+  });
 });

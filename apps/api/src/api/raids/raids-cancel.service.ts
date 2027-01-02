@@ -16,11 +16,13 @@ import {
   whenOf,
   statusToRestore,
 } from "./raids-cancel.utils";
-import { raidItems } from "./raids-loot.service";
+import { itemsLeftIn } from "./raids-loot.service";
+import { laterNight } from "./raids-nights.service";
+import { otherTeamOf } from "./raids-teams.service";
 import { raidDetail, signupsFor } from "./raids-detail.service";
 import { type RaidRow } from "./raids-detail.types";
 import { type IViewer } from "../../middleware/viewer.types";
-import { db } from "../../clients/postgres/connection";
+import { db, type ITransaction } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
 import { queueMessages } from "../../queues/notify";
@@ -109,6 +111,28 @@ async function keptNow(raidId: string): Promise<IKept> {
   };
 }
 
+/*
+ * One team of two is cancelled, so the other is one raid again: whoever waited beside the teams is back in it, and
+ * a Team B whose Team A is off stands on its own.
+ */
+async function standAlone(
+  tx: ITransaction,
+  cancelled: RaidRow,
+  other: RaidRow
+): Promise<void> {
+  await tx
+    .update(schema.raidAnswers)
+    .set({ setAside: false })
+    .where(eq(schema.raidAnswers.raidId, other.id));
+
+  if (cancelled.splitFromId === null) {
+    await tx
+      .update(schema.scheduledRaids)
+      .set({ splitFromId: null })
+      .where(eq(schema.scheduledRaids.id, other.id));
+  }
+}
+
 export async function cancelRaid(
   raid: RaidRow,
   actor: Pick<IViewer, "id" | "displayName">,
@@ -121,12 +145,18 @@ export async function cancelRaid(
   const when = whenOf(raid);
   const userIds = await tellList(raid);
   const kept = await keptNow(raid.id);
+  const other = await otherTeamOf(raid);
 
   await db().transaction(async (tx) => {
     await tx
       .update(schema.scheduledRaids)
       .set({ status: "cancelled", statusBeforeCancel: raid.status })
       .where(eq(schema.scheduledRaids.id, raid.id));
+
+    if (other !== null) {
+      await standAlone(tx, raid, other);
+    }
+
     // kept in the decision record below: a restore puts them back
     await tx
       .delete(schema.softReserves)
@@ -201,7 +231,7 @@ async function keptToRestore(raid: RaidRow, record: unknown): Promise<IKept> {
   }
 
   const chars = await characterRows(raid.communityId);
-  const items = await raidItems(raid.raidKey);
+  const items = await itemsLeftIn(raid);
   const setters = [...new Set(kept.holds.map((hold) => hold.setByUserId))];
   const users =
     setters.length === 0
@@ -247,6 +277,22 @@ export async function restoreRaid(
 
   if (raid.startsAt.getTime() <= now) {
     throw ApiErrors.conflict("the raid has started and cannot be restored");
+  }
+
+  if (
+    raid.continuesRaidId !== null &&
+    (await laterNight(raid.continuesRaidId)) !== null
+  ) {
+    throw ApiErrors.conflict(
+      "the raid already continues on another night, so this one cannot be restored"
+    );
+  }
+
+  // a second team has no life of its own: its players went back or elsewhere, so it is made by splitting again
+  if (raid.splitFromId !== null) {
+    throw ApiErrors.conflict(
+      "a second team is not restored: split the raid again"
+    );
   }
 
   const back = statusToRestore(raid);

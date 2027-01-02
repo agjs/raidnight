@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { raidDetail } from "../api/raids";
 import { db } from "../clients/postgres/connection";
 import * as schema from "../clients/postgres/schema";
 import { uuidOf } from "../lib/ids/ids";
@@ -31,11 +32,8 @@ export async function sendReminder(
   }
 
   const userIds = await rosteredUserIds(raid.id);
-  const [definition] = await db()
-    .select()
-    .from(schema.raids)
-    .where(eq(schema.raids.key, raid.raidKey));
-  const raidName = definition?.name ?? "Raid";
+  const { def } = await raidDetail(raid);
+  const raidName = def.name;
   const text =
     when === "24h"
       ? `${raidName} is in 24 hours. Read up on the bosses you play.`

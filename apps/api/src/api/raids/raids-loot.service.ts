@@ -97,16 +97,26 @@ async function extraItems(raidKey: string) {
   }));
 }
 
-/** Every item that drops in the raid: each boss's own, then what any boss or the trash drops, each listed once. */
-export async function raidItems(raidKey: string) {
+/**
+ * Every item that drops in the raid: each boss's own, then what any boss or the trash drops, each listed once.
+ * What only bosses in `down` drop is left out.
+ */
+export async function raidItems(raidKey: string, down: readonly number[] = []) {
   const fromBosses = await bossItems(raidKey);
   const extras = await extraItems(raidKey);
 
   return firstOfEachItem(
-    [...fromBosses, ...extras].toSorted(
-      (left, right) => left.bossPosition - right.bossPosition
-    )
+    [...fromBosses, ...extras]
+      .filter((item) => !item.fromBoss || !down.includes(item.bossPosition))
+      .toSorted((left, right) => left.bossPosition - right.bossPosition)
   );
+}
+
+/** The items that can still drop on a raid's night: not those of bosses killed on an earlier one. */
+export async function itemsLeftIn(
+  raid: Pick<RaidRow, "raidKey" | "bossesDown">
+) {
+  return raidItems(raid.raidKey, raid.bossesDown);
 }
 
 // Each side has its own copy of some items (the Head of Onyxia): a character is shown and may reserve its side's.
@@ -247,7 +257,7 @@ export async function raidLootFor(
       )
     );
   const bisList = await bisListOf(char);
-  const items = forFaction(await raidItems(raid.raidKey), char.faction);
+  const items = forFaction(await itemsLeftIn(raid), char.faction);
   const { worn, gearReadAt } = await wornOf(char, bisList);
   const rows = lootRowsOf(items, char, weights?.weights ?? {}, bisList, worn);
   const byId = new Map(rows.map((entryRow) => [entryRow.itemId, entryRow]));

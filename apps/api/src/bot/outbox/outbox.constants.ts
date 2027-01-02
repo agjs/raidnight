@@ -11,6 +11,7 @@ export const LEASE_MS = 2 * 60_000;
 export const NEWS_KINDS = [
   "raid-proposed",
   "raid-confirmed",
+  "raid-call",
   "spot-offer",
   "raid-standby",
   "raid-cancelled",
@@ -19,12 +20,14 @@ export const NEWS_KINDS = [
   "raid-added-back",
   "raid-let-in",
   "raid-signed-up",
+  "raid-team",
 ];
 
 // The messages that are a player's card for a raid: where they stand, in one place.
 export const CARD_KINDS = new Set([
   "raid-proposed",
   "raid-confirmed",
+  "raid-call",
   "spot-offer",
   "raid-standby",
   "raid-card",
@@ -34,6 +37,7 @@ export const CARD_KINDS = new Set([
   "raid-added-back",
   "raid-let-in",
   "raid-signed-up",
+  "raid-team",
 ]);
 
 // The messages that tell a player they play: their role and bosses, which is also all a reminder says.

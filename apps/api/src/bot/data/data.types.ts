@@ -1,4 +1,5 @@
 import { type ICharacterRow, type RaidRow } from "../../api/raids";
+import { type INightProgress } from "../../lib/raid-nights/raid-nights.types";
 import { type MembershipRole } from "../../lib/membership/membership-roles.constants";
 
 /*
@@ -32,4 +33,6 @@ export interface IRaidInfo {
   size: number;
   bosses: { id: number; name: string; guide: string | null }[];
   community: string;
+  // on a later night of a raid: which night, and how far the raid had come
+  progress?: INightProgress;
 }

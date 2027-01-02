@@ -17,6 +17,7 @@ import { raidInfoOf, skip } from "./compose.utils";
 import {
   composeAnnouncement,
   composeAttendance,
+  composeCall,
   composeReminder,
   composeReservesFinal,
   composeReservesInvite,
@@ -30,6 +31,7 @@ import {
   composeRaidChange,
   composeRemoval,
   composeSignedUp,
+  composeTeam,
 } from "./raid-card-composers";
 import {
   composeBossRequestAnswer,
@@ -51,6 +53,7 @@ const COMPOSERS = new Map<string, ComposeHandler>([
   ["weekly-check", composeWeeklyCheck],
   ["raid-proposed", composeAnnouncement],
   ["raid-confirmed", composeAnnouncement],
+  ["raid-call", composeCall],
   ["reminder-24h", composeReminder],
   ["reminder-1h", composeReminder],
   ["attendance", composeAttendance],
@@ -65,6 +68,7 @@ const COMPOSERS = new Map<string, ComposeHandler>([
   ["raid-added-back", composeRemoval],
   ["raid-let-in", composeLetIn],
   ["raid-signed-up", composeSignedUp],
+  ["raid-team", composeTeam],
   ["spot-offer", composeSpotOffer],
   ["replacement-offer", composeReplacementOffer],
   ["sale-vote", composeSaleVote],

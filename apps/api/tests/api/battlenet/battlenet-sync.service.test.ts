@@ -119,6 +119,17 @@ const payload = (ids: [number, string, string][]) => ({
 });
 
 describe("Blizzard gear refresh", () => {
+  test("a character Battle.net has no profile for is said to be that, not a silence", async () => {
+    const characterId = await seedCharacter();
+    const unknown = fakeApi(() => {
+      throw new IntegrationError("not_found", "no such character");
+    });
+
+    expect(
+      await recheckGear(characterId, unknown, Date.UTC(2026, 11, 30))
+    ).toEqual({ status: "missing" });
+  });
+
   test("manual gear reads keep the snapshot on error and wait a minute between attempts", async () => {
     const characterId = await seedCharacter();
     const now = Date.UTC(2026, 11, 30);

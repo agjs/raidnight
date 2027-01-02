@@ -27,6 +27,9 @@ export function raidInfoOf(
       level: string;
       summary: string;
     } | null;
+    canCall?: boolean;
+    canSplit?: boolean;
+    signedUp?: number;
   },
   catalog: { guideUrl: string | null; requires: string[] }
 ): IRaidInfo {
@@ -57,6 +60,9 @@ export function raidInfoOf(
           summary: base.shortage.summary
         }
       : null,
+    canCall: base.canCall === true,
+    canSplit: base.canSplit === true,
+    signedUp: base.signedUp ?? 0,
     leaderName: base.leader,
     guideUrl: catalog.guideUrl,
     requires: catalog.requires

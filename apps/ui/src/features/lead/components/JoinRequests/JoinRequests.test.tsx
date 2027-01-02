@@ -8,8 +8,8 @@ import {
   charactersLineOf,
   declinedMessage,
   headlineOf,
-  messageLineOf,
-  nameLineOf
+  nameLineOf,
+  offerLineOf
 } from "@/features/lead/components/JoinRequests/JoinRequests.utils";
 
 const VIEW: IJoinRequestsView = {
@@ -20,7 +20,16 @@ const VIEW: IJoinRequestsView = {
       id: "r1",
       nameLine: "Ana (Anna)",
       charactersLine: "Ana, Holy Paladin",
-      messageLine: '"Hi"',
+      offerLine: "Applies with Ana · Healer",
+      message: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "<b>Hi</b>" }]
+          }
+        ]
+      },
       onDecline: () => undefined,
       onAccept: () => undefined
     }
@@ -43,10 +52,22 @@ describe("JoinRequests utils", () => {
     expect(charactersLineOf([])).toBe("No character yet");
   });
 
-  test("a message is quoted, and no message gives no line", () => {
-    expect(messageLineOf("Hi")).toBe('"Hi"');
-    expect(messageLineOf(null)).toBeNull();
-    expect(messageLineOf("")).toBeNull();
+  test("the offer lists what the person filled in, in the order of the week", () => {
+    const characters = [
+      { id: "c1", firstName: "Ana", cls: "Paladin" as const, spec: "holy" }
+    ];
+
+    expect(
+      offerLineOf({
+        characters,
+        characterId: "c1",
+        groups: ["healer", "tank"],
+        weekdays: [6, 0]
+      })
+    ).toBe("Applies with Ana · Healer, Tank · Mon, Sun");
+    expect(
+      offerLineOf({ characters, characterId: null, groups: [], weekdays: [] })
+    ).toBeNull();
   });
 
   test("the toasts name the person", () => {
@@ -60,12 +81,12 @@ describe("JoinRequestsView", () => {
     expect(renderToStaticMarkup(<JoinRequestsView view={null} />)).toBe("");
   });
 
-  test("shows the headline, the characters and the quoted message", () => {
+  test("shows the headline, the characters and the message as text, never as HTML", () => {
     const html = renderToStaticMarkup(<JoinRequestsView view={VIEW} />);
 
     expect(html).toContain("2 people ask to join");
     expect(html).toContain("Ana, Holy Paladin");
-    expect(html).toContain("&quot;Hi&quot;");
+    expect(html).toContain("&lt;b&gt;Hi&lt;/b&gt;");
     expect(html).toContain("Accept");
   });
 });

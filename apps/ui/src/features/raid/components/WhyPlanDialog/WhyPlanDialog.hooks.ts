@@ -1,3 +1,5 @@
+import { bossesToFight } from "@/lib/raid/Raid.nights.utils";
+
 import type {
   IWhyPlanDialogProps,
   IWhyPlanDialogView
@@ -14,6 +16,7 @@ export function useWhyPlanDialog({
 
   return {
     preset: preset ?? null,
-    satOut: me ? me.slots.filter((slot) => slot === "out").length : null
+    satOut: me ? me.slots.filter((slot) => slot === "out").length : null,
+    bossCount: bossesToFight(plan).length
   };
 }

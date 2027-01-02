@@ -1,9 +1,10 @@
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
-import { and, asc, eq, gt, lt } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, lt } from "drizzle-orm";
 
 import {
   cancelRaid,
   getSetting,
+  otherTeamOf,
   raidById,
   raidDetail,
   restoreRaid,
@@ -20,6 +21,8 @@ import { type Member } from "../../middleware/viewer.types";
 import { playersWithoutPicks } from "../../queues/handlers";
 import { enqueue } from "../../queues/runner";
 import { CANCELLED_LOOKAHEAD_MS } from "./lead.constants";
+import { runRoster } from "./lead-roster-run.service";
+import { refreshRoster } from "./lead-roster.service";
 import { type ManageVerb, type ReservesAction } from "./lead.types";
 
 // Only the raid's leader or an admin may change a raid's cancellation.
@@ -87,15 +90,32 @@ export async function previewOfCancel(actor: Member, raidId: string) {
   return { told: told.length };
 }
 
+// A raid whose players changed all at once: planned anew, and a settled line-up stays settled and tells nobody twice.
+async function planWhole(raidId: string): Promise<void> {
+  const raid = await raidById(raidId);
+
+  if (raid.settledAt === null) {
+    await refreshRoster(raid);
+  } else {
+    await runRoster(raid, { announce: false });
+  }
+}
+
 export async function cancelLead(actor: Member, raidId: string) {
   const raid = await raidById(raidId, actor);
 
   requireLeaderOrAdmin(raid, actor, "cancel");
 
+  const other = await otherTeamOf(raid);
   const cancelled = await cancelRaid(raid, {
     id: actor.id,
     displayName: actor.displayName,
   });
+
+  // the team that stays is one raid again, with everyone who waited beside the teams back in its line-up
+  if (other !== null) {
+    await planWhole(other.id);
+  }
 
   void auditLogService.record({
     userId: actor.id,
@@ -126,6 +146,8 @@ export async function listCancelledRaids(actor: Member) {
       and(
         eq(schema.scheduledRaids.communityId, actor.communityId),
         eq(schema.scheduledRaids.status, "cancelled"),
+        // a second team is made again by splitting, never restored
+        isNull(schema.scheduledRaids.splitFromId),
         gt(schema.scheduledRaids.startsAt, new Date(now)),
         lt(
           schema.scheduledRaids.startsAt,

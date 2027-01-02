@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { unwrap } from "@/lib/api/client";
 import { apiClient } from "@/lib/http/apiClient";
+import { SHARED_KEYS } from "@/lib/queries/Shared.constants";
 import { forgetShared } from "@/lib/session/Session.record";
 
 /** Leader: starts a raid of the catalog; with a start (epoch ms) it is confirmed at once. */
@@ -30,6 +31,38 @@ export function useStartRaidMutation() {
       forgetShared();
 
       return queryClient.invalidateQueries();
+    }
+  });
+}
+
+/** A leader continues a raid on another night: without the dead bosses, with the players of this night asked first. */
+export function useContinueRaidMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ([raidId, startsAt, bossesDown]: [
+      raidId: string,
+      startsAt: number,
+      bossesDown: number[]
+    ]) =>
+      unwrap(
+        apiClient.POST("/api/lead/raids/{id}/continue", {
+          params: { path: { id: raidId } },
+          body: { startsAt, bossesDown }
+        })
+      ),
+    onSuccess: async (_next, [raidId]) => {
+      const asked = SHARED_KEYS.nextNight(raidId);
+
+      forgetShared();
+      // the dialog is still open here, and a raid that went on has no next night to ask for
+      await queryClient.invalidateQueries({
+        queryKey: asked,
+        refetchType: "none"
+      });
+      await queryClient.invalidateQueries({
+        predicate: ({ queryKey }) => queryKey[0] !== asked[0]
+      });
     }
   });
 }

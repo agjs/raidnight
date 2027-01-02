@@ -5,9 +5,12 @@ import {
   SPINNER_WAITING
 } from "@/components/ui/Spinner/index";
 
-/** The old `.seg`: the frame of a switch between a few options. */
+/*
+ * The track of a switch between a few options: no outline, a round strip one step lighter than what it lies on.
+ * The light is laid over the ground, not a fixed colour, so the track reads the same on the page, a card and a drawer.
+ */
 export const segVariants = cva(
-  "inline-flex max-w-full flex-wrap gap-[3px] rounded-[10px] border border-rule-strong p-[3px]"
+  "inline-flex max-w-full flex-wrap gap-0.5 rounded-[17px] bg-fg/[.07] p-0.5 max-[640px]:rounded-[22px]"
 );
 
 /*
@@ -16,18 +19,18 @@ export const segVariants = cva(
  */
 const BUSY = `${SPINNER_WAITING} ${SPINNER_IN_PLACE}`;
 
-/** One option of a switch (the old `.seg button`); `on` is the chosen one, `small` the old `.seg.small`. */
+/** One option of a switch; `on` is the chosen one, an ivory pill on the track. `small` is for a tight toolbar. */
 export const segButtonVariants = cva(
-  "inline-flex min-h-9 cursor-pointer items-center gap-[7px] rounded-[7px] border-0 font-semibold max-[640px]:min-h-10",
+  "inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border-0 font-bold whitespace-nowrap max-[640px]:min-h-10",
   {
     variants: {
       on: {
         true: "bg-ivory text-ink",
-        false: "bg-transparent text-fg-soft hover:bg-card-raised hover:text-fg"
+        false: "bg-transparent text-muted hover:text-fg"
       },
       size: {
-        md: "px-3.5 text-[14px]",
-        small: "px-3 text-[13px]"
+        md: "px-[13px] text-[13px]",
+        small: "px-3 text-[12.5px]"
       },
       busy: { true: BUSY, false: "" }
     },
