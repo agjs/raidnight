@@ -187,3 +187,16 @@ New columns only, each empty or with a default; nothing is changed or copied, an
 - `communities.contact_user_id`: the leader who shows their character as the one to whisper. Nobody at first.
 - `join_requests.message_doc`, `groups`, `weekdays`, `character_id`: what a person says when they apply. `message`
   goes on holding the plain text, so the old server lists new requests, and its own inserts take the defaults.
+
+## 0015: a raid continued on another night
+
+Three new columns and one index; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.continues_raid_id`: the night this raid continues. Empty for every raid that exists.
+- `scheduled_raids.bosses_down`: the positions of the bosses killed on an earlier night. An empty list for every raid
+  that exists.
+- `scheduled_raids.first_ask_until`: until when only the players of the night before are asked. Empty when everyone is
+  asked at once, which is how every raid that exists was announced.
+- `raids_one_next_night` keeps a raid from being continued twice, unless the other night was cancelled.
+- The old server reads none of them. While it runs beside the new one it plans every boss of a raid that was continued
+  meanwhile, and its page shows no boss as down. The next answer after it stops plans the raid again.

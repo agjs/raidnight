@@ -9,6 +9,7 @@ import {
 import { isRole, prioritiesOf } from "./lead.utils";
 import {
   announceSpots,
+  cameBefore,
   characterRows,
   factsFor,
   getSetting,
@@ -52,15 +53,20 @@ function countByGroup(roles: readonly Role[]): Record<Group, number> {
   };
 }
 
-// The boss positions (zero-based) each item drops from, by item.
-function bossIndexesByItem(drops: readonly IDropRow[]): Map<number, number[]> {
+// Where each item drops, by item: the bosses' places in the order they are fought that night, from zero.
+function bossIndexesByItem(
+  drops: readonly IDropRow[],
+  bosses: readonly { position: number }[]
+): Map<number, number[]> {
   const indexes = new Map<number, number[]>();
 
   for (const drop of drops) {
-    indexes.set(drop.itemId, [
-      ...(indexes.get(drop.itemId) ?? []),
-      drop.position - 1,
-    ]);
+    const index = bosses.findIndex((boss) => boss.position === drop.position);
+
+    // a boss killed on an earlier night drops nothing
+    if (index !== -1) {
+      indexes.set(drop.itemId, [...(indexes.get(drop.itemId) ?? []), index]);
+    }
   }
 
   return indexes;
@@ -128,11 +134,9 @@ function rosterWriteFor(input: {
   characters: ReadonlyMap<string, IGroupCharacter>;
   record: ReturnType<typeof storedRosterFrom>;
 }): IRosterWrite {
-  const planRowsForRun = input.bosses.flatMap((boss) => {
+  const planRowsForRun = input.bosses.flatMap((boss, index) => {
     const plan = requireFirst(
-      input.result.bosses.filter(
-        (bossPlan) => bossPlan.index === boss.position - 1
-      ),
+      input.result.bosses.filter((bossPlan) => bossPlan.index === index),
       "boss plan"
     );
     const parties = partyNumbersOf(plan.lineup, input.characters);
@@ -211,7 +215,12 @@ export async function runRoster(
   const short = (group: Group) => countedByGroup[group] < needs[group];
   const benchedOf = (characterId: string) =>
     factsOf(facts, characterId).benched;
-  const waitPinned = longestWaitingPinned(counted, benchedOf, waitSpots);
+  const before = await cameBefore(raid);
+  // the places of a later night go to the players of the night before, so none is kept for the longest wait
+  const waitPinned =
+    before.size === 0
+      ? longestWaitingPinned(counted, benchedOf, waitSpots)
+      : new Set<string>();
 
   const reserves = await db()
     .select({
@@ -229,7 +238,7 @@ export async function runRoster(
     .innerJoin(schema.bosses, eq(schema.bosses.id, schema.bossDrops.bossId))
     .where(eq(schema.bosses.raidKey, raid.raidKey))
     .orderBy(asc(schema.bosses.position), asc(schema.bossDrops.itemId));
-  const indexesByItem = bossIndexesByItem(drops);
+  const indexesByItem = bossIndexesByItem(drops, bosses);
 
   const gearRange = gearRangeOf(
     counted.map((signup) => factsOf(facts, signup.character.id))
@@ -253,7 +262,11 @@ export async function runRoster(
       canSwitch: character.switchOk,
       score,
       pinned:
-        waitPinned.has(character.id) || signup.pinned === "in" ? "in" : null,
+        waitPinned.has(character.id) ||
+        before.has(character.id) ||
+        signup.pinned === "in"
+          ? "in"
+          : null,
       explicitProtect: null,
       reservedBosses: [
         ...new Set(reservedBossesOf(character.id, reserves, indexesByItem)),
@@ -284,6 +297,14 @@ export async function runRoster(
       weights,
       longestWaitSpots: waitSpots,
       longestWaitPinned: [...waitPinned],
+      // a raid that continues no other has no such players, and its record says nothing of them
+      ...(before.size === 0
+        ? {}
+        : {
+            cameBefore: counted
+              .map((signup) => signup.character.id)
+              .filter((id) => before.has(id)),
+          }),
     },
     factors: Object.fromEntries(
       counted.map((signup) => {

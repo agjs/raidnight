@@ -1,6 +1,6 @@
 import { loadEditor } from "./lineup-editor.service";
 import { writePins } from "./lineup-pins.service";
-import { planChange, stateOf } from "./lineup-plan.utils";
+import { bossIndexOf, planChange, stateOf } from "./lineup-plan.utils";
 import {
   type IActor,
   type IEditor,
@@ -82,7 +82,7 @@ function groupWrites(
   bossPosition: number,
   party: number
 ): IPinWrite[] {
-  const index = bossPosition - 1;
+  const index = bossIndexOf(ed, bossPosition);
   const boss = ed.bosses[index];
 
   if (boss === undefined) {
@@ -145,7 +145,7 @@ export async function seatSignedUp(
   }
 
   const after = await loadEditor(raid);
-  const boss = after.bosses[seat.bossPosition - 1];
+  const boss = after.bosses[bossIndexOf(after, seat.bossPosition)];
   const pins =
     (boss ? after.pins.get(boss.id) : undefined) ?? new Map<string, IPin>();
   const slot = boss ? stateOf(after, boss.id, pins).lineup[id] : undefined;

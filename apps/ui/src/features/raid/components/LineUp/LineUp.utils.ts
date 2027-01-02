@@ -53,16 +53,25 @@ const ROLE_GROUP_SPECS: readonly IRoleGroupSpec[] = [
   }
 ];
 
-/** The boss shown: the one asked for in the address, or the first when the address names none that exists. */
+/** The first boss of the night: the first of the raid, or the first one not killed on an earlier night. */
+export function firstBossIndex(bosses: readonly Pick<IBoss, "down">[]): number {
+  return Math.max(
+    0,
+    bosses.findIndex((boss) => boss.down !== true)
+  );
+}
+
+/** The boss shown: the one asked for in the address, or the night's first when the address names none to fight. */
 export function currentBossIndex(
   raw: string | null,
-  bossCount: number
+  bosses: readonly Pick<IBoss, "down">[]
 ): number {
-  const requested = Number(raw ?? 0);
+  const requested = Number(raw ?? Number.NaN);
+  const boss = Number.isInteger(requested) ? bosses[requested] : undefined;
 
-  return Number.isInteger(requested) && requested >= 0 && requested < bossCount
-    ? requested
-    : 0;
+  return boss === undefined || boss.down === true
+    ? firstBossIndex(bosses)
+    : requested;
 }
 
 export function lineUpMode(raw: string | null): LineUpMode {
@@ -117,7 +126,14 @@ export function yourNoteFor(
     return { kind: "play", text: COPY.back };
   }
 
-  if (slot === undefined || before === undefined || before === slot) {
+  // a boss killed on an earlier night has no slot: nothing changed from it
+  if (
+    slot === undefined ||
+    slot === null ||
+    before === undefined ||
+    before === null ||
+    before === slot
+  ) {
     return null;
   }
 

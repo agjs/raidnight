@@ -1,7 +1,7 @@
 import { type IBossInfo, type IEditor, type IUndoEntry } from "./lineup.types";
 import { CHANGE_UNDONE } from "./lineup.constants";
 import { type IBossMove } from "./lineup-describe.utils";
-import { stateOf } from "./lineup-plan.utils";
+import { bossIndexOf, stateOf } from "./lineup-plan.utils";
 import { ApiErrors } from "../../lib/errors";
 import { changedIds } from "../../lib/lineup-edit/lineup-edit";
 import { type IPin, type Slot } from "../../lib/lineup-edit/lineup-edit.types";
@@ -23,7 +23,7 @@ export function undoWritesOf(
   leader: boolean
 ): IUndoWrite[] {
   return entries.map((entry) => {
-    const boss = ed.bosses[entry.bossPosition - 1];
+    const boss = ed.bosses[bossIndexOf(ed, entry.bossPosition)];
 
     if (!boss) {
       throw ApiErrors.badRequest("no such boss");

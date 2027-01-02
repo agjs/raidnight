@@ -14,6 +14,7 @@ import type {
 } from "@/features/raid/components/LineUp/LineUp.types";
 import {
   currentBossIndex,
+  firstBossIndex,
   hasPickOn,
   isOver,
   lineUpMode,
@@ -35,7 +36,7 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
   const navigate = useNavigate();
   const { data: everyone } = usePlayers();
 
-  const bossIndex = currentBossIndex(params.get("boss"), plan.bosses.length);
+  const bossIndex = currentBossIndex(params.get("boss"), plan.bosses);
   const boss = plan.bosses[bossIndex];
   const mode = lineUpMode(params.get("view"));
   const canEdit =
@@ -93,16 +94,23 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
 
   return {
     gridClassName: cn(GRID, sizeMark(plan.raid.size)),
-    stripItems: plan.bosses.map((item, index) => ({
-      name: item.name,
-      ordinal: index + 1,
-      isCurrent: index === bossIndex,
-      hasPick: hasPickOn(loot, reserves.picks, index),
-      note: yourNoteFor(you, index),
-      onSelect: () => {
-        setBossParam("boss", String(index));
-      }
-    })),
+    // only the bosses to fight: the ones killed on an earlier night are said in the raid's header
+    stripItems: plan.bosses.flatMap((item, index) =>
+      item.down === true
+        ? []
+        : [
+            {
+              name: item.name,
+              ordinal: index + 1,
+              isCurrent: index === bossIndex,
+              hasPick: hasPickOn(loot, reserves.picks, index),
+              note: yourNoteFor(you, index),
+              onSelect: () => {
+                setBossParam("boss", String(index));
+              }
+            }
+          ]
+    ),
     header: {
       name: boss.name,
       need: needTextOf(boss.need),
@@ -116,7 +124,8 @@ export function useLineUp(props: ILineUpProps): ILineUpView | null {
         setBossParam("view", "groups");
       }
     },
-    changes: !nobody && bossIndex > 0 ? boss.changes : null,
+    changes:
+      !nobody && bossIndex > firstBossIndex(plan.bosses) ? boss.changes : null,
     showParties: isGroupsView && !nobody,
     parties: boss.parties,
     buffs: boss.buffs,

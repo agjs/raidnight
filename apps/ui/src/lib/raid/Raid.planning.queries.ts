@@ -4,6 +4,7 @@ import { unwrap } from "@/lib/api/client";
 import { apiClient } from "@/lib/http/apiClient";
 import { SHARED_KEYS } from "@/lib/queries/Shared.constants";
 import type {
+  INextNight,
   IPriorities,
   IReserveState,
   IStartOptions
@@ -44,6 +45,21 @@ export const usePriorities = (raidId: string, enabled = true) =>
       return toPriorities(view, presets);
     },
     enabled
+  });
+
+/** What a leader decides on before the raid goes on another night. */
+export const useNextNight = (raidId: string) =>
+  useQuery({
+    queryKey: SHARED_KEYS.nextNight(raidId),
+    queryFn: async (): Promise<INextNight> => {
+      const { resetsAt, ...night } = await unwrap(
+        apiClient.GET("/api/lead/raids/{id}/continue", {
+          params: { path: { id: raidId } }
+        })
+      );
+
+      return { ...night, resetsAt: Date.parse(resetsAt) };
+    }
   });
 
 export const useStartOptions = (

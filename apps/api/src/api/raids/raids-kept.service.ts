@@ -1,19 +1,15 @@
 import { eq, inArray } from "drizzle-orm";
-import {
-  characterRows,
-  keptDate,
-  keptOf,
-  raidItems,
-  validKept,
-  type IKept,
-  type RaidRow,
-} from "../raids";
-import { type ITransaction } from "./removals.types";
-import { db } from "../../clients/postgres/connection";
+import { characterRows } from "./raids-availability.service";
+import { type IKept } from "./raids-cancel.types";
+import { keptDate, keptOf, validKept } from "./raids-cancel.utils";
+import { type RaidRow } from "./raids-detail.types";
+import { itemsLeftIn } from "./raids-loot.service";
+import { db, type ITransaction } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 
 /*
- * What of a removed player's soft reserves and holds comes back when a leader adds them back: what is still valid
+ * What of soft reserves and holds kept aside comes back, when a leader adds a removed player back or continues the
+ * raid on another night: what is still valid
  * by the rules a restored raid follows (the player is in the community, the item drops here, the leader who set a
  * hold is still there, the reserve limit as it is now), and whose item nobody else holds by now.
  */
@@ -28,7 +24,7 @@ export async function keptToBring(
   }
 
   const chars = await characterRows(raid.communityId);
-  const items = await raidItems(raid.raidKey);
+  const items = await itemsLeftIn(raid);
   const setters = [...new Set(kept.holds.map((hold) => hold.setByUserId))];
   const users =
     setters.length === 0

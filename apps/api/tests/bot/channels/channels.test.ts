@@ -305,7 +305,14 @@ describe("a community's private channel in the home server", () => {
           // neither a raid that is over nor a cancelled one is news
           { status: "done" as const, startsAt: NOW - DAY },
           { status: "cancelled" as const, startsAt: NOW + 4 * DAY },
+          // a later night still asking the players of the night before waits its turn
+          {
+            status: "confirmed" as const,
+            startsAt: NOW + 5 * DAY,
+            firstAskUntil: new Date(NOW + DAY),
+          },
         ].map((raid) => ({
+          firstAskUntil: "firstAskUntil" in raid ? raid.firstAskUntil : null,
           communityId: community.id,
           raidKey: "hyjal-summit",
           startsAt: new Date(raid.startsAt),
@@ -337,6 +344,9 @@ describe("a community's private channel in the home server", () => {
 
     expect(second.posted).toBe(0);
     expect(again.said).toEqual([]);
+    const later = await syncCommunityChannels(fakeDiscord().discord, NOW + DAY);
+
+    expect(later.posted).toBe(1);
   });
 
   test("when Discord refuses the channel, the role is kept and the next run makes only the channel", async () => {

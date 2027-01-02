@@ -11,4 +11,6 @@ export interface IWhyPlanDialogView {
   preset: IPriorities["presets"][number] | null;
   /** Null when the reader is not in this plan. */
   satOut: number | null;
+  /** How many bosses the night has. */
+  bossCount: number;
 }

@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { shortageOf } from "../../../src/lib/shortage/shortage";
+import {
+  missingFrom,
+  missingWords,
+  shortageOf,
+} from "../../../src/lib/shortage/shortage";
 
 const boss = (name: string) => ({
   name,
@@ -44,5 +48,27 @@ describe("shortageOf", () => {
 
     expect(s.level).toBe("critical");
     expect(s.summary).toBe("3 of 10 places still open");
+  });
+});
+
+describe("what a raid is missing", () => {
+  test("each group once, with the most any boss misses", () => {
+    const { open } = shortageOf(
+      10,
+      [boss("A"), boss("B")],
+      [
+        { ...full, healer: 1 },
+        { ...full, tank: 1, healer: 0 },
+      ],
+      10
+    );
+    const missing = missingFrom(open);
+
+    expect(missing).toEqual([
+      { group: "tank", count: 1 },
+      { group: "healer", count: 2 },
+    ]);
+    expect(missingWords(missing)).toBe("1 tank and 2 healers");
+    expect(missingFrom([])).toEqual([]);
   });
 });

@@ -1,5 +1,3 @@
-import { type db } from "../../clients/postgres/connection";
-
 /** The leader who removes a player or adds them back. */
 export interface IRemovalActor {
   id: string;
@@ -23,7 +21,3 @@ export interface IAddBackResult {
   // soft reserves and holds that came back
   restored: number;
 }
-
-export type ITransaction = Parameters<
-  Parameters<ReturnType<typeof db>["transaction"]>[0]
->[0];

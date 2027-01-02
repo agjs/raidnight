@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { holdFor } from "../holds";
-import { raidItems, type RaidRow } from "../raids";
+import { itemsLeftIn, type RaidRow } from "../raids";
 import { raidName } from "./sales-lookup.service";
 import { settle } from "./sales-votes.service";
 import { votersOf } from "./sales-voters.service";
@@ -93,7 +93,7 @@ async function droppedItemOf(
   raid: RaidRow,
   itemId: number
 ): Promise<IDroppedItem> {
-  const items = await raidItems(raid.raidKey);
+  const items = await itemsLeftIn(raid);
   const drop = items.find((item) => item.id === itemId);
 
   if (!drop) {

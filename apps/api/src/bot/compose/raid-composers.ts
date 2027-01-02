@@ -1,6 +1,7 @@
-import { shortageFor, shortNotice } from "../../api/lead";
+import { canFill, missingIn, shortageFor, shortNotice } from "../../api/lead";
 import { gearCheckFor, removalOf } from "../../api/raids";
 import { gearNeedLine } from "../../lib/gear/gear-bar";
+import { missingWords } from "../../lib/shortage/shortage";
 import { siteLinks } from "../core/links";
 import { sameLocalDay } from "../core/time";
 import {
@@ -84,6 +85,62 @@ export async function composeAnnouncement({
       site,
       held: await heldLinesFor(info.raid.id),
       community: info.community,
+      progress: info.progress,
+      raidKey: info.raid.raidKey,
+      needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
+      timeZone: player.timeZone,
+      now: nowMs,
+    }),
+  };
+}
+
+/*
+ * The leaders ask for the players a raid misses. What is missing is read again now: a place may have filled, or the
+ * player answered, while the message waited for the morning, and then there is nothing to ask.
+ */
+export async function composeCall(context: IComposeContext): Promise<Composed> {
+  const { row, player, character, site, nowMs } = context;
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
+    return skip(SKIP_REASON.raidGone);
+  }
+
+  if (!character) {
+    return skip(SKIP_REASON.noCharacter);
+  }
+
+  const missing = await missingIn(info.raid, nowMs);
+
+  if (!canFill(character, missing)) {
+    return skip(SKIP_REASON.notShort);
+  }
+
+  const { standing } = await standingFor(info.raid, character);
+  const removal = await removalOf(info.raid.id, player.id);
+
+  if (standing === "in" || standing === "out" || removal !== null) {
+    return skip(SKIP_REASON.answered);
+  }
+
+  const gear = await gearCheckFor(info.raid, character);
+
+  // the bar was raised since: the card says what it asks for
+  if (gear.blocked) {
+    return { message: await raidCard(info, player, character, site, nowMs) };
+  }
+
+  return {
+    message: raidAnnounced({
+      raidId: info.raid.id,
+      name: info.name,
+      startsAt: info.raid.startsAt.getTime(),
+      status: "confirmed",
+      standing,
+      site,
+      community: info.community,
+      progress: info.progress,
+      missing: missingWords(missing),
       raidKey: info.raid.raidKey,
       needs: gear.bar === null ? undefined : gearNeedLine(gear.bar),
       timeZone: player.timeZone,
