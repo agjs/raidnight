@@ -14,6 +14,7 @@ import { raidInfoOf, skip } from "./compose.utils";
 import {
   composeAnnouncement,
   composeAttendance,
+  composeCall,
   composeReminder,
   composeReservesFinal,
   composeReservesInvite,
@@ -46,6 +47,7 @@ const COMPOSERS = new Map<string, ComposeHandler>([
   ["weekly-check", composeWeeklyCheck],
   ["raid-proposed", composeAnnouncement],
   ["raid-confirmed", composeAnnouncement],
+  ["raid-call", composeCall],
   ["reminder-24h", composeReminder],
   ["reminder-1h", composeReminder],
   ["attendance", composeAttendance],

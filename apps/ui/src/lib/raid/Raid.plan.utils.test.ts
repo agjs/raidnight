@@ -19,9 +19,11 @@ const raid: IRaidDetailBody["raid"] = {
   settledAt: null,
   canReopen: false,
   shortage: null,
+  canCall: false,
   reservesLocked: false,
   reservesLockOverride: null,
-  fill: { signed: 2, playing: 1, benched: 1, summary: "1 of 40" }
+  fill: { signed: 2, playing: 1, benched: 1, summary: "1 of 40" },
+  night: { number: 1, earlier: null, later: null, canContinue: false }
 };
 
 const tank = {
@@ -45,6 +47,7 @@ const empty = { tank: [], healer: [], melee: [], ranged: [], out: [] };
 const boss = {
   name: "Lucifron",
   guide: null,
+  down: false,
   needs: { tank: 2, healer: 8, damage: 30 },
   groups: [],
   buffs: {
@@ -56,6 +59,19 @@ const boss = {
     assumptions: []
   },
   changes: []
+};
+
+const EMPTY_DETAIL: IRaidDetailBody = {
+  raid,
+  bosses: [],
+  holds: [],
+  requests: [],
+  me: null,
+  tentative: [],
+  removed: [],
+  entryWaiting: [],
+  gear: { bar: null, mine: null, below: [] },
+  record: null
 };
 
 describe("toRaidPlan", () => {
@@ -164,5 +180,38 @@ describe("toRaidPlan", () => {
       }
     ]);
     expect(plan.fillSummary).toBe("1 of 40");
+  });
+
+  test("nobody plays or sits out a boss killed on an earlier night", () => {
+    const plan = toRaidPlan(
+      {
+        ...EMPTY_DETAIL,
+        raid: {
+          ...raid,
+          night: {
+            number: 2,
+            earlier: { id: "r0", startsAt: "2026-01-04T19:00:00Z" },
+            later: null,
+            canContinue: false
+          }
+        },
+        bosses: [
+          { ...boss, position: 1, down: true, lineup: empty },
+          {
+            ...boss,
+            position: 2,
+            lineup: { ...empty, tank: [tank], out: [benched] }
+          }
+        ]
+      },
+      raidInfoOf(raid, { guideUrl: null, requires: [] })
+    );
+
+    expect(plan.bosses.map((entry) => entry.down)).toEqual([true, false]);
+    expect(plan.players.map((player) => player.slots)).toEqual([
+      [null, "tank"]
+    ]);
+    expect(plan.bench.map((entry) => entry.id)).toEqual(["ch2"]);
+    expect(plan.night?.earlier).toEqual({ id: "r0", date: "2026-01-04" });
   });
 });

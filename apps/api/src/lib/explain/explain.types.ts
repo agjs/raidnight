@@ -36,6 +36,8 @@ export interface IStoredRoster {
     weights: Partial<Record<FactorKey, number>>;
     longestWaitSpots: number;
     longestWaitPinned: string[];
+    // on a later night of a raid: the players of the night before, whose places came first
+    cameBefore?: string[];
   };
   factors: Record<
     string,

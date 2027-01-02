@@ -3,6 +3,7 @@ import { holdsOf } from "../../api/holds";
 import {
   type ICharacterRow,
   type RaidRow,
+  earlierNights,
   raidById,
   raidDetail,
   signupsFor,
@@ -24,7 +25,9 @@ import { type IPlayer, type IRaidInfo } from "./data.types";
 export async function raidInfo(raidId: string): Promise<IRaidInfo | null> {
   try {
     const raid = await raidById(raidId);
-    const { def: definition, bosses } = await raidDetail(raid);
+    const { def: definition, bosses, allBosses } = await raidDetail(raid);
+    const earlier = await earlierNights(raid);
+    const before = earlier.at(0);
     const [community] = await db()
       .select({ name: schema.communities.name })
       .from(schema.communities)
@@ -36,6 +39,15 @@ export async function raidInfo(raidId: string): Promise<IRaidInfo | null> {
       size: definition.size,
       bosses,
       community: community?.name ?? "",
+      progress:
+        before === undefined
+          ? undefined
+          : {
+              night: earlier.length + 1,
+              down: raid.bossesDown.length,
+              bosses: allBosses.length,
+              before: before.startsAt.getTime(),
+            },
     };
   } catch (error) {
     if (isHttpError(error) && error.status === 404) {

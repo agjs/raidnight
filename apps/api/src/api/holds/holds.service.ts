@@ -9,7 +9,7 @@ import {
 import {
   characterRows,
   raidDetail,
-  raidItems,
+  itemsLeftIn,
   signupsFor,
   type RaidRow,
 } from "../raids";
@@ -120,7 +120,7 @@ function requireHoldsOpen(raid: RaidRow): void {
 
 // The item has to be one that drops in this raid, from a boss or the trash; returns its id and name.
 async function dropOf(raid: RaidRow, itemId: number) {
-  const items = await raidItems(raid.raidKey);
+  const items = await itemsLeftIn(raid);
   const drop = items.find((item) => item.id === itemId);
 
   if (drop === undefined) {

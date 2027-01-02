@@ -3,9 +3,11 @@ import { placeLate, recordVersion, refreshRoster, settledAtOf } from "../lead";
 import { startReplacement } from "../loot";
 import {
   characterRows,
+  keptToBring,
   moreThanOnce,
   raidDetail,
   removalOf,
+  restoreKept,
   signupsFor,
   whenOf,
   type ICharacterRow,
@@ -13,7 +15,6 @@ import {
   type RaidRow,
 } from "../raids";
 import { clearPlace, signUpByLeader } from "../standing";
-import { keptToBring, restoreKept } from "./removals-kept.service";
 import {
   type IAddBackResult,
   type IRaidWords,

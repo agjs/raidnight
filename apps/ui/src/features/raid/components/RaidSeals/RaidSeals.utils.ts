@@ -1,6 +1,7 @@
 import { classNames } from "@/lib/classnames/classNames";
 import { ROLE_NAME } from "@/lib/game/specs";
 import { gearInTheWay } from "@/lib/raid/Raid.gear.utils";
+import { bossesToFight } from "@/lib/raid/Raid.nights.utils";
 import type { IRaidPlan, IRosterPlayer } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
@@ -49,7 +50,7 @@ export function nightOf({
   }
 
   if (sits.length > 2) {
-    return `You sit out ${String(sits.length)} of ${String(plan.bosses.length)} bosses`;
+    return `You sit out ${String(sits.length)} of ${String(bossesToFight(plan).length)} bosses`;
   }
 
   const back = returnBossOf(you, plan.bosses);

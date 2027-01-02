@@ -29,6 +29,8 @@ export interface IRaidInfo {
     level: "playable" | "critical";
     summary: string;
   } | null;
+  /** The viewer leads here, and the raid is ahead and misses players: they can ask the community. */
+  canCall?: boolean;
   leaderName: string;
   guideUrl: string | null;
   /** Entry requirements, e.g. "Drakefire Amulet". */
@@ -43,6 +45,8 @@ export type Standing = "in" | "out" | "free" | "busy";
 
 export interface IBoss {
   name: string;
+  /** Killed on an earlier night of this raid: nobody is planned on it. */
+  down?: boolean;
   guideUrl: string | null;
   need: { tanks: number; healers: number; damage: number };
   /** In-game parties of five for this boss, from the line-up. */
@@ -108,16 +112,40 @@ export interface IRosterPlayer {
   isYou: boolean;
   /** Index of the boss this player has protected, or null. */
   protectedBoss: number | null;
-  /** One entry per boss, in boss order. */
-  slots: BossSlot[];
+  /** One entry per boss, in boss order. Null for a boss killed on an earlier night: nobody plays or sits it out. */
+  slots: (BossSlot | null)[];
   /** One flag per boss: a leader pinned this player's place there. Only leaders' screens show the mark. */
   pinned?: boolean[];
   /** Their yes is not sure yet: the frame is drawn apart. */
   tentative?: boolean;
 }
 
+/** Another night of the same raid: where its page is, and the day it is on. */
+export interface INightLink {
+  id: string;
+  date: string;
+}
+
+/** A raid too long for one evening is played over several: which night this is, and the ones around it. */
+export interface IRaidNight {
+  number: number;
+  earlier: INightLink | null;
+  later: INightLink | null;
+  /** The viewer leads here and the raid can go on another night. */
+  canContinue: boolean;
+}
+
+/** What a leader decides on before a raid goes on another night. */
+export interface INextNight {
+  bosses: { position: number; name: string; down: boolean }[];
+  /** When the week's raids come back, epoch ms: the next night has to start before. */
+  resetsAt: number;
+  times: IStartOptions;
+}
+
 export interface IRaidPlan {
   raid: IRaidInfo;
+  night?: IRaidNight;
   /** How full the raid is, the same sentence the calendar shows. */
   fillSummary: string;
   bosses: IBoss[];

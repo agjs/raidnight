@@ -53,6 +53,7 @@ export async function raidCard(
     raidKey: raid.raidKey,
     timeZone: player.timeZone,
     now: nowMs,
+    progress: info.progress,
   };
 
   // out by a leader's decision: the card says so and offers no answer, whatever the player pressed before

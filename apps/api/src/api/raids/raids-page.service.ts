@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { holdsOf } from "../holds";
-import { catchUpRoster, canReopen, shortageFor } from "../lead";
+import { catchUpRoster, canReopen, missingIn, shortageFor } from "../lead";
 import { characterRows, fillOf } from "./raids-availability.service";
 import {
   groupCharactersOf,
@@ -10,6 +10,7 @@ import {
   tentativeIn,
 } from "./raids-detail.service";
 import { notReadyToEnter, raidEntryOf } from "./raids-entry.service";
+import { nightsOf } from "./raids-nights.service";
 import { raidRecordOf } from "./raids-past.service";
 import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
 import { removalOf, removedFrom } from "./raids-removals.service";
@@ -150,9 +151,20 @@ async function gearViewFor(
   };
 }
 
+// A leader can ask the community for players while the raid is ahead and misses some.
+async function canCallFor(member: Member, raid: RaidRow): Promise<boolean> {
+  if (!isLeader(member)) {
+    return false;
+  }
+
+  const missing = await missingIn(raid);
+
+  return missing.length > 0;
+}
+
 /** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
 export async function raidPageFor(member: Member, raid: RaidRow) {
-  const { def, bosses, leaderName } = await raidDetail(raid);
+  const { def, bosses, allBosses, leaderName } = await raidDetail(raid);
   const chars = await characterRows(member.communityId);
   const names = new Map(
     chars.map((character) => [
@@ -164,11 +176,13 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
   await catchUpRoster(raid);
   const plan = await planRows(raid.id);
   const views = bossViews(
-    bosses,
+    allBosses,
     plan,
     names,
-    await groupCharactersOf([...new Set(plan.map((row) => row.characterId))])
+    await groupCharactersOf([...new Set(plan.map((row) => row.characterId))]),
+    raid.bossesDown
   );
+  const nights = await nightsOf(raid, allBosses);
   const requests = await openRequestsOf(raid.id);
   const bossPos = new Map(
     bosses.map((bisEntry) => [bisEntry.id, bisEntry.position])
@@ -196,6 +210,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
         raid.settledAt && raid.status === "confirmed"
           ? await shortageView(raid)
           : null,
+      canCall: await canCallFor(member, raid),
       reservesLocked: reservesLocked({
         override: raid.reservesLock,
         startsAt: raid.startsAt.getTime(),
@@ -203,6 +218,11 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
       }),
       reservesLockOverride: raid.reservesLock,
       fill: await fillOf(raid, chars, def.size),
+      // a raid too long for one evening is played over several: which night this is, and the ones around it
+      night: {
+        ...nights,
+        canContinue: nights.canContinue && isLeader(member),
+      },
     },
     bosses: views,
     holds: await holdsOf(raid.id),

@@ -49,7 +49,7 @@ async function dropsOf(raidKey: string): Promise<Map<number, number[]>> {
 
 // The record of a raid night for its page: the fights, what each player did in them, and who got what.
 export async function raidRecord(raid: RaidRow): Promise<IRecord> {
-  const { bosses } = await raidDetail(raid);
+  const { allBosses: bosses } = await raidDetail(raid);
 
   return recordOf({
     report: await storedReport(raid.id),

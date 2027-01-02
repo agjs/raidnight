@@ -1,7 +1,11 @@
 import { eq } from "drizzle-orm";
-import { endRaid, settleRaid, SETTLE_HOURS } from "../api/lead";
+import { endRaid, settleRaid, SETTLE_HOURS, shortageFor } from "../api/lead";
 import { offerCheck } from "../api/loot";
-import { announceReservesFinal, raidById } from "../api/raids";
+import {
+  announceReservesFinal,
+  announceToOthers,
+  raidById,
+} from "../api/raids";
 import { finishDrop } from "../api/standing";
 import { db } from "../clients/postgres/connection";
 import * as schema from "../clients/postgres/schema";
@@ -64,6 +68,30 @@ export async function settleLineup(
   }
 
   await settleRaid(raid);
+}
+
+/*
+ * A later night of a raid asks the players of the night before first. When their time is up and places are still
+ * open, everyone else is asked. A raid that was moved since then has asked everyone already.
+ */
+export async function askOthers(
+  payload: Record<string, unknown>
+): Promise<void> {
+  const raid = await scheduledRaidOf(payload.raidId);
+
+  if (
+    raid?.status !== "confirmed" ||
+    raid.firstAskUntil === null ||
+    raid.startsAt.getTime() <= nowMs()
+  ) {
+    return;
+  }
+
+  const shortage = await shortageFor(raid);
+
+  if (shortage.level !== "none") {
+    await announceToOthers(raid);
+  }
 }
 
 // Reserves lock at the start of a raid; rostered players get their final picks.

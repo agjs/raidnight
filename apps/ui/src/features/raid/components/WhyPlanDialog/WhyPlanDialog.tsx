@@ -9,7 +9,7 @@ import type { IWhyPlanDialogProps } from "@/features/raid/components/WhyPlanDial
 
 export function WhyPlanDialog(props: IWhyPlanDialogProps) {
   const { plan, onClose } = props;
-  const { preset, satOut } = useWhyPlanDialog(props);
+  const { preset, satOut, bossCount } = useWhyPlanDialog(props);
 
   return (
     <Dialog labelledBy='why-title' onClose={onClose}>
@@ -38,7 +38,7 @@ export function WhyPlanDialog(props: IWhyPlanDialogProps) {
           {COPY.satOutStart}
           <b>{satOut}</b>
           {COPY.of}
-          {plan.bosses.length}
+          {bossCount}
           {COPY.bosses}
         </p>
       )}

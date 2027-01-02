@@ -50,3 +50,12 @@ export const START_HOURS = [17, 18, 19, 20, 21, 22, 23];
 export const START_MINUTES = [0, 15, 30, 45];
 
 export const START_DAYS = 7;
+
+/** A player asked to fill an open place is not asked for the same raid again within this time. */
+export const CALL_AGAIN_HOURS = 20;
+
+/** The message that asks a player to fill a raid's open places. */
+export const CALL_KIND = "raid-call";
+
+/** What counts as having been asked to a raid: its invitation as much as a call for players. */
+export const ASKED_KINDS = ["raid-confirmed", CALL_KIND];

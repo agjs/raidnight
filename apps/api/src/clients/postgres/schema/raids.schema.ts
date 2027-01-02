@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -178,6 +180,18 @@ export const scheduledRaids = pgTable(
       withTimezone: true,
     }),
     logError: text("log_error"),
+    // the earlier night this raid carries on from: the same raid in the same reset week; null for a raid of its own
+    continuesRaidId: uuid("continues_raid_id").references(
+      (): AnyPgColumn => scheduledRaids.id,
+      { onDelete: "set null" }
+    ),
+    // the positions of the bosses killed on an earlier night: nobody is planned on them and their loot is gone
+    bossesDown: jsonb("bosses_down").$type<number[]>().notNull().default([]),
+    // until then only the players of the night before are asked; null: everyone is asked at once
+    firstAskUntil: timestamp("first_ask_until", {
+      mode: "date",
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -185,7 +199,13 @@ export const scheduledRaids = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("raids_start").on(table.startsAt)]
+  (table) => [
+    index("raids_start").on(table.startsAt),
+    // a night is carried on once; a cancelled second night makes room for another
+    uniqueIndex("raids_one_next_night")
+      .on(table.continuesRaidId)
+      .where(sql`${table.status} <> 'cancelled'`),
+  ]
 );
 
 // A player's explicit answer per raid, for one of their characters.

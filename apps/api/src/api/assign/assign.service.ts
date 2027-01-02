@@ -131,7 +131,7 @@ async function playerAndRole(
 
   const { def, bosses } = await raidDetail(raid);
 
-  if (place.bossPosition > bosses.length) {
+  if (!bosses.some((boss) => boss.position === place.bossPosition)) {
     throw ApiErrors.notFound("no such boss");
   }
 

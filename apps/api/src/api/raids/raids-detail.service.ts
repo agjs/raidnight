@@ -58,7 +58,7 @@ export async function raidDetail(raid: RaidRow) {
       .where(eq(schema.raids.key, raid.raidKey)),
     `the raid ${raid.raidKey}`
   );
-  const bosses = await db()
+  const allBosses = await db()
     .select()
     .from(schema.bosses)
     .where(eq(schema.bosses.raidKey, raid.raidKey))
@@ -68,7 +68,15 @@ export async function raidDetail(raid: RaidRow) {
     .from(schema.users)
     .where(eq(schema.users.id, raid.leaderUserId));
 
-  return { def, bosses, leaderName: leader?.name ?? "" };
+  return {
+    def,
+    // the bosses to fight that night: one killed on an earlier night is not among them
+    bosses: allBosses.filter(
+      (boss) => !raid.bossesDown.includes(boss.position)
+    ),
+    allBosses,
+    leaderName: leader?.name ?? "",
+  };
 }
 
 // Where every character stands for a raid: the answer, the forecast from usual hours, and whether they are signed up.

@@ -16,7 +16,8 @@ import {
   whenOf,
   statusToRestore,
 } from "./raids-cancel.utils";
-import { raidItems } from "./raids-loot.service";
+import { itemsLeftIn } from "./raids-loot.service";
+import { laterNight } from "./raids-nights.service";
 import { raidDetail, signupsFor } from "./raids-detail.service";
 import { type RaidRow } from "./raids-detail.types";
 import { type IViewer } from "../../middleware/viewer.types";
@@ -201,7 +202,7 @@ async function keptToRestore(raid: RaidRow, record: unknown): Promise<IKept> {
   }
 
   const chars = await characterRows(raid.communityId);
-  const items = await raidItems(raid.raidKey);
+  const items = await itemsLeftIn(raid);
   const setters = [...new Set(kept.holds.map((hold) => hold.setByUserId))];
   const users =
     setters.length === 0
@@ -247,6 +248,15 @@ export async function restoreRaid(
 
   if (raid.startsAt.getTime() <= now) {
     throw ApiErrors.conflict("the raid has started and cannot be restored");
+  }
+
+  if (
+    raid.continuesRaidId !== null &&
+    (await laterNight(raid.continuesRaidId)) !== null
+  ) {
+    throw ApiErrors.conflict(
+      "the raid already continues on another night, so this one cannot be restored"
+    );
   }
 
   const back = statusToRestore(raid);
