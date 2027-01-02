@@ -7,6 +7,7 @@ import {
   planRows,
   raidDetail,
   itemsLeftIn,
+  roleMostPlayed,
   type PlanRow,
   type RaidRow,
 } from "../raids";
@@ -139,7 +140,11 @@ export async function addonPlan(raid: RaidRow, now: Date = new Date(nowMs())) {
       community,
     },
     madeAt: now,
-    players: roster,
+    // the role the line-up gives a player, which a leader may have changed from the character's own
+    players: roster.map((player) => ({
+      ...player,
+      role: roleMostPlayed(plan, { id: player.id, mainRole: player.role }),
+    })),
     bosses: bosses.map((boss) => {
       const playing = playingOn(plan, boss.id);
 

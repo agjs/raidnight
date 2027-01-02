@@ -7,8 +7,10 @@ import {
   test,
 } from "bun:test";
 import { treaty } from "@elysiajs/eden";
+import { addonPlan } from "../../../src/api/addon";
 import { refreshRoster } from "../../../src/api/lead";
-import { planRows } from "../../../src/api/raids";
+import { planRows, raidById } from "../../../src/api/raids";
+import { unpack } from "../../../src/lib/addon/addon-format";
 import { app } from "../../../src/config/app";
 import { loadBarrow, type IBarrow } from "../../helpers/barrow";
 import {
@@ -503,5 +505,54 @@ describe("one team goes off", () => {
     expect(waiting.length).toBeLessThan(night.characters.length);
     expect(waiting.every((row) => moved.has(row.userId))).toBe(true);
     expect(new Set(waiting.map((row) => row.userId)).size).toBe(waiting.length);
+  });
+});
+
+describe("the plan for the addon, of a team", () => {
+  // The plan a leader copies for one team, as the addon reads it.
+  const planOf = async (raidId: string) => {
+    const raid = await raidById(raidId);
+    const { text } = await addonPlan(raid);
+    const unpacked = unpack(text);
+
+    if (!unpacked.ok) {
+      throw new Error(unpacked.error);
+    }
+
+    const written = JSON.stringify(unpacked.value);
+
+    return {
+      name: /"name":"([^"]+)"/.exec(written)?.[1],
+      roleOf: (id: string) =>
+        new RegExp(`"id":"${id}"[^}]*"r":"([a-z]+)"`).exec(written)?.[1],
+    };
+  };
+
+  test("says which team it is for", async () => {
+    const second = await split("even");
+    const first = await planOf(night.raid.id);
+    const other = await planOf(second);
+
+    expect(first.name).toBe("The Barrow Deeps, Team A");
+    expect(other.name).toBe("The Barrow Deeps, Team B");
+  });
+
+  test("gives a player the role the leader put them in, not their character's own", async () => {
+    const second = await split("fill");
+    const known = await teams();
+    const moved = must(
+      night.characters.find(
+        (character) =>
+          known.A.includes(character.id) &&
+          character.mainRole !== "tank" &&
+          ["warrior", "paladin", "druid"].includes(character.cls.toLowerCase())
+      ),
+      "a player of Team A who can tank and does not"
+    );
+
+    await move({ characterId: moved.id, to: "B", group: "tank" });
+    const plan = await planOf(second);
+
+    expect(plan.roleOf(moved.id)).toBe("tank");
   });
 });
