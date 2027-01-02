@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { unwrap } from "@/lib/api/client";
 import type { ICharacter } from "@/lib/character/Character.types";
 import { toCharacterBody } from "@/lib/character/Character.utils";
 import { apiClient } from "@/lib/http/apiClient";
@@ -18,6 +19,20 @@ export function useSaveCharacterMutation() {
         body: toCharacterBody(character, asNew)
       });
     },
+    onSuccess: () => {
+      forgetShared();
+
+      return queryClient.invalidateQueries();
+    }
+  });
+}
+
+/** Reads the viewer's gear from the game again: their profile and every raid's loot suggestions use it. */
+export function useUpdateGearMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => unwrap(apiClient.POST("/api/gear/check")),
     onSuccess: () => {
       forgetShared();
 

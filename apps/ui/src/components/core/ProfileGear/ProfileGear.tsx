@@ -10,22 +10,26 @@ import {
   COPY,
   PROFILE_CLASS
 } from "@/components/core/ProfilePage/ProfilePage.constants";
+import { UpdateGearButton } from "@/components/core/UpdateGearButton/index";
 import { Cap } from "@/components/ui/Cap/index";
 
-export function ProfileGear({ gear, readAt }: IProfileGearProps) {
+export function ProfileGear({ gear, readAt, own }: IProfileGearProps) {
   const view = useProfileGearView({ gear, readAt });
   const items = gear.map((item) => <GearItem key={item.slot} item={item} />);
 
   return (
     <section>
-      <Cap as='h3' gap='md' lead='always'>
-        {COPY.gear}
-        {view.readNote !== null && (
-          <span className='ml-2 font-bold tracking-[.08em] text-dim'>
-            {view.readNote}
-          </span>
-        )}
-      </Cap>
+      <div className='flex flex-wrap items-center justify-between gap-x-4'>
+        <Cap as='h3' gap='md' lead='always'>
+          {COPY.gear}
+          {view.readNote !== null && (
+            <span className='ml-2 font-bold tracking-[.08em] text-dim'>
+              {view.readNote}
+            </span>
+          )}
+        </Cap>
+        {own === true && <UpdateGearButton readAt={readAt} />}
+      </div>
       <div
         className={cn(
           PROFILE_CLASS.grid,

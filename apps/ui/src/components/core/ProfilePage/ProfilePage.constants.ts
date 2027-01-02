@@ -24,7 +24,7 @@ export const COPY = {
   addCraft: "Add what you can craft",
   noProfessionsAdded: "None added yet.",
   gear: "Gear",
-  readFromGame: "read from the game on",
+  readFromGame: "read from the game every day, last on",
   verifyWithBattleNet: "Verify with Battle.net",
   verifyTail: " to show your gear, talents and recipes here.",
   gearNotRead: "Gear and talents are not read from the game yet.",
