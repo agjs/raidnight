@@ -24,7 +24,7 @@ What each file in `data/` is, and which ones are built and never edited.
 ## Known gaps and assumptions
 
 - Which classes can use an item is worked out from armour and weapon type using Classic rules. This
-  assumes Forever kept those rules.
+  assumes Forever kept those rules. One known difference is built in: druids can use polearms.
 - Tier tokens and class-only items have no class list from the source. `check` lists them.
 - The item table holds about 10,400 gear items of roughly 15,800: the client's base tables lack the items the game
   server sends on demand, and the two other sources add only the gear they describe. An old quest or world item a

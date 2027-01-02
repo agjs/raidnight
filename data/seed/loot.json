@@ -1116,6 +1116,7 @@
   "278202": {
    "bind": "bop",
    "classes": [
+    "druid",
     "hunter",
     "paladin",
     "warrior"
@@ -2011,6 +2012,7 @@
   "278228": {
    "bind": "bop",
    "classes": [
+    "druid",
     "hunter",
     "paladin",
     "warrior"
@@ -8503,6 +8505,7 @@
   "278614": {
    "bind": "bop",
    "classes": [
+    "druid",
     "hunter",
     "paladin",
     "warrior"
