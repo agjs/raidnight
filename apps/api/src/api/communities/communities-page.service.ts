@@ -26,6 +26,7 @@ import {
 } from "./communities.types";
 import { aboutDocOf, isPublic } from "./communities.utils";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
@@ -68,7 +69,7 @@ export async function upcomingRaidsOf(communityId: string, now: number) {
       id: schema.scheduledRaids.id,
       raidKey: schema.scheduledRaids.raidKey,
       startsAt: schema.scheduledRaids.startsAt,
-      name: schema.raids.name,
+      name: raidTitle,
     })
     .from(schema.scheduledRaids)
     .innerJoin(

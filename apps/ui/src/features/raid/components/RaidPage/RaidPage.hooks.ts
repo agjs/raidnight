@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/Toast/index";
 
 import { useSetAttendanceMutation } from "@/features/raid/Raid.attendance.mutations";
 import { useRaidLoot, useRaidRecord } from "@/features/raid/Raid.queries";
+import { overfullText } from "@/features/raid/components/OverfullNote/OverfullNote.utils";
 import { COPY } from "@/features/raid/components/RaidPage/RaidPage.constants";
 import type { IRaidPageView } from "@/features/raid/components/RaidPage/RaidPage.types";
 import {
@@ -112,6 +113,7 @@ export function useRaidDialogs() {
   const [isEndOpen, setEndOpen] = useState(false);
   const [isContinueOpen, setContinueOpen] = useState(false);
   const [isCallOpen, setCallOpen] = useState(false);
+  const [isSplitOpen, setSplitOpen] = useState(false);
   const [params] = useSearchParams();
   // a new raid, and an old Organize link, open the raid with the leader's drawer already out
   const [isRunOpen, setRunOpen] = useState(() => params.get("run") === "1");
@@ -144,6 +146,13 @@ export function useRaidDialogs() {
     },
     onCloseCall: () => {
       setCallOpen(false);
+    },
+    isSplitOpen,
+    onOpenSplit: () => {
+      setSplitOpen(true);
+    },
+    onCloseSplit: () => {
+      setSplitOpen(false);
     },
     isRunOpen,
     onOpenRun: () => {
@@ -178,7 +187,12 @@ export function useRaidPage(): IRaidPageView | null {
   // a raid that is over has a record to open, and so has one whose report a leader pasted before ending it
   const { data: record } = useRaidRecord(raidId);
   const hasRecord = played || record?.hasReport === true;
-  const tab = tabOf(tabParam, can.attendance && played, hasRecord);
+  const tab = tabOf(
+    tabParam,
+    can.attendance && played,
+    hasRecord,
+    (plan?.teams ?? null) !== null
+  );
   const navigation = useRaidNavigation(raidId, tab, raids ?? []);
   const answer = useRaidAnswer(raidId);
   const dialogs = useRaidDialogs();
@@ -224,6 +238,9 @@ export function useRaidPage(): IRaidPageView | null {
     live,
     onEnd: live && can.plan ? dialogs.onOpenEnd : null,
     onCall: plan.raid.canCall === true ? dialogs.onOpenCall : null,
+    onSplit: plan.raid.canSplit === true ? dialogs.onOpenSplit : null,
+    isOverfull: overfullText(plan) !== null,
+    teams: plan.teams ?? null,
     onContinue:
       plan.night?.canContinue === true ? dialogs.onOpenContinue : null,
     // the gear a raid asks for is a leader's to set, until the raid is over

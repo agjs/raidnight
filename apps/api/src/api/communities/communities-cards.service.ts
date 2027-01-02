@@ -13,6 +13,7 @@ import {
 import { communitiesOf, communityById } from "./communities.service";
 import { isPublic, publicStateOf } from "./communities.utils";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { crestOf } from "../../lib/crests/crests";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
@@ -40,7 +41,7 @@ export async function finishedRaidsOf(
     .select({
       id: schema.scheduledRaids.id,
       startsAt: schema.scheduledRaids.startsAt,
-      name: schema.raids.name,
+      name: raidTitle,
     })
     .from(schema.scheduledRaids)
     .innerJoin(
@@ -150,7 +151,7 @@ async function nextRaidOf(communityId: string, now: number) {
     .select({
       startsAt: schema.scheduledRaids.startsAt,
       status: schema.scheduledRaids.status,
-      name: schema.raids.name,
+      name: raidTitle,
     })
     .from(schema.scheduledRaids)
     .innerJoin(

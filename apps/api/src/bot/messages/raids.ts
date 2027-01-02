@@ -379,6 +379,16 @@ export function raidGearNeeded(
   };
 }
 
+/** The player was put in the other team of a raid that was split: the card says which, and links there. */
+export function raidOtherTeam(
+  view: ICardBase & { team: { letter: string; raidId: string } }
+): IOutMessage {
+  return msg(
+    `This raid has two teams now, and you are in **Team ${view.team.letter}**. Your card for it says when and with whom.`,
+    [link(raidUrl(view.site, view.team.raidId), LABEL.openRaid)]
+  );
+}
+
 /*
  * A leader took the player out of the raid: who, the reason if one was given, and that it is no mark against
  * them. No answer button: only a leader can add them back.

@@ -18,6 +18,8 @@ export const RAID_KEYS = {
     ] as const,
   assignable: (raidId: string, group: string | null) =>
     ["assignable", raidId, group] as const,
+  teams: (raidId: string) => ["raid-teams", raidId] as const,
+  moveTeam: () => ["move-team"] as const,
   loot: (raidId: string) => ["loot", raidId] as const,
   record: (raidId: string) => ["record", raidId] as const,
   reserveBoard: (raidId: string) => ["reserve-board", raidId] as const,

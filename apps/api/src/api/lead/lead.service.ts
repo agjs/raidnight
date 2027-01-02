@@ -26,6 +26,28 @@ import { HOUR_MS } from "../../lib/time/time.constants";
 import { nowMs } from "../../lib/time/now";
 import { enqueue } from "../../queues/runner";
 
+/** Books what happens around a raid's start by itself: the reminders, the reserves lock and the end of the night. */
+export async function bookRaidJobs(raid: RaidRow, start: number) {
+  // jobs booked for an earlier time stay in the queue; each checks the raid's real time when it runs
+  await enqueue(
+    "reminder",
+    { raidId: raid.id, when: "24h" },
+    new Date(start - 24 * HOUR_MS)
+  );
+  await enqueue(
+    "reminder",
+    { raidId: raid.id, when: "1h" },
+    new Date(start - HOUR_MS)
+  );
+  // a leader ends the raid; this job ends one that nobody ended, once the grace after its planned end has passed
+  await enqueue(
+    "attendance-ask",
+    { raidId: raid.id },
+    new Date(autoEndMs({ ...raid, startsAt: new Date(start) }))
+  );
+  await enqueue("reserves-final", { raidId: raid.id }, new Date(start));
+}
+
 /*
  * Sets a raid's start. A proposed raid becomes confirmed; a confirmed one that has not started is moved, and since
  * a yes for one evening is not a yes for another, the answers are cleared and everyone is asked again.
@@ -84,24 +106,8 @@ export async function confirmRaid(raid: RaidRow, startsAt: Date | null) {
     }
   });
 
-  // jobs booked for an earlier time stay in the queue; each checks the raid's real time when it runs
-  await enqueue(
-    "reminder",
-    { raidId: raid.id, when: "24h" },
-    new Date(start - 24 * HOUR_MS)
-  );
-  await enqueue(
-    "reminder",
-    { raidId: raid.id, when: "1h" },
-    new Date(start - HOUR_MS)
-  );
-  // a leader ends the raid; this job ends one that nobody ended, once the grace after its planned end has passed
-  await enqueue(
-    "attendance-ask",
-    { raidId: raid.id },
-    new Date(autoEndMs({ ...raid, startsAt: new Date(start) }))
-  );
-  await enqueue("reserves-final", { raidId: raid.id }, new Date(start));
+  await bookRaidJobs(raid, start);
+
   const confirmed = {
     ...raid,
     startsAt: new Date(start),

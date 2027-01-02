@@ -31,6 +31,10 @@ export interface IRaidInfo {
   } | null;
   /** The viewer leads here, and the raid is ahead and misses players: they can ask the community. */
   canCall?: boolean;
+  /** The viewer leads here, and the raid is ahead and one team: they can make it two. */
+  canSplit?: boolean;
+  /** Everyone who said yes, with a place or not. */
+  signedUp?: number;
   leaderName: string;
   guideUrl: string | null;
   /** Entry requirements, e.g. "Drakefire Amulet". */
@@ -143,8 +147,21 @@ export interface INextNight {
   times: IStartOptions;
 }
 
+/** The two teams of a raid that was split, each with a page of its own, and the one this page is. */
+export interface IRaidTeams {
+  letter: "A" | "B";
+  /** The raids of Team A and Team B. */
+  a: string;
+  b: string;
+  /** The viewer plays in the other team, so this page asks them for no answer. */
+  inOther: boolean;
+  atOnce: boolean;
+}
+
 export interface IRaidPlan {
   raid: IRaidInfo;
+  /** Null for a raid with one team. */
+  teams?: IRaidTeams | null;
   night?: IRaidNight;
   /** How full the raid is, the same sentence the calendar shows. */
   fillSummary: string;

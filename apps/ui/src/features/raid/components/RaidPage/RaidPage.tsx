@@ -5,6 +5,7 @@
  */
 import { EntryNotice } from "@/features/raid/components/EntryNotice/index";
 import { HoldsNotice } from "@/features/raid/components/HoldsNotice/index";
+import { OverfullNote } from "@/features/raid/components/OverfullNote/index";
 import { RaidAttendance } from "@/features/raid/components/RaidAttendance/index";
 import { RaidColumns } from "@/features/raid/components/RaidColumns/index";
 import { RaidHeader } from "@/features/raid/components/RaidHeader/index";
@@ -16,6 +17,8 @@ import { RaidRecord } from "@/features/raid/components/RaidRecord/index";
 import { RaidTabs } from "@/features/raid/components/RaidTabs/index";
 import { RaidTools } from "@/features/raid/components/RaidTools/index";
 import { RequestsToAnswer } from "@/features/raid/components/RequestsToAnswer/index";
+import { TeamSwitch } from "@/features/raid/components/TeamSwitch/index";
+import { TeamsBoard } from "@/features/raid/components/TeamsBoard/index";
 
 export function RaidPage({ runDrawer }: IRaidPageProps) {
   const view = useRaidPage();
@@ -31,6 +34,7 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
       <RaidHeader
         raidId={view.raidId}
         plan={plan}
+        isBoth={tab === "teams"}
         characterName={view.character.firstName}
         played={view.played}
         live={view.live}
@@ -57,54 +61,75 @@ export function RaidPage({ runDrawer }: IRaidPageProps) {
       {view.hasRequestsToAnswer && (
         <RequestsToAnswer requests={view.requests} plan={plan} />
       )}
-      <div className='mb-[22px] flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule'>
-        <RaidTabs
-          label={COPY.sections}
-          tab={tab}
-          picks={view.reserves.picks.length}
-          limit={view.reserves.limit}
-          hasRecord={view.hasRecord}
-          hasAttendance={view.can.attendance && view.played}
-          onSelect={view.onSelectTab}
+      {view.teams !== null && (
+        <TeamSwitch
+          teams={view.teams}
+          isBoth={tab === "teams"}
+          keepsLoot={tab === "loot"}
         />
-        {view.hasTools && (
-          <RaidTools
-            onRun={view.onRun}
-            onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
-            onCopyLink={view.onCopyLink}
-            onCall={view.onCall}
-            onContinue={view.onContinue}
-            onEnd={view.onEnd}
+      )}
+      {view.onSplit !== null && (
+        <OverfullNote plan={plan} onSplit={view.onSplit} />
+      )}
+      {tab === "teams" && <TeamsBoard raidId={view.raidId} />}
+      {tab !== "teams" && (
+        <>
+          <div className='mb-[22px] flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule'>
+            <RaidTabs
+              label={COPY.sections}
+              tab={tab}
+              picks={view.reserves.picks.length}
+              limit={view.reserves.limit}
+              hasRecord={view.hasRecord}
+              hasAttendance={view.can.attendance && view.played}
+              onSelect={view.onSelectTab}
+            />
+            {view.hasTools && (
+              <RaidTools
+                onRun={view.onRun}
+                onOpenAddon={view.can.attendance ? view.onOpenAddon : null}
+                onCopyLink={view.onCopyLink}
+                onCall={view.onCall}
+                onSplit={view.isOverfull ? null : view.onSplit}
+                onContinue={view.onContinue}
+                onEnd={view.onEnd}
+              />
+            )}
+          </div>
+          {/* on the loot tab the held items sit with the loot list, below the choice of what to show */}
+          {view.hasHoldsNotice && (
+            <HoldsNotice holds={plan.holds} loot={view.loot} />
+          )}
+          {/* one frame for both tabs: the tab's own two columns on the left, the same panel on the right */}
+          {view.attendanceRaid && (
+            <RaidAttendance raid={view.attendanceRaid} raidId={view.raidId} />
+          )}
+          {tab === "record" && (
+            <RaidRecord raidId={view.raidId} loot={view.loot} />
+          )}
+          <RaidColumns
+            tab={tab}
+            plan={plan}
+            loot={view.loot}
+            character={view.character}
+            reserves={view.reserves}
+            canHold={view.canHold}
+            ended={view.played}
+            opensOnReserves={view.opensOnReserves}
+            pickRequests={view.pickRequests}
+            editRole={view.editRole}
+            requests={view.requests}
+            isLeader={view.isLeader}
+            onPickFromLoot={view.onPickFromLoot}
           />
-        )}
-      </div>
-      {/* on the loot tab the held items sit with the loot list, below the choice of what to show */}
-      {view.hasHoldsNotice && (
-        <HoldsNotice holds={plan.holds} loot={view.loot} />
+        </>
       )}
-      {/* one frame for both tabs: the tab's own two columns on the left, the same panel on the right */}
-      {view.attendanceRaid && (
-        <RaidAttendance raid={view.attendanceRaid} raidId={view.raidId} />
-      )}
-      {tab === "record" && <RaidRecord raidId={view.raidId} loot={view.loot} />}
-      <RaidColumns
-        tab={tab}
-        plan={plan}
-        loot={view.loot}
-        character={view.character}
-        reserves={view.reserves}
-        canHold={view.canHold}
-        ended={view.played}
-        opensOnReserves={view.opensOnReserves}
-        pickRequests={view.pickRequests}
-        editRole={view.editRole}
-        requests={view.requests}
-        isLeader={view.isLeader}
-        onPickFromLoot={view.onPickFromLoot}
-      />
       {view.isRunOpen && runDrawer?.(view.onCloseRun)}
       <RaidPageDialogs
         raid={plan.raid}
+        plan={plan}
+        isSplitOpen={view.isSplitOpen}
+        onCloseSplit={view.onCloseSplit}
         played={view.played}
         isCantOpen={view.isCantOpen}
         onCloseCant={view.onCloseCant}

@@ -7,6 +7,7 @@ import type {
   IBossRequest,
   IRaidPlan,
   IRaidRef,
+  IRaidTeams,
   IReserveState
 } from "@/lib/raid/Raid.types";
 import type { IUnreachable } from "@/lib/reach/Reach.types";
@@ -41,6 +42,15 @@ export interface IRaidPageView {
   onEnd: (() => void) | null;
   /** Opens the drawer that asks the community for players. Null unless the server says the raid misses some. */
   onCall: (() => void) | null;
+  /** Opens the drawer that makes two teams of the raid. Null unless the server says it can be split. */
+  onSplit: (() => void) | null;
+  /** More players signed up than the raid has places. */
+  isOverfull: boolean;
+  /** The teams of a raid that was split. Null for a raid with one team. */
+  teams: IRaidTeams | null;
+  isSplitOpen: boolean;
+  onOpenSplit: () => void;
+  onCloseSplit: () => void;
   /** Opens the drawer that plans the raid's next night. Null unless the server says it can be continued. */
   onContinue: (() => void) | null;
   /** Opens the drawer that sets the gear this raid asks for. Null unless the viewer leads a raid that is not over. */

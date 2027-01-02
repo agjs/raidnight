@@ -5,6 +5,8 @@ import type { RaidStanding } from "@/features/raid/components/AnswerActions/inde
 export interface IRaidHeaderProps {
   raidId: string;
   plan: IRaidPlan;
+  /** Both teams are shown: the header is the raid's, not one team's. */
+  isBoth?: boolean;
   characterName: string;
   played: boolean;
   /** Started and not ended yet. */

@@ -18,6 +18,7 @@ import {
 } from "./raids-cancel.utils";
 import { itemsLeftIn } from "./raids-loot.service";
 import { laterNight } from "./raids-nights.service";
+import { secondTeamOf } from "./raids-teams.service";
 import { raidDetail, signupsFor } from "./raids-detail.service";
 import { type RaidRow } from "./raids-detail.types";
 import { type IViewer } from "../../middleware/viewer.types";
@@ -256,6 +257,15 @@ export async function restoreRaid(
   ) {
     throw ApiErrors.conflict(
       "the raid already continues on another night, so this one cannot be restored"
+    );
+  }
+
+  if (
+    raid.splitFromId !== null &&
+    (await secondTeamOf(raid.splitFromId)) !== null
+  ) {
+    throw ApiErrors.conflict(
+      "the raid was split again, so this team cannot be restored"
     );
   }
 
