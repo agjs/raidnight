@@ -11,6 +11,8 @@ describe("PartyBuffs", () => {
           {
             id: "devotion-aura",
             name: "Devotion Aura",
+            gives: "Armor for the party",
+            numbers: "+735 armor, 30 yd",
             provider: "p1",
             gains: ["p1"],
             assumed: false,

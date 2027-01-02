@@ -1,11 +1,23 @@
 import { describe, expect, test } from "bun:test";
 import { groupPlan } from "../../../src/lib/groups/groups";
+import { EFFECTS } from "../../../src/lib/groups/groups.effects";
 import { type IPlaying } from "../../../src/lib/groups/groups.types";
 import { FORTY, player } from "../../helpers/groups";
 import { must } from "../../helpers/must";
 
 const WINDFURY = "windfury-totem";
 const LITERAL = "grace-of-air-totem";
+const HOWL = "furious-howl";
+
+// What the table says an effect does: every line about an effect carries it.
+const saysOf = (id: string) => {
+  const effect = must(
+    EFFECTS.find((entry) => entry.id === id),
+    "the effect"
+  );
+
+  return { gives: effect.gives, numbers: effect.numbers };
+};
 
 const raidOf = (playing: readonly IPlaying[]) => groupPlan(playing).raid;
 
@@ -39,6 +51,7 @@ describe("raid-wide effects", () => {
       {
         id: "moonkin-aura",
         name: "Moonkin Aura",
+        ...saysOf("moonkin-aura"),
         provider: "r-moonkin",
         sameAs: "Leader of the Pack",
       },
@@ -82,18 +95,19 @@ describe("raid-wide effects", () => {
 
     expect(options).toEqual([
       {
-        id: "furious-howl",
+        id: HOWL,
         name: "Furious Howl",
+        ...saysOf(HOWL),
         provider: "r1",
         gains: 4,
         needs: "a wolf that knows it",
       },
     ]);
-    expect(covered.map((effect) => effect.id)).not.toContain("furious-howl");
-    expect(missing.map((effect) => effect.id)).not.toContain("furious-howl");
+    expect(covered.map((effect) => effect.id)).not.toContain(HOWL);
+    expect(missing.map((effect) => effect.id)).not.toContain(HOWL);
     expect(
       assignments.flatMap((entry) => entry.effects.map((effect) => effect.id))
-    ).not.toContain("furious-howl");
+    ).not.toContain(HOWL);
   });
 
   test("an effect counts the players of this line-up who gain from it", () => {
@@ -119,6 +133,7 @@ describe("raid-wide effects", () => {
     expect(missing).toContainEqual({
       id: LITERAL,
       name: "Grace of Air Totem",
+      ...saysOf(LITERAL),
       reason: "no shaman free for an Air totem",
     });
   });
@@ -170,6 +185,7 @@ describe("raid-wide effects", () => {
     ).toContainEqual({
       id: "leader-of-the-pack",
       name: "Leader of the Pack",
+      ...saysOf("leader-of-the-pack"),
       reason: "no Feral druid",
     });
   });
@@ -186,8 +202,19 @@ describe("raid-wide effects", () => {
     expect(raidOf([hunter]).missing).toContainEqual({
       id: "trueshot-aura",
       name: "Trueshot Aura",
+      ...saysOf("trueshot-aura"),
       reason: "no hunter with Trueshot Aura",
     });
+  });
+
+  test("a missing effect says what it would have given", () => {
+    const missing = must(
+      raidOf(melee).missing.find((effect) => effect.id === WINDFURY),
+      "Windfury Totem, missing without a shaman"
+    );
+
+    expect(missing.gives).toBe("Extra attacks for everyone in melee");
+    expect(missing.numbers).toContain("20% chance of an extra attack");
   });
 
   test("a provider's assignment lists what they run for the raid and for their party", () => {

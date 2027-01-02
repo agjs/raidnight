@@ -222,6 +222,7 @@ export function standbyOf(
     cls: entry.cls,
     role: roleOf(entry.id) ?? "ranged",
     isYou: false,
+    aside: entry.aside === true,
     protectedBoss: null,
     slots: plan.bosses.map(() => "out")
   }));

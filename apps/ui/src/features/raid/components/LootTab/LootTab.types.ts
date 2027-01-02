@@ -3,6 +3,8 @@ import type { LootFilter, LootRow } from "@/lib/loot/loot";
 import type { IRaidLoot } from "@/lib/loot/loot.types";
 import type { IRaidPlan, IReserveState } from "@/lib/raid/Raid.types";
 
+import type { IconName } from "@/components/ui/Icon/index";
+
 import type { ILootNavItem } from "@/features/raid/components/LootNav/index";
 import type {
   ILootRowContext,
@@ -21,9 +23,21 @@ export interface ILootTabProps {
   opensOnReserves: boolean;
 }
 
+export interface ILootMode {
+  key: string;
+  label: string;
+  icon: IconName;
+  /** How many reserves the raid has; null for the mode that has nothing to count. */
+  count: number | null;
+  isOn: boolean;
+  onSelect: () => void;
+}
+
 export interface ILootTabView {
   /** Everyone's reserves are shown in place of the loot list. */
   isBoard: boolean;
+  /** The two things the tab is for: picking your own loot, and reading everyone's reserves. */
+  modes: readonly ILootMode[];
   filterItems: ILootNavItem[];
   kindItems: ILootNavItem[];
   /** The player's reserves against their limit, as "1 of 2". */

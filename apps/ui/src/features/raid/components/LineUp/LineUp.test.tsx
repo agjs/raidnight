@@ -47,7 +47,13 @@ const PLAN: IRaidPlan = {
         options: [],
         duplicates: [],
         missing: [
-          { id: "windfury-totem", name: "Windfury Totem", reason: "no shaman" }
+          {
+            id: "windfury-totem",
+            name: "Windfury Totem",
+            gives: "Extra attacks for everyone in melee",
+            numbers: "20% chance, 30 yd",
+            reason: "no shaman"
+          }
         ]
       },
       changes: []
@@ -108,7 +114,8 @@ describe("LineUp", () => {
     const html = renderLineUp(PROPS, "/raid/r1?view=groups");
 
     expect(html).toContain("<h3>Group 1</h3>");
-    expect(html).toContain("<p>No Windfury Totem: no shaman</p>");
+    expect(html).toContain(">Missing</span>");
+    expect(html).toContain(">Windfury Totem</button>");
   });
 
   test("draws nothing when the raid has no bosses", () => {

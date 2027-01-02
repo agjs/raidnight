@@ -22,3 +22,15 @@ export const POPOVER_CLASS = {
   sheet:
     "max-[700px]:inset-x-2! max-[700px]:top-auto! max-[700px]:bottom-2! max-[700px]:max-h-[62vh]! max-[700px]:w-auto max-[700px]:max-w-none max-[700px]:transform-none!"
 } as const;
+
+/**
+ * The tooltip of a name, drawn over the page: an item's, a buff's. Shown by hover it lets the pointer through;
+ * pinned by a click or a tap, what it holds can be pressed.
+ */
+export const TIP_CLASS = {
+  box: "fixed z-[80] w-[300px] max-w-[calc(100vw-16px)] rounded-[9px] border border-rule-strong bg-[#0e0e0d] px-[14px] py-3 shadow-[0_16px_40px_rgba(0,0,0,.6)]",
+  pinned: "pointer-events-auto",
+  hover: "pointer-events-none",
+  body: "text-[13.5px] leading-[1.45] text-white",
+  name: "mb-px block text-[15.5px] font-bold"
+} as const;

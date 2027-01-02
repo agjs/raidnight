@@ -77,6 +77,12 @@ export const MoveBody = t.Object({
   swapWith: t.Optional(UUID),
 });
 
+export const STANDBY_PARAMS = t.Object({ id: UUID, characterId: UUID });
+
+export const StandbyBody = t.Object({ standby: t.Boolean() });
+
+export const StandbyResponse = t.Object({ ok: t.Literal(true) });
+
 export const TeamRaidResponse = t.Object({ raidId: t.String() });
 
 // the role the player has now: their class may not play the one the leader asked for

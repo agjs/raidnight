@@ -71,6 +71,7 @@ const EMPTY_DETAIL: IRaidDetailBody = {
   requests: [],
   me: null,
   tentative: [],
+  aside: [],
   removed: [],
   entryWaiting: [],
   gear: { bar: null, mine: null, below: [] },
@@ -115,6 +116,7 @@ describe("toRaidPlan", () => {
           removed: { by: "Vexa", reason: "Too many mages", at: "2026-01-01" }
         },
         tentative: [],
+        aside: [],
         removed: [
           {
             characterId: "ch3",

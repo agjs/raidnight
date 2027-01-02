@@ -35,17 +35,14 @@ export function LineUp(props: ILineUpProps) {
         <BossHeader {...view.header} />
         {view.changes !== null && <BossChanges changes={view.changes} />}
         {view.showParties ? (
-          <>
-            <LineUpParties
-              parties={view.parties}
-              players={view.players}
-              bossIndex={view.bossIndex}
-              edit={view.activeEdit}
-              onProfile={view.onProfile}
-              raidSize={view.raid.size}
-            />
-            <RaidBuffs buffs={view.buffs} players={view.players} />
-          </>
+          <LineUpParties
+            parties={view.parties}
+            players={view.players}
+            bossIndex={view.bossIndex}
+            edit={view.activeEdit}
+            onProfile={view.onProfile}
+            raidSize={view.raid.size}
+          />
         ) : (
           view.roleGroups.map((group) => (
             <RoleGroup
@@ -77,6 +74,7 @@ export function LineUp(props: ILineUpProps) {
             drag={view.isGroupsView}
           />
         )}
+        <RaidBuffs buffs={view.buffs} players={view.players} />
         <GearList
           raidId={view.raid.id}
           below={view.belowBar}

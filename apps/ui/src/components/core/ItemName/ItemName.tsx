@@ -11,6 +11,7 @@ import { useItemName } from "@/components/core/ItemName/ItemName.hooks";
 import type { IItemNameProps } from "@/components/core/ItemName/ItemName.types";
 import { ItemTooltip } from "@/components/core/ItemTooltip/index";
 import { Button } from "@/components/ui/Button/index";
+import { TIP_CLASS } from "@/components/ui/Popover/Popover.constants";
 
 export function ItemName({
   item,
@@ -51,10 +52,8 @@ export function ItemName({
               ref={view.tipRef}
               id={view.tipId}
               className={cn(
-                ITEM_NAME_CLASS.tip,
-                view.pinned
-                  ? ITEM_NAME_CLASS.tipPinned
-                  : ITEM_NAME_CLASS.tipHover
+                TIP_CLASS.box,
+                view.pinned ? TIP_CLASS.pinned : TIP_CLASS.hover
               )}
               style={view.tipStyle}
               role='tooltip'

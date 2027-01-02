@@ -81,6 +81,9 @@ const SeatView = t.Object({
  * that depend on something the planner cannot see, the ones nobody can run and why, what each provider is asked to run, and the talents that were assumed. Players are
  * character ids.
  */
+// What a buff does, in words and in numbers: shown when its name is pointed at.
+const Says = { gives: t.String(), numbers: t.String() };
+
 const RaidBuffsView = t.Object({
   covered: t.Array(
     t.Object({
@@ -96,6 +99,7 @@ const RaidBuffsView = t.Object({
     t.Object({
       id: t.String(),
       name: t.String(),
+      ...Says,
       provider: t.String(),
       gains: Type.Integer(),
       needs: t.String(),
@@ -106,12 +110,18 @@ const RaidBuffsView = t.Object({
     t.Object({
       id: t.String(),
       name: t.String(),
+      ...Says,
       provider: t.String(),
       sameAs: t.String(),
     })
   ),
   missing: t.Array(
-    t.Object({ id: t.String(), name: t.String(), reason: t.String() })
+    t.Object({
+      id: t.String(),
+      name: t.String(),
+      ...Says,
+      reason: t.String(),
+    })
   ),
   assignments: t.Array(
     t.Object({
@@ -120,6 +130,7 @@ const RaidBuffsView = t.Object({
         t.Object({
           id: t.String(),
           name: t.String(),
+          ...Says,
           reach: t.String(),
           needs: NullableString,
           assumed: t.Boolean(),
@@ -176,6 +187,7 @@ const BossView = t.Object({
         t.Object({
           id: t.String(),
           name: t.String(),
+          ...Says,
           provider: t.String(),
           gains: t.Array(t.String()),
           assumed: t.Boolean(),
@@ -378,6 +390,8 @@ export const RaidPageResponse = t.Object({
   removed: t.Array(RemovedPlayerView),
   // the characters whose yes is tentative: drawn apart in the line-up
   tentative: t.Array(t.String()),
+  // the characters a leader put on standby: out of every boss until a leader brings them back
+  aside: t.Array(t.String()),
   gear: GearView,
   // the signed-up players who cannot enter yet; empty for everyone who does not lead
   entryWaiting: t.Array(EntryWaitingView),
