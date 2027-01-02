@@ -22,19 +22,14 @@ export function formatSince(since: string): string {
   });
 }
 
-/** The line under the name. A community too new to have raids says nothing about how many. */
+/** The line under the name: how many play here, and since when. */
 export function factsLineOf(
-  community: Pick<ICommunityPageBody, "members" | "raidsPerWeek" | "since">
+  community: Pick<ICommunityPageBody, "members" | "since">
 ): string {
-  const { members, raidsPerWeek, since } = community;
+  const { members, since } = community;
   const people = `${String(members)} ${members === 1 ? "member" : "members"}`;
-  const raids = `${String(raidsPerWeek)} ${raidsPerWeek === 1 ? "raid" : "raids"} a week`;
 
-  return [
-    people,
-    ...(raidsPerWeek > 0 ? [raids] : []),
-    `here since ${formatSince(since)}`
-  ].join(" · ");
+  return `${people} · here since ${formatSince(since)}`;
 }
 
 /** The one large button of the page, by what the reader is to the community. */
