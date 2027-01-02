@@ -55,7 +55,7 @@
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@eslint/json": "2.1.1",
-    "@storybook/addon-a11y": "10.6.11",
+    "@storybook/addon-a11y": "11.1.0",
     "@storybook/react-vite": "10.6.11",
     "@tailwindcss/vite": "4.3.5",
     "@trivago/prettier-plugin-sort-imports": "6.0.2",
