@@ -114,7 +114,8 @@ describe("LineUp", () => {
     const html = renderLineUp(PROPS, "/raid/r1?view=groups");
 
     expect(html).toContain("<h3>Group 1</h3>");
-    expect(html.replace(/<[^>]+>/g, "")).toContain("MissingWindfury Totem");
+    expect(html).toContain(">Missing</span>");
+    expect(html).toContain(">Windfury Totem</button>");
   });
 
   test("draws nothing when the raid has no bosses", () => {

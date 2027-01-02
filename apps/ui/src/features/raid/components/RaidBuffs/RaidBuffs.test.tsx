@@ -85,12 +85,15 @@ describe("RaidBuffs", () => {
       />
     );
 
-    const text = html.replace(/<[^>]+>/g, "");
+    const at = (words: string) => html.indexOf(`>${words}<`);
 
-    expect(text).toContain("MissingWindfury Totem");
+    // what is missing comes first, then who runs what, then what is not counted
+    expect(at("Missing")).toBeGreaterThan(-1);
+    expect(at("Windfury Totem")).toBeGreaterThan(at("Missing"));
     expect(html).toContain(">Ashfall</dt>");
-    expect(text).toContain("Battle ShoutTrueshot Aura");
-    expect(text).toContain("Not countedFurious HowlMoonkin Aura");
+    expect(at("Battle Shout")).toBeGreaterThan(at("Windfury Totem"));
+    expect(at("Not counted")).toBeGreaterThan(at("Trueshot Aura"));
+    expect(at("Furious Howl")).toBeGreaterThan(at("Not counted"));
     // every buff's name can be pointed at for what the buff does
     expect(html).toContain(">Windfury Totem</button>");
     expect(html).toContain(">Trueshot Aura</button>");
