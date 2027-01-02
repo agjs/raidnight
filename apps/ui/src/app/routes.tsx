@@ -10,6 +10,7 @@ import { Join } from "@/features/auth/components/Join/index";
 import { SignIn } from "@/features/auth/components/SignIn/index";
 import { Communities } from "@/features/communities/components/Communities/index";
 import { CommunityPage } from "@/features/communities/components/CommunityPage/index";
+import { Recruiting } from "@/features/communities/components/Recruiting/index";
 import { HOW_PATH } from "@/features/how-it-works/components/HowItWorks/HowItWorks.constants";
 import { HowItWorks } from "@/features/how-it-works/components/HowItWorks/index";
 import { CancelledRaids } from "@/features/lead/components/CancelledRaids/index";
@@ -29,6 +30,7 @@ import { InsideWhenPossible } from "@/app/router/InsideWhenPossible";
 import { OldLink } from "@/app/router/OldLink";
 import { OpenShell } from "@/app/router/OpenShell";
 import { OuterGuard } from "@/app/router/OuterGuard";
+import { OutsideAlways } from "@/app/router/OutsideAlways";
 import { RaidLink } from "@/app/router/RaidLink";
 import { Start } from "@/app/router/Start";
 import { OLD_LINK_PATHS } from "@/app/router/routes.constants";
@@ -73,7 +75,8 @@ function communityRoutes(slug: string): RouteObject[] {
             { path: "/organize", element: <Organize /> },
             // the list of communities is also a page of the community you are in, so opening it reloads nothing
             { path: "/communities", element: <Communities /> },
-            { path: "/communities/:slug", element: <CommunityPage /> }
+            { path: "/communities/:slug", element: <OutsideAlways /> },
+            { path: "/looking-for", element: <Recruiting /> }
           ]
         },
         { path: "*", element: <Navigate to='/calendar' replace /> }
@@ -99,17 +102,18 @@ function outerRoutes(): RouteObject[] {
         {
           // open to everyone, and never moved into a community: the link is the same for every reader
           element: <OpenShell />,
-          children: [{ path: HOW_PATH, element: <HowItWorks /> }]
+          children: [
+            { path: HOW_PATH, element: <HowItWorks /> },
+            // the link people send to someone who might join: a visitor reads it before signing in
+            { path: "/communities/:slug", element: <CommunityPage /> }
+          ]
         },
         {
           element: <InsideWhenPossible />,
           children: [
             {
               element: <OuterShell />,
-              children: [
-                { path: "/communities", element: <Communities /> },
-                { path: "/communities/:slug", element: <CommunityPage /> }
-              ]
+              children: [{ path: "/communities", element: <Communities /> }]
             }
           ]
         },

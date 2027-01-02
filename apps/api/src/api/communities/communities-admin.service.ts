@@ -1,12 +1,12 @@
 import { AUDIT_ACTIONS, auditLogService } from "../../lib/audit-log";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { ABOUT_MAX } from "./communities.constants";
 import {
   type CommunityChanges,
   type CommunityRow,
   type IUpdateCommunityInput,
 } from "./communities.types";
 import {
+  aboutDocOf,
   discordInvite,
   gameInvite,
   nameIsTaken,
@@ -17,6 +17,12 @@ import { actingName } from "../../clients/postgres/acting-name";
 import { db } from "../../clients/postgres/connection";
 import * as schema from "../../clients/postgres/schema";
 import { communityName, slugOf } from "../../lib/community-name/community-name";
+import { ABOUT_LIMITS } from "../../lib/rich-text/rich-text.constants";
+import {
+  cleanRichText,
+  plainTextOf,
+  richTextOf,
+} from "../../lib/rich-text/rich-text";
 import { crestOf, isCrest } from "../../lib/crests/crests";
 import { ApiErrors } from "../../lib/errors";
 import { nowMs } from "../../lib/time/now";
@@ -75,24 +81,31 @@ function crestChangeOf(crest: string | undefined): CommunityChanges {
   return { crest };
 }
 
-/** The page's description, tidied: spaces collapsed, at most one blank line, and checked against the length. */
-function aboutChangeOf(about: string | null | undefined): CommunityChanges {
-  if (about === undefined) {
+/*
+ * The page's description. It comes with its formatting (`aboutDoc`) or, from a page opened before there was any, as
+ * plain text; either way it is cleaned and both forms are kept.
+ */
+function aboutChangeOf(input: IUpdateCommunityInput): CommunityChanges {
+  if (input.aboutDoc === undefined && input.about === undefined) {
     return {};
   }
 
-  const tidied = (about ?? "")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  const sent = input.aboutDoc ?? richTextOf(input.about);
 
-  if (tidied.length > ABOUT_MAX) {
-    throw ApiErrors.badRequest(
-      `the description is at most ${ABOUT_MAX} characters`
-    );
+  if (sent === null) {
+    return { about: null, aboutDoc: null };
   }
 
-  return { about: tidied === "" ? null : tidied };
+  const cleaned = cleanRichText(sent, ABOUT_LIMITS);
+
+  if (!cleaned.ok) {
+    throw ApiErrors.badRequest(cleaned.error);
+  }
+
+  return {
+    about: cleaned.doc === null ? null : plainTextOf(cleaned.doc),
+    aboutDoc: cleaned.doc,
+  };
 }
 
 function discordChangeOf(raw: string | null | undefined): CommunityChanges {
@@ -123,6 +136,23 @@ function gameInviteChangeOf(raw: string | null | undefined): CommunityChanges {
   return { gameInvite: invite.value };
 }
 
+/** Compared through the same cleaning, so the order the database keeps a document's keys in does not count. */
+function isAboutChanged(
+  current: CommunityRow,
+  changes: CommunityChanges
+): boolean {
+  if (changes.aboutDoc === undefined) {
+    return false;
+  }
+
+  const saved = cleanRichText(aboutDocOf(current), ABOUT_LIMITS);
+
+  return (
+    JSON.stringify(saved.ok ? saved.doc : null) !==
+    JSON.stringify(changes.aboutDoc)
+  );
+}
+
 /*
  * What the public would read has changed, or the admin asks (again) to be public: the owner reviews it afresh.
  */
@@ -132,7 +162,7 @@ function reviewResetOf(
 ): CommunityChanges {
   const pageChanged =
     changes.name !== undefined ||
-    (changes.about !== undefined && changes.about !== current.about) ||
+    isAboutChanged(current, changes) ||
     (changes.discordUrl !== undefined &&
       changes.discordUrl !== current.discordUrl);
   const asksNow = changes.listed === true && !current.listed;
@@ -151,7 +181,7 @@ export async function updateCommunity(
   const changes: CommunityChanges = {
     ...(await nameChangeOf(communityId, current, input.name)),
     ...crestChangeOf(input.crest),
-    ...aboutChangeOf(input.about),
+    ...aboutChangeOf(input),
     ...discordChangeOf(input.discordUrl),
     ...gameInviteChangeOf(input.gameInvite),
     ...(input.listed === undefined ? {} : { listed: input.listed }),

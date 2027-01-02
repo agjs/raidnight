@@ -3,6 +3,7 @@ import {
   ROLE,
   type MembershipRole,
 } from "../../../lib/membership/membership-roles.constants";
+import { type IWanted } from "../../../lib/recruiting/recruiting.types";
 import { type ITransaction } from "../connection";
 import * as schema from "../schema";
 import { SAMPLE_SLUG, LEADER_PRESET_SLUG, TZ } from "./dev-seed.constants";
@@ -23,6 +24,15 @@ import { nowMs } from "../../../lib/time/now";
 import { DAY_MS } from "../../../lib/time/time.constants";
 
 const SAMPLE_FACTION = "Horde";
+
+const SAMPLE_RECRUITING: readonly IWanted[] = [
+  { cls: "Warrior", group: "tank", level: "welcome" },
+  { cls: "Paladin", group: "healer", level: "wanted" },
+  { cls: "Priest", group: "healer", level: "wanted" },
+  { cls: "Druid", group: "tank", level: "wanted" },
+  { cls: "Mage", group: "damage", level: "welcome" },
+  { cls: "Warlock", group: "damage", level: "welcome" },
+];
 
 const SAMPLE_COMMUNITY = {
   name: "The Late Shift",
@@ -115,6 +125,8 @@ async function insertCommunity(
         createdByUserId,
         listed: true,
         publicApprovedAt: new Date(nowMs()),
+        recruiting: [...SAMPLE_RECRUITING],
+        contactUserId: createdByUserId,
       })
       .returning({ id: schema.communities.id }),
     "made"

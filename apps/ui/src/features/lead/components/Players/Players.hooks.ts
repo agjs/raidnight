@@ -86,6 +86,7 @@ export function usePlayersView(): IPlayersView | undefined {
 
   return {
     lead,
+    choosesLookingFor: permissionsOf(session).plan,
     listCount: shown.length,
     showSearch: entries.length > FEW_PLAYERS,
     showFilters: lead && entries.length > FEW_PLAYERS,

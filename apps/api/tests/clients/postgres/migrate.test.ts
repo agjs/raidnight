@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { connect, db, migrateDatabase, sql } from "../../helpers/db";
@@ -261,8 +261,9 @@ async function quartersOf(scratch: Scratch, discordId: string) {
   return rows.map((row) => `${row.weekday}-${row.quarter}`);
 }
 
-afterAll(async () => {
-  for (const { name, scratch } of scratches) {
+/** After each test, not once at the end: dropping them all takes longer than one hook may. */
+afterEach(async () => {
+  for (const { name, scratch } of scratches.splice(0)) {
     await scratch.client.end();
     await db().execute(sql.raw(`DROP DATABASE IF EXISTS "${name}"`));
   }
@@ -1027,6 +1028,45 @@ describe("0012: raid entry quests", () => {
         )
       )
     ).toBe(false);
+  });
+});
+
+describe("0014: the community page", () => {
+  test("communities and requests stay as they were, and the old server can still write both", async () => {
+    const scratch = await scratchDatabase("apply");
+
+    await atSchemaAfter(scratch, 14);
+    await scratch.db.execute(
+      sql.raw(
+        "INSERT INTO users (discord_id, display_name) VALUES ('1', 'Old member')"
+      )
+    );
+    await scratch.db.execute(
+      sql.raw(
+        "INSERT INTO communities (slug, name, invite_code, about, created_by_user_id) SELECT 'old', 'Old', 'code', 'We raid.', id FROM users"
+      )
+    );
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM communities WHERE about = 'We raid.' AND about_doc IS NULL AND recruiting = '[]' AND contact_user_id IS NULL"
+      )
+    ).toBe(1);
+    expect(
+      await isRefused(
+        scratch,
+        sql.raw(
+          "INSERT INTO join_requests (community_id, user_id, message) SELECT c.id, u.id, 'Hi' FROM communities c, users u"
+        )
+      )
+    ).toBe(false);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM join_requests WHERE groups = '[]' AND weekdays = '[]' AND character_id IS NULL AND message_doc IS NULL"
+      )
+    ).toBe(1);
   });
 });
 

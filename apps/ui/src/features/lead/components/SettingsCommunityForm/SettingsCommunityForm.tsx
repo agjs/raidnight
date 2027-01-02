@@ -2,6 +2,8 @@
  * The community page card (admins only): what the community says about itself, its Discord
  * server, and whether it is listed for everyone.
  */
+import { Suspense, lazy } from "react";
+
 import { Crest } from "@/components/core/Crest/index";
 import { Button, LinkButton } from "@/components/ui/Button/index";
 import { Cap } from "@/components/ui/Cap/index";
@@ -10,8 +12,7 @@ import {
   Field,
   FieldGroup,
   FieldHint,
-  Input,
-  Textarea
+  Input
 } from "@/components/ui/Field/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { Seg, SegButton } from "@/components/ui/Seg/index";
@@ -25,13 +26,20 @@ import { Tile } from "@/components/ui/Tile/index";
 import { Toolbar, ToolbarTools } from "@/components/ui/Toolbar/index";
 
 import { SettingsCloseCommunity } from "@/features/lead/components/SettingsCloseCommunity/index";
-import { COPY } from "@/features/lead/components/SettingsCommunityForm/SettingsCommunityForm.constants";
+import {
+  ABOUT_MAX_LENGTH,
+  COPY
+} from "@/features/lead/components/SettingsCommunityForm/SettingsCommunityForm.constants";
 import { useSettingsCommunityForm } from "@/features/lead/components/SettingsCommunityForm/SettingsCommunityForm.hooks";
 import type {
   ICrestOptionView,
   ISettingsCommunityFormProps,
   ISettingsCommunityFormViewProps
 } from "@/features/lead/components/SettingsCommunityForm/SettingsCommunityForm.types";
+
+const RichTextEditor = lazy(
+  () => import("@/components/core/RichTextEditor/RichTextEditor")
+);
 
 // .crest-pick: the crest grid
 const CREST_PICK =
@@ -108,16 +116,19 @@ export function SettingsCommunityFormView({
         <SettingsCrestPicker options={view.crestOptions} />
       )}
       <div className='mt-3.5'>
-        <Field>
+        <FieldGroup>
           {view.aboutLabel}
-          <Textarea
-            rows={4}
-            maxLength={600}
-            value={view.about}
-            placeholder={COPY.aboutPlaceholder}
-            onChange={view.onAboutChange}
-          />
-        </Field>
+          <Suspense fallback={null}>
+            <RichTextEditor
+              initial={view.aboutDoc}
+              label={view.aboutLabel}
+              placeholder={COPY.aboutPlaceholder}
+              maxLength={ABOUT_MAX_LENGTH}
+              size='field'
+              onChange={view.onAboutChange}
+            />
+          </Suspense>
+        </FieldGroup>
       </div>
       <div className='mt-3.5'>
         <Field>

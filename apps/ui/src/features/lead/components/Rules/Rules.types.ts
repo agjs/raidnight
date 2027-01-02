@@ -1,8 +1,8 @@
-import type { IRulesDoc } from "@/features/lead/Lead.types";
+import type { IRichTextDoc } from "@/lib/rich-text/RichText.types";
 
 /** The rules page as the view draws it, already worked out by its hook. */
 export interface IRulesView {
-  rules: IRulesDoc | null;
+  rules: IRichTextDoc | null;
   isEditing: boolean;
   isAdmin: boolean;
   changedText: string | null;
@@ -13,7 +13,7 @@ export interface IRulesView {
   onStart: () => void;
   onCancel: () => void;
   onSave: () => void;
-  onDraftChange: (doc: IRulesDoc) => void;
+  onDraftChange: (doc: IRichTextDoc) => void;
 }
 
 export interface IRulesViewProps {

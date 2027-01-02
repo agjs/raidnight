@@ -14,7 +14,7 @@ import {
 const saved: ICommunitySettings = {
   slug: "wolves",
   name: "Wolves",
-  about: null,
+  aboutDoc: null,
   discordUrl: null,
   gameInvite: null,
   listed: false,
@@ -23,7 +23,7 @@ const saved: ICommunitySettings = {
 
 const draft: ICommunityDraft = {
   name: "Wolves",
-  about: "",
+  aboutDoc: null,
   discordUrl: "",
   gameInvite: "",
   listed: false,
@@ -47,7 +47,20 @@ describe("settingsCommunityForm utils", () => {
     expect(isCommunityDirty(draft, saved)).toBe(false);
     expect(isCommunityDirty({ ...draft, name: "Bears" }, saved)).toBe(true);
     expect(isCommunityDirty({ ...draft, crest: "wolf" }, saved)).toBe(true);
-    expect(isCommunityDirty({ ...draft, about: "Hi" }, saved)).toBe(true);
+    expect(
+      isCommunityDirty(
+        {
+          ...draft,
+          aboutDoc: {
+            type: "doc",
+            content: [
+              { type: "paragraph", content: [{ type: "text", text: "Hi" }] }
+            ]
+          }
+        },
+        saved
+      )
+    ).toBe(true);
     expect(isCommunityDirty({ ...draft, discordUrl: "x" }, saved)).toBe(true);
     expect(isCommunityDirty({ ...draft, gameInvite: "x" }, saved)).toBe(true);
     expect(isCommunityDirty({ ...draft, listed: true }, saved)).toBe(true);
@@ -55,7 +68,7 @@ describe("settingsCommunityForm utils", () => {
 
   test("leaves out an unchanged name and an unpicked crest", () => {
     expect(buildCommunitySavePayload(draft, saved)).toEqual({
-      about: "",
+      aboutDoc: null,
       discordUrl: "",
       gameInvite: "",
       listed: false
@@ -70,7 +83,7 @@ describe("settingsCommunityForm utils", () => {
       )
     ).toEqual({
       name: "Bears",
-      about: "",
+      aboutDoc: null,
       discordUrl: "",
       gameInvite: "",
       listed: false,

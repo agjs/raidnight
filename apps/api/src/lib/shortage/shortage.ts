@@ -1,5 +1,6 @@
 import { requireFirst } from "../collections/require";
-import { GROUPS } from "../roles/roles.constants";
+import { groupOf } from "../roles/roles";
+import { GROUPS, ROLES } from "../roles/roles.constants";
 import { type Group } from "../roles/roles.types";
 import { MIN_FILLED, WORD } from "./shortage.constants";
 import {
@@ -91,4 +92,31 @@ function whereText(places: IOpenPlace[], bossCount: number): string {
   }
 
   return ` on ${places.length} of ${bossCount} bosses`;
+}
+
+/*
+ * How many players of each group a raid still needs: for each group, the boss that is furthest from full. A seat's
+ * role is stored as text, and only a real role fills a place ("out" is a player sitting the boss out).
+ */
+export function neededPlaces(
+  bosses: readonly ({ id: number } & Record<Group, number>)[],
+  seats: readonly { bossId: number; role: string }[]
+): { group: Group; short: number }[] {
+  return GROUPS.flatMap((group) => {
+    const roles: readonly string[] = ROLES.filter(
+      (role) => groupOf(role) === group
+    );
+    const short = Math.max(
+      0,
+      ...bosses.map(
+        (boss) =>
+          boss[group] -
+          seats.filter(
+            (seat) => seat.bossId === boss.id && roles.includes(seat.role)
+          ).length
+      )
+    );
+
+    return short > 0 ? [{ group, short }] : [];
+  });
 }

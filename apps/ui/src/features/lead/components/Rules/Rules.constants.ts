@@ -1,4 +1,8 @@
+export const RULES_MAX_LENGTH = 6000;
+
 export const COPY = {
+  label: "Rules",
+  placeholder: "What you expect of each other: showing up, loot, behaviour…",
   lastChanged: "Last changed",
   edit: "Edit",
   cancel: "Cancel",

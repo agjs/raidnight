@@ -6,7 +6,8 @@ import {
   outerRedirect,
   raidIdOf,
   raidIdOfPath,
-  raidOr
+  raidOr,
+  returnPathOf
 } from "@/lib/raid/entry";
 import type { ISession } from "@/lib/session/Session.types";
 
@@ -35,6 +36,32 @@ test("outside a community, signed out: only the start page, sign-in, how it work
   expect(outerRedirect(out, "/join/abc123")).toBeNull();
   expect(outerRedirect(out, "/communities")).toBe("/");
   expect(outerRedirect(out, "/welcome")).toBe("/");
+});
+
+test("a community's own page is open to a visitor, and signing in returns to it", () => {
+  const page = "/communities/the-late-shift?apply=1";
+
+  expect(outerRedirect(out, "/communities/the-late-shift")).toBeNull();
+  expect(outerRedirect(out, "/communities/the-late-shift/raids")).toBe("/");
+  expect(outerRedirect(inDone, "/signin", null, page)).toBe(page);
+  expect(returnPathOf(page)).toBe(page);
+  expect(returnPathOf("/communities/the-late-shift")).not.toBeNull();
+});
+
+test("an address to return to that is not a community's page is no address", () => {
+  for (const typed of [
+    null,
+    "",
+    "https://evil.example/communities/x",
+    "//evil.example",
+    "/\\\\evil.example",
+    "/communities/../api/auth/logout",
+    "/communities/x?apply=1&next=//evil.example",
+    "/communities/x\n",
+    "javascript:alert(1)"
+  ]) {
+    expect(returnPathOf(typed)).toBeNull();
+  }
 });
 
 test("outside a community, signed in: everything but the sign-in page", () => {
