@@ -51,7 +51,8 @@ WEAPON = {
     "dagger": {"one": ["druid", "hunter", "mage", "priest", "rogue", "shaman", "warlock", "warrior"]},
     "fist weapon": {"one": ["druid", "hunter", "rogue", "shaman", "warrior"]},
     "staff": {"two": ["druid", "hunter", "mage", "priest", "shaman", "warlock", "warrior"]},
-    "polearm": {"two": ["hunter", "paladin", "warrior"]},
+    # Forever lets druids use polearms: players wear them, and a polearm is the bear's best two-hander.
+    "polearm": {"two": ["druid", "hunter", "paladin", "warrior"]},
     "bow": {"one": ["hunter", "rogue", "warrior"]},
     "gun": {"one": ["hunter", "rogue", "warrior"]},
     "crossbow": {"one": ["hunter", "rogue", "warrior"]},
