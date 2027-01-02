@@ -13,6 +13,8 @@ function renderToStaticMarkup(node: ReactNode): string {
 const buff = {
   id: "battle-shout",
   name: "Battle Shout",
+  gives: "Armor for the party",
+  numbers: "+735 armor, 30 yd",
   needs: null,
   assumed: false
 };
@@ -43,6 +45,8 @@ describe("RaidBuffs", () => {
             {
               id: "furious-howl",
               name: "Furious Howl",
+              gives: "Armor for the party",
+              numbers: "+735 armor, 30 yd",
               playerId: "p1",
               needs: "a wolf that knows it"
             }
@@ -51,6 +55,8 @@ describe("RaidBuffs", () => {
             {
               id: "moonkin-aura",
               name: "Moonkin Aura",
+              gives: "Armor for the party",
+              numbers: "+735 armor, 30 yd",
               playerId: "p1",
               sameAs: "Leader of the Pack"
             }
@@ -59,6 +65,8 @@ describe("RaidBuffs", () => {
             {
               id: "windfury-totem",
               name: "Windfury Totem",
+              gives: "Armor for the party",
+              numbers: "+735 armor, 30 yd",
               reason: "no shaman"
             }
           ]
@@ -77,21 +85,20 @@ describe("RaidBuffs", () => {
       />
     );
 
-    expect(html).toContain("<p>No Windfury Totem: no shaman</p>");
+    const text = html.replace(/<[^>]+>/g, "");
+
+    expect(text).toContain("No Windfury Totem: no shaman");
     expect(html).toContain("<dt>Ashfall</dt>");
-    expect(html).toContain("<dd>Battle Shout, Trueshot Aura*</dd>");
-    expect(html).toContain("* Talent assumed from the spec");
-    expect(html).toContain(
-      "<p>Furious Howl: if Ashfall has a wolf that knows it</p>"
+    expect(text).toContain("Battle Shout, Trueshot Aura*");
+    expect(text).toContain("* Talent assumed from the spec");
+    expect(text).toContain("Furious Howl: if Ashfall has a wolf that knows it");
+    expect(text).toContain(
+      "Moonkin Aura (Ashfall): the same as Leader of the Pack, counted once"
     );
-    expect(html).toContain(
-      "<p>Moonkin Aura (Ashfall): the same as Leader of the Pack, counted once</p>"
-    );
-    expect(html).toContain(
-      "<p>Furious Howl: if Ashfall has a wolf that knows it</p>"
-    );
-    expect(html).toContain(
-      "<p>Moonkin Aura (Ashfall): the same as Leader of the Pack, counted once</p>"
-    );
+    // every buff's name can be pointed at for what the buff does
+    expect(html).toContain(">Windfury Totem</button>");
+    expect(html).toContain(">Trueshot Aura*</button>");
+    expect(html).toContain(">Furious Howl</button>");
+    expect(html).toContain(">Moonkin Aura</button>");
   });
 });

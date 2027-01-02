@@ -28,6 +28,8 @@ export function buffViewOf(
     key: `${effect.id}-${effect.provider}`,
     label: effect.needs === null ? effect.name : `${effect.name}${COPY.ifMark}`,
     needs: effect.needs,
+    gives: effect.gives,
+    numbers: effect.numbers,
     provider: nameOf(effect.provider),
     // the provider alone gains: the buff is theirs
     gainers: isForAll

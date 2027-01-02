@@ -15,6 +15,10 @@ export function PartyBuffs(props: IPartyBuffsProps) {
   const labels = buffs.map((buff) => (
     <li key={buff.key}>
       <Hint label={buff.label}>
+        {buff.gives}
+        <br />
+        {buff.numbers}
+        <br />
         {buff.needs === null ? (
           <>
             <b>{buff.provider}</b>

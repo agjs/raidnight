@@ -1,7 +1,11 @@
 import { COPY } from "@/features/raid/components/RaidBuffs/RaidBuffs.constants";
 import type { IRaidBuffsProps } from "@/features/raid/components/RaidBuffs/RaidBuffs.types";
-import { buffText } from "@/features/raid/components/RaidBuffs/RaidBuffs.utils";
+import {
+  buffLabel,
+  needsText
+} from "@/features/raid/components/RaidBuffs/RaidBuffs.utils";
 
+/** Each line is a buff's name, which says what the buff does when pointed at, and the words around it. */
 export function useRaidBuffs({ buffs, players }: IRaidBuffsProps) {
   const nameOf = (id: string) =>
     players.find((player) => player.id === id)?.name ?? COPY.unknown;
@@ -12,21 +16,36 @@ export function useRaidBuffs({ buffs, players }: IRaidBuffsProps) {
     asides: [
       ...buffs.options.map((option) => ({
         id: option.id,
-        text: `${option.name}${COPY.ifLead}${nameOf(option.playerId)}${COPY.has}${option.needs}`
+        label: option.name,
+        gives: option.gives,
+        numbers: option.numbers,
+        after: `${COPY.ifLead}${nameOf(option.playerId)}${COPY.has}${option.needs}`
       })),
       ...buffs.duplicates.map((duplicate) => ({
         id: duplicate.id,
-        text: `${duplicate.name} (${nameOf(duplicate.playerId)})${COPY.sameAs}${duplicate.sameAs}${COPY.countedOnce}`
+        label: duplicate.name,
+        gives: duplicate.gives,
+        numbers: duplicate.numbers,
+        after: ` (${nameOf(duplicate.playerId)})${COPY.sameAs}${duplicate.sameAs}${COPY.countedOnce}`
       }))
     ],
     missing: buffs.missing.map((buff) => ({
       id: buff.id,
-      text: `${COPY.no}${buff.name}: ${buff.reason}`
+      label: buff.name,
+      gives: buff.gives,
+      numbers: buff.numbers,
+      after: `: ${buff.reason}`
     })),
     providers: buffs.assignments.map((assignment) => ({
       id: assignment.playerId,
       name: nameOf(assignment.playerId),
-      runs: assignment.buffs.map(buffText).join(", ")
+      runs: assignment.buffs.map((buff, index) => ({
+        id: buff.id,
+        label: buffLabel(buff),
+        gives: buff.gives,
+        numbers: buff.numbers,
+        after: `${needsText(buff)}${index < assignment.buffs.length - 1 ? COPY.then : ""}`
+      }))
     })),
     hasAssumed: buffs.assignments.some((assignment) =>
       assignment.buffs.some((buff) => buff.assumed)

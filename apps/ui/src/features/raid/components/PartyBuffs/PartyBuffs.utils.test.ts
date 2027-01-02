@@ -21,6 +21,8 @@ const players = [player("a", "Ann"), player("b", "Bo"), player("c", "Cy")];
 const effect = {
   id: "mana-spring-totem",
   name: "Mana Spring Totem",
+  gives: "Armor for the party",
+  numbers: "+735 armor, 30 yd",
   provider: "a",
   gains: ["a", "b"],
   assumed: false,

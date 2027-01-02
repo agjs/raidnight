@@ -4404,6 +4404,8 @@ export interface operations {
                                 effects: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     gains: string[];
                                     assumed: boolean;
@@ -4427,6 +4429,8 @@ export interface operations {
                                 options: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     gains: number;
                                     needs: string;
@@ -4434,12 +4438,16 @@ export interface operations {
                                 duplicates: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     sameAs: string;
                                 }[];
                                 missing: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     reason: string;
                                 }[];
                                 assignments: {
@@ -4447,6 +4455,8 @@ export interface operations {
                                     effects: {
                                         id: string;
                                         name: string;
+                                        gives: string;
+                                        numbers: string;
                                         reach: string;
                                         needs: string | null;
                                         assumed: boolean;
@@ -4657,6 +4667,8 @@ export interface operations {
                                 effects: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     gains: string[];
                                     assumed: boolean;
@@ -4680,6 +4692,8 @@ export interface operations {
                                 options: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     gains: number;
                                     needs: string;
@@ -4687,12 +4701,16 @@ export interface operations {
                                 duplicates: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     sameAs: string;
                                 }[];
                                 missing: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     reason: string;
                                 }[];
                                 assignments: {
@@ -4700,6 +4718,8 @@ export interface operations {
                                     effects: {
                                         id: string;
                                         name: string;
+                                        gives: string;
+                                        numbers: string;
                                         reach: string;
                                         needs: string | null;
                                         assumed: boolean;
@@ -4910,6 +4930,8 @@ export interface operations {
                                 effects: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     gains: string[];
                                     assumed: boolean;
@@ -4933,6 +4955,8 @@ export interface operations {
                                 options: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     gains: number;
                                     needs: string;
@@ -4940,12 +4964,16 @@ export interface operations {
                                 duplicates: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     provider: string;
                                     sameAs: string;
                                 }[];
                                 missing: {
                                     id: string;
                                     name: string;
+                                    gives: string;
+                                    numbers: string;
                                     reason: string;
                                 }[];
                                 assignments: {
@@ -4953,6 +4981,8 @@ export interface operations {
                                     effects: {
                                         id: string;
                                         name: string;
+                                        gives: string;
+                                        numbers: string;
                                         reach: string;
                                         needs: string | null;
                                         assumed: boolean;

@@ -70,7 +70,13 @@ export interface IParty {
 }
 
 /** A party-only buff as it runs in one party: who runs it and which members gain. Players are ids. */
-export interface IPartyEffect {
+/** What a buff does, in words and in numbers: "Armor for the paladin's party", "+735 armor, 30 yd". */
+export interface IBuffSays {
+  gives: string;
+  numbers: string;
+}
+
+export interface IPartyEffect extends IBuffSays {
   id: string;
   name: string;
   provider: string;
@@ -82,7 +88,7 @@ export interface IPartyEffect {
 }
 
 /** One buff a player is asked to run, for the raid or for their party. */
-export interface IAssignedBuff {
+export interface IAssignedBuff extends IBuffSays {
   id: string;
   name: string;
   /** What the player must have for it: "the Imp out near the tanks". */
@@ -94,11 +100,21 @@ export interface IRaidBuffs {
   /** Per provider, in line-up order: what they run. */
   assignments: { playerId: string; buffs: IAssignedBuff[] }[];
   /** Raid-wide buffs that depend on something the planner cannot see; not counted. */
-  options: { id: string; name: string; playerId: string; needs: string }[];
+  options: (IBuffSays & {
+    id: string;
+    name: string;
+    playerId: string;
+    needs: string;
+  })[];
   /** Raid-wide buffs that run but add nothing to one already listed. */
-  duplicates: { id: string; name: string; playerId: string; sameAs: string }[];
+  duplicates: (IBuffSays & {
+    id: string;
+    name: string;
+    playerId: string;
+    sameAs: string;
+  })[];
   /** Raid-wide buffs nobody in the line-up can run, each with the reason. */
-  missing: { id: string; name: string; reason: string }[];
+  missing: (IBuffSays & { id: string; name: string; reason: string })[];
 }
 
 export interface ILineUpChange {

@@ -54,7 +54,8 @@ export const PALADIN_EFFECTS: readonly IEffect[] = [
     slot: SLOT.aura,
     scoring: "situational",
     gives: "Resistance to one school",
-    numbers: "+60 resistance, 30 yd (Fire 19900, Frost 19898, Shadow 19896)",
+    // the spells: Fire 19900, Frost 19898, Shadow 19896
+    numbers: "+60 resistance, 30 yd",
     radius: 30,
   }),
   effect({

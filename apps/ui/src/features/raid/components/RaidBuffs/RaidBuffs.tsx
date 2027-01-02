@@ -1,9 +1,27 @@
 // What the raid gets on this boss: who runs which totem, aura, shout or pet, and the raid-wide buffs nobody can run.
 import { Cap } from "@/components/ui/Cap/index";
+import { Hint } from "@/components/ui/Hint/index";
 
 import { COPY } from "@/features/raid/components/RaidBuffs/RaidBuffs.constants";
 import { useRaidBuffs } from "@/features/raid/components/RaidBuffs/RaidBuffs.hooks";
-import type { IRaidBuffsProps } from "@/features/raid/components/RaidBuffs/RaidBuffs.types";
+import type {
+  IBuffLine,
+  IRaidBuffsProps
+} from "@/features/raid/components/RaidBuffs/RaidBuffs.types";
+
+/** A buff's name, which says what the buff does when pointed at, and the words after it. */
+function lineOf(line: IBuffLine) {
+  return (
+    <span key={line.id}>
+      <Hint label={line.label} tone='inherit'>
+        {line.gives}
+        <br />
+        {line.numbers}
+      </Hint>
+      {line.after}
+    </span>
+  );
+}
 
 export function RaidBuffs(props: IRaidBuffsProps) {
   const view = useRaidBuffs(props);
@@ -12,25 +30,30 @@ export function RaidBuffs(props: IRaidBuffsProps) {
     return null;
   }
 
-  const missing = view.missing.map((buff) => (
-    <p className='m-0 text-warn' key={buff.id}>
-      {buff.text}
+  const missing = view.missing.map((line) => (
+    <p className='relative m-0 text-warn' key={line.id}>
+      {COPY.no}
+      {lineOf(line)}
     </p>
   ));
-  const asides = view.asides.map((aside) => (
-    <p className='m-0 text-dim' key={aside.id}>
-      {aside.text}
+  const asides = view.asides.map((line) => (
+    <p className='relative m-0 text-dim' key={line.id}>
+      {lineOf(line)}
     </p>
   ));
-  const providers = view.providers.map((provider) => (
-    <div
-      className='mb-1 grid break-inside-avoid grid-cols-[84px_minmax(0,1fr)] gap-x-3'
-      key={provider.id}
-    >
-      <dt className='truncate font-bold text-fg'>{provider.name}</dt>
-      <dd className='m-0 min-w-0 text-muted'>{provider.runs}</dd>
-    </div>
-  ));
+  const providers = view.providers.map((provider) => {
+    const runs = provider.runs.map(lineOf);
+
+    return (
+      <div
+        className='mb-1 grid break-inside-avoid grid-cols-[84px_minmax(0,1fr)] gap-x-3'
+        key={provider.id}
+      >
+        <dt className='truncate font-bold text-fg'>{provider.name}</dt>
+        <dd className='relative m-0 min-w-0 text-muted'>{runs}</dd>
+      </div>
+    );
+  });
 
   return (
     <section className='mb-[26px] text-[13.5px] leading-[1.45]'>

@@ -1,28 +1,30 @@
 import { describe, expect, test } from "bun:test";
 
-import { buffText } from "@/features/raid/components/RaidBuffs/RaidBuffs.utils";
+import {
+  buffLabel,
+  needsText
+} from "@/features/raid/components/RaidBuffs/RaidBuffs.utils";
 
 const buff = {
   id: "furious-howl",
   name: "Furious Howl",
+  gives: "Melee attack power around the hunter's wolf",
+  numbers: "+84 melee attack power",
   needs: null,
   assumed: false
 };
 
-describe("buffText", () => {
+describe("a buff in the raid's list", () => {
   test("a plain buff is its name", () => {
-    expect(buffText(buff)).toBe("Furious Howl");
+    expect(buffLabel(buff)).toBe("Furious Howl");
+    expect(needsText(buff)).toBe("");
   });
 
   test("a buff carries what it needs and the mark of an assumed talent", () => {
-    expect(
-      buffText({
-        ...buff,
-        name: "Blood Pact",
-        needs: "the Imp out near the tanks"
-      })
-    ).toBe("Blood Pact (needs the Imp out near the tanks)");
-    expect(buffText({ ...buff, name: "Trueshot Aura", assumed: true })).toBe(
+    expect(needsText({ ...buff, needs: "the Imp out near the tanks" })).toBe(
+      " (needs the Imp out near the tanks)"
+    );
+    expect(buffLabel({ ...buff, name: "Trueshot Aura", assumed: true })).toBe(
       "Trueshot Aura*"
     );
   });

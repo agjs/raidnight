@@ -2,6 +2,7 @@ export const COPY = {
   heading: "Raid buffs",
   no: "No ",
   needs: "needs ",
+  then: ", ",
   ifLead: ": if ",
   has: " has ",
   sameAs: ": the same as ",

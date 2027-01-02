@@ -196,6 +196,8 @@ function missingLong(model: IModel): IMissingEffect[] {
   ).map((effect) => ({
     id: effect.id,
     name: effect.name,
+    gives: effect.gives,
+    numbers: effect.numbers,
     reason: `no ${lower(effect.cls)}`,
   }));
 }
@@ -271,6 +273,8 @@ export function coverRaid(model: IModel): IRaidCover {
       ...missing.map((entry) => ({
         id: entry.effect.id,
         name: entry.effect.name,
+        gives: entry.effect.gives,
+        numbers: entry.effect.numbers,
         reason: reasonFor(model, entry),
       })),
       ...missingLong(model),

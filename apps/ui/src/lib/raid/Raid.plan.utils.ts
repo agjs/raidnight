@@ -88,6 +88,8 @@ export function toRaidPlan(
           buffs: a.effects.map((e) => ({
             id: e.id,
             name: e.name,
+            gives: e.gives,
+            numbers: e.numbers,
             needs: e.needs,
             assumed: e.assumed
           }))
@@ -95,12 +97,16 @@ export function toRaidPlan(
         options: b.buffs.options.map((o) => ({
           id: o.id,
           name: o.name,
+          gives: o.gives,
+          numbers: o.numbers,
           playerId: o.provider,
           needs: o.needs
         })),
         duplicates: b.buffs.duplicates.map((d) => ({
           id: d.id,
           name: d.name,
+          gives: d.gives,
+          numbers: d.numbers,
           playerId: d.provider,
           sameAs: d.sameAs
         })),

@@ -40,7 +40,7 @@ export const SHAMAN_EFFECTS: readonly IEffect[] = [
     from: "totem",
     gives: "A burst of mana for the shaman's party",
     numbers:
-      "363 mana every 3 sec for 12 sec in the client data (+25% since the hotfix of 15 December 2026), 5 min cooldown, 30 yd",
+      "363 mana every 3 sec for 12 sec (+25% since the hotfix of 15 December 2026), 5 min cooldown, 30 yd",
   }),
   effect({
     id: "healing-stream-totem",

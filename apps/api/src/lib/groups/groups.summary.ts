@@ -21,6 +21,12 @@ interface IRun {
 const countPhrase = (count: number, one: string, many: string): string =>
   count === 0 ? "" : `${count} ${count === 1 ? one : many}`;
 
+// What an effect does, as a player reads it when pointing at its name.
+export const saysOf = (effect: IEffect) => ({
+  gives: effect.gives,
+  numbers: effect.numbers,
+});
+
 const idOf = (model: IModel, index: number): string =>
   model.players[index]?.player.id ?? "";
 
@@ -51,6 +57,7 @@ function partyEffectOf(
   return {
     id: running.effect.id,
     name: running.effect.name,
+    ...saysOf(running.effect),
     provider: idOf(model, running.provider),
     gains: members
       .filter((member) => (gains[member] ?? 0) > 0)
@@ -94,6 +101,7 @@ function assignmentsOf(model: IModel, runs: readonly IRun[]): IAssignment[] {
       .map((run) => ({
         id: run.effect.id,
         name: run.effect.name,
+        ...saysOf(run.effect),
         reach: run.effect.reach,
         needs: run.effect.needs,
         assumed: run.isAssumed,
@@ -141,6 +149,7 @@ export function raidSummaryOf(
     options: cover.options.map((option) => ({
       id: option.effect.id,
       name: option.effect.name,
+      ...saysOf(option.effect),
       provider: idOf(model, option.provider),
       gains: option.gains,
       needs: option.effect.needs ?? "",
@@ -148,6 +157,7 @@ export function raidSummaryOf(
     duplicates: cover.duplicates.map((duplicate) => ({
       id: duplicate.effect.id,
       name: duplicate.effect.name,
+      ...saysOf(duplicate.effect),
       provider: idOf(model, duplicate.provider),
       sameAs: duplicate.sameAs?.name ?? "",
     })),

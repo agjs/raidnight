@@ -119,6 +119,9 @@ export interface IBrought {
 export interface IPartyEffect {
   id: string;
   name: string;
+  // what it does, in words and in numbers: "Armor for the paladin's party", "+735 armor, 30 yd"
+  gives: string;
+  numbers: string;
   // the player who runs it
   provider: string;
   // the party members who gain from it
@@ -147,6 +150,9 @@ export interface IRaidEffect {
 export interface IMissingEffect {
   id: string;
   name: string;
+  // what it does, in words and in numbers: "Armor for the paladin's party", "+735 armor, 30 yd"
+  gives: string;
+  numbers: string;
   reason: string;
 }
 
@@ -154,6 +160,9 @@ export interface IMissingEffect {
 export interface IAssigned {
   id: string;
   name: string;
+  // what it does, in words and in numbers: "Armor for the paladin's party", "+735 armor, 30 yd"
+  gives: string;
+  numbers: string;
   reach: Reach;
   // what the player must have for it; they run it only if they do
   needs: string | null;
@@ -176,6 +185,9 @@ export interface IAssumption {
 export interface IRaidOption {
   id: string;
   name: string;
+  // what it does, in words and in numbers: "Armor for the paladin's party", "+735 armor, 30 yd"
+  gives: string;
+  numbers: string;
   provider: string;
   gains: number;
   needs: string;
@@ -185,6 +197,9 @@ export interface IRaidOption {
 export interface IRaidDuplicate {
   id: string;
   name: string;
+  // what it does, in words and in numbers: "Armor for the paladin's party", "+735 armor, 30 yd"
+  gives: string;
+  numbers: string;
   provider: string;
   sameAs: string;
 }

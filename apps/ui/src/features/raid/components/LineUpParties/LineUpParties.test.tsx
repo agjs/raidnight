@@ -47,6 +47,8 @@ describe("LineUpParties", () => {
               {
                 id: "mana-spring-totem",
                 name: "Mana Spring Totem",
+                gives: "Armor for the party",
+                numbers: "+735 armor, 30 yd",
                 provider: "p1",
                 gains: ["p1"],
                 assumed: false,
