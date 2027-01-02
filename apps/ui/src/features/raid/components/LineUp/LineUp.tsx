@@ -74,9 +74,7 @@ export function LineUp(props: ILineUpProps) {
             drag={view.isGroupsView}
           />
         )}
-        {view.showParties && (
-          <RaidBuffs buffs={view.buffs} players={view.players} />
-        )}
+        <RaidBuffs buffs={view.buffs} players={view.players} />
         <GearList
           raidId={view.raid.id}
           below={view.belowBar}
