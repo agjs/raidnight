@@ -45,10 +45,12 @@ export function TeamCard(props: ITeamCardProps) {
           </p>
         </div>
         {view.onAdd !== null && (
-          <Button variant='steel' size='small' onClick={view.onAdd}>
-            <Icon name='add' />
-            {COPY.add}
-          </Button>
+          <div className='flex-none'>
+            <Button variant='steel' size='small' onClick={view.onAdd}>
+              <Icon name='add' />
+              {COPY.add}
+            </Button>
+          </div>
         )}
       </div>
       {view.over > 0 && (
