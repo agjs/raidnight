@@ -16,6 +16,7 @@ import {
   type IGearCheck,
 } from "./raids-gear.types";
 import { db } from "../../clients/postgres/connection";
+import { logger } from "../../config/logger";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
 import {
@@ -351,7 +352,7 @@ export async function recheckGear(
   characterId: string,
   game: IBlizzardApi | null = liveGame(),
   now: number = nowMs()
-): Promise<{ status: "synced" | "kept" | "off" }> {
+): Promise<{ status: "synced" | "kept" | "off" | "missing" }> {
   if (game === null) {
     return { status: "off" };
   }
@@ -380,7 +381,16 @@ export async function recheckGear(
   const result = await refreshCharacterGear(game, characterId, new Date(now));
 
   if (result.status !== "synced") {
-    return { status: "kept" };
+    const kind = result.status === "error" ? result.kind : result.status;
+
+    // why a press of "Update gear" changed nothing: the player is told, and the owner can find it
+    logger.warn("A player's gear could not be read from Battle.net", {
+      event: "gear.recheck_failed",
+      characterId,
+      kind,
+    });
+
+    return { status: kind === "not_found" ? "missing" : "kept" };
   }
 
   await storeGearScore(characterId);

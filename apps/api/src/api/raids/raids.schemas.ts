@@ -308,7 +308,12 @@ export const EntryCheckResponse = t.Object({
 });
 
 export const GearCheckResponse = t.Object({
-  status: t.Union([t.Literal("synced"), t.Literal("kept"), t.Literal("off")]),
+  status: t.Union([
+    t.Literal("synced"),
+    t.Literal("kept"),
+    t.Literal("off"),
+    t.Literal("missing"),
+  ]),
 });
 
 export const RaidPageResponse = t.Object({

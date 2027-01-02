@@ -18,7 +18,6 @@ describe("LootToolbar", () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
         <LootToolbar
-          raidId='r1'
           gearReadAt='2026-12-31T12:30:00Z'
           query='helm'
           onQueryChange={noop}

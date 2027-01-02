@@ -72,7 +72,7 @@ export function ProfilePage({
             "grid-cols-[minmax(0,1fr)_320px] items-start gap-x-14 gap-y-0 max-[901px]:grid-cols-[1fr]"
           )}
         >
-          <ProfileGear gear={view.gear} readAt={view.readAt} />
+          <ProfileGear gear={view.gear} readAt={view.readAt} own={own} />
           <div>
             {facts}
             {professions}
