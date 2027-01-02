@@ -11,6 +11,7 @@ export const LOG_EVENTS = [
   "dev_seed.progress",
   "discord.gateway.notice",
   "discord.laid_out_refused",
+  "gear.daily_read_failed",
   "gear.recheck_failed",
   "gear_scores.recompute_failed",
   "gear_scores.unknown_items",
