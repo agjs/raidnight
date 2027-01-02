@@ -951,6 +951,11 @@ describe("0006: a yes can be tentative", () => {
       )
     ).toBe(1);
 
+    // 0017: no orders are invented for existing communities.
+    expect(
+      await numberOf(scratch, "SELECT count(*) AS n FROM craft_orders")
+    ).toBe(0);
+
     // 0011: existing players have not opted in to sharing other characters' recipes.
     expect(
       await numberOf(

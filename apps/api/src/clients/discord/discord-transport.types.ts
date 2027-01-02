@@ -3,7 +3,13 @@
  * gateway client (discord-http.ts, gateway.ts) and the recording fake used by the tests.
  */
 export type Button =
-  | { kind: "action"; id: string; label: string; primary?: boolean }
+  | {
+      kind: "action";
+      id: string;
+      label: string;
+      primary?: boolean;
+      tone?: "success" | "danger";
+    }
   | { kind: "link"; url: string; label: string };
 
 /*
@@ -23,6 +29,13 @@ export interface IOutMessage {
   content: string;
   rows: Button[][];
   card?: ICard;
+  embed?: {
+    heading: string;
+    description: string;
+    icon: string | null;
+    colour: number;
+    footer?: string;
+  };
 }
 
 // "new" posts a message; "update" replaces the message the button was on.

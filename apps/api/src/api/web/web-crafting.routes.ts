@@ -8,6 +8,14 @@ import {
 } from "./web-crafting.schemas";
 import { craftingGuideOf } from "./web-crafting-guide.service";
 import { craftsSearchOf, supplyBoardOf } from "./web-crafting.service";
+import {
+  CartSchema,
+  OrderParamsSchema,
+  OrderDecisionSchema,
+  OrderSavedSchema,
+  OrdersSchema,
+} from "./web-craft-orders.schemas";
+import { ordersOf, placeOrders, decideOrder } from "./web-craft-orders.service";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { requireRole, viewerPlugin } from "../../middleware/viewer";
 
@@ -39,6 +47,34 @@ export const webCraftingRoutes = new Elysia({ name: "webCraftingRoutes" })
         tags: ["Web"],
         summary: "The consumables guide for one spec, with who makes each item",
       },
+    }
+  )
+  .get(
+    "/crafting/orders",
+    ({ viewer }) => ordersOf(requireRole(viewer, ROLE.member)),
+    {
+      response: { 200: OrdersSchema },
+      detail: { tags: ["Web"], summary: "My incoming and requested crafts" },
+    }
+  )
+  .post(
+    "/crafting/orders",
+    ({ viewer, body }) => placeOrders(requireRole(viewer, ROLE.member), body),
+    {
+      body: CartSchema,
+      response: { 200: OrderSavedSchema },
+      detail: { tags: ["Web"], summary: "Place a cart of crafting orders" },
+    }
+  )
+  .put(
+    "/crafting/orders/:id",
+    ({ viewer, params, body }) =>
+      decideOrder(requireRole(viewer, ROLE.member), params.id, body.status),
+    {
+      params: OrderParamsSchema,
+      body: OrderDecisionSchema,
+      response: { 200: OrderSavedSchema },
+      detail: { tags: ["Web"], summary: "Accept, decline or complete a craft" },
     }
   )
   // Who in the community can craft something: recipes whose name contains the words, each with its makers.

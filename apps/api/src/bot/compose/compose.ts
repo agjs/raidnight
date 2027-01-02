@@ -1,3 +1,6 @@
+import { craftRequestOf } from "../../api/web";
+import { uuidArg } from "../core/custom-id";
+import { craftRequest, craftResponse } from "../messages/crafting";
 import { siteLinks } from "../core/links";
 import { playerById, inCommunity, usualRanges } from "../data/data";
 import { type IPlayer } from "../data/data.types";
@@ -45,6 +48,8 @@ import {
  * notice written by a job or a service: its text and a link to the player's page.
  */
 const COMPOSERS = new Map<string, ComposeHandler>([
+  ["craft-request", composeCraftOrder],
+  ["craft-response", composeCraftOrder],
   ["weekly-check", composeWeeklyCheck],
   ["raid-proposed", composeAnnouncement],
   ["raid-confirmed", composeAnnouncement],
@@ -123,4 +128,37 @@ function composePlainNotice({ row, site }: IComposeContext): Composed {
   return {
     message: msg(row.text, [link(siteLinks.yourPage(site), "Open my page")]),
   };
+}
+
+async function composeCraftOrder(context: IComposeContext): Promise<Composed> {
+  const { row, site, player } = context;
+  const { slug, orderId } = row.payload;
+
+  if (typeof slug !== "string") {
+    return composePlainNotice(context);
+  }
+
+  const id = typeof orderId === "string" ? uuidArg(orderId) : null;
+
+  if (row.kind !== "craft-request" || id === null) {
+    return {
+      message: craftResponse(
+        row.text,
+        row.payload,
+        siteLinks.crafting(site, slug)
+      ),
+    };
+  }
+
+  const request = await craftRequestOf(id, player.id);
+
+  if (!request) {
+    return skip(SKIP_REASON.requestGone);
+  }
+
+  if (request.remaining === 0) {
+    return skip(SKIP_REASON.requestDecided);
+  }
+
+  return { message: craftRequest(request, site) };
 }

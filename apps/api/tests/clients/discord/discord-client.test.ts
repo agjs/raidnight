@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { tmpdir } from "node:os";
 import {
   toDiscordMessage,
+  embedMessage,
   toPlainMessage,
   DiscordHttp,
 } from "../../../src/clients/discord/discord-client";
@@ -81,6 +82,40 @@ describe("discord-client", () => {
     });
     expect(inside[2]).toEqual({ type: 10, content: "-# WHEN\nsoon" });
     expect(inside[inside.length - 1]).toMatchObject({ type: 1 });
+  });
+  test("crafts use a compact author icon and two coloured actions", () => {
+    const icon =
+      "https://render.worldofwarcraft.com/forever-eu/icons/56/inv_potion_41.jpg";
+    const embed = {
+      heading: "Flask",
+      description: "A request",
+      icon,
+      colour: 1,
+    };
+    const result = embedMessage({
+      content: "Flask",
+      embed,
+      rows: [
+        [
+          { kind: "action", label: "Validate", id: "a", tone: "success" },
+          { kind: "action", label: "Decline", id: "d", tone: "danger" },
+        ],
+      ],
+    });
+
+    expect(result).toMatchObject({
+      embeds: [{ author: { name: "Flask", icon_url: icon } }],
+      components: [{ components: [{ style: 3 }, { style: 4 }] }],
+    });
+    expect(
+      JSON.stringify(
+        embedMessage({
+          content: "x",
+          rows: [],
+          embed: { ...embed, icon: null },
+        })
+      )
+    ).not.toContain("icon_url");
   });
   test("registration asks for user-installed commands in the bot DM and private channels", async () => {
     const requests: { url: string; method: string; body: unknown }[] = [];

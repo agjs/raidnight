@@ -9,6 +9,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { id } from "../columns";
@@ -226,4 +227,54 @@ export const availabilityOverrides = pgTable(
       .defaultNow(),
   },
   (table) => [index("overrides_user_start").on(table.userId, table.startsAt)]
+);
+
+// One row per recipe. The two accounts keep their orders when they switch characters.
+export const craftOrders = pgTable(
+  "craft_orders",
+  {
+    id: id(),
+    communityId: uuid("community_id")
+      .notNull()
+      .references(() => communities.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    crafterId: uuid("crafter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    batchId: uuid("batch_id").notNull(),
+    customer: text("customer").notNull(),
+    crafter: text("crafter").notNull(),
+    profession: text("profession").notNull(),
+    recipe: text("recipe").notNull(),
+    quantity: smallint("quantity").notNull(),
+    status: text("status", {
+      enum: ["pending", "accepted", "declined", "completed"],
+    })
+      .notNull()
+      .default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("craft_orders_cart_recipe").on(
+      table.communityId,
+      table.customerId,
+      table.batchId,
+      table.profession,
+      table.recipe
+    ),
+    index("craft_orders_crafter").on(table.communityId, table.crafterId),
+    check("craft_orders_quantity", sql`${table.quantity} between 1 and 999`),
+    check(
+      "craft_orders_players",
+      sql`${table.crafterId} <> ${table.customerId}`
+    ),
+    check(
+      "craft_orders_status",
+      sql`${table.status} in ('pending','accepted','declined','completed')`
+    ),
+  ]
 );

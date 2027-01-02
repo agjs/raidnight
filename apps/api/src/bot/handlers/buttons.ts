@@ -12,6 +12,7 @@ import {
   handleShortGoAhead,
   handleStanding,
 } from "./buttons-raid";
+import { handleCraftOrder } from "./buttons-crafting";
 import { handleBossRequest, handleSaleVote } from "./buttons-loot";
 import {
   handleDayPick,
@@ -40,6 +41,7 @@ const HANDLERS = new Map<string, ButtonHandler>([
   ["at", handleAttendance],
   ["sv", handleSaleVote],
   ["br", handleBossRequest],
+  ["co", handleCraftOrder],
 ]);
 
 // pressedAt: when the message the button is on was sent (from its Discord id), or null when that cannot be told.

@@ -87,6 +87,28 @@ adds the recipes of their other characters in the same region to all their commu
 Each recipe lists a player once. When another character makes it, their first name follows the player's name in
 parentheses. The link still opens the player's community profile.
 
+## Crafting orders
+
+On Crafting, a cart icon stays visible beside every recipe another member can make, including search results
+and recommendations. Adding an item again increases the quantity. **Review cart** opens the list with a choice
+of crafter for each recipe. A sole crafter is selected automatically.
+
+The materials for each recipe and for the whole cart count full batches. If a recipe makes three at a time,
+asking for four takes two batches. The cart flags missing material lists so players know when the total is partial.
+
+The cart stays visible even when empty. Drafts belong to the character and community in this browser.
+**Place orders** puts one request per recipe in **Orders → Requested**. Only the two players in that community
+can see each order. The chosen crafter can open **Orders → To craft**, check materials, then decline or accept
+and mark the work complete. Pending and accepted orders stay in the two active lists. Completed and declined
+orders move to **Archived** for both players. A customer can have up to 50 open requests in a community.
+
+The bot lists every item assigned to each crafter in a Discord DM, splitting long lists into numbered parts
+when necessary. **Validate** and **Decline** apply to the item marked with an arrow. The arrow moves to the
+next pending recipe while earlier decisions stay visible. The bot tells the customer when a crafter responds.
+Messages link to Crafting and respect messaging preferences and quiet hours.
+On acceptance, the customer is asked to mail materials to the character
+who knows the recipe, including a shared alt. The crafter marks the work complete on the site.
+
 ## Availability and raid times
 
 - Players set their usual times as days and times, to the quarter of an hour. The bot asks each week whether anything

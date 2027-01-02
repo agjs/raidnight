@@ -24,6 +24,8 @@ const API_CONTAINER = 17;
 
 const BUTTON_STYLE_PRIMARY = 1;
 const BUTTON_STYLE_SECONDARY = 2;
+const BUTTON_STYLE_SUCCESS = 3;
+const BUTTON_STYLE_DANGER = 4;
 const BUTTON_STYLE_LINK = 5;
 
 const COMPONENTS_V2_FLAG = 1 << 15;
@@ -35,10 +37,21 @@ const BAD_REQUEST = 400;
 const TOO_MANY_REQUESTS = 429;
 const ALLOWED_THUMBNAIL_NAME = /^[a-z0-9-]+\.jpg$/;
 
-/*
- * Discord's component JSON. Discord offers four fixed button colours and no others: the main action is its
- * filled one (style 1), other actions the grey one (2), links are style 5.
- */
+// Discord button styles 3 and 4 distinguish confirmation from refusal.
+function actionStyle(button: Extract<Button, { kind: "action" }>) {
+  if (button.tone === "success") {
+    return BUTTON_STYLE_SUCCESS;
+  }
+
+  if (button.tone === "danger") {
+    return BUTTON_STYLE_DANGER;
+  }
+
+  return button.primary === true
+    ? BUTTON_STYLE_PRIMARY
+    : BUTTON_STYLE_SECONDARY;
+}
+
 function buttonComponent(button: Button) {
   return button.kind === "link"
     ? {
@@ -49,10 +62,7 @@ function buttonComponent(button: Button) {
       }
     : {
         type: API_BUTTON,
-        style:
-          button.primary === true
-            ? BUTTON_STYLE_PRIMARY
-            : BUTTON_STYLE_SECONDARY,
+        style: actionStyle(button),
         label: button.label,
         custom_id: button.id,
       };
@@ -86,9 +96,18 @@ function headingText(card: ICard): string {
 
 /** The heading, with the card's picture beside it when it is sent with one. */
 function headingBlock(card: ICard, withThumb: boolean) {
-  const heading = textBlock(headingText(card));
+  const url =
+    withThumb && hasText(card.thumb)
+      ? `attachment://${encodeURIComponent(card.thumb)}`
+      : null;
 
-  if (!withThumb || !hasText(card.thumb)) {
+  return illustratedText(headingText(card), url);
+}
+
+function illustratedText(text: string, url: string | null) {
+  const heading = textBlock(text);
+
+  if (url === null) {
     return heading;
   }
 
@@ -97,7 +116,7 @@ function headingBlock(card: ICard, withThumb: boolean) {
     components: [heading],
     accessory: {
       type: API_THUMBNAIL,
-      media: { url: `attachment://${encodeURIComponent(card.thumb)}` },
+      media: { url },
     },
   };
 }
@@ -143,6 +162,34 @@ export function toDiscordMessage(message: IOutMessage, withThumb = false) {
   return {
     flags: COMPONENTS_V2_FLAG,
     components: [{ type: API_CONTAINER, components: body }],
+  };
+}
+
+// A classic embed keeps the item icon small and inline with its name.
+export function embedMessage(message: IOutMessage) {
+  const embed = message.embed;
+
+  if (!embed) {
+    return toPlainMessage(message);
+  }
+
+  return {
+    content: "",
+    embeds: [
+      {
+        author: {
+          name: embed.heading,
+          ...(embed.icon === null ? {} : { icon_url: embed.icon }),
+        },
+        description: embed.description,
+        color: embed.colour,
+        ...(embed.footer === undefined
+          ? {}
+          : { footer: { text: embed.footer } }),
+      },
+    ],
+    components: buttonRows(message),
+    allowed_mentions: { parse: [] },
   };
 }
 
@@ -300,6 +347,36 @@ export class DiscordHttp implements ITransport {
     message: IOutMessage,
     send: (body: unknown, upload: IUpload | null) => Promise<unknown>
   ): Promise<unknown> {
+    if (message.embed) {
+      try {
+        return await send(embedMessage(message), null);
+      } catch (error) {
+        if (!isMalformed(error)) {
+          throw error;
+        }
+
+        // A whole cart can fit in an embed but exceed the plain message limit.
+        if (message.content.length > 2000) {
+          return send(
+            embedMessage({
+              ...message,
+              embed: { ...message.embed, icon: null },
+            }),
+            null
+          );
+        }
+
+        return send(
+          {
+            ...toPlainMessage(message),
+            embeds: [],
+            allowed_mentions: { parse: [] },
+          },
+          null
+        );
+      }
+    }
+
     const upload = await this.pictureOf(message);
     const tries: (() => Promise<unknown>)[] = [
       () => send(toDiscordMessage(message, upload !== null), upload),

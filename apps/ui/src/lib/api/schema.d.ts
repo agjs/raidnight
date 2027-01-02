@@ -2037,6 +2037,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crafting/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My incoming and requested crafts */
+        get: operations["getApiCraftingOrders"];
+        put?: never;
+        /** Place a cart of crafting orders */
+        post: operations["postApiCraftingOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crafting/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Accept, decline or complete a craft */
+        put: operations["putApiCraftingOrdersById"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crafts": {
         parameters: {
             query?: never;
@@ -19427,6 +19462,176 @@ export interface operations {
                                 })[];
                             }[];
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    getApiCraftingOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        customer: string;
+                        crafter: string;
+                        incoming: boolean;
+                        profession: string;
+                        recipe: string;
+                        quantity: number;
+                        status: "pending" | ("accepted" | "declined" | "completed");
+                        icon: (string | null) | null;
+                        materials: {
+                            name: string;
+                            count: number;
+                        }[];
+                    }[];
+                    "multipart/form-data": {
+                        /** Format: uuid */
+                        id: string;
+                        customer: string;
+                        crafter: string;
+                        incoming: boolean;
+                        profession: string;
+                        recipe: string;
+                        quantity: number;
+                        status: "pending" | ("accepted" | "declined" | "completed");
+                        icon: (string | null) | null;
+                        materials: {
+                            name: string;
+                            count: number;
+                        }[];
+                    }[];
+                    "text/plain": {
+                        /** Format: uuid */
+                        id: string;
+                        customer: string;
+                        crafter: string;
+                        incoming: boolean;
+                        profession: string;
+                        recipe: string;
+                        quantity: number;
+                        status: "pending" | ("accepted" | "declined" | "completed");
+                        icon: (string | null) | null;
+                        materials: {
+                            name: string;
+                            count: number;
+                        }[];
+                    }[];
+                };
+            };
+        };
+    };
+    postApiCraftingOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    batchId: string;
+                    items: {
+                        profession: string;
+                        recipe: string;
+                        /** Format: uuid */
+                        makerId: string;
+                        quantity: number;
+                    }[];
+                };
+                "multipart/form-data": {
+                    /** Format: uuid */
+                    batchId: string;
+                    items: {
+                        profession: string;
+                        recipe: string;
+                        /** Format: uuid */
+                        makerId: string;
+                        quantity: number;
+                    }[];
+                };
+                "text/plain": {
+                    /** Format: uuid */
+                    batchId: string;
+                    items: {
+                        profession: string;
+                        recipe: string;
+                        /** Format: uuid */
+                        makerId: string;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                    "multipart/form-data": {
+                        ok: boolean;
+                    };
+                    "text/plain": {
+                        ok: boolean;
+                    };
+                };
+            };
+        };
+    };
+    putApiCraftingOrdersById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    status: "accepted" | "declined" | "completed";
+                };
+                "multipart/form-data": {
+                    status: "accepted" | "declined" | "completed";
+                };
+                "text/plain": {
+                    status: "accepted" | "declined" | "completed";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                    "multipart/form-data": {
+                        ok: boolean;
+                    };
+                    "text/plain": {
+                        ok: boolean;
                     };
                 };
             };

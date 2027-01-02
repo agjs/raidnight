@@ -36,7 +36,8 @@ function searchHits(guide: ICraftGuide, words: string): ICraftingRecipeEntry[] {
 }
 
 /** The crafting page: the player's lists, every profession here, the search, and the guide or one list. */
-export function useCraftingView(): ICraftingView | undefined {
+export function useCraftingView():
+  (ICraftingView & { guide: ICraftGuide }) | undefined {
   const [spec, setSpec] = useState<string | null>(null);
   const [view, setView] = useState<string>(MINE_VIEW);
   const [find, setFind] = useState("");
@@ -85,6 +86,7 @@ export function useCraftingView(): ICraftingView | undefined {
 
   if (asked) {
     return {
+      guide,
       find,
       onFindChange,
       picks,
@@ -101,6 +103,7 @@ export function useCraftingView(): ICraftingView | undefined {
 
   if (shown !== undefined) {
     return {
+      guide,
       find,
       onFindChange,
       picks,
@@ -120,6 +123,7 @@ export function useCraftingView(): ICraftingView | undefined {
   }
 
   return {
+    guide,
     find,
     onFindChange,
     picks,

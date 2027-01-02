@@ -43,6 +43,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* The drawer scrolls on its own. Keep the page in place until the last modal closes. */
+  html:has([role="dialog"][aria-modal="true"]) {
+    overflow: hidden;
+  }
+
   body {
     margin: 0;
     background: var(--color-page);

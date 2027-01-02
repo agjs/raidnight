@@ -18,6 +18,7 @@ export type ISelectMenuProps = Omit<
 > & {
   /** Hangs the list from the trigger's right edge. */
   end?: boolean;
+  wide?: boolean;
 };
 
 export type ISelectOptionProps = ButtonAttributes &

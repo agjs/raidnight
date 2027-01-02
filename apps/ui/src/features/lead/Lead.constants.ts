@@ -9,6 +9,7 @@ export const LEAD_KEYS = {
   cancelledRaids: () => ["cancelled-raids"] as const,
   removedMembers: () => ["removed-members"] as const,
   staff: () => ["staff"] as const,
+  craftOrders: (scope: string) => ["craft-orders", scope] as const,
   craftGuide: (spec: string | null) => ["craft-guide", spec] as const,
   rules: () => ["rules"] as const,
   communitySettings: () => ["community-settings"] as const,

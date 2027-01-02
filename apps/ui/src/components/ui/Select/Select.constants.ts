@@ -5,6 +5,10 @@ export const selectTriggerVariants = cva(
   "m-0 inline-flex min-h-8 w-auto min-w-[76px] cursor-pointer items-center justify-center gap-2 rounded-app border border-rule-strong px-[11px] text-[13px] font-bold text-fg tabular-nums no-underline hover:bg-card-raised hover:text-fg disabled:cursor-default disabled:opacity-40 max-[560px]:w-[68px] [&_.ico]:size-[15px]",
   {
     variants: {
+      wide: {
+        true: "min-h-10 w-full! max-w-full min-w-[170px] justify-between",
+        false: ""
+      },
       open: {
         true: "bg-card-raised",
         false: "bg-transparent"
@@ -21,6 +25,7 @@ export const selectMenuVariants = cva(
 
 /** How wide the list is. */
 export const SELECT_MENU_WIDTH = 156;
+export const WIDE_MENU_WIDTH = 280;
 
 /** One value in the list, with a dim note (an `em`) at its end. `on` is the chosen value. */
 export const selectOptionVariants = cva(

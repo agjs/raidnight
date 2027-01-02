@@ -211,3 +211,9 @@ Two new columns and one index; nothing is changed or copied, and there is no sec
 - `raids_one_second_team` keeps a raid from being split twice, unless the other second team was cancelled.
 - The old server reads neither. While it runs beside the new one it shows Team B as an ordinary raid of the same name
   and plans the players who were set aside. The next change after it stops plans the team again.
+
+## 0017: crafting orders
+
+The new `craft_orders` table starts empty. A cart can contain one row per recipe and the batch ID lets
+the server recognise a retry. The previous server ignores the table and can deliver queued notifications
+as plain messages. No second step.

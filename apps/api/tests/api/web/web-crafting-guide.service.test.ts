@@ -1,11 +1,13 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { db, schema } from "../../helpers/db";
+import { db, eq, schema } from "../../helpers/db";
 import { must } from "../../helpers/must";
 import {
   arrayField,
   call,
   objectOf,
   seedCommunityFixtures,
+  statusOf,
+  stringField,
   userIdOf,
 } from "../communities/communities.test-helpers";
 
@@ -115,7 +117,45 @@ describe("sharing recipes from other characters", () => {
     const shared = await guide();
 
     expect(shared.abroad).toBeUndefined();
+    const [maker] = arrayField(must(shared.recipe, "shared recipe"), "makers");
+    const makerId = stringField(
+      must(maker, "community crafter"),
+      "characterId"
+    );
+    const order = () =>
+      statusOf("POST", "/api/crafting/orders", {
+        token: member,
+        body: {
+          batchId: crypto.randomUUID(),
+          items: [
+            { makerId, recipe: RECIPE, profession: "Alchemy", quantity: 1 },
+          ],
+        },
+      });
+
+    expect(await order()).toBe(200);
+    const [placed] = await db()
+      .select()
+      .from(schema.craftOrders)
+      .where(eq(schema.craftOrders.recipe, RECIPE));
+    const path = `/api/crafting/orders/${encodeURIComponent(must(placed, "shared order").id)}`;
+
+    expect(
+      await statusOf("PUT", path, {
+        token: owner,
+        body: { status: "accepted" },
+      })
+    ).toBe(200);
+    const [response] = await db()
+      .select()
+      .from(schema.outbox)
+      .where(eq(schema.outbox.kind, "craft-response"));
+
+    expect(response?.text).toContain(
+      "Please mail the materials to Willow in game."
+    );
     await share(false);
+    expect(await order()).toBe(409);
     expect(await guide()).toEqual(before);
   });
 });
