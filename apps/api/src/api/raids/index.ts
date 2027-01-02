@@ -21,6 +21,7 @@ export * from "./raids-reserves.routes";
 export * from "./raids-board.service";
 export * from "./raids-nights.service";
 export * from "./raids-past.service";
+export { roleMostPlayed } from "./raids-roles.utils";
 export * from "./raids-teams.service";
 export * from "./raids-teams.types";
 export * from "./raids-removals.constants";

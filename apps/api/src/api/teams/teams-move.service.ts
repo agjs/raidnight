@@ -11,13 +11,14 @@ import {
   type ITeamActor,
   type MoveTarget,
 } from "./teams.types";
-import { pairOf, roleInTeam, spotOf } from "./teams.service";
+import { pairOf, spotOf } from "./teams.service";
 import { assignToRaid, roleIn } from "../assign";
 import {
   characterRows,
   keptNow,
   keptToBring,
   planRows,
+  roleMostPlayed,
   raidDetail,
   refreshCard,
   type ICharacterRow,
@@ -72,7 +73,9 @@ async function roleFor(
   const asked =
     input.group === undefined ? undefined : roleIn(character, input.group);
 
-  return asked ?? roleInTeam(await planRows(pair[from.letter].id), character);
+  return (
+    asked ?? roleMostPlayed(await planRows(pair[from.letter].id), character)
+  );
 }
 
 async function swapMoves(

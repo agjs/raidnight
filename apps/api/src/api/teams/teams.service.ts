@@ -5,19 +5,18 @@ import {
   planRows,
   raidDetail,
   raidNeeds,
+  roleMostPlayed,
   signupsFor,
   teamsOf,
   type ICharacterRow,
   type ISignup,
   type ITeamPair,
-  type PlanRow,
   type RaidRow,
   type TeamLetter,
 } from "../raids";
 import { ApiErrors } from "../../lib/errors";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
 import { groupOf } from "../../lib/roles/roles";
-import { ROLES } from "../../lib/roles/roles.constants";
 import { type Needs, type Role } from "../../lib/roles/roles.types";
 import { type Member } from "../../middleware/viewer.types";
 
@@ -30,22 +29,6 @@ export async function pairOf(raid: RaidRow): Promise<ITeamPair> {
   }
 
   return pair;
-}
-
-/** The role a player has in a team: the one they play on most bosses, or their main role when they play none. */
-export function roleInTeam(
-  plan: readonly PlanRow[],
-  character: Pick<ICharacterRow, "id" | "mainRole">
-): Role {
-  const played = plan
-    .filter((row) => row.characterId === character.id)
-    .map((row) => row.role);
-  const count = (role: Role) => played.filter((other) => other === role).length;
-  const [most] = ROLES.toSorted(
-    (first, second) => count(second) - count(first)
-  );
-
-  return most !== undefined && count(most) > 0 ? most : character.mainRole;
 }
 
 /** Where a player stands: the team their yes is in, and whether they wait beside it. Null when they said no yes. */
@@ -88,7 +71,7 @@ async function teamView(
     characterId: character.id,
     name: character.firstName,
     cls: character.cls,
-    role: roleInTeam(plan, character),
+    role: roleMostPlayed(plan, character),
     tentative,
     you: character.userId === viewerId,
   });
