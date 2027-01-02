@@ -24,14 +24,14 @@ describe("the line under the name", () => {
     expect(formatSince("2026-03-15T12:00:00")).toBe("March 2026");
   });
 
-  test("leaves out the raids of a community that has none yet", () => {
+  test("says how many play here and since when, and nothing about raids a week", () => {
     const since = "2026-03-15T12:00:00";
 
-    expect(factsLineOf({ members: 1, raidsPerWeek: 0, since })).toBe(
+    expect(factsLineOf({ members: 1, since })).toBe(
       "1 member · here since March 2026"
     );
-    expect(factsLineOf({ members: 45, raidsPerWeek: 2.5, since })).toBe(
-      "45 members · 2.5 raids a week · here since March 2026"
+    expect(factsLineOf({ members: 45, since })).toBe(
+      "45 members · here since March 2026"
     );
   });
 });

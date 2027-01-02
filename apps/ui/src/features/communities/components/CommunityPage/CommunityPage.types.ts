@@ -18,7 +18,7 @@ export type ICommunityAction =
 export interface ICommunityFoundView {
   kind: "found";
   community: ICommunityPageBody;
-  /** "45 members · 2.5 raids a week · raiding here since March 2026" */
+  /** "45 members · here since March 2026" */
   factsLine: string;
   back: { to: string; label: string } | null;
   action: ICommunityAction;
