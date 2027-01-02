@@ -83,7 +83,8 @@ function IMPL.GetStringHeight(self)
   if text == "" or not width or width <= 0 or not wraps then
     return size
   end
-  return metrics.lines(text, size, width) * size
+  local lines, spacing = metrics.lines(text, size, width), self._set.SetSpacing
+  return lines * size + (lines - 1) * (spacing and spacing[1] or 0)
 end
 
 function IMPL.GetWidth(self)

@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 
 import type { paths as IPaths } from "@/lib/api/schema";
+import type { IRichTextDoc } from "@/lib/rich-text/RichText.types";
 
 import type { ICommunitySettings } from "@/features/lead/Lead.types";
 import type { ISettingsCloseCommunityView } from "@/features/lead/components/SettingsCloseCommunity/SettingsCloseCommunity.types";
@@ -13,7 +14,7 @@ export type TCommunitySaveInput = NonNullable<
 /** What the form currently holds; saved on Save. */
 export interface ICommunityDraft {
   name: string;
-  about: string;
+  aboutDoc: IRichTextDoc | null;
   discordUrl: string;
   gameInvite: string;
   listed: boolean;
@@ -44,8 +45,8 @@ export interface ISettingsCommunityFormView {
   onNameChange: (event: ChangeEvent<HTMLInputElement>) => void;
   crestOptions: ICrestOptionView[] | undefined;
   aboutLabel: string;
-  about: string;
-  onAboutChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;
+  aboutDoc: IRichTextDoc | null;
+  onAboutChange: (doc: IRichTextDoc) => void;
   discordUrl: string;
   onDiscordUrlChange: (event: ChangeEvent<HTMLInputElement>) => void;
   gameInvite: string;

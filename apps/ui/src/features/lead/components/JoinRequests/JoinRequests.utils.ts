@@ -1,3 +1,6 @@
+import { GROUP_NAME } from "@/lib/game/specs";
+import { WEEKDAYS } from "@/lib/time/weekdays.constants";
+
 import type { IJoinRequest } from "@/features/lead/Lead.types";
 import { COPY } from "@/features/lead/components/JoinRequests/JoinRequests.constants";
 
@@ -32,12 +35,23 @@ export function charactersLineOf(
     .join(COPY.charactersSeparator);
 }
 
-export function messageLineOf(message: string | null): string | null {
-  if (message === null || message === "") {
-    return null;
-  }
+/** What the person offers: the character they apply with, what they can play and the evenings that suit them. */
+export function offerLineOf(
+  request: Pick<
+    IJoinRequest,
+    "characters" | "characterId" | "groups" | "weekdays"
+  >
+): string | null {
+  const character = request.characters.find(
+    ({ id }) => id === request.characterId
+  );
+  const parts = [
+    character === undefined ? "" : `${COPY.appliesWith}${character.firstName}`,
+    request.groups.map((group) => GROUP_NAME[group]).join(", "),
+    WEEKDAYS.filter((_, day) => request.weekdays.includes(day)).join(", ")
+  ].filter((part) => part !== "");
 
-  return `${COPY.quote}${message}${COPY.quote}`;
+  return parts.length === 0 ? null : parts.join(COPY.charactersSeparator);
 }
 
 export function declinedMessage(name: string): string {

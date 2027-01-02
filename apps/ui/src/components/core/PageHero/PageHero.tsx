@@ -6,8 +6,13 @@ import { HERO_PICTURE_CLASS } from "@/components/core/PageHero/PageHero.constant
 import { usePageHero } from "@/components/core/PageHero/PageHero.hooks";
 import type { IPageHeroProps } from "@/components/core/PageHero/PageHero.types";
 
-export function PageHero({ art, wide = false, children }: IPageHeroProps) {
-  const view = usePageHero(art, wide);
+export function PageHero({
+  art,
+  wide = false,
+  broad = false,
+  children
+}: IPageHeroProps) {
+  const view = usePageHero(art, wide, broad);
 
   return (
     <header className={view.headerClass}>

@@ -2,14 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 
 import { unwrap } from "@/lib/api/client";
 import { apiClient } from "@/lib/http/apiClient";
+import type { IRichTextDoc } from "@/lib/rich-text/RichText.types";
 
 import { LEAD_KEYS } from "@/features/lead/Lead.constants";
 import { toLeaderSettings } from "@/features/lead/Lead.settings.utils";
 import type {
   ICommunitySettings,
   ICraftGuide,
-  ILeaderSettings,
-  IRulesDoc
+  ILeaderSettings
 } from "@/features/lead/Lead.types";
 
 export const useSettings = () =>
@@ -42,7 +42,7 @@ export const useRules = () =>
   useQuery({
     queryKey: LEAD_KEYS.rules(),
     queryFn: (): Promise<{
-      rules: IRulesDoc | null;
+      rules: IRichTextDoc | null;
       updatedAt: string | null;
     }> => unwrap(apiClient.GET("/api/community/rules"))
   });

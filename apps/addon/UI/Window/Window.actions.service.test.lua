@@ -22,6 +22,37 @@ describe("Window.actions", function()
     noErrors()
   end)
 
+  it("shares a boss's strategy as one line of chat for everyone and one for each role", function()
+    local ns = night()
+    local before = #mock.registry.said
+    ns.module("UI.Window.Actions").run({ type = "shareBoss", boss = "sonya-darkhallow" })
+    expect(#mock.registry.said - before).toBe(5)
+    expect(mock.registry.said[before + 1].channel).toBe("RAID")
+    expect(said("Sonya Darkhallow: Dark at 75, 50 and 25%: stack on the tank.")).toBe(true)
+    expect(said("Tanks: Fight at the outer wall, your back to it.")).toBe(true)
+    expect(said("Ranged: Outside the dark: stay 10 yards apart.")).toBe(true)
+    noErrors()
+  end)
+
+  it("says when to share instead while the game takes no chat from addons", function()
+    local ns = night()
+    rawset(_G.C_ChatInfo, "InChatMessagingLockdown", function()
+      return true
+    end)
+    local before = #mock.registry.said
+    ns.module("UI.Window.Actions").run({ type = "shareBoss", boss = "chillhowl" })
+    expect(#mock.registry.said).toBe(before)
+    expect(printed("Share the strategy before the pull.")).toBe(true)
+    noErrors()
+  end)
+
+  it("says so when the chat does not take the strategy", function()
+    local ns = start({ members = {} })
+    ns.module("UI.Window.Actions").run({ type = "shareBoss", boss = "chillhowl" })
+    expect(printed("The game did not take the strategy.")).toBe(true)
+    noErrors()
+  end)
+
   it("invites one player with the button of their line", function()
     local ns = night()
     ns.module("UI.Window.Actions").run({ type = "inviteOne", name = "Vexa Nightbloom" })

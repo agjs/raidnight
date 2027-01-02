@@ -13,7 +13,7 @@ import {
 const SAVED: ICommunitySettings = {
   slug: "lantern",
   name: "Lantern",
-  about: null,
+  aboutDoc: null,
   discordUrl: null,
   gameInvite: null,
   listed: false,
@@ -22,7 +22,7 @@ const SAVED: ICommunitySettings = {
 
 const DRAFT = {
   name: "Lantern",
-  about: "",
+  aboutDoc: null,
   discordUrl: "",
   gameInvite: "",
   listed: false,
@@ -60,7 +60,7 @@ describe("isCommunityDirty", () => {
 describe("buildCommunitySavePayload", () => {
   test("sends the name only when it changed and the crest only when one is picked", () => {
     expect(buildCommunitySavePayload(DRAFT, SAVED)).toEqual({
-      about: "",
+      aboutDoc: null,
       discordUrl: "",
       gameInvite: "",
       listed: false
@@ -72,7 +72,7 @@ describe("buildCommunitySavePayload", () => {
       )
     ).toEqual({
       name: "Beacon",
-      about: "",
+      aboutDoc: null,
       discordUrl: "",
       gameInvite: "",
       listed: false,

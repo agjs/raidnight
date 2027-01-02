@@ -15,7 +15,9 @@ import { id } from "../columns";
 import { appRole } from "../enums";
 import { users, characters } from "./identity.schema";
 import { ROLE } from "../../../lib/membership/membership-roles.constants";
-import { type IRulesDoc } from "../../../lib/rules/rules.types";
+import { type IWanted } from "../../../lib/recruiting/recruiting.types";
+import { type IRichTextDoc } from "../../../lib/rich-text/rich-text.types";
+import { type Group } from "../../../lib/roles/roles.types";
 
 /*
  * A community: one raiding group with its own members, raids, settings and invite link. A person and their
@@ -37,6 +39,17 @@ export const communities = pgTable("communities", {
   }),
   // the community's own page: what it is about, and its Discord server
   about: text("about"),
+  /*
+   * the same description with its formatting; `about` always holds its plain text. When the two differ, `about` was
+   * written by a server that does not know the formatting, and it is the one that counts.
+   */
+  aboutDoc: jsonb("about_doc").$type<IRichTextDoc>(),
+  // the classes and roles its page says it looks for (lib/recruiting)
+  recruiting: jsonb("recruiting").$type<IWanted[]>().notNull().default([]),
+  // the leader who put their own character on the page as the one to whisper in the game; null for nobody
+  contactUserId: uuid("contact_user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   // the emblem beside its name, one of domain/crests; null until an admin chooses
   crest: text("crest"),
   discordUrl: text("discord_url"),
@@ -63,8 +76,8 @@ export const communities = pgTable("communities", {
     withTimezone: true,
   }),
   closedAt: timestamp("closed_at", { mode: "date", withTimezone: true }),
-  // the community's own rules, as the editor's document (domain/rules); null until an admin writes them
-  rules: jsonb("rules").$type<IRulesDoc>(),
+  // the community's own rules, as the editor's document (lib/rich-text); null until an admin writes them
+  rules: jsonb("rules").$type<IRichTextDoc>(),
   rulesUpdatedAt: timestamp("rules_updated_at", {
     mode: "date",
     withTimezone: true,
@@ -130,6 +143,15 @@ export const joinRequests = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     message: text("message"),
+    // the same message with its formatting; null on a request that came as plain text
+    messageDoc: jsonb("message_doc").$type<IRichTextDoc>(),
+    // what the person says they can play, and the evenings that usually suit them (0 = Monday ... 6 = Sunday)
+    groups: jsonb("groups").$type<Group[]>().notNull().default([]),
+    weekdays: jsonb("weekdays").$type<number[]>().notNull().default([]),
+    // the character they apply with; null when they picked none or deleted it since
+    characterId: uuid("character_id").references(() => characters.id, {
+      onDelete: "set null",
+    }),
     status: text("status").notNull().default("open"), // open, accepted, declined
     decidedByUserId: uuid("decided_by_user_id").references(() => users.id),
     decidedAt: timestamp("decided_at", { mode: "date", withTimezone: true }),

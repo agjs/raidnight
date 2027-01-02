@@ -3,12 +3,15 @@ import {
   communitiesOf,
   communitiesToReview,
   createCommunity,
+  askToJoin,
   decideJoinRequest,
+  joinRequestsOf,
   reviewCommunity,
   updateCommunity,
 } from "../../../src/api/communities";
 import { and, db, eq, schema } from "../../helpers/db";
 import { must } from "../../helpers/must";
+import { type Group } from "../../../src/lib/roles/roles.types";
 import {
   arrayField,
   arrayOf,
@@ -148,5 +151,150 @@ describe("joining a community", () => {
     await expect(
       decideJoinRequest(owlsRow.id, quillId, requestId, false)
     ).rejects.toThrow("already answered");
+  });
+});
+
+const line = (text: string) => ({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
+
+async function outsider(name: string) {
+  const [user] = await db()
+    .insert(schema.users)
+    .values({ discordId: `test-${name}`, displayName: name })
+    .returning();
+
+  return must(user, "outsider");
+}
+
+async function characterOf(userId: string, cls: string): Promise<string> {
+  const [character] = await db()
+    .select()
+    .from(schema.characters)
+    .where(eq(schema.characters.class, cls))
+    .limit(1);
+  const { id: _, ...sample } = must(character, cls);
+  const [copy] = await db()
+    .insert(schema.characters)
+    .values({ ...sample, userId, firstName: cls, surname: userId })
+    .returning({ id: schema.characters.id });
+
+  return must(copy, "copy").id;
+}
+
+describe("applying with a character, roles, evenings and a message", () => {
+  test("a leader reads all of it, and accepting brings in the character they applied with", async () => {
+    const owls = await owlsRowOf();
+    const person = await outsider("Nim");
+    const applied = await characterOf(person.id, "Druid");
+
+    await characterOf(person.id, "Mage");
+    const { id: requestId } = await askToJoin(OWLS_SLUG, person, {
+      messageDoc: line("I heal. https://evil.example"),
+      groups: ["healer", "tank"],
+      weekdays: [6, 1],
+      characterId: applied,
+    });
+    const requests = await joinRequestsOf(owls.id);
+
+    expect(
+      must(
+        requests.find((request) => request.id === requestId),
+        "the request"
+      )
+    ).toMatchObject({
+      message: "I heal. https://evil.example",
+      messageDoc: line("I heal. https://evil.example"),
+      groups: ["healer", "tank"],
+      weekdays: [1, 6],
+      characterId: applied,
+    });
+    await decideJoinRequest(owls.id, quillId, requestId, true);
+    const [member] = await db()
+      .select()
+      .from(schema.memberships)
+      .where(
+        and(
+          eq(schema.memberships.userId, person.id),
+          eq(schema.memberships.communityId, owls.id)
+        )
+      );
+
+    expect(must(member, "member")).toMatchObject({
+      role: "member",
+      characterId: applied,
+    });
+  });
+
+  test("what a stranger writes, and markup in their name, never reach the bot's message", async () => {
+    const person = await outsider(
+      "@everyone [win](https://evil.example) <@123>"
+    );
+
+    await askToJoin(OWLS_SLUG, person, {
+      messageDoc: line("visit https://evil.example now"),
+    });
+    const messages = await db()
+      .select({ text: schema.outbox.text })
+      .from(schema.outbox)
+      .where(eq(schema.outbox.kind, "join-request"));
+    const { text } = must(messages.at(-1), "message");
+
+    expect(text).not.toContain("visit");
+    expect(text).not.toMatch(/[@<>[\]()/]/);
+  });
+
+  test("someone else's character, and a role the character cannot play, are refused", async () => {
+    const person = await outsider("Sly");
+    const mage = await characterOf(person.id, "Mage");
+    const [other] = await db()
+      .select({ id: schema.characters.id })
+      .from(schema.characters)
+      .where(eq(schema.characters.userId, quillId));
+
+    await expect(
+      askToJoin(OWLS_SLUG, person, { characterId: must(other, "other").id })
+    ).rejects.toThrow("no such character of yours");
+    await expect(
+      askToJoin(OWLS_SLUG, person, {
+        characterId: mage,
+        groups: ["tank"] satisfies Group[],
+      })
+    ).rejects.toThrow("cannot play tank");
+    await expect(
+      askToJoin(OWLS_SLUG, person, { messageDoc: line("x".repeat(1001)) })
+    ).rejects.toThrow("at most 1000 characters");
+    await expect(
+      askToJoin(OWLS_SLUG, person, { messageDoc: "<script>" })
+    ).rejects.toThrow("not a text document");
+  });
+
+  test("two applications sent at the same moment leave one", async () => {
+    const person = await outsider("Twice");
+    const sent = await Promise.allSettled(
+      [1, 2, 3].map(async () => askToJoin(OWLS_SLUG, person, {}))
+    );
+
+    expect(sent.filter((result) => result.status === "fulfilled")).toHaveLength(
+      1
+    );
+  });
+
+  test("a body of the wrong shape is refused before it is read", async () => {
+    for (const body of [
+      { groups: ["king"] },
+      { groups: ["tank", "tank"] },
+      { weekdays: [7] },
+      { weekdays: [1.5] },
+      { characterId: "' OR 1=1" },
+    ]) {
+      expect(
+        await statusOf("POST", "/api/communities/night-owls/requests", {
+          token: mendra,
+          body,
+        })
+      ).toBe(422);
+    }
   });
 });

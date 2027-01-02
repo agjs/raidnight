@@ -27,6 +27,7 @@ test("a community answers exactly its own addresses", () => {
     "/organize",
     "/communities",
     "/communities/:slug",
+    "/looking-for",
     "*"
   ]);
 });
@@ -37,8 +38,8 @@ test("outside a community the addresses are the public ones and the old links", 
     "/signin",
     "/join/:code",
     "/how-it-works",
-    "/communities",
     "/communities/:slug",
+    "/communities",
     "/raid/:raidId",
     "/raid/:raidId/:tab",
     "/calendar",

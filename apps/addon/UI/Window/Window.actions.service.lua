@@ -24,6 +24,10 @@ local Groups = ns.module("Features.Groups")
 local TestMode = ns.module("Features.TestMode")
 ---@type UIWindowContext
 local Context = ns.module("UI.Window.Context")
+---@type FeaturesBosses
+local Bosses = ns.module("Features.Bosses")
+---@type UIWindowCanvas
+local Canvas = ns.module("UI.Window.Canvas")
 ---@type CoreStore
 local Store = ns.module("Core.Store")
 
@@ -48,6 +52,22 @@ local function invite(names)
     Text.say("Asked the game to invite " .. Text.list(asked) .. ". Its own messages say who got one.")
   else
     Text.say("The game did not take the invites. Invite the players by hand.")
+  end
+end
+
+-- Says the strategy of a boss in the group's chat, one line for each role. The game takes no chat from addons
+-- during a boss fight.
+---@param id string
+local function shareBoss(id)
+  if Api.chatIsLocked() then
+    Text.say("The game takes no chat from addons during a boss fight. Share the strategy before the pull.")
+    return
+  end
+  for _, line in ipairs(Bosses.chatLines(id)) do
+    if not Api.sayToGroup(line) then
+      Text.say("The game did not take the strategy. Try again in a moment.")
+      return
+    end
   end
 end
 
@@ -152,6 +172,20 @@ local HANDLERS = {
   ---@param action RaidNightSayAction
   say = function(action)
     Api.sayToGroup(action.text)
+  end,
+  ---@param action RaidNightRaidPageAction
+  raidPage = function(action)
+    Context.openRaidPage(action.page)
+    Canvas.scrollToTop()
+  end,
+  ---@param action RaidNightBossAction
+  boss = function(action)
+    Context.pickBoss(action.boss, action.at)
+    Canvas.scrollToTop()
+  end,
+  ---@param action RaidNightShareBossAction
+  shareBoss = function(action)
+    shareBoss(action.boss)
   end,
   ---@param action RaidNightSortAction
   sort = function(action)

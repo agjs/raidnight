@@ -1,5 +1,5 @@
 {
-  "id": "6fb1e782-4b87-48c8-b275-a65ca50b595a",
+  "id": "d28bf0df-dfe7-4e2f-bd48-72ab0bbba0b4",
   "prevId": "72b2bb9b-f920-4293-bc70-cffccd5abd96",
   "version": "7",
   "dialect": "postgresql",
@@ -145,6 +145,25 @@
           "primaryKey": false,
           "notNull": false
         },
+        "about_doc": {
+          "name": "about_doc",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recruiting": {
+          "name": "recruiting",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "contact_user_id": {
+          "name": "contact_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "crest": {
           "name": "crest",
           "type": "text",
@@ -241,6 +260,19 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "communities_contact_user_id_users_id_fk": {
+          "name": "communities_contact_user_id_users_id_fk",
+          "tableFrom": "communities",
+          "tableTo": "users",
+          "columnsFrom": [
+            "contact_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -290,6 +322,32 @@
         "message": {
           "name": "message",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_doc": {
+          "name": "message_doc",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "groups": {
+          "name": "groups",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "weekdays": {
+          "name": "weekdays",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "character_id": {
+          "name": "character_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -390,6 +448,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "join_requests_character_id_characters_id_fk": {
+          "name": "join_requests_character_id_characters_id_fk",
+          "tableFrom": "join_requests",
+          "tableTo": "characters",
+          "columnsFrom": [
+            "character_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         },
         "join_requests_decided_by_user_id_users_id_fk": {
@@ -5568,25 +5639,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "continues_raid_id": {
-          "name": "continues_raid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bosses_down": {
-          "name": "bosses_down",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "first_ask_until": {
-          "name": "first_ask_until",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -5614,22 +5666,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "raids_one_next_night": {
-          "name": "raids_one_next_night",
-          "columns": [
-            {
-              "expression": "continues_raid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"scheduled_raids\".\"status\" <> 'cancelled'",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -5686,19 +5722,6 @@
             "slug"
           ],
           "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "scheduled_raids_continues_raid_id_scheduled_raids_id_fk": {
-          "name": "scheduled_raids_continues_raid_id_scheduled_raids_id_fk",
-          "tableFrom": "scheduled_raids",
-          "tableTo": "scheduled_raids",
-          "columnsFrom": [
-            "continues_raid_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

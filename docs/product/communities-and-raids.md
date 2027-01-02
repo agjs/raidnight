@@ -22,6 +22,19 @@ How the app decides who belongs where, and what a leader can change. The look an
 - Someone who is not a member, and holds neither a working invite link nor the link of an open raid, is told nothing
   about a private community: every address under `/c/<slug>/…` shows "No such community".
 - A join is kept in the audit log (`membership.joined`): by the invite link, or by a raid's link and which raid.
+- A public community's page (`/communities/<slug>`) is open to everyone, signed in or not: it is the link to send to
+  someone who might join. It shows who the community looks for, its description, the raids with a set time and the
+  roles they still need, the raids played last, and how many of each class play there. It never holds a raid's id, which
+  would let the reader join, and names nobody but the one leader who put their own character there to be whispered. A
+  private community's page answers like one that does not exist.
+- "Apply to play with us" on that page needs a Discord sign-in and a character, made on the spot by someone new. The
+  person says what they can play, which evenings suit them and, if they like, something about themselves. Admins get a
+  Discord message that names the person and never quotes what they wrote, read it on the Roster page and answer there.
+  Accepting makes the person a member, playing the character they applied with.
+- Leaders choose who the community looks for on "Who are you looking for?" (`/c/<slug>/looking-for`): each class in
+  each role it can play is not looked for, welcome or wanted. The page says what the next raids are short of.
+- The description and an application are formatted text: paragraphs, lists, bold and italic. The server keeps only
+  those, as a tree and never as HTML, and refuses a text with too many characters or lines (`lib/rich-text`).
 - Without a community, a person sees the list of communities, where they can start one or ask to join one.
 - A community's pages are at `/c/<slug>/…`. The web app sends the slug with every request (`x-community`), and the
   server takes the caller's role from their membership there.

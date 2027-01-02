@@ -8,11 +8,11 @@ import { homeCommunity } from "@/app/router/routes.utils";
 
 /**
  * A player who is in a community sees the list of communities as a page of that community, with its menu.
- * Only someone in no community sees it out here.
+ * Only someone in no community, or not signed in, sees it out here.
  */
 export function InsideWhenPossible() {
   const { data: session } = useSession();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   if (!session) {
     return null;
@@ -24,5 +24,5 @@ export function InsideWhenPossible() {
     return <Outlet />;
   }
 
-  return <Leave to={communityPath(home.slug, pathname)} />;
+  return <Leave to={communityPath(home.slug, `${pathname}${search}`)} />;
 }

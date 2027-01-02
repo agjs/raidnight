@@ -892,6 +892,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead/recruiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiLeadRecruiting"];
+        put: operations["putApiLeadRecruiting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/communities/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiCommunitiesBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/communities/mine": {
         parameters: {
             query?: never;
@@ -918,22 +950,6 @@ export interface paths {
         get: operations["getApiCommunities"];
         put?: never;
         post: operations["postApiCommunities"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/communities/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getApiCommunitiesBySlug"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6795,6 +6811,109 @@ export interface operations {
                             name: string;
                         }[];
                         about: (string | null) | null;
+                        aboutDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
                         discordUrl: (string | null) | null;
                         gameInvite: (string | null) | null;
                         listed: boolean;
@@ -6809,6 +6928,109 @@ export interface operations {
                             name: string;
                         }[];
                         about: (string | null) | null;
+                        aboutDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
                         discordUrl: (string | null) | null;
                         gameInvite: (string | null) | null;
                         listed: boolean;
@@ -6823,6 +7045,109 @@ export interface operations {
                             name: string;
                         }[];
                         about: (string | null) | null;
+                        aboutDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
                         discordUrl: (string | null) | null;
                         gameInvite: (string | null) | null;
                         listed: boolean;
@@ -6892,6 +7217,7 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     about?: (string | null) | null;
+                    aboutDoc?: unknown;
                     discordUrl?: (string | null) | null;
                     gameInvite?: (string | null) | null;
                     listed?: boolean;
@@ -6900,6 +7226,7 @@ export interface operations {
                 "multipart/form-data": {
                     name?: string;
                     about?: (string | null) | null;
+                    aboutDoc?: unknown;
                     discordUrl?: (string | null) | null;
                     gameInvite?: (string | null) | null;
                     listed?: boolean;
@@ -6908,6 +7235,7 @@ export interface operations {
                 "text/plain": {
                     name?: string;
                     about?: (string | null) | null;
+                    aboutDoc?: unknown;
                     discordUrl?: (string | null) | null;
                     gameInvite?: (string | null) | null;
                     listed?: boolean;
@@ -7498,8 +7826,115 @@ export interface operations {
                         name: string;
                         realName: (string | null) | null;
                         message: (string | null) | null;
+                        messageDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
+                        groups: ("tank" | "healer" | "damage")[];
+                        weekdays: number[];
+                        characterId: (string | null) | null;
                         createdAt: string;
                         characters: {
+                            id: string;
                             firstName: string;
                             cls: string;
                             spec: string;
@@ -7511,8 +7946,115 @@ export interface operations {
                         name: string;
                         realName: (string | null) | null;
                         message: (string | null) | null;
+                        messageDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
+                        groups: ("tank" | "healer" | "damage")[];
+                        weekdays: number[];
+                        characterId: (string | null) | null;
                         createdAt: string;
                         characters: {
+                            id: string;
                             firstName: string;
                             cls: string;
                             spec: string;
@@ -7524,8 +8066,115 @@ export interface operations {
                         name: string;
                         realName: (string | null) | null;
                         message: (string | null) | null;
+                        messageDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
+                        groups: ("tank" | "healer" | "damage")[];
+                        weekdays: number[];
+                        characterId: (string | null) | null;
                         createdAt: string;
                         characters: {
+                            id: string;
                             firstName: string;
                             cls: string;
                             spec: string;
@@ -8388,6 +9037,802 @@ export interface operations {
             };
         };
     };
+    getApiLeadRecruiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        choices: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            groups: ("tank" | "healer" | "damage")[];
+                        }[];
+                        needed: {
+                            group: "tank" | "healer" | "damage";
+                            short: number;
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        you: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        youAreContact: boolean;
+                    };
+                    "multipart/form-data": {
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        choices: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            groups: ("tank" | "healer" | "damage")[];
+                        }[];
+                        needed: {
+                            group: "tank" | "healer" | "damage";
+                            short: number;
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        you: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        youAreContact: boolean;
+                    };
+                    "text/plain": {
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        choices: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            groups: ("tank" | "healer" | "damage")[];
+                        }[];
+                        needed: {
+                            group: "tank" | "healer" | "damage";
+                            short: number;
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        you: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        youAreContact: boolean;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    putApiLeadRecruiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    recruiting: {
+                        cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                        group: "tank" | "healer" | "damage";
+                        level: "wanted" | "welcome";
+                    }[];
+                    contact: boolean;
+                };
+                "multipart/form-data": {
+                    recruiting: {
+                        cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                        group: "tank" | "healer" | "damage";
+                        level: "wanted" | "welcome";
+                    }[];
+                    contact: boolean;
+                };
+                "text/plain": {
+                    recruiting: {
+                        cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                        group: "tank" | "healer" | "damage";
+                        level: "wanted" | "welcome";
+                    }[];
+                    contact: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        choices: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            groups: ("tank" | "healer" | "damage")[];
+                        }[];
+                        needed: {
+                            group: "tank" | "healer" | "damage";
+                            short: number;
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        you: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        youAreContact: boolean;
+                    };
+                    "multipart/form-data": {
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        choices: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            groups: ("tank" | "healer" | "damage")[];
+                        }[];
+                        needed: {
+                            group: "tank" | "healer" | "damage";
+                            short: number;
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        you: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        youAreContact: boolean;
+                    };
+                    "text/plain": {
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        choices: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            groups: ("tank" | "healer" | "damage")[];
+                        }[];
+                        needed: {
+                            group: "tank" | "healer" | "damage";
+                            short: number;
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        you: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        youAreContact: boolean;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getApiCommunitiesBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
+                        name: string;
+                        crest: "sun" | "moon" | "oak" | "wolf" | "swords" | "tower" | "stag" | "torch" | "ship" | "peak" | "owl" | "anvil" | "flame" | "bear" | "lantern" | "shield";
+                        about: (string | null) | null;
+                        discordUrl: (string | null) | null;
+                        listed: boolean;
+                        publicState: "private" | "waiting" | "public" | "declined";
+                        gameInvite: (string | null) | null;
+                        members: number;
+                        raidsLastSixWeeks: number;
+                        raidsPerWeek: number;
+                        since: string;
+                        recentRaids: {
+                            name: string;
+                            startsAt: string;
+                            players: number;
+                            bosses: number;
+                            bossesKilled: (number | null) | null;
+                        }[];
+                        you: "member" | "asked" | "none";
+                        aboutDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        upcomingRaids: {
+                            name: string;
+                            startsAt: string;
+                            needed: {
+                                group: "tank" | "healer" | "damage";
+                                short: number;
+                            }[];
+                        }[];
+                        roster: {
+                            cls: string;
+                            group: "tank" | "healer" | "damage";
+                            players: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        slug: string;
+                        name: string;
+                        crest: "sun" | "moon" | "oak" | "wolf" | "swords" | "tower" | "stag" | "torch" | "ship" | "peak" | "owl" | "anvil" | "flame" | "bear" | "lantern" | "shield";
+                        about: (string | null) | null;
+                        discordUrl: (string | null) | null;
+                        listed: boolean;
+                        publicState: "private" | "waiting" | "public" | "declined";
+                        gameInvite: (string | null) | null;
+                        members: number;
+                        raidsLastSixWeeks: number;
+                        raidsPerWeek: number;
+                        since: string;
+                        recentRaids: {
+                            name: string;
+                            startsAt: string;
+                            players: number;
+                            bosses: number;
+                            bossesKilled: (number | null) | null;
+                        }[];
+                        you: "member" | "asked" | "none";
+                        aboutDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        upcomingRaids: {
+                            name: string;
+                            startsAt: string;
+                            needed: {
+                                group: "tank" | "healer" | "damage";
+                                short: number;
+                            }[];
+                        }[];
+                        roster: {
+                            cls: string;
+                            group: "tank" | "healer" | "damage";
+                            players: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        slug: string;
+                        name: string;
+                        crest: "sun" | "moon" | "oak" | "wolf" | "swords" | "tower" | "stag" | "torch" | "ship" | "peak" | "owl" | "anvil" | "flame" | "bear" | "lantern" | "shield";
+                        about: (string | null) | null;
+                        discordUrl: (string | null) | null;
+                        listed: boolean;
+                        publicState: "private" | "waiting" | "public" | "declined";
+                        gameInvite: (string | null) | null;
+                        members: number;
+                        raidsLastSixWeeks: number;
+                        raidsPerWeek: number;
+                        since: string;
+                        recentRaids: {
+                            name: string;
+                            startsAt: string;
+                            players: number;
+                            bosses: number;
+                            bossesKilled: (number | null) | null;
+                        }[];
+                        you: "member" | "asked" | "none";
+                        aboutDoc: ({
+                            /** @constant */
+                            type: "doc";
+                            content: ({
+                                /** @constant */
+                                type: "paragraph";
+                                content?: ({
+                                    /** @constant */
+                                    type: "text";
+                                    text: string;
+                                    marks?: {
+                                        type: "bold" | "italic";
+                                    }[];
+                                } | {
+                                    /** @constant */
+                                    type: "hardBreak";
+                                })[];
+                            } | {
+                                type: "bulletList" | "orderedList";
+                                content: {
+                                    /** @constant */
+                                    type: "listItem";
+                                    content: ({
+                                        /** @constant */
+                                        type: "paragraph";
+                                        content?: ({
+                                            /** @constant */
+                                            type: "text";
+                                            text: string;
+                                            marks?: {
+                                                type: "bold" | "italic";
+                                            }[];
+                                        } | {
+                                            /** @constant */
+                                            type: "hardBreak";
+                                        })[];
+                                    } | {
+                                        type: "bulletList" | "orderedList";
+                                        content: {
+                                            /** @constant */
+                                            type: "listItem";
+                                            content: ({
+                                                /** @constant */
+                                                type: "paragraph";
+                                                content?: ({
+                                                    /** @constant */
+                                                    type: "text";
+                                                    text: string;
+                                                    marks?: {
+                                                        type: "bold" | "italic";
+                                                    }[];
+                                                } | {
+                                                    /** @constant */
+                                                    type: "hardBreak";
+                                                })[];
+                                            } | {
+                                                type: "bulletList" | "orderedList";
+                                                content: {
+                                                    /** @constant */
+                                                    type: "listItem";
+                                                    content: ({
+                                                        /** @constant */
+                                                        type: "paragraph";
+                                                        content?: ({
+                                                            /** @constant */
+                                                            type: "text";
+                                                            text: string;
+                                                            marks?: {
+                                                                type: "bold" | "italic";
+                                                            }[];
+                                                        } | {
+                                                            /** @constant */
+                                                            type: "hardBreak";
+                                                        })[];
+                                                    } | {
+                                                        type: "bulletList" | "orderedList";
+                                                        content: {
+                                                            /** @constant */
+                                                            type: "listItem";
+                                                            content: {
+                                                                /** @constant */
+                                                                type: "paragraph";
+                                                                content?: ({
+                                                                    /** @constant */
+                                                                    type: "text";
+                                                                    text: string;
+                                                                    marks?: {
+                                                                        type: "bold" | "italic";
+                                                                    }[];
+                                                                } | {
+                                                                    /** @constant */
+                                                                    type: "hardBreak";
+                                                                })[];
+                                                            }[];
+                                                        }[];
+                                                    })[];
+                                                }[];
+                                            })[];
+                                        }[];
+                                    })[];
+                                }[];
+                            })[];
+                        } | null) | null;
+                        recruiting: {
+                            cls: "Warrior" | "Druid" | "Priest" | "Shaman" | "Paladin" | "Mage" | "Rogue" | "Hunter" | "Warlock";
+                            group: "tank" | "healer" | "damage";
+                            level: "wanted" | "welcome";
+                        }[];
+                        contact: ({
+                            name: string;
+                            cls: string;
+                        } | null) | null;
+                        upcomingRaids: {
+                            name: string;
+                            startsAt: string;
+                            needed: {
+                                group: "tank" | "healer" | "damage";
+                                short: number;
+                            }[];
+                        }[];
+                        roster: {
+                            cls: string;
+                            group: "tank" | "healer" | "damage";
+                            players: number;
+                        }[];
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getApiCommunitiesMine: {
         parameters: {
             query?: never;
@@ -8687,118 +10132,6 @@ export interface operations {
             };
         };
     };
-    getApiCommunitiesBySlug: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        slug: string;
-                        name: string;
-                        crest: "sun" | "moon" | "oak" | "wolf" | "swords" | "tower" | "stag" | "torch" | "ship" | "peak" | "owl" | "anvil" | "flame" | "bear" | "lantern" | "shield";
-                        about: (string | null) | null;
-                        discordUrl: (string | null) | null;
-                        listed: boolean;
-                        publicState: "private" | "waiting" | "public" | "declined";
-                        gameInvite: (string | null) | null;
-                        members: number;
-                        raidsLastSixWeeks: number;
-                        raidsPerWeek: number;
-                        since: string;
-                        recentRaids: {
-                            name: string;
-                            startsAt: string;
-                            players: number;
-                        }[];
-                        you: "member" | "asked" | "none";
-                    };
-                    "multipart/form-data": {
-                        slug: string;
-                        name: string;
-                        crest: "sun" | "moon" | "oak" | "wolf" | "swords" | "tower" | "stag" | "torch" | "ship" | "peak" | "owl" | "anvil" | "flame" | "bear" | "lantern" | "shield";
-                        about: (string | null) | null;
-                        discordUrl: (string | null) | null;
-                        listed: boolean;
-                        publicState: "private" | "waiting" | "public" | "declined";
-                        gameInvite: (string | null) | null;
-                        members: number;
-                        raidsLastSixWeeks: number;
-                        raidsPerWeek: number;
-                        since: string;
-                        recentRaids: {
-                            name: string;
-                            startsAt: string;
-                            players: number;
-                        }[];
-                        you: "member" | "asked" | "none";
-                    };
-                    "text/plain": {
-                        slug: string;
-                        name: string;
-                        crest: "sun" | "moon" | "oak" | "wolf" | "swords" | "tower" | "stag" | "torch" | "ship" | "peak" | "owl" | "anvil" | "flame" | "bear" | "lantern" | "shield";
-                        about: (string | null) | null;
-                        discordUrl: (string | null) | null;
-                        listed: boolean;
-                        publicState: "private" | "waiting" | "public" | "declined";
-                        gameInvite: (string | null) | null;
-                        members: number;
-                        raidsLastSixWeeks: number;
-                        raidsPerWeek: number;
-                        since: string;
-                        recentRaids: {
-                            name: string;
-                            startsAt: string;
-                            players: number;
-                        }[];
-                        you: "member" | "asked" | "none";
-                    };
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "multipart/form-data": {
-                        error: string;
-                    };
-                    "text/plain": {
-                        error: string;
-                    };
-                };
-            };
-        };
-    };
     postApiCommunitiesBySlugRequests: {
         parameters: {
             query?: never;
@@ -8812,12 +10145,24 @@ export interface operations {
             content: {
                 "application/json": {
                     message?: (string | null) | null;
+                    messageDoc?: unknown;
+                    groups?: ("tank" | "healer" | "damage")[];
+                    weekdays?: number[];
+                    characterId?: (string | null) | null;
                 };
                 "multipart/form-data": {
                     message?: (string | null) | null;
+                    messageDoc?: unknown;
+                    groups?: ("tank" | "healer" | "damage")[];
+                    weekdays?: number[];
+                    characterId?: (string | null) | null;
                 };
                 "text/plain": {
                     message?: (string | null) | null;
+                    messageDoc?: unknown;
+                    groups?: ("tank" | "healer" | "damage")[];
+                    weekdays?: number[];
+                    characterId?: (string | null) | null;
                 };
             };
         };
@@ -8835,6 +10180,22 @@ export interface operations {
                     };
                     "text/plain": {
                         id: string;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
                     };
                 };
             };

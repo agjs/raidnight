@@ -1,6 +1,5 @@
 // Admins only: people who asked to join from the community's page, with their characters and what they wrote.
-import { cn } from "@/lib/classnames/cn";
-
+import { RichTextView } from "@/components/core/RichTextView/index";
 import { Button } from "@/components/ui/Button/index";
 import { Icon } from "@/components/ui/Icon/index";
 import { RowName } from "@/components/ui/Row/index";
@@ -10,6 +9,7 @@ import {
   CALLOUT_ICON_CLASS,
   CALLOUT_META_CLASS,
   COPY,
+  REQUEST_MESSAGE_CLASS,
   REQUEST_ROW_CLASS
 } from "@/features/lead/components/JoinRequests/JoinRequests.constants";
 import { useJoinRequestsView } from "@/features/lead/components/JoinRequests/JoinRequests.hooks";
@@ -22,15 +22,18 @@ import type {
 function JoinRequestItem({ row, isPending }: IJoinRequestItemProps) {
   return (
     <div className={REQUEST_ROW_CLASS}>
-      <span className='min-w-0 flex-1'>
+      <div className='min-w-0 flex-1'>
         <RowName size='lg'>{row.nameLine}</RowName>
         <small className={CALLOUT_META_CLASS}>{row.charactersLine}</small>
-        {row.messageLine !== null && (
-          <small className={cn(CALLOUT_META_CLASS, "text-fg-soft italic")}>
-            {row.messageLine}
-          </small>
+        {row.offerLine !== null && (
+          <small className={CALLOUT_META_CLASS}>{row.offerLine}</small>
         )}
-      </span>
+        {row.message !== null && (
+          <div className={REQUEST_MESSAGE_CLASS}>
+            <RichTextView doc={row.message} />
+          </div>
+        )}
+      </div>
       <Button variant='quiet' disabled={isPending} onClick={row.onDecline}>
         <Icon name='close' />
         {COPY.decline}

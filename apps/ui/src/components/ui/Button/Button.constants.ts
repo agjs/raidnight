@@ -47,6 +47,8 @@ export const buttonVariants = cva("", {
     },
     size: {
       md: "min-h-[38px] px-3.5 text-[14px] max-[640px]:min-h-10",
+      // the one or two actions a page is there for
+      large: "min-h-[52px] px-[26px] text-[17px] max-[640px]:w-full",
       small: "min-h-8 px-[11px] text-[13px] max-[640px]:min-h-10",
       step: "min-h-[30px] w-12 flex-none rounded-[8px] p-0 text-[16px]",
       icon: "size-[34px] max-[640px]:size-10 [&_.ico]:size-[17px]",

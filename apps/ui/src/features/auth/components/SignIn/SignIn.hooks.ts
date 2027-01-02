@@ -2,8 +2,8 @@ import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuthMethods, useDevUsers } from "@/lib/auth/Auth.queries";
-import { discordLoginUrl } from "@/lib/auth/Auth.urls";
-import { raidIdOf, raidOr } from "@/lib/raid/entry";
+import { discordLoginUrl, reconnectUrl } from "@/lib/auth/Auth.urls";
+import { raidIdOf, raidOr, returnPathOf } from "@/lib/raid/entry";
 
 import { useDevSignInMutation } from "@/features/auth/Auth.mutations";
 import type { ISignInView } from "@/features/auth/components/SignIn/SignIn.types";
@@ -21,6 +21,10 @@ export function useSignInPage(): ISignInView | null {
   const [params] = useSearchParams();
   // a raid link that needed a sign-in first: the raid is where signing in ends
   const raidId = raidIdOf(params.get("raid"));
+  // or the community page the visitor wants to apply on
+  const returnTo = returnPathOf(params.get("back"));
+  const discordUrl =
+    returnTo === null ? discordLoginUrl(raidId) : reconnectUrl(returnTo);
   const devSignIn = useDevSignInMutation();
   const { data: devUsers, isSuccess } = useDevUsers();
   const { data: methods } = useAuthMethods();
@@ -31,9 +35,9 @@ export function useSignInPage(): ISignInView | null {
   useEffect(() => {
     // replace, so Back from Discord returns to the front page and not to a page that sends you forward again
     if (straightToDiscord) {
-      window.location.replace(discordLoginUrl(raidId));
+      window.location.replace(discordUrl);
     }
-  }, [straightToDiscord, raidId]);
+  }, [straightToDiscord, discordUrl]);
 
   if (!isSuccess) {
     return null;
@@ -43,7 +47,7 @@ export function useSignInPage(): ISignInView | null {
     return {
       kind: "devUsers",
       hasDiscord: discord,
-      discordUrl: discordLoginUrl(raidId),
+      discordUrl,
       joinsServer: methods?.homeServer === true,
       isPicking: devSignIn.isPending,
       users: devUsers.map((user) => ({
@@ -53,7 +57,7 @@ export function useSignInPage(): ISignInView | null {
         onPick: () => {
           devSignIn.mutate([user.id], {
             onSuccess: () => {
-              void navigate(raidOr(raidId, "/"));
+              void navigate(returnTo ?? raidOr(raidId, "/"));
             }
           });
         }

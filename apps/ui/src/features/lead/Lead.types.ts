@@ -1,22 +1,9 @@
 import type { GetBody } from "@/lib/api/client.types";
 import type { PublicState, StaffRole } from "@/lib/community/Community.types";
 import type { ClassName } from "@/lib/game/Game.types";
+import type { RoleGroup } from "@/lib/game/specs";
 import type { IFill, IRaidInfo } from "@/lib/raid/Raid.types";
-
-/** A small rich-text document: paragraphs, bullet lists, bold and italic. The same tree the editor works on. */
-export type RulesInline =
-  | { type: "text"; text: string; marks?: { type: "bold" | "italic" }[] }
-  | { type: "hardBreak" };
-export type RulesBlock =
-  | { type: "paragraph"; content?: RulesInline[] }
-  | {
-      type: "bulletList" | "orderedList";
-      content: { type: "listItem"; content: RulesBlock[] }[];
-    };
-export interface IRulesDoc {
-  type: "doc";
-  content: RulesBlock[];
-}
+import type { IRichTextDoc } from "@/lib/rich-text/RichText.types";
 
 /** What an admin edits about the community's page. */
 export interface ICommunitySettings {
@@ -25,7 +12,7 @@ export interface ICommunitySettings {
   /** The crest it wears, and the ones to choose from. */
   crest?: string;
   crests?: { key: string; name: string }[];
-  about: string | null;
+  aboutDoc: IRichTextDoc | null;
   discordUrl: string | null;
   gameInvite: string | null;
   /** The admin's wish to be public. It takes effect when Raid Night has approved the page. */
@@ -106,9 +93,14 @@ export interface IJoinRequest {
   id: string;
   name: string;
   realName: string | null;
-  message: string | null;
+  messageDoc: IRichTextDoc | null;
+  /** What they say they can play, and the evenings that suit them: 0 is Monday. */
+  groups: RoleGroup[];
+  weekdays: number[];
+  /** The one of `characters` they apply with. */
+  characterId: string | null;
   createdAt: string;
-  characters: { firstName: string; cls: ClassName; spec: string }[];
+  characters: { id: string; firstName: string; cls: ClassName; spec: string }[];
 }
 
 export interface IStartCandidate {

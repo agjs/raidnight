@@ -7,8 +7,12 @@ import {
   raidLinkFor,
 } from "./communities-raid-links.service";
 import { askToJoin } from "./communities-join-requests.service";
+import { communityPage } from "./communities-page.service";
 import {
-  communityPage,
+  recruitingFor,
+  saveRecruiting,
+} from "./communities-recruiting.service";
+import {
   listedCommunities,
   myCommunityCards,
 } from "./communities-cards.service";
@@ -20,6 +24,7 @@ import {
 import {
   AskToJoinBody,
   CommunityCard,
+  CommunityPage,
   CommunityRules,
   CreatedCommunity,
   CreatedRequest,
@@ -31,6 +36,8 @@ import {
   MyCommunityCard,
   RaidLinkSlug,
   RaidWhere,
+  Recruiting,
+  SaveRecruitingBody,
   SLUG,
 } from "./communities.schemas";
 import { ApiErrors } from "../../lib/errors";
@@ -70,28 +77,20 @@ const signedInRoutes = new Elysia()
       detail: { tags: [TAG] },
     }
   )
-  .get(
-    "/communities/:slug",
-    async ({ user, params }) => communityPage(params.slug, user.id),
-    {
-      params: SLUG,
-      response: { 200: CommunityCard, 401: ErrorBody, 404: ErrorBody },
-      detail: { tags: [TAG] },
-    }
-  )
   .post(
     "/communities/:slug/requests",
     async ({ user, params, body }) =>
       askToJoin(
         params.slug,
         { id: user.id, displayName: user.displayName },
-        body?.message
+        body ?? {}
       ),
     {
       params: SLUG,
       body: AskToJoinBody,
       response: {
         200: CreatedRequest,
+        400: ErrorBody,
         401: ErrorBody,
         404: ErrorBody,
         409: ErrorBody,
@@ -207,6 +206,50 @@ export const communityRoutes = new Elysia({
         403: ErrorBody,
         404: ErrorBody,
       },
+      detail: { tags: [TAG] },
+    }
+  )
+  // Which classes and roles the community looks for: a leader chooses, its page shows it.
+  .get(
+    "/lead/recruiting",
+    async ({ viewer }) => recruitingFor(requireRole(viewer, ROLE.leader)),
+    {
+      response: {
+        200: Recruiting,
+        401: ErrorBody,
+        403: ErrorBody,
+        404: ErrorBody,
+      },
+      detail: { tags: [TAG] },
+    }
+  )
+  .put(
+    "/lead/recruiting",
+    async ({ viewer, body }) =>
+      saveRecruiting(requireRole(viewer, ROLE.leader), body),
+    {
+      body: SaveRecruitingBody,
+      response: {
+        200: Recruiting,
+        400: ErrorBody,
+        401: ErrorBody,
+        403: ErrorBody,
+        404: ErrorBody,
+      },
+      detail: { tags: [TAG] },
+    }
+  )
+  /*
+   * Public on purpose: a community's page is the link people send to someone who might join. A community that is
+   * not public answers 404 to everyone but its members.
+   */
+  .get(
+    "/communities/:slug",
+    async (context) =>
+      communityPage(context.params.slug, context.viewer?.id ?? null),
+    {
+      params: SLUG,
+      response: { 200: CommunityPage, 404: ErrorBody },
       detail: { tags: [TAG] },
     }
   )

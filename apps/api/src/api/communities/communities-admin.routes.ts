@@ -30,7 +30,7 @@ import {
   UpdateCommunityBody,
   UpdatedCommunity,
 } from "./communities.schemas";
-import { publicStateOf } from "./communities.utils";
+import { aboutDocOf, publicStateOf } from "./communities.utils";
 import { CRESTS } from "../../lib/crests/crests.constants";
 import { crestOf } from "../../lib/crests/crests";
 import { ApiErrors } from "../../lib/errors";
@@ -123,6 +123,7 @@ export const communityAdminRoutes = new Elysia({ name: "communityAdminRoutes" })
         crest: crestOf(community.crest, community.id),
         crests: [...CRESTS],
         about: community.about,
+        aboutDoc: aboutDocOf(community),
         discordUrl: community.discordUrl,
         gameInvite: community.gameInvite,
         listed: community.listed,

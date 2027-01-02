@@ -119,6 +119,14 @@
     return lines;
   }
 
+  function spacingOf(object) {
+    return object.set.SetSpacing ? object.set.SetSpacing[0] : 0;
+  }
+
+  function textHeight(object, lines, size) {
+    return lines * size + (lines - 1) * spacingOf(object);
+  }
+
   // The lines of a font string as the client would show them.
   function layoutText(object, size, width, measure) {
     const runs = parseRuns(object.text);
@@ -193,7 +201,7 @@
       const laid = layoutText(object, size, width, measure);
       const natural = Math.max(0, ...laid.lines.map((line) => runsWidth(line, size, measure)));
       texts.set(object.id, { size, lines: laid.lines, cut: laid.cut });
-      return { w: width === null ? natural : width, h: laid.lines.length * size };
+      return { w: width === null ? natural : width, h: textHeight(object, laid.lines.length, size) };
     }
 
     function place(object) {
@@ -448,7 +456,7 @@
     const justifyV = object.set.SetJustifyV ? object.set.SetJustifyV[0] : "MIDDLE";
     // a text whose anchors leave it less height than a line needs shows nothing, as in the client
     if (box.squeezed && box.h + 0.5 < text.size) return;
-    const height = text.lines.length * text.size;
+    const height = textHeight(object, text.lines.length, text.size);
     const top = box.y + (justifyV === "TOP" ? 0 : justifyV === "BOTTOM" ? box.h - height : (box.h - height) / 2);
     text.lines.forEach((line, index) => {
       const wide = runsWidth(line, text.size, layout.measure);
@@ -456,7 +464,7 @@
       const shadow = !(object.set.SetShadowOffset && object.set.SetShadowOffset[0] === 0);
       const file = object.set.SetFont ? String(object.set.SetFont[0]) : "";
       const weight = /ExtraBold/.test(file) ? 800 : /Bold/.test(file) ? 700 : /Medium/.test(file) ? 500 : 400;
-      drawLine(ctx, layout, line, text.size, left, top + index * text.size, baseColor, alpha, shadow, weight);
+      drawLine(ctx, layout, line, text.size, left, top + index * (text.size + spacingOf(object)), baseColor, alpha, shadow, weight);
     });
   }
 

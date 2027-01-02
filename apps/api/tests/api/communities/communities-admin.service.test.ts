@@ -99,12 +99,60 @@ describe("an admin edits the community", () => {
       "no such community"
     );
     await expect(
-      askToJoin(OWLS_SLUG, { id: vexaId, displayName: "Vexa" }, null)
+      askToJoin(OWLS_SLUG, { id: vexaId, displayName: "Vexa" }, {})
     ).rejects.toThrow("no such community");
     // removes the communities Quill started, so the next test starts from a clean list
     await db()
       .delete(schema.communities)
       .where(eq(schema.communities.createdByUserId, quillId));
+  });
+});
+
+describe("the description with its formatting", () => {
+  const doc = {
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "We raid ", marks: [{ type: "bold" }] },
+          { type: "text", text: "late." },
+        ],
+      },
+    ],
+  };
+
+  test("it is cleaned and kept with its plain text; saving it unchanged needs no new review", async () => {
+    const made = await createCommunity(quillId, "Bold Words");
+
+    await updateCommunity(made.id, {
+      listed: true,
+      aboutDoc: {
+        ...doc,
+        content: [...doc.content, { type: "image", attrs: { src: "x" } }],
+      },
+    });
+    await reviewCommunity(made.id, true);
+    await updateCommunity(made.id, { aboutDoc: doc });
+    const page = await communityPage("bold-words", null);
+
+    expect(page).toMatchObject({
+      about: "We raid late.",
+      aboutDoc: doc,
+      publicState: "public",
+    });
+    // only the formatting differs: still a change outsiders would read
+    await updateCommunity(made.id, { about: "We raid late." });
+    await expect(communityPage("bold-words", null)).rejects.toThrow(
+      "no such community"
+    );
+    await expect(
+      updateCommunity(made.id, { aboutDoc: "<p>hi</p>" })
+    ).rejects.toThrow("not a text document");
+    await updateCommunity(made.id, { aboutDoc: null });
+    const emptied = await communityPage("bold-words", quillId);
+
+    expect(emptied).toMatchObject({ about: null, aboutDoc: null });
   });
 });
 

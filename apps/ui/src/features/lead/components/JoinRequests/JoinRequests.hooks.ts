@@ -10,8 +10,8 @@ import {
   charactersLineOf,
   declinedMessage,
   headlineOf,
-  messageLineOf,
-  nameLineOf
+  nameLineOf,
+  offerLineOf
 } from "@/features/lead/components/JoinRequests/JoinRequests.utils";
 
 export function useJoinRequestsView(): IJoinRequestsView | null {
@@ -29,7 +29,8 @@ export function useJoinRequestsView(): IJoinRequestsView | null {
     id: request.id,
     nameLine: nameLineOf(request.name, request.realName),
     charactersLine: charactersLineOf(request.characters),
-    messageLine: messageLineOf(request.message),
+    offerLine: offerLineOf(request),
+    message: request.messageDoc,
     onDecline: () => {
       answer.mutate([request.id, false], {
         onSuccess: () => {

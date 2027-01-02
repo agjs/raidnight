@@ -83,7 +83,7 @@ describe("Window.frame", function()
   ---@return table<string, number>
   local function measures(object)
     local found = {}
-    local framed = object._kind == "Frame" or object._kind == "Button"
+    local framed = object._kind == "Frame" or object._kind == "Button" or object._kind == "ScrollFrame"
     if not framed and (object._kind ~= "Texture" or object._set.SetTexture) then
       return found
     end
@@ -96,7 +96,8 @@ describe("Window.frame", function()
     return found
   end
 
-  -- What is not on whole pixels in the window as it is now, and how many measures were looked at.
+  -- What is not on whole pixels in the window as it is now, and how many measures were looked at. The window itself
+  -- hangs a quarter of a pixel further, and everything in it with it.
   ---@param pixel number
   ---@param off string[] gets a line for each
   ---@return integer
@@ -104,7 +105,8 @@ describe("Window.frame", function()
     local seen = 0
     for _, object in ipairs(mock.registry.frames) do
       for what, value in pairs(inWindow(object) and measures(object) or {}) do
-        local pixels = value / pixel
+        local hangs = object == RaidNightWindow and what:find("LEFT", 1, true)
+        local pixels = value / pixel - (hangs and 0.25 or 0)
         seen = seen + 1
         if math.abs(pixels - math.floor(pixels + 0.5)) > 0.001 then
           off[#off + 1] = object._kind .. " " .. what .. " " .. pixels
@@ -117,7 +119,7 @@ describe("Window.frame", function()
   -- Between two pixels the game may round a border and what it surrounds to the same one: that side is then gone.
   it("puts every frame, button and border on whole pixels, whatever the screen", function()
     local off, seen = {}, 0
-    for _, high in ipairs({ 1080, 1440 }) do
+    for _, high in ipairs({ 1080, 1440, 1353 * 0.64 }) do -- the last: a game in a window, its interface made smaller
       rawset(_G, "GetPhysicalScreenSize", function()
         return high * 16 / 9, high
       end)
@@ -131,6 +133,26 @@ describe("Window.frame", function()
     end
     expect(table.concat(off, "\n")).toBe("")
     expect(seen > 1000).toBe(true)
+    noErrors()
+  end)
+
+  -- The scrolled part once was half a pixel narrower than the panels in it, and their right border was cut off.
+  it("shows the panels up to their right border, whatever the screen", function()
+    for _, high in ipairs({ 1080, 1440, 1353 * 0.64, 1200 * 0.71 }) do
+      rawset(_G, "GetPhysicalScreenSize", function()
+        return high * 16 / 9, high
+      end)
+      local ns = night()
+      ns.module("UI.Window").show("raid")
+      local Api, Style = ns.module("Services.Api"), ns.module("UI.Window.Style")
+      local scroll = assert(mock.first("ScrollFrame"))
+      local room = RaidNightWindow:GetWidth()
+      for _, point in ipairs(scroll._points) do
+        room = room - math.abs(point.left)
+      end
+      expect(math.abs(room - Api.snap(scroll, Style.INNER)) < 0.0001).toBe(true)
+      rawset(_G, "GetPhysicalScreenSize", nil)
+    end
     noErrors()
   end)
 

@@ -11,7 +11,7 @@ export const EDGE = 8;
 export const WIDTH = 340;
 
 /** The box is never taller than this, however much room there is. */
-export const MAX_HEIGHT = 480;
+export const MAX_HEIGHT = 560;
 
 /*
  * What it holds scrolls inside itself when the window is short (`Menu floating` does). On a phone it is a sheet at the bottom of the screen:

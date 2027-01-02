@@ -4,19 +4,23 @@ import { unwrap } from "@/lib/api/client";
 import { apiClient } from "@/lib/http/apiClient";
 import { forgetShared } from "@/lib/session/Session.record";
 
+import type {
+  IApplicationBody,
+  IRecruitingSaveBody
+} from "@/features/communities/Communities.types";
 import { toCreatedCommunity } from "@/features/communities/Communities.utils";
 
-export function useAskToJoinMutation() {
+export function useApplyMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ([slug, message]: [
+    mutationFn: async ([slug, body]: [
       slug: string,
-      message: string | null
+      body: IApplicationBody
     ]) => {
       await apiClient.POST("/api/communities/{slug}/requests", {
         params: { path: { slug } },
-        body: { message }
+        body
       });
     },
     onSuccess: () => {
@@ -24,6 +28,16 @@ export function useAskToJoinMutation() {
 
       return queryClient.invalidateQueries();
     }
+  });
+}
+
+export function useSaveRecruitingMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ([body]: [body: IRecruitingSaveBody]) =>
+      unwrap(apiClient.PUT("/api/lead/recruiting", { body })),
+    onSuccess: () => queryClient.invalidateQueries()
   });
 }
 

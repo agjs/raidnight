@@ -35,7 +35,7 @@ export function useSettingsCommunityForm(
   const toast = useToast();
   const [closing, setClosing] = useState(false);
   const [name, setName] = useState(initial.name);
-  const [about, setAbout] = useState(initial.about ?? "");
+  const [aboutDoc, setAboutDoc] = useState(initial.aboutDoc);
   const [discordUrl, setDiscordUrl] = useState(initial.discordUrl ?? "");
   const [gameInvite, setGameInvite] = useState(initial.gameInvite ?? "");
   const [listed, setListed] = useState(initial.listed);
@@ -74,7 +74,7 @@ export function useSettingsCommunityForm(
 
   const draft: ICommunityDraft = {
     name,
-    about,
+    aboutDoc,
     discordUrl,
     gameInvite,
     listed,
@@ -89,10 +89,6 @@ export function useSettingsCommunityForm(
 
   const onNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     setName(event.target.value);
-  };
-
-  const onAboutChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    setAbout(event.target.value);
   };
 
   const onDiscordUrlChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -146,8 +142,8 @@ export function useSettingsCommunityForm(
     onNameChange,
     crestOptions,
     aboutLabel: `What ${initial.name} is about`,
-    about,
-    onAboutChange,
+    aboutDoc,
+    onAboutChange: setAboutDoc,
     discordUrl,
     onDiscordUrlChange,
     gameInvite,

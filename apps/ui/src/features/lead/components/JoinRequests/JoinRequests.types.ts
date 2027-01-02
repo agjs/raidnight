@@ -1,9 +1,12 @@
+import type { IRichTextDoc } from "@/lib/rich-text/RichText.types";
+
 export interface IJoinRequestRow {
   id: string;
   nameLine: string;
   charactersLine: string;
-  /** The message in quotes, or null when the person wrote none. */
-  messageLine: string | null;
+  /** "Applies with Linnet · Healer, Damage · Mon, Sun", or null when they said none of it. */
+  offerLine: string | null;
+  message: IRichTextDoc | null;
   onDecline: () => void;
   onAccept: () => void;
 }

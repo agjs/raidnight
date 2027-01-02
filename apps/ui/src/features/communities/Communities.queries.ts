@@ -6,6 +6,7 @@ import { apiClient } from "@/lib/http/apiClient";
 import { COMMUNITIES_KEYS } from "@/features/communities/Communities.constants";
 import type {
   ICommunityCard,
+  ICommunityPageBody,
   ICommunityToReview,
   IMyCommunityCard
 } from "@/features/communities/Communities.types";
@@ -21,7 +22,7 @@ export const useCommunities = () =>
 export const useCommunity = (slug: string) =>
   useQuery({
     queryKey: COMMUNITIES_KEYS.community(slug),
-    queryFn: (): Promise<ICommunityCard> =>
+    queryFn: (): Promise<ICommunityPageBody> =>
       unwrap(
         apiClient.GET("/api/communities/{slug}", { params: { path: { slug } } })
       ),
