@@ -1822,6 +1822,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead/raids/{id}/players/{characterId}/standby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiLeadRaidsByIdPlayersByCharacterIdStandby"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead/raids/{id}/teams/join": {
         parameters: {
             query?: never;
@@ -4528,6 +4544,7 @@ export interface operations {
                             at: string;
                         }[];
                         tentative: string[];
+                        aside: string[];
                         gear: {
                             bar: ({
                                 name: string;
@@ -4791,6 +4808,7 @@ export interface operations {
                             at: string;
                         }[];
                         tentative: string[];
+                        aside: string[];
                         gear: {
                             bar: ({
                                 name: string;
@@ -5054,6 +5072,7 @@ export interface operations {
                             at: string;
                         }[];
                         tentative: string[];
+                        aside: string[];
                         gear: {
                             bar: ({
                                 name: string;
@@ -17770,6 +17789,131 @@ export interface operations {
                     };
                     "text/plain": {
                         role: "tank" | "healer" | "melee" | "ranged";
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "multipart/form-data": {
+                        error: string;
+                    };
+                    "text/plain": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postApiLeadRaidsByIdPlayersByCharacterIdStandby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                characterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    standby: boolean;
+                };
+                "multipart/form-data": {
+                    standby: boolean;
+                };
+                "text/plain": {
+                    standby: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "multipart/form-data": {
+                        /** @constant */
+                        ok: true;
+                    };
+                    "text/plain": {
+                        /** @constant */
+                        ok: true;
                     };
                 };
             };

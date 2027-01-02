@@ -5,7 +5,10 @@ import { ROLE_NAME } from "@/lib/game/specs";
 
 import { playerPath } from "@/components/core/ProfilePage/ProfilePage.utils";
 
-import { useSetTentativeMutation } from "@/features/raid/Raid.assign.mutations";
+import {
+  useSetStandbyMutation,
+  useSetTentativeMutation
+} from "@/features/raid/Raid.assign.mutations";
 import { useLineUpOptions } from "@/features/raid/Raid.queries";
 import type { ILineUpOption } from "@/features/raid/Raid.types";
 import { useLineUpChange } from "@/features/raid/components/LineUp/LineUpEdit.hooks";
@@ -30,6 +33,8 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   const change = useLineUpChange();
   const setTentative = useSetTentativeMutation();
   const isMaybe = player.tentative === true;
+  const setStandby = useSetStandbyMutation();
+  const isAside = player.aside === true;
   const options = useLineUpOptions(
     edit.raidId,
     edit.bossIndex,
@@ -39,9 +44,13 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
   );
   const { data: everyone } = usePlayers();
 
-  // swapping with a chosen player is done by dragging (or by "Swap places with…"), so those rows are left out
+  /*
+   * Swapping with a chosen player is done by dragging (or by "Swap places with…"), so those rows are left out.
+   * On standby by a leader's choice the one move is back into the line-up: the planner places nobody held there.
+   */
   const list = (options.data ?? []).filter(
     (option) =>
+      !isAside &&
       !(option.action.kind === "group" && option.action.swapWith !== undefined)
   );
 
@@ -93,18 +102,19 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
     isPending: options.isPending,
     isError: options.isError,
     emptyText: emptyTextOf(
-      options.data !== undefined && list.length === 0,
+      options.data !== undefined && list.length === 0 && !isAside,
       isSwap
     ),
     rows,
-    swap: isLeaderMove
-      ? {
-          onSelect: () => {
-            edit.setSwapFrom(id);
-            edit.setMenu(null);
+    swap:
+      isLeaderMove && !isAside
+        ? {
+            onSelect: () => {
+              edit.setSwapFrom(id);
+              edit.setMenu(null);
+            }
           }
-        }
-      : null,
+        : null,
     tentative: isLeaderMove
       ? {
           title: isMaybe ? COPY.markSure : COPY.markTentative,
@@ -118,6 +128,15 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
           }
         }
       : null,
+    standby: isLeaderMove
+      ? standbyOf(player, (standby) => {
+          setStandby.mutate([edit.raidId, id, standby], {
+            onSuccess: () => {
+              edit.setMenu(null);
+            }
+          });
+        })
+      : null,
     remove: removeOf(edit, player, isLeaderMove),
     profile:
       profile !== undefined && !isSwap
@@ -126,6 +145,29 @@ export function useLineUpMenu(props: ILineUpMenuProps): ILineUpMenuView {
             title: `${COPY.openPrefix}${player.name}${COPY.profileSuffix}`
           }
         : null
+  };
+}
+
+// A leader puts a player on standby, or brings back one they put there. A player who waits because the raid is full has nothing to move.
+function standbyOf(
+  player: ILineUpMenuProps["player"],
+  set: (standby: boolean) => void
+): ILineUpMenuView["standby"] {
+  const isAside = player.aside === true;
+
+  if (
+    !isAside &&
+    player.slots.every((slot) => slot === "out" || slot === null)
+  ) {
+    return null;
+  }
+
+  return {
+    title: isAside ? COPY.fromStandby : COPY.toStandby,
+    hint: isAside ? COPY.fromStandbyHint : COPY.toStandbyHint,
+    onSelect: () => {
+      set(!isAside);
+    }
   };
 }
 

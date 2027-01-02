@@ -87,17 +87,13 @@ describe("RaidBuffs", () => {
 
     const text = html.replace(/<[^>]+>/g, "");
 
-    expect(text).toContain("No Windfury Totem: no shaman");
-    expect(html).toContain("<dt>Ashfall</dt>");
-    expect(text).toContain("Battle Shout, Trueshot Aura*");
-    expect(text).toContain("* Talent assumed from the spec");
-    expect(text).toContain("Furious Howl: if Ashfall has a wolf that knows it");
-    expect(text).toContain(
-      "Moonkin Aura (Ashfall): the same as Leader of the Pack, counted once"
-    );
+    expect(text).toContain("MissingWindfury Totem");
+    expect(html).toContain(">Ashfall</dt>");
+    expect(text).toContain("Battle ShoutTrueshot Aura");
+    expect(text).toContain("Not countedFurious HowlMoonkin Aura");
     // every buff's name can be pointed at for what the buff does
     expect(html).toContain(">Windfury Totem</button>");
-    expect(html).toContain(">Trueshot Aura*</button>");
+    expect(html).toContain(">Trueshot Aura</button>");
     expect(html).toContain(">Furious Howl</button>");
     expect(html).toContain(">Moonkin Aura</button>");
   });

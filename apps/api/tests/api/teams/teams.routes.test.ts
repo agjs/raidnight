@@ -508,6 +508,134 @@ describe("one team goes off", () => {
   });
 });
 
+describe("a leader puts a player on standby", () => {
+  // the status the server answers with: 200 when the player was put on standby, or brought back
+  async function standby(characterId: string, on: boolean, who = leader) {
+    const { status } = await lead()
+      .players({ characterId })
+      .standby.post({ standby: on }, who);
+
+    return status;
+  }
+
+  // a player the planner has on every boss: what changes for them is the leader's doing
+  async function playing(): Promise<string> {
+    for (const character of night.characters) {
+      const roles = await rolesOf(night.raid.id, character.id);
+
+      if (roles.length > 0 && !roles.includes("out")) {
+        return character.id;
+      }
+    }
+
+    throw new Error("expected a player who plays every boss");
+  }
+
+  async function heldAside(characterId: string): Promise<boolean> {
+    const [row] = await db()
+      .select({ setAside: schema.raidAnswers.setAside })
+      .from(schema.raidAnswers)
+      .where(
+        and(
+          eq(schema.raidAnswers.raidId, night.raid.id),
+          eq(schema.raidAnswers.characterId, characterId)
+        )
+      );
+
+    return must(row, "their answer").setAside;
+  }
+
+  test("they play no boss, stay out when the raid is planned again, and come back", async () => {
+    const chosen = await playing();
+
+    expect(await standby(chosen, true)).toBe(200);
+    expect(await rolesOf(night.raid.id, chosen)).toEqual(["out"]);
+    const { raid } = await loadBarrow();
+
+    await refreshRoster(raid);
+    expect(await rolesOf(night.raid.id, chosen)).toEqual(["out"]);
+    expect(await heldAside(chosen)).toBe(true);
+
+    expect(await standby(chosen, false)).toBe(200);
+    expect(await heldAside(chosen)).toBe(false);
+    expect(await rolesOf(night.raid.id, chosen)).not.toContain("out");
+  });
+
+  test("they are told, once", async () => {
+    const chosen = await playing();
+    const userId = must(
+      night.characters.find((character) => character.id === chosen),
+      "the character"
+    ).userId;
+
+    await standby(chosen, true);
+    await standby(chosen, true);
+    const notices = await db()
+      .select({ id: schema.outbox.id })
+      .from(schema.outbox)
+      .where(
+        and(
+          eq(schema.outbox.raidId, night.raid.id),
+          eq(schema.outbox.userId, userId),
+          eq(schema.outbox.kind, "raid-team")
+        )
+      );
+
+    expect(notices).toHaveLength(1);
+  });
+
+  test("on a settled line-up everyone else keeps the role they had on each boss", async () => {
+    await startAt(Date.now() + 10 * HOUR, new Date());
+    const chosen = await playing();
+
+    // the in-game groups close up around the gap; who plays what does not change
+    const othersNow = async () => {
+      const rows = await planRows(night.raid.id);
+
+      return rows
+        .filter((row) => row.characterId !== chosen)
+        .map((row) => `${String(row.bossId)} ${row.characterId} ${row.role}`)
+        .toSorted();
+    };
+
+    const before = await othersNow();
+
+    await standby(chosen, true);
+    expect(await rolesOf(night.raid.id, chosen)).toEqual(["out"]);
+    expect(await othersNow()).toEqual(before);
+  });
+
+  test("in a raid of two teams they wait beside the teams", async () => {
+    await split("fill");
+    const { A } = await teams();
+    const chosen = must(A[0], "a player of the first team");
+
+    await standby(chosen, true);
+    const held = await teams();
+
+    expect(held.aside).toContain(chosen);
+    await standby(chosen, false);
+    const back = await teams();
+
+    expect(back.A).toContain(chosen);
+  });
+
+  test("only a leader does it, and only for a player who signed up", async () => {
+    const chosen = await playing();
+
+    expect(await standby(chosen, true, member)).toBe(403);
+    await db()
+      .delete(schema.raidAnswers)
+      .where(
+        and(
+          eq(schema.raidAnswers.raidId, night.raid.id),
+          eq(schema.raidAnswers.characterId, chosen)
+        )
+      );
+    expect(await standby(chosen, true)).toBe(409);
+  });
+});
+
 describe("the plan for the addon, of a team", () => {
   // The plan a leader copies for one team, as the addon reads it.
   const planOf = async (raidId: string) => {

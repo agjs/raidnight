@@ -138,6 +138,8 @@ export interface IRosterPlayer {
   pinned?: boolean[];
   /** Their yes is not sure yet: the frame is drawn apart. */
   tentative?: boolean;
+  /** A leader put them on standby: out of every boss until a leader brings them back. */
+  aside?: boolean;
 }
 
 /** Another night of the same raid: where its page is, and the day it is on. */
@@ -184,7 +186,7 @@ export interface IRaidPlan {
   bosses: IBoss[];
   players: IRosterPlayer[];
   /** Signed up but not in the line-up for any boss. */
-  bench: { id: string; name: string; cls: ClassName }[];
+  bench: { id: string; name: string; cls: ClassName; aside?: boolean }[];
   /** Items held for players in this raid, shown above the tabs. */
   holds: IHold[];
   yourStanding: Standing;

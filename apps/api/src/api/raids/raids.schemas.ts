@@ -390,6 +390,8 @@ export const RaidPageResponse = t.Object({
   removed: t.Array(RemovedPlayerView),
   // the characters whose yes is tentative: drawn apart in the line-up
   tentative: t.Array(t.String()),
+  // the characters a leader put on standby: out of every boss until a leader brings them back
+  aside: t.Array(t.String()),
   gear: GearView,
   // the signed-up players who cannot enter yet; empty for everyone who does not lead
   entryWaiting: t.Array(EntryWaitingView),

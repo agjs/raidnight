@@ -4,6 +4,7 @@ import { TEAM_KIND } from "./teams.constants";
 import { placeLate, recordVersion, refreshRoster, settledAtOf } from "../lead";
 import { LINEUP_NOTICE_WAIT_MS, writePins } from "../lineup";
 import {
+  asideIn,
   characterRows,
   planRows,
   raidDetail,
@@ -187,24 +188,8 @@ export async function setAside(
     );
 }
 
-/** The characters waiting beside a team: signed up, and left out by a leader. */
-async function asideIn(raidId: string): Promise<Set<string>> {
-  const rows = await db()
-    .select({ id: schema.raidAnswers.characterId })
-    .from(schema.raidAnswers)
-    .where(
-      and(
-        eq(schema.raidAnswers.raidId, raidId),
-        eq(schema.raidAnswers.answer, "in"),
-        eq(schema.raidAnswers.setAside, true)
-      )
-    );
-
-  return new Set(rows.map((row) => row.id));
-}
-
 // On a settled line-up a player left out keeps no place on any boss, and nobody else is offered it.
-async function benchNow(raidId: string, ids: string[]): Promise<void> {
+export async function benchNow(raidId: string, ids: string[]): Promise<void> {
   if (ids.length === 0) {
     return;
   }
@@ -250,7 +235,7 @@ async function seatTeam(
   asked: ReadonlyMap<string, Role>
 ): Promise<void> {
   const { def } = await raidDetail(raid);
-  const aside = await asideIn(raid.id);
+  const aside = new Set(await asideIn(raid.id));
   const planned = await planRows(raid.id);
   const rows = planned.filter((row) => !aside.has(row.characterId));
   const ids = [...new Set(rows.map((row) => row.characterId))];
@@ -322,7 +307,7 @@ export async function followTeam(
       });
     }
 
-    await benchNow(raid.id, [...(await asideIn(raid.id))]);
+    await benchNow(raid.id, await asideIn(raid.id));
   }
 
   await seatTeam(

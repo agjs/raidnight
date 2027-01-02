@@ -51,6 +51,8 @@ export interface ILineUpMenuView {
   swap: { onSelect: () => void } | null;
   /** A leader marks the player's yes as tentative or as sure. Null unless a leader is choosing a move. */
   tentative: { title: string; hint: string; onSelect: () => void } | null;
+  /** A leader puts the player on standby, or brings them back. Null when neither applies. */
+  standby: { title: string; hint: string; onSelect: () => void } | null;
   /** Opens the drawer that takes the player out of the raid. Null unless a leader is choosing a move. */
   remove: { onSelect: () => void } | null;
   profile: { to: string; title: string } | null;

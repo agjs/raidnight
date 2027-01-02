@@ -4,6 +4,9 @@ import {
   MoveBody,
   MovedResponse,
   SplitBody,
+  STANDBY_PARAMS,
+  StandbyBody,
+  StandbyResponse,
   TEAM_ERRORS,
   TEAM_PARAMS,
   TeamRaidResponse,
@@ -11,6 +14,7 @@ import {
 } from "./teams.schemas";
 import { movePlayer } from "./teams-move.service";
 import { joinTeams, splitRaid } from "./teams-split.service";
+import { setStandby } from "./teams-standby.service";
 import { teamsPageOf } from "./teams.service";
 import { raidById } from "../raids";
 import { ROLE } from "../../lib/membership/membership-roles.constants";
@@ -54,6 +58,25 @@ export const teamsRoutes = new Elysia({ name: "teamsRoutes", prefix: "/api" })
       params: TEAM_PARAMS,
       body: MoveBody,
       response: { 200: MovedResponse, ...TEAM_ERRORS },
+      detail: { tags: ["Lead"] },
+    }
+  )
+  .post(
+    "/lead/raids/:id/players/:characterId/standby",
+    async ({ viewer, params, body }) => {
+      const actor = requireRole(viewer, ROLE.leader);
+
+      return setStandby(
+        await raidById(params.id, actor),
+        actor,
+        params.characterId,
+        body.standby
+      );
+    },
+    {
+      params: STANDBY_PARAMS,
+      body: StandbyBody,
+      response: { 200: StandbyResponse, ...TEAM_ERRORS },
       detail: { tags: ["Lead"] },
     }
   )

@@ -146,6 +146,22 @@ export async function tentativeIn(raidId: string): Promise<string[]> {
   return rows.map((row) => row.characterId);
 }
 
+/** The characters a leader put on standby for a raid: signed up, and kept out of every boss until brought back. */
+export async function asideIn(raidId: string): Promise<string[]> {
+  const rows = await db()
+    .select({ characterId: schema.raidAnswers.characterId })
+    .from(schema.raidAnswers)
+    .where(
+      and(
+        eq(schema.raidAnswers.raidId, raidId),
+        eq(schema.raidAnswers.answer, "in"),
+        eq(schema.raidAnswers.setAside, true)
+      )
+    );
+
+  return rows.map((row) => row.characterId);
+}
+
 function pinsByBoss(pins: LineupPinRow[]): Map<number, LineupPinRow[]> {
   const byBoss = new Map<number, LineupPinRow[]>();
 

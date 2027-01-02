@@ -42,6 +42,7 @@ export function toRaidPlan(
 ): IRaidPlan {
   const players = new Map<string, IRosterPlayer>();
   const tentative = new Set(detail.tentative);
+  const aside = new Set(detail.aside);
   const protectedAt = new Map<string, number>();
   const bosses: IBoss[] = detail.bosses.map((b, index) => {
     const lineup = b.lineup;
@@ -138,7 +139,12 @@ export function toRaidPlan(
   const all = [...players.values()];
   const bench = all
     .filter((p) => !p.slots.some(isPlaying))
-    .map((p) => ({ id: p.id, name: p.name, cls: p.cls }));
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      cls: p.cls,
+      ...(aside.has(p.id) ? { aside: true } : {})
+    }));
 
   return {
     raid: info,

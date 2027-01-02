@@ -40,6 +40,30 @@ export function useAssignToRaidMutation() {
   });
 }
 
+/** A leader puts a signed-up player on standby for the raid, or brings them back into its line-up. */
+export function useSetStandbyMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ([raidId, characterId, standby]: [
+      raidId: string,
+      characterId: string,
+      standby: boolean
+    ]) =>
+      unwrap(
+        apiClient.POST("/api/lead/raids/{id}/players/{characterId}/standby", {
+          params: { path: { id: raidId, characterId } },
+          body: { standby }
+        })
+      ),
+    onSuccess: () => {
+      forgetShared();
+
+      return queryClient.invalidateQueries();
+    }
+  });
+}
+
 /** A leader marks a signed-up player as tentative, or as sure again. */
 export function useSetTentativeMutation() {
   const queryClient = useQueryClient();

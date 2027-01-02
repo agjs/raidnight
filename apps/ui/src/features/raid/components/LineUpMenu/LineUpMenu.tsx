@@ -70,6 +70,23 @@ export function LineUpMenu(props: ILineUpMenuProps) {
             <Icon name='close' />
           </Button>
         </div>
+        {view.profile !== null && (
+          <div className='mb-1.5 border-b border-hairline pb-1.5'>
+            <RowLink
+              variant='menu'
+              compact
+              role='menuitem'
+              to={view.profile.to}
+            >
+              <Icon name='players' />
+              <span>
+                <b className='block text-[14.5px] font-semibold'>
+                  {view.profile.title}
+                </b>
+              </span>
+            </RowLink>
+          </div>
+        )}
         {view.scope !== null && <LineUpScope {...view.scope} />}
         {view.isPending && (
           <p className='mx-2.5 mt-1.5 mb-2.5 text-[13px] text-dim'>
@@ -113,6 +130,19 @@ export function LineUpMenu(props: ILineUpMenuProps) {
             </small>
           </LineUpMenuRow>
         )}
+        {view.standby !== null && (
+          <LineUpMenuRow
+            roleIcon={null}
+            iconName='minus'
+            disabled={false}
+            onSelect={view.standby.onSelect}
+          >
+            <b className='block text-[14.5px]'>{view.standby.title}</b>
+            <small className='mt-px block text-[12.5px] leading-[1.35] text-dim'>
+              {view.standby.hint}
+            </small>
+          </LineUpMenuRow>
+        )}
         {view.remove !== null && (
           <LineUpMenuRow
             roleIcon={null}
@@ -125,23 +155,6 @@ export function LineUpMenu(props: ILineUpMenuProps) {
               {COPY.removeHint}
             </small>
           </LineUpMenuRow>
-        )}
-        {view.profile !== null && (
-          <div className='mt-1.5 border-t border-hairline pt-1.5'>
-            <RowLink
-              variant='menu'
-              compact
-              role='menuitem'
-              to={view.profile.to}
-            >
-              <Icon name='players' />
-              <span>
-                <b className='block text-[14.5px] font-semibold'>
-                  {view.profile.title}
-                </b>
-              </span>
-            </RowLink>
-          </div>
         )}
       </Menu>
     </Popover>

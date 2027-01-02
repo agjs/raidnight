@@ -19,7 +19,8 @@ import {
   BOARD_ICON,
   COPY,
   FILTERS,
-  KIND_ICONS
+  KIND_ICONS,
+  PICK_ICON
 } from "@/features/raid/components/LootTab/LootTab.constants";
 import type {
   ILootTabProps,
@@ -42,8 +43,11 @@ export function useLootTab({
 }: ILootTabProps): ILootTabView | null {
   const { data: specs } = useSpecs();
   const { data: board } = useReserveBoard(plan.raid.id);
-  // leaders and helpers come here to see who reserved what; a member comes to pick, until reserves lock
-  const [isBoard, setBoard] = useState(opensOnReserves || reserves.locked);
+  // whoever still has a reserve to make comes to pick; after that leaders and helpers come to see who reserved what
+  const hasPicksLeft = reserves.picks.length < reserves.limit;
+  const [isBoard, setBoard] = useState(
+    reserves.locked || (opensOnReserves && !hasPicksLeft)
+  );
   const [filter, setFilter] = useState<LootFilter>("suggested");
   const [holding, setHolding] = useState<LootRow | null>(null);
   const [selling, setSelling] = useState<LootRow | null>(null);
@@ -73,22 +77,34 @@ export function useLootTab({
     label: option.label,
     icon: option.icon,
     count: rowsFor(rows, option.id).length,
-    isOn: !isBoard && filter === option.id,
+    isOn: filter === option.id,
     onSelect: () => {
-      setBoard(false);
       setFilter(option.id);
     }
   }));
-  const boardItem: ILootNavItem = {
-    key: "board",
-    label: COPY.board,
-    icon: BOARD_ICON,
-    count: reserveCount(board),
-    isOn: isBoard,
-    onSelect: () => {
-      setBoard(true);
+  // the two things this tab is for, side by side: picking your own loot, and reading everyone's reserves
+  const modes = [
+    {
+      key: "pick",
+      label: reserves.locked ? COPY.browse : COPY.pick,
+      icon: PICK_ICON,
+      count: null,
+      isOn: !isBoard,
+      onSelect: () => {
+        setBoard(false);
+      }
+    },
+    {
+      key: "board",
+      label: COPY.board,
+      icon: BOARD_ICON,
+      count: reserveCount(board),
+      isOn: isBoard,
+      onSelect: () => {
+        setBoard(true);
+      }
     }
-  };
+  ] as const;
   const allKinds: ILootNavItem = {
     key: "all",
     label: COPY.allKinds,
@@ -112,8 +128,9 @@ export function useLootTab({
 
   return {
     isBoard,
-    filterItems: [boardItem, ...filterItems],
-    kindItems: isBoard ? [] : [allKinds, ...oneKind],
+    modes,
+    filterItems,
+    kindItems: [allKinds, ...oneKind],
     pickedText: `${String(reserves.picks.length)} ${COPY.of} ${String(reserves.limit)}`,
     query,
     onQueryChange: setQuery,

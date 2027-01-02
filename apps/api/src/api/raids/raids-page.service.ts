@@ -8,6 +8,7 @@ import {
   raidDetail,
   signupsFor,
   tentativeIn,
+  asideIn,
 } from "./raids-detail.service";
 import { notReadyToEnter, raidEntryOf } from "./raids-entry.service";
 import { nightsOf } from "./raids-nights.service";
@@ -291,6 +292,7 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
     me: mine ? await myStandingOf(raid, mine, plan, bossPos) : null,
     removed: await removedForLeaders(member, raid),
     tentative: await tentativeIn(raid.id),
+    aside: await asideIn(raid.id),
     gear: await gearViewFor(member, raid, chars, mine),
     // the signed-up players who cannot enter yet; empty for everyone who does not lead
     entryWaiting: isLeader(member) ? await notReadyToEnter(raid, chars) : [],
