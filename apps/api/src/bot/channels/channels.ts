@@ -9,6 +9,7 @@ import { type IChannelSync } from "./channels.types";
 import { type IGuildChannels } from "../../clients/discord/discord-channels.types";
 import { errorCodeOf } from "../../clients/discord/discord-transport";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { env } from "../../config/env";
 import { logger } from "../../config/logger";
@@ -273,7 +274,7 @@ function raidsToPost(now: number) {
     .select({
       id: schema.scheduledRaids.id,
       startsAt: schema.scheduledRaids.startsAt,
-      name: schema.raids.name,
+      name: raidTitle,
       channelId: schema.communities.discordChannelId,
       // the raid is written on its leader's server clock
       timeZone: schema.users.timeZone,

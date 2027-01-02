@@ -5,14 +5,19 @@ import type { RaidStanding } from "@/features/raid/components/AnswerActions/inde
 import type { RaidTab } from "@/features/raid/components/RaidTabs/index";
 
 /**
- * The tab named in the address. The record opens once the raid is over or has a report; attendance only for those
+ * The tab named in the address. Both teams side by side for a raid that was split. The record opens once the raid is over or has a report; attendance only for those
  * who may mark it, once the raid is over.
  */
 export function tabOf(
   param: string | undefined,
   hasAttendance: boolean,
-  hasRecord = false
+  hasRecord = false,
+  hasTeams = false
 ): RaidTab {
+  if (param === "teams" && hasTeams) {
+    return "teams";
+  }
+
   if (param === "loot") {
     return param;
   }

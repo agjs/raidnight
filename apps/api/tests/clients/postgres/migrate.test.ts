@@ -1140,3 +1140,47 @@ describe("0015: a raid continued on another night", () => {
     expect(await isRefused(scratch, planNext(3))).toBe(false);
   });
 });
+
+describe("0016: a raid split in two teams", () => {
+  test("every raid is one team with nobody set aside, and the old server can still plan raids and take answers", async () => {
+    const scratch = await scratchDatabase("teams");
+
+    await atSchemaAfter(scratch, 16);
+    await scratch.db.execute(
+      sql.raw(`
+        INSERT INTO users (id, discord_id, display_name)
+          VALUES ('00000000-0000-0000-0000-000000000001', '1', 'Ann');
+        INSERT INTO communities (id, slug, name, invite_code, created_by_user_id)
+          VALUES ('00000000-0000-0000-0000-000000000002', 'ours', 'Ours', 'code', '00000000-0000-0000-0000-000000000001');
+        INSERT INTO raids (key, name, size, source_slug) VALUES ('old', 'Old raid', 40, 'old');
+      `)
+    );
+    const idOf = (id: number) => `00000000-0000-0000-0000-00000000001${id}`;
+    const plan = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001')`;
+    const split = (id: number) =>
+      sql`INSERT INTO scheduled_raids (id, community_id, raid_key, starts_at, length_hours, status, leader_user_id, split_from_id)
+          VALUES (${idOf(id)}::uuid, '00000000-0000-0000-0000-000000000002', 'old', now(), 3, 'confirmed', '00000000-0000-0000-0000-000000000001', ${idOf(0)}::uuid)`;
+
+    await scratch.db.execute(plan(0));
+    await migrateDatabase(scratch.url);
+    expect(
+      await numberOf(
+        scratch,
+        "SELECT count(*) AS n FROM scheduled_raids WHERE split_from_id IS NULL"
+      )
+    ).toBe(1);
+    expect(await isRefused(scratch, plan(1))).toBe(false);
+
+    // a raid has one Team B; a cancelled one makes room for another
+    expect(await isRefused(scratch, split(2))).toBe(false);
+    expect(await isRefused(scratch, split(3))).toBe(true);
+    await scratch.db.execute(
+      sql.raw(
+        "UPDATE scheduled_raids SET status = 'cancelled' WHERE split_from_id IS NOT NULL"
+      )
+    );
+    expect(await isRefused(scratch, split(3))).toBe(false);
+  });
+});

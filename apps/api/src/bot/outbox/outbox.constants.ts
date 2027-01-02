@@ -20,6 +20,7 @@ export const NEWS_KINDS = [
   "raid-added-back",
   "raid-let-in",
   "raid-signed-up",
+  "raid-team",
 ];
 
 // The messages that are a player's card for a raid: where they stand, in one place.
@@ -36,6 +37,7 @@ export const CARD_KINDS = new Set([
   "raid-added-back",
   "raid-let-in",
   "raid-signed-up",
+  "raid-team",
 ]);
 
 // The messages that tell a player they play: their role and bosses, which is also all a reminder says.

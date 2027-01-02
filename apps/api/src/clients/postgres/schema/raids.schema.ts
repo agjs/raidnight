@@ -192,6 +192,11 @@ export const scheduledRaids = pgTable(
       mode: "date",
       withTimezone: true,
     }),
+    // set on Team B: the raid with too many sign-ups it was split from, which is Team A; null for every other raid
+    splitFromId: uuid("split_from_id").references(
+      (): AnyPgColumn => scheduledRaids.id,
+      { onDelete: "set null" }
+    ),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -201,6 +206,10 @@ export const scheduledRaids = pgTable(
   },
   (table) => [
     index("raids_start").on(table.startsAt),
+    // a raid has one second team; a cancelled one makes room for another
+    uniqueIndex("raids_one_second_team")
+      .on(table.splitFromId)
+      .where(sql`${table.status} <> 'cancelled'`),
     // a night is carried on once; a cancelled second night makes room for another
     uniqueIndex("raids_one_next_night")
       .on(table.continuesRaidId)
@@ -225,6 +234,8 @@ export const raidAnswers = pgTable(
     lateCancel: boolean("late_cancel").notNull().default(false),
     // a yes that is not sure yet: counted as a yes everywhere, and shown as tentative
     tentative: boolean("tentative").notNull().default(false),
+    // a leader of a raid with two teams left this yes out of both: the player waits on standby and is not planned
+    setAside: boolean("set_aside").notNull().default(false),
     answeredAt: timestamp("answered_at", { mode: "date", withTimezone: true })
       .notNull()
       .defaultNow(),

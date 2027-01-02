@@ -34,6 +34,12 @@ export function RaidTools(props: IRaidToolsProps) {
           {COPY.call}
         </Button>
       )}
+      {props.onSplit !== null && (
+        <Button variant='steel' size='small' onClick={props.onSplit}>
+          <Icon name='users' />
+          {COPY.split}
+        </Button>
+      )}
       {props.onRun !== null && (
         <Button size='small' onClick={props.onRun}>
           <Icon name='lead' />

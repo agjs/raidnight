@@ -260,3 +260,67 @@ export async function composeSignedUp({
     ),
   };
 }
+
+/*
+ * A leader split a raid in two teams, or moved the player between them: which team they are in, over their card for
+ * it. The team is read again now, because the leader may have moved them on while the message waited.
+ */
+export async function composeTeam({
+  row,
+  player,
+  character,
+  site,
+  nowMs,
+}: IComposeContext): Promise<Composed> {
+  const info = await raidInfoOf(row.raidId);
+
+  if (!info) {
+    return skip(SKIP_REASON.raidGone);
+  }
+
+  if (!character) {
+    return skip(SKIP_REASON.noCharacter);
+  }
+
+  if (info.raid.status !== "confirmed" && info.raid.status !== "proposed") {
+    return skip(SKIP_REASON.raidOver);
+  }
+
+  const { standing, setAside } = await standingFor(info.raid, character);
+
+  if (standing !== "in") {
+    return skip("the player is in the other team or no longer signed up");
+  }
+
+  const by = typeof row.payload.by === "string" ? row.payload.by : A_LEADER;
+  const card = await raidCard(info, player, character, site, nowMs);
+
+  return {
+    message: underLead(
+      card,
+      teamLead({
+        by,
+        name: info.name,
+        setAside,
+        newTime: row.payload.newTime === true,
+      })
+    ),
+  };
+}
+
+function teamLead(view: {
+  by: string;
+  name: string;
+  setAside: boolean;
+  newTime: boolean;
+}): string {
+  if (view.setAside) {
+    return `${view.by} put you on standby for **${view.name}**.`;
+  }
+
+  const ask = view.newTime
+    ? " It is at another time, so please say if you can make it."
+    : " Can't make it? Say so below.";
+
+  return `${view.by} put you in **${view.name}**.${ask}`;
+}

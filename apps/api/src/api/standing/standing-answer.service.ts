@@ -1,5 +1,10 @@
 import { and, eq, gt, lt, ne } from "drizzle-orm";
-import { getSetting, type ICharacterRow, type RaidRow } from "../raids";
+import {
+  getSetting,
+  otherTeamOf,
+  type ICharacterRow,
+  type RaidRow,
+} from "../raids";
 import { type IStandingAnswer } from "./standing.types";
 import { type ITransaction } from "./standing-answer.types";
 import { db } from "../../clients/postgres/connection";
@@ -61,6 +66,13 @@ export async function writeStandingAnswer(
       );
     }
 
+    // a raid in two teams has a place for a player in one of them, whenever the other one raids
+    if (answer === "in" && (await isInOtherTeam(tx, userId, raid))) {
+      throw ApiErrors.conflict(
+        "You are in the other team of this raid. Ask a leader to move you."
+      );
+    }
+
     const isLate = await isLateCancellation(
       tx,
       raid,
@@ -85,6 +97,8 @@ export async function writeStandingAnswer(
         target: [schema.raidAnswers.raidId, schema.raidAnswers.userId],
         set: {
           answer,
+          // a player who says no is out, not waiting on standby
+          ...(answer === "out" ? { setAside: false } : {}),
           characterId: character.id,
           lateCancel: isLate,
           tentative: isMaybe,
@@ -169,6 +183,30 @@ async function isLateCancellation(
     committed &&
     isLateCancel(timing.now, raid.startsAt.getTime(), timing.cutoffHours)
   );
+}
+
+async function isInOtherTeam(
+  tx: ITransaction,
+  userId: string,
+  raid: RaidRow
+): Promise<boolean> {
+  const other = await otherTeamOf(raid);
+
+  if (other === null) {
+    return false;
+  }
+
+  const [answered] = await tx
+    .select({ answer: schema.raidAnswers.answer })
+    .from(schema.raidAnswers)
+    .where(
+      and(
+        eq(schema.raidAnswers.raidId, other.id),
+        eq(schema.raidAnswers.userId, userId)
+      )
+    );
+
+  return answered?.answer === "in";
 }
 
 async function isSettled(tx: ITransaction, raidId: string): Promise<boolean> {

@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { type DecisionView, type IDecisionRow } from "./standing-why.types";
 import { isStoredRoster, plainExplanation } from "./standing-why.utils";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { explainRoster } from "../../lib/explain/explain";
 import { type IExplanation } from "../../lib/explain/explain.types";
@@ -67,7 +68,7 @@ async function raidNameOf(raidId: string | null): Promise<string> {
   }
 
   const [row] = await db()
-    .select({ name: schema.raids.name })
+    .select({ name: raidTitle })
     .from(schema.scheduledRaids)
     .innerJoin(
       schema.raids,

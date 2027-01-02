@@ -6,6 +6,7 @@ import { closeFilledOffers } from "../loot";
 import {
   characterRows,
   gearCheckFor,
+  otherTeamOf,
   raidDetail,
   refreshCard,
   removalOf,
@@ -96,7 +97,12 @@ export async function assignableFor(
   assertOpen(raid);
 
   const chars = await characterRows(raid.communityId);
-  const inRaid = await inRaidIds(raid, chars);
+  const other = await otherTeamOf(raid);
+  // a player of the other team is moved between the teams, not signed up twice
+  const inRaid = new Set([
+    ...(await inRaidIds(raid, chars)),
+    ...(other === null ? [] : await inRaidIds(other, chars)),
+  ]);
 
   return orderAssignable(
     chars.flatMap((character) => {

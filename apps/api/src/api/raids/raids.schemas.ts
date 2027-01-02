@@ -339,6 +339,21 @@ export const RaidPageResponse = t.Object({
       // the viewer leads here, the raid was played, and a boss can still be killed before the weekly reset
       canContinue: t.Boolean(),
     }),
+    // the two teams of a raid that was split; null for every other raid
+    teams: t.Nullable(
+      t.Object({
+        letter: t.Union([t.Literal("A"), t.Literal("B")]),
+        a: t.String(),
+        b: t.String(),
+        // the viewer plays in the other team
+        inOther: t.Boolean(),
+        atOnce: t.Boolean(),
+      })
+    ),
+    // everyone who said yes, with a place or not
+    signedUp: Type.Integer(),
+    // the viewer leads here, and the raid is ahead and still one team
+    canSplit: t.Boolean(),
   }),
   bosses: t.Array(BossView),
   holds: t.Array(

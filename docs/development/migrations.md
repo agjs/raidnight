@@ -200,3 +200,14 @@ Three new columns and one index; nothing is changed or copied, and there is no s
 - `raids_one_next_night` keeps a raid from being continued twice, unless the other night was cancelled.
 - The old server reads none of them. While it runs beside the new one it plans every boss of a raid that was continued
   meanwhile, and its page shows no boss as down. The next answer after it stops plans the raid again.
+
+## 0016: a raid split in two teams
+
+Two new columns and one index; nothing is changed or copied, and there is no second step.
+
+- `scheduled_raids.split_from_id`: the raid a second team was split from, which is Team A. Empty for every raid that
+  exists.
+- `raid_answers.set_aside`: a yes the leaders left out of both teams for now. False for every answer that exists.
+- `raids_one_second_team` keeps a raid from being split twice, unless the other second team was cancelled.
+- The old server reads neither. While it runs beside the new one it shows Team B as an ordinary raid of the same name
+  and plans the players who were set aside. The next change after it stops plans the team again.

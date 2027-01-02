@@ -19,5 +19,8 @@ export const COPY = {
   gearScore: " · gear score "
 } as const;
 
+/** The questions to a reader who has not answered: not asked of someone who plays in the other team. */
+export const ASKING_SEALS = new Set(["ask", "out"]);
+
 /** The lines about the reader, kept even when all is well. */
 export const OWN_SEALS = new Set(["night", "mine", "played"]);

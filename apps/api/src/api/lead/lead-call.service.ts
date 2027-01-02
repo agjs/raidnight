@@ -6,6 +6,7 @@ import { canFill } from "./lead.utils";
 import {
   characterRows,
   gearBlockedIdsOf,
+  otherTeamOf,
   raidById,
   raidDetail,
   removedFrom,
@@ -72,6 +73,33 @@ async function askedAlready(raidId: string, now: number): Promise<Set<string>> {
   return new Set(rows.map((row) => row.userId));
 }
 
+/*
+ * The players who answered for the other team of a raid that was split: whoever is in it, and for a team at the same
+ * time also whoever said they can't make it.
+ */
+async function answeredOtherTeam(raid: RaidRow): Promise<Set<string>> {
+  const other = await otherTeamOf(raid);
+
+  if (other === null) {
+    return new Set();
+  }
+
+  const atOnce = other.startsAt.getTime() === raid.startsAt.getTime();
+  const answers = await db()
+    .select({
+      userId: schema.raidAnswers.userId,
+      answer: schema.raidAnswers.answer,
+    })
+    .from(schema.raidAnswers)
+    .where(eq(schema.raidAnswers.raidId, other.id));
+
+  return new Set(
+    answers
+      .filter((row) => atOnce || row.answer === "in")
+      .map((row) => row.userId)
+  );
+}
+
 /** The players who can fill a place and may be asked now, and how many of them were asked a short while ago. */
 async function playersToCall(
   raid: RaidRow,
@@ -83,6 +111,7 @@ async function playersToCall(
   const removedPlayers = await removedFrom(raid.id);
   const removed = new Set(removedPlayers.map((player) => player.userId));
   const blocked = await gearBlockedIdsOf(raid, chars, new Set());
+  const inOtherTeam = await answeredOtherTeam(raid);
   const able = signups
     .filter((signup) => signup.answer === null)
     .map((signup) => signup.character)
@@ -90,6 +119,7 @@ async function playersToCall(
       (character) =>
         canFill(character, missing) &&
         !removed.has(character.userId) &&
+        !inOtherTeam.has(character.userId) &&
         !blocked.has(character.id)
     );
   const already = await askedAlready(raid.id, now);

@@ -1,7 +1,12 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { characterRows } from "./raids-availability.service";
 import { type IKept } from "./raids-cancel.types";
-import { keptDate, keptOf, validKept } from "./raids-cancel.utils";
+import {
+  keptDate,
+  keptOf,
+  moreThanOnce,
+  validKept,
+} from "./raids-cancel.utils";
 import { type RaidRow } from "./raids-detail.types";
 import { itemsLeftIn } from "./raids-loot.service";
 import { db, type ITransaction } from "../../clients/postgres/connection";
@@ -88,4 +93,47 @@ export async function restoreKept(
       )
       .onConflictDoNothing();
   }
+}
+
+/** A player's soft reserves and holds in a raid as they stand, in the order they were made. */
+export async function keptNow(
+  raidId: string,
+  characterId: string
+): Promise<IKept> {
+  const reserves = await db()
+    .select()
+    .from(schema.softReserves)
+    .where(
+      and(
+        eq(schema.softReserves.raidId, raidId),
+        eq(schema.softReserves.characterId, characterId)
+      )
+    )
+    .orderBy(asc(schema.softReserves.createdAt));
+  const holds = await db()
+    .select()
+    .from(schema.itemHolds)
+    .where(
+      and(
+        eq(schema.itemHolds.raidId, raidId),
+        eq(schema.itemHolds.characterId, characterId)
+      )
+    )
+    .orderBy(asc(schema.itemHolds.createdAt));
+
+  return {
+    reserves: reserves.map((row) => ({
+      characterId: row.characterId,
+      itemId: row.itemId,
+      at: row.createdAt.toISOString(),
+      ...moreThanOnce(row.times),
+    })),
+    holds: holds.map((row) => ({
+      itemId: row.itemId,
+      characterId: row.characterId,
+      reason: row.reason,
+      setByUserId: row.setByUserId,
+      at: row.createdAt.toISOString(),
+    })),
+  };
 }
