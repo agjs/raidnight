@@ -11,6 +11,7 @@ import { describeError } from "../clients/http/integration-errors";
 import { db } from "../clients/postgres/connection";
 import * as schema from "../clients/postgres/schema";
 import { wclConfig } from "../config/integrations";
+import { logger } from "../config/logger";
 import { uuidOf } from "../lib/ids/ids";
 import { nowMs } from "../lib/time/now";
 import { blizzardApiFor, wclApiFor } from "./integration-sweeps.clients";
@@ -69,6 +70,15 @@ export async function runBlizzardRefresh(
 
   const at = new Date((deps.now ?? nowMs)());
   const gear = await refreshCharacterGear(api, characterId, at);
+
+  // a daily read that fails says why: most often an account that does not share its game data
+  if (gear.status === "error") {
+    logger.warn("A character's daily gear read failed", {
+      event: "gear.daily_read_failed",
+      characterId,
+      kind: gear.kind,
+    });
+  }
 
   if (gear.status !== "missing") {
     await storeGearScore(characterId);
