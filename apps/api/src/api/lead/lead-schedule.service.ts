@@ -10,6 +10,7 @@ import {
 import { confirmRaid } from "./lead.service";
 import { characterRows, mustStartBefore, raidById } from "../raids";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { ApiErrors } from "../../lib/errors";
 import { nowMs } from "../../lib/time/now";
@@ -122,7 +123,7 @@ async function confirmedRaidsSince(communityId: string, since: number) {
     .select({
       startsAt: schema.scheduledRaids.startsAt,
       lengthHours: schema.scheduledRaids.lengthHours,
-      name: schema.raids.name,
+      name: raidTitle,
       status: schema.scheduledRaids.status,
       continuesRaidId: schema.scheduledRaids.continuesRaidId,
       bossesDown: schema.scheduledRaids.bossesDown,

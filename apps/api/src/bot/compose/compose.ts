@@ -28,6 +28,7 @@ import {
   composeRaidChange,
   composeRemoval,
   composeSignedUp,
+  composeTeam,
 } from "./raid-card-composers";
 import {
   composeBossRequestAnswer,
@@ -62,6 +63,7 @@ const COMPOSERS = new Map<string, ComposeHandler>([
   ["raid-added-back", composeRemoval],
   ["raid-let-in", composeLetIn],
   ["raid-signed-up", composeSignedUp],
+  ["raid-team", composeTeam],
   ["spot-offer", composeSpotOffer],
   ["replacement-offer", composeReplacementOffer],
   ["sale-vote", composeSaleVote],

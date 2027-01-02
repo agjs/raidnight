@@ -170,8 +170,37 @@ async function insertInChunks<Row>(
   }
 }
 
-// A raid nobody is counted into has no line-up: its plan and roster are cleared.
-async function clearLineup(raidId: string): Promise<void> {
+// The players a leader left out of both teams: on standby, and sitting out every boss.
+function asideRowsOf(
+  raidId: string,
+  bosses: readonly { id: number }[],
+  aside: readonly ISignup[]
+) {
+  return {
+    plan: bosses.flatMap((boss) =>
+      aside.map((signup) => ({
+        raidId,
+        bossId: boss.id,
+        characterId: signup.character.id,
+        role: "out",
+        partyNumber: null,
+        protected: false,
+      }))
+    ),
+    roster: aside.map((signup) => ({
+      raidId,
+      characterId: signup.character.id,
+      benched: true,
+      pinned: signup.pinned,
+    })),
+  };
+}
+
+// A raid nobody is counted into has no line-up: its plan and roster hold at most the players left out of it.
+async function clearLineup(
+  raidId: string,
+  aside: ReturnType<typeof asideRowsOf>
+): Promise<void> {
   await db().transaction(async (tx) => {
     await tx
       .delete(schema.planEntries)
@@ -179,6 +208,16 @@ async function clearLineup(raidId: string): Promise<void> {
     await tx
       .delete(schema.raidRoster)
       .where(eq(schema.raidRoster.raidId, raidId));
+
+    if (aside.roster.length === 0) {
+      return;
+    }
+
+    await insertInChunks(
+      (chunk) => tx.insert(schema.planEntries).values(chunk),
+      aside.plan
+    );
+    await tx.insert(schema.raidRoster).values(aside.roster);
   });
 }
 
@@ -190,13 +229,25 @@ export async function runRoster(
   const { def, bosses } = await raidDetail(raid);
   const chars = await characterRows(raid.communityId);
   const signups = await signupsFor(raid, chars);
-  const counted = signups.filter((signup) => signup.counted);
+  const counted = signups.filter(
+    (signup) => signup.counted && !signup.setAside
+  );
+  const aside = asideRowsOf(
+    raid.id,
+    bosses,
+    signups.filter((signup) => signup.counted && signup.setAside)
+  );
 
   if (counted.length === 0) {
     // nobody is counted in: there is no line-up to keep
-    await clearLineup(raid.id);
+    await clearLineup(raid.id, aside);
 
-    return { inRaid: 0, benched: 0, signedUp: 0, bosses: bosses.length };
+    return {
+      inRaid: 0,
+      benched: aside.roster.length,
+      signedUp: aside.roster.length,
+      bosses: bosses.length,
+    };
   }
 
   const now = nowMs();
@@ -339,19 +390,20 @@ export async function runRoster(
       .where(eq(schema.planEntries.raidId, raid.id));
     await insertInChunks(
       (chunk) => tx.insert(schema.planEntries).values(chunk),
-      write.planRows
+      [...write.planRows, ...aside.plan]
     );
     await tx
       .delete(schema.raidRoster)
       .where(eq(schema.raidRoster.raidId, raid.id));
-    await tx.insert(schema.raidRoster).values(
-      counted.map((signup) => ({
+    await tx.insert(schema.raidRoster).values([
+      ...counted.map((signup) => ({
         raidId: raid.id,
         characterId: signup.character.id,
         benched: benchedSet.has(signup.character.id),
         pinned: signup.pinned,
-      }))
-    );
+      })),
+      ...aside.roster,
+    ]);
     // the record of the last run is the one that explains the line-up
     await tx
       .delete(schema.decisions)
@@ -370,8 +422,8 @@ export async function runRoster(
 
   return {
     inRaid: result.inRaid.length,
-    benched: result.benched.length,
-    signedUp: counted.length,
+    benched: result.benched.length + aside.roster.length,
+    signedUp: counted.length + aside.roster.length,
     bosses: result.bosses.length,
   };
 }

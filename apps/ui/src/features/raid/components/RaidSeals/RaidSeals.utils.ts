@@ -5,6 +5,7 @@ import { bossesToFight } from "@/lib/raid/Raid.nights.utils";
 import type { IRaidPlan, IRosterPlayer } from "@/lib/raid/Raid.types";
 import { shortDate } from "@/lib/time/dates";
 
+import { overfullText } from "@/features/raid/Raid.overfull.utils";
 import { COPY } from "@/features/raid/components/RaidSeals/RaidSeals.constants";
 import type {
   IRaidSeal,
@@ -188,6 +189,13 @@ function lineUpSeals(plan: IRaidPlan, played: boolean): IRaidSeal[] {
       className: classNames(settled && "g"),
       text: placesText(plan.raid)
     });
+  }
+
+  const overfull = plan.raid.canSplit === true ? overfullText(plan) : null;
+
+  // more players than places is the leader's to solve: the toolbar's split button is the way out
+  if (overfull !== null) {
+    seals.push({ key: "overfull", className: undefined, text: overfull });
   }
 
   // a shortage that only counts the open places repeats the spots line just before it, so it is left out

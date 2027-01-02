@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { busyElsewhere, freeFor } from "./raids-availability.service";
 import { pinOf } from "./raids-detail.utils";
 import { slotOf } from "./raids-roles.utils";
+import { titleOf } from "./raids-teams.service";
 import type {
   ICharacterRow,
   ISignup,
@@ -69,7 +70,8 @@ export async function raidDetail(raid: RaidRow) {
     .where(eq(schema.users.id, raid.leaderUserId));
 
   return {
-    def,
+    // one of two teams is called by its team too, wherever the raid is named
+    def: { ...def, name: await titleOf(raid, def.name) },
     // the bosses to fight that night: one killed on an earlier night is not among them
     bosses: allBosses.filter(
       (boss) => !raid.bossesDown.includes(boss.position)
@@ -120,6 +122,7 @@ export async function signupsFor(
       answer,
       answerLate: Boolean(answerRow?.lateCancel),
       tentative: answer === "in" && Boolean(answerRow?.tentative),
+      setAside: answer === "in" && Boolean(answerRow?.setAside),
       free: isFree,
       pinned: pin,
       counted,

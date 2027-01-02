@@ -1,7 +1,10 @@
-import type { IRaidInfo } from "@/lib/raid/Raid.types";
+import type { IRaidInfo, IRaidPlan } from "@/lib/raid/Raid.types";
 
 export interface IRaidPageDialogsProps {
   raid: IRaidInfo;
+  plan: IRaidPlan;
+  isSplitOpen: boolean;
+  onCloseSplit: () => void;
   played: boolean;
   isCantOpen: boolean;
   onCloseCant: () => void;

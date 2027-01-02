@@ -2,6 +2,7 @@ import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { type RaidRow } from "./raids-detail.types";
 import { type IPastRaid, type IRaidRecord } from "./raids-past.types";
 import { db } from "../../clients/postgres/connection";
+import { raidTitle } from "../../clients/postgres/raid-title";
 import * as schema from "../../clients/postgres/schema";
 import { type Member } from "../../middleware/viewer.types";
 
@@ -130,7 +131,7 @@ export async function pastRaidsOf(
     .select({
       raidId: schema.scheduledRaids.id,
       key: schema.scheduledRaids.raidKey,
-      name: schema.raids.name,
+      name: raidTitle,
       startsAt: schema.scheduledRaids.startsAt,
     })
     .from(schema.scheduledRaids)

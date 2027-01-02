@@ -136,6 +136,7 @@ export function toRaidPlan(
 
   return {
     raid: info,
+    teams: detail.raid.teams,
     night: nightOf(detail.raid.night),
     fillSummary: detail.raid.fill.summary,
     bosses,

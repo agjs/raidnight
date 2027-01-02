@@ -199,6 +199,26 @@ pages link to each other.
 - A raid is continued once. Cancelling the next night makes room for another, which is also how a boss marked down by
   mistake is put right.
 
+## A raid in two teams
+
+When more players sign up than a raid has places, its leaders can split it in two teams. The raid page says so ("15
+signed up for 10 places") with the button beside it; a raid with room has the same button among its tools. Each team
+is a raid of its own, with its own page, line-up, loot, reserves, addon plan and reminders.
+
+- The leader chooses how the players are shared. "Fill Team A first" gives Team A a full raid by role, in the order
+  people signed up; "Even teams" shares out each role; "By hand" starts with two empty teams.
+- Team B raids at the same time, and everyone keeps their answer, or at another time, and the yes of its players is
+  tentative until they say so. It can have another leader. Its missing players can be asked for at once.
+- "Both teams" shows the teams side by side. A leader puts any player in either team: by dragging, or by pressing a
+  player and then the place, another player to swap with, or another role. A member who has not signed up can be
+  picked too, and is signed up by it.
+- Nothing is refused for being unbalanced. A team with more players than places says so, and the planner shares the
+  bosses out. In a team that fits, everyone plays every boss.
+- A player left out of both teams waits on standby and keeps their yes. A player is in one team at a time.
+- Soft reserves and held items go along with a player. Players are told on Discord which team they are in ten minutes
+  after the leader's last move, so arranging sends one message and not one for every move.
+- "Back to one team" puts everyone in Team A again and takes Team B off the calendar, until either team has started.
+
 ## Asking for the players a raid misses
 
 While a confirmed raid is ahead and misses players, its leaders have an "Ask for players" button on the raid page. It

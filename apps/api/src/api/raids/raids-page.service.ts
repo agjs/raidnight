@@ -13,6 +13,7 @@ import { notReadyToEnter, raidEntryOf } from "./raids-entry.service";
 import { nightsOf } from "./raids-nights.service";
 import { raidRecordOf } from "./raids-past.service";
 import { belowBarOf, gearBarOfRaid, gearCheckFor } from "./raids-gear.service";
+import { teamsOf } from "./raids-teams.service";
 import { removalOf, removedFrom } from "./raids-removals.service";
 import { picksOf } from "./raids-picks.service";
 import {
@@ -162,6 +163,48 @@ async function canCallFor(member: Member, raid: RaidRow): Promise<boolean> {
   return missing.length > 0;
 }
 
+// The teams of a raid that was split, and the one the viewer is in.
+async function teamsViewOf(raid: RaidRow, mine: ICharacterRow | undefined) {
+  const pair = await teamsOf(raid);
+
+  if (pair === null) {
+    return null;
+  }
+
+  const isIn = async (team: RaidRow) => {
+    const [signup] = mine ? await signupsFor(team, [mine]) : [];
+
+    return signup?.counted === true;
+  };
+
+  const inThis = await isIn(raid);
+  const letter = raid.id === pair.A.id ? ("A" as const) : ("B" as const);
+  const other = letter === "A" ? pair.B : pair.A;
+  const inOther = !inThis && (await isIn(other));
+
+  return {
+    letter,
+    a: pair.A.id,
+    b: pair.B.id,
+    // the viewer plays in the other team: this page does not ask them for an answer
+    inOther,
+    atOnce: pair.A.startsAt.getTime() === pair.B.startsAt.getTime(),
+  };
+}
+
+/*
+ * A leader can split a raid that is ahead in two teams. A later night of a raid stays one: its players are bound to
+ * the bosses they killed the night before.
+ */
+export function canSplit(raid: RaidRow, now: number = nowMs()): boolean {
+  return (
+    raid.status === "confirmed" &&
+    raid.startsAt.getTime() > now &&
+    raid.continuesRaidId === null &&
+    raid.splitFromId === null
+  );
+}
+
 /** The raid page: the line-up, the bosses, the holds and the viewer's own standing. */
 export async function raidPageFor(member: Member, raid: RaidRow) {
   const { def, bosses, allBosses, leaderName } = await raidDetail(raid);
@@ -188,6 +231,11 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
     bosses.map((bisEntry) => [bisEntry.id, bisEntry.position])
   );
   const mine = chars.find((character) => character.userId === member.id);
+
+  const teams = await teamsViewOf(raid, mine);
+
+  const signups = await signupsFor(raid, chars);
+  const signedUp = signups.filter((signup) => signup.counted);
 
   return {
     raid: {
@@ -223,6 +271,10 @@ export async function raidPageFor(member: Member, raid: RaidRow) {
         ...nights,
         canContinue: nights.canContinue && isLeader(member),
       },
+      // a raid with too many sign-ups is split in two teams, each a raid of its own
+      teams,
+      signedUp: signedUp.length,
+      canSplit: teams === null && isLeader(member) && canSplit(raid),
     },
     bosses: views,
     holds: await holdsOf(raid.id),
