@@ -17,6 +17,7 @@ export function useRaidBuffs({ buffs, players }: IRaidBuffsProps) {
       ...buffs.options.map((option) => ({
         id: option.id,
         label: option.name,
+        title: option.name,
         gives: option.gives,
         numbers: option.numbers,
         after: `${COPY.ifLead}${nameOf(option.playerId)}${COPY.has}${option.needs}`
@@ -24,6 +25,7 @@ export function useRaidBuffs({ buffs, players }: IRaidBuffsProps) {
       ...buffs.duplicates.map((duplicate) => ({
         id: duplicate.id,
         label: duplicate.name,
+        title: duplicate.name,
         gives: duplicate.gives,
         numbers: duplicate.numbers,
         after: ` (${nameOf(duplicate.playerId)})${COPY.sameAs}${duplicate.sameAs}${COPY.countedOnce}`
@@ -32,6 +34,7 @@ export function useRaidBuffs({ buffs, players }: IRaidBuffsProps) {
     missing: buffs.missing.map((buff) => ({
       id: buff.id,
       label: buff.name,
+      title: buff.name,
       gives: buff.gives,
       numbers: buff.numbers,
       after: `: ${buff.reason}`
@@ -42,6 +45,7 @@ export function useRaidBuffs({ buffs, players }: IRaidBuffsProps) {
       runs: assignment.buffs.map((buff, index) => ({
         id: buff.id,
         label: buffLabel(buff),
+        title: buff.name,
         gives: buff.gives,
         numbers: buff.numbers,
         after: `${needsText(buff)}${index < assignment.buffs.length - 1 ? COPY.then : ""}`

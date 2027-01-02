@@ -5,6 +5,8 @@ export interface IHintProps {
   label: string;
   /** "inherit" when the label is a word inside a sentence and takes its size and colour. */
   tone?: "quiet" | "inherit";
+  /** The heading of the note, in bold: the name of the thing it is about. */
+  title?: string;
   /** What the note says while the label is pointed at, focused or tapped. */
   children: ReactNode;
 }

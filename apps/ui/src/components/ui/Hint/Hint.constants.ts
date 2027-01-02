@@ -15,7 +15,3 @@ export const hintLabelVariants = cva(
     defaultVariants: { tone: "quiet" }
   }
 );
-
-/** The note: a small raised panel under the nearest positioned parent of the hint, across that parent's width. */
-export const HINT_NOTE =
-  "absolute inset-x-0 top-full z-30 mt-1.5 rounded-[10px] border border-rule bg-panel px-3 py-2 text-left text-[13px] leading-[1.45] text-fg-soft shadow-[0_12px_32px_rgba(0,0,0,.45)] [&_b]:text-fg";

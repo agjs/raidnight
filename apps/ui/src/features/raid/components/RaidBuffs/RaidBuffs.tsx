@@ -2,7 +2,10 @@
 import { Cap } from "@/components/ui/Cap/index";
 import { Hint } from "@/components/ui/Hint/index";
 
-import { COPY } from "@/features/raid/components/RaidBuffs/RaidBuffs.constants";
+import {
+  BUFF_NUMBERS,
+  COPY
+} from "@/features/raid/components/RaidBuffs/RaidBuffs.constants";
 import { useRaidBuffs } from "@/features/raid/components/RaidBuffs/RaidBuffs.hooks";
 import type {
   IBuffLine,
@@ -13,10 +16,9 @@ import type {
 function lineOf(line: IBuffLine) {
   return (
     <span key={line.id}>
-      <Hint label={line.label} tone='inherit'>
+      <Hint label={line.label} title={line.title} tone='inherit'>
         {line.gives}
-        <br />
-        {line.numbers}
+        <span className={BUFF_NUMBERS}>{line.numbers}</span>
       </Hint>
       {line.after}
     </span>
@@ -31,13 +33,13 @@ export function RaidBuffs(props: IRaidBuffsProps) {
   }
 
   const missing = view.missing.map((line) => (
-    <p className='relative m-0 text-warn' key={line.id}>
+    <p className='m-0 text-warn' key={line.id}>
       {COPY.no}
       {lineOf(line)}
     </p>
   ));
   const asides = view.asides.map((line) => (
-    <p className='relative m-0 text-dim' key={line.id}>
+    <p className='m-0 text-dim' key={line.id}>
       {lineOf(line)}
     </p>
   ));
@@ -50,7 +52,7 @@ export function RaidBuffs(props: IRaidBuffsProps) {
         key={provider.id}
       >
         <dt className='truncate font-bold text-fg'>{provider.name}</dt>
-        <dd className='relative m-0 min-w-0 text-muted'>{runs}</dd>
+        <dd className='m-0 min-w-0 text-muted'>{runs}</dd>
       </div>
     );
   });

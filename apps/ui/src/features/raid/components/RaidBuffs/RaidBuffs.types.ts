@@ -4,6 +4,8 @@ import type { IRaidBuffs, IRosterPlayer } from "@/lib/raid/Raid.types";
 export interface IBuffLine {
   id: string;
   label: string;
+  /** The name alone, the heading of its tooltip. */
+  title: string;
   gives: string;
   numbers: string;
   after: string;
